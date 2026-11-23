@@ -12,7 +12,7 @@ import { nativeCacheMismatch, nativeCommands } from './cbgm-native';
 const engineDir = new URL('../../../../packages/open-cbgm-wasm/', import.meta.url);
 
 const frozenInput = readFileSync(
-	new URL('vendor/open-cbgm-standalone/lib/open-cbgm/examples/3_john_collation.xml', engineDir),
+	new URL('vendor/open-cbgm/examples/3_john_collation.xml', engineDir),
 	'utf8'
 );
 

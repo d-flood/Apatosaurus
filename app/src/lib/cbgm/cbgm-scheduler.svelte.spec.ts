@@ -8,7 +8,7 @@ import { flushSync } from 'svelte';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 
-import inputTei from '../../../../packages/open-cbgm-wasm/vendor/open-cbgm-standalone/lib/open-cbgm/examples/3_john_collation.xml?raw';
+import inputTei from '../../../../packages/open-cbgm-wasm/vendor/open-cbgm/examples/3_john_collation.xml?raw';
 import { listProjects } from '$lib/db/client';
 import { ensureLocalDbRuntime } from '$lib/db/runtime';
 import { MemoryStoreBackend } from '$lib/storage/memory-store-backend.spec-support';

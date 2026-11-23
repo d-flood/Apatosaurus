@@ -8,7 +8,7 @@ import type { CbgmEngine, CoherenceSettings } from '../src/index';
 
 export const inputTei = readFileSync(
 	new URL(
-		'../vendor/open-cbgm-standalone/lib/open-cbgm/examples/3_john_collation.xml',
+		'../vendor/open-cbgm/examples/3_john_collation.xml',
 		import.meta.url
 	),
 	'utf8'
