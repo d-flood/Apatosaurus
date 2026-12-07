@@ -178,6 +178,7 @@ export default defineConfig({
 			'phosphor-svelte/lib/Paragraph',
 			'phosphor-svelte/lib/Pause',
 			'phosphor-svelte/lib/PencilSimple',
+			'phosphor-svelte/lib/Play',
 			'phosphor-svelte/lib/Plus',
 			'phosphor-svelte/lib/Quotes',
 			'phosphor-svelte/lib/Rows',

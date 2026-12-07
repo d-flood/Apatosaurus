@@ -40,6 +40,8 @@
 	import type { TranscriptionSelectionQuote } from '$lib/iiif/types';
 	import type { PageEditorMetadata } from '$lib/editor/pageFormwork';
 	import TranscriptionEditor from '$lib/editor/components/TranscriptionEditor.svelte';
+	import TranscriptionHelpDrawer from '$lib/tutorials/components/TranscriptionHelpDrawer.svelte';
+	import BookOpenText from 'phosphor-svelte/lib/BookOpenText';
 	import CheckCircle from 'phosphor-svelte/lib/CheckCircle';
 	import Warning from 'phosphor-svelte/lib/Warning';
 	import type { DocumentFileProblemListing } from '$lib/db/repositories/document-refresh';
@@ -100,6 +102,7 @@
 	let editorKey = $state(0);
 	let iiifWorkspaceOpen = $state(false);
 	let iiifPopupOpen = $state(false);
+	let helpDrawerOpen = $state(false);
 	let editorPages = $state<PageEditorMetadata[]>([]);
 	let activePageId = $state<string | null>(null);
 	let selectedTranscriptionQuote = $state<TranscriptionSelectionQuote | null>(null);
@@ -695,6 +698,15 @@
 						>
 							Go To
 						</button>
+						<button
+							type="button"
+							class="btn btn-sm btn-outline gap-1.5"
+							onclick={() => (helpDrawerOpen = true)}
+							aria-label="Open Transcription Tutorials"
+						>
+							<BookOpenText size={16} aria-hidden="true" />
+							<span>Tutorials</span>
+						</button>
 					</form>
 				</div>
 				<div data-transcription-scroll-container>
@@ -751,4 +763,5 @@
 			{/if}
 		</div>
 	</div>
+	<TranscriptionHelpDrawer open={helpDrawerOpen} onClose={() => (helpDrawerOpen = false)} />
 {/if}

@@ -86,6 +86,17 @@ describe('offline cache policy', () => {
 		expect(
 			classifyRequest(new URL('https://images.test/page.jpg'), origin, 'image', manifest)
 		).toBe('bypass');
+		expect(
+			classifyRequest(
+				new URL('/tutorials/transcription/pages-columns-lines.webm', origin),
+				origin,
+				'video',
+				{
+					...manifest,
+					files: [...manifest.files, '/tutorials/transcription/pages-columns-lines.webm'],
+				}
+			)
+		).toBe('bypass');
 	});
 
 	it('puts DB dependencies in shell and all other workers in routes', () => {
