@@ -247,6 +247,8 @@ function removeAmbiguousWitness(decisions: UnitDecisions, witnessId: string) {
 		.filter(attestation => attestation.witnessIds.length > 0);
 }
 
+class PendingSaveError extends Error {}
+
 function createCollationState() {
 	let phase = $state<CollationPhase>('setup');
 	let saveStatus = $state<SaveStatus>('saved');
@@ -1190,7 +1192,8 @@ function createCollationState() {
 		setAlignmentSnapshot(snapshot);
 	}
 
-	async function collate() {
+	async function collate(): Promise<boolean> {
+		const id = collationId;
 		const snapshot = await runCollationAlignment({
 			witnesses,
 			rules,
@@ -1203,7 +1206,9 @@ function createCollationState() {
 			},
 			witnessOrder,
 		});
+		if (collationId !== id) return false;
 		setAlignmentSnapshot(snapshot);
+		return true;
 	}
 
 	async function refreshWitnessesFromTranscriptionSource(
@@ -3885,16 +3890,12 @@ function createCollationState() {
 		options: { preferredPhase?: CollationPhase } = {}
 	): Promise<boolean> {
 		const runId = ++loadRunId;
+		if (collationId === id) {
+			isLoading = false;
+			return true;
+		}
 		isLoading = true;
 		try {
-			if (
-				collationId &&
-				collationId !== id &&
-				(saveStatus === 'unsaved' || saveStatus === 'error' || saveTimeout || inFlightSave)
-			) {
-				await flushPendingSave();
-				if (runId !== loadRunId) return false;
-			}
 			const loaded = await loadCollation(id);
 			if (runId !== loadRunId) return false;
 			if (!loaded) {
@@ -3913,6 +3914,19 @@ function createCollationState() {
 					? cachedProject
 					: await getProject(loaded.row.projectId);
 			if (runId !== loadRunId) return false;
+
+			// The outgoing collation stays editable until the swap, so recheck after every flush.
+			while (
+				collationId &&
+				(saveStatus === 'unsaved' || saveStatus === 'error' || saveTimeout || inFlightSave)
+			) {
+				if (!(await flushPendingSave())) {
+					throw new PendingSaveError(
+						'The open collation could not be saved, so it is still open. Go back to retry.'
+					);
+				}
+				if (runId !== loadRunId) return false;
+			}
 
 			collationId = id;
 			workspaceArtifactId = loaded.artifact.id;
@@ -3939,8 +3953,9 @@ function createCollationState() {
 			isLoading = false;
 			return true;
 		} catch (err) {
-			console.error('Failed to load collation:', err);
 			if (runId === loadRunId) isLoading = false;
+			if (err instanceof PendingSaveError) throw err;
+			console.error('Failed to load collation:', err);
 			return false;
 		}
 	}

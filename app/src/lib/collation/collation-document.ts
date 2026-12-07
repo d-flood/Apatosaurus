@@ -657,21 +657,23 @@ export function summarizeCollationDocument(document: CollationDocument): Collati
 	const baseWitnessId = findBaseTextWitnessId(hydrated.witnesses);
 	const columnById = new Map(columns.map(column => [column.id, column] as const));
 	const decisionsByUnit = new Map(hydrated.unitDecisions);
+	const preservedReadings = new Map(hydrated.classifiedReadings);
 	let variantUnitCount = 0;
 	let unconfirmedUnitCount = 0;
 	for (const span of spans) {
 		const decisions = decisionsByUnit.get(span.unitId) ?? {};
 		if ((decisions.unconfirmedWitnessIds?.length ?? 0) > 0) unconfirmedUnitCount++;
-		const spanColumns = span.columnIds
-			.map(id => columnById.get(id))
-			.filter((column): column is AlignmentColumn => Boolean(column));
-		const proposal = buildReadingProposal({
-			columns: spanColumns,
-			spanColumnIds: span.columnIds,
-			sourceWitnessIds,
-			baseWitnessId,
-		});
-		const applied = applyDecisions(proposal.readings, decisions, { baseWitnessId });
+		const readings =
+			preservedReadings.get(span.unitId) ??
+			buildReadingProposal({
+				columns: span.columnIds
+					.map(id => columnById.get(id))
+					.filter((column): column is AlignmentColumn => Boolean(column)),
+				spanColumnIds: span.columnIds,
+				sourceWitnessIds,
+				baseWitnessId,
+			}).readings;
+		const applied = applyDecisions(readings, decisions, { baseWitnessId });
 		const mainReadingCount = applied.readings.filter(
 			reading => reading.parentReadingId === null
 		).length;

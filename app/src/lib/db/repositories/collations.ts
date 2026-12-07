@@ -4,6 +4,7 @@ import {
 	parseCollationDocument,
 	serializeCollationDocument,
 	summarizeCollationDocument,
+	type CollationDocument,
 	type CollationSegment,
 } from '$lib/collation/collation-document';
 import type { CollationPayload } from '$lib/storage/formats';
@@ -49,6 +50,7 @@ export interface CreateCollationInput {
 	title: string;
 	verseIdentifier: string;
 	segment?: CollationSegment;
+	document?: CollationDocument;
 	groupPath?: string;
 	sortKey?: number;
 	now?: string;
@@ -309,6 +311,24 @@ export async function listCollationsWithProjectNames(db: DbExecutor): Promise<Co
 		status: row.status,
 		updatedAt: row.updated_at,
 	}));
+}
+
+/** Lists the verse identifiers already covered by the project's collation segments. */
+export async function listProjectSegmentMembers(
+	db: DbExecutor,
+	projectId: string
+): Promise<string[]> {
+	const { rows } = await sql<{ member: string }>`
+		SELECT DISTINCT member.value AS member
+		FROM collations
+		JOIN collation_artifacts AS artifact
+			ON artifact.collation_id = collations.id
+			AND artifact.artifact_type = ${COLLATION_DOCUMENT_ARTIFACT_TYPE}
+		JOIN json_each(artifact.payload, '$.setup.segment.members') AS member
+		WHERE collations.project_id = ${projectId}
+			AND collations.conflict_of_collation_id = ''
+	`.execute(db);
+	return rows.map(row => row.member);
 }
 
 export async function listProjectCollationNavItems(

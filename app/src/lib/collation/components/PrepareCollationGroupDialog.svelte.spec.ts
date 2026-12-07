@@ -5,13 +5,13 @@ import { render } from 'vitest-browser-svelte';
 const {
 	getProjectTranscriptionIds,
 	listProjectTranscriptionOptions,
-	listProjectCollationNavItems,
+	listProjectSegmentMembers,
 	gatherVerses,
 	prepareCollationGroup,
 } = vi.hoisted(() => ({
 	getProjectTranscriptionIds: vi.fn(),
 	listProjectTranscriptionOptions: vi.fn(),
-	listProjectCollationNavItems: vi.fn(),
+	listProjectSegmentMembers: vi.fn(),
 	gatherVerses: vi.fn(),
 	prepareCollationGroup: vi.fn(),
 }));
@@ -25,7 +25,7 @@ vi.mock('$app/paths', () => ({
 vi.mock('$lib/db/client', () => ({
 	getProjectTranscriptionIds,
 	listProjectTranscriptionOptions,
-	listProjectCollationNavItems,
+	listProjectSegmentMembers,
 }));
 vi.mock('../gather-verses', () => ({
 	gatherVerses,
@@ -44,19 +44,7 @@ describe('PrepareCollationGroupDialog', () => {
 			{ id: 'tx-a', siglum: '01', title: 'Sinaiticus' },
 			{ id: 'tx-b', siglum: '03', title: 'Vaticanus' },
 		]);
-		listProjectCollationNavItems.mockResolvedValue([
-			{
-				id: 'col-1',
-				title: 'John 1:1',
-				verseIdentifier: 'John 1:1',
-				groupPath: 'John 1',
-				sortKey: 0,
-				witnessCount: 2,
-				variantUnitCount: 1,
-				unconfirmedUnitCount: 0,
-				createdAt: '2026-01-01T00:00:00.000Z',
-			},
-		]);
+		listProjectSegmentMembers.mockResolvedValue(['John 1:1']);
 		gatherVerses.mockResolvedValue([
 			{ identifier: 'John 1:1', book: 'John', chapter: '1', verse: '1', count: 2 },
 			{ identifier: 'John 1:2', book: 'John', chapter: '1', verse: '2', count: 2 },

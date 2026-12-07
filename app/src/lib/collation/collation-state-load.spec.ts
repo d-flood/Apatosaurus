@@ -26,6 +26,7 @@ const {
 	gatherWitnessesForSegment,
 	prepareWitnessesFromDocument,
 	coerceTranscriptionDocument,
+	runCollationInWorker,
 } = vi.hoisted(() => ({
 	loadCollation: vi.fn(),
 	createCollation: vi.fn(),
@@ -44,6 +45,7 @@ const {
 	gatherWitnessesForSegment: vi.fn(),
 	prepareWitnessesFromDocument: vi.fn(),
 	coerceTranscriptionDocument: vi.fn(),
+	runCollationInWorker: vi.fn(),
 }));
 
 vi.mock('$lib/db/client', () => ({
@@ -70,6 +72,11 @@ vi.mock('./collation-runner', () => ({
 
 vi.mock('$lib/transcription/content', () => ({
 	coerceTranscriptionDocument,
+}));
+
+vi.mock('./collation-service', async importOriginal => ({
+	...(await importOriginal<typeof import('./collation-service')>()),
+	runCollationInWorker,
 }));
 
 function makeWitness(witnessId: string, content: string, isBaseText: boolean = false) {
@@ -1964,6 +1971,97 @@ describe('collationState artifact-first persistence', () => {
 			expect(state.collationId).toBe('col-3');
 			expect(state.segment?.name).toBe('Romans 1:3');
 			expect(state.isLoading).toBe(false);
+		});
+
+		function deferredLoad(id: string, row: ReturnType<typeof makeLoadedRow>) {
+			let resolve!: () => void;
+			const pending = new Promise<typeof row>(done => {
+				resolve = () => done(row);
+			});
+			const first = makeLoadedRow('col-1', 'Romans 1:1', true);
+			loadCollation.mockImplementation((requested: string) =>
+				requested === id ? pending : Promise.resolve(requested === 'col-1' ? first : null)
+			);
+			return resolve;
+		}
+
+		it('keeps the open collation when its save fails during a switch', async () => {
+			deferredLoad('col-2', makeLoadedRow('col-2', 'Romans 1:2', true))();
+			const state = await importState();
+			state.reset();
+			expect(await state.loadCollationById('col-1')).toBe(true);
+			state.setNotes('Unsaved note on verse 1');
+			saveCollationArtifact.mockRejectedValueOnce(new Error('disk full'));
+
+			await expect(state.loadCollationById('col-2')).rejects.toThrow('could not be saved');
+			expect(state.collationId).toBe('col-1');
+			expect(state.notes).toBe('Unsaved note on verse 1');
+			expect(state.saveStatus).toBe('error');
+			expect(state.isLoading).toBe(false);
+		});
+
+		it('saves edits made while the next collation loads before swapping', async () => {
+			const resolveSecond = deferredLoad('col-2', makeLoadedRow('col-2', 'Romans 1:2', true));
+			const state = await importState();
+			state.reset();
+			expect(await state.loadCollationById('col-1')).toBe(true);
+
+			const loadSecond = state.loadCollationById('col-2');
+			state.setNotes('Edited during switch');
+			resolveSecond();
+
+			expect(await loadSecond).toBe(true);
+			expect(state.collationId).toBe('col-2');
+			expect(saveCollationArtifact).toHaveBeenCalledWith(
+				expect.objectContaining({
+					collationId: 'col-1',
+					metadata: expect.objectContaining({ notes: 'Edited during switch' }),
+				})
+			);
+		});
+
+		it('cancels a pending switch when the open collation is requested again', async () => {
+			const resolveSecond = deferredLoad('col-2', makeLoadedRow('col-2', 'Romans 1:2', true));
+			const state = await importState();
+			state.reset();
+			expect(await state.loadCollationById('col-1')).toBe(true);
+
+			const loadSecond = state.loadCollationById('col-2');
+			state.setNotes('Unsaved note on verse 1');
+			expect(await state.loadCollationById('col-1')).toBe(true);
+			expect(state.isLoading).toBe(false);
+			resolveSecond();
+
+			expect(await loadSecond).toBe(false);
+			expect(state.collationId).toBe('col-1');
+			expect(state.notes).toBe('Unsaved note on verse 1');
+		});
+
+		it('discards an alignment that finishes after switching collations', async () => {
+			loadCollation.mockImplementation(async (id: string) =>
+				makeLoadedRow(id, id === 'col-1' ? 'Romans 1:1' : 'Romans 1:2', id === 'col-2')
+			);
+			let finishAlignment!: () => void;
+			runCollationInWorker.mockImplementation(
+				() =>
+					new Promise(resolve => {
+						finishAlignment = () =>
+							resolve({ snapshot: { columns: [], witnessOrder: [] } });
+					})
+			);
+			const state = await importState();
+			state.reset();
+			expect(await state.loadCollationById('col-1')).toBe(true);
+
+			const collating = state.collate();
+			expect(await state.loadCollationById('col-2')).toBe(true);
+			const columnIds = state.alignmentColumns.map(column => column.id);
+			finishAlignment();
+
+			expect(await collating).toBe(false);
+			expect(state.collationId).toBe('col-2');
+			expect(state.alignmentColumns.map(column => column.id)).toEqual(columnIds);
+			expect(state.saveStatus).toBe('saved');
 		});
 
 		it('confirms all unconfirmed attestations in a verse in one undoable command', async () => {

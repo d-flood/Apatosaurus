@@ -3,14 +3,9 @@ import {
 	getNextCollationSortKey,
 	getProject,
 	getProjectTranscriptionIds,
-	listProjectCollationNavItems,
-	saveCollationArtifact,
+	listProjectSegmentMembers,
 } from '$lib/db/client';
-import {
-	COLLATION_DOCUMENT_ARTIFACT_TYPE,
-	serializeCollationDocument,
-	type CollationSegment,
-} from './collation-document';
+import type { CollationSegment } from './collation-document';
 import { gatherWitnessesForSegment } from './collation-runner';
 import { parseProjectCollationSettings } from './project-settings';
 import {
@@ -61,12 +56,12 @@ export async function prepareCollationGroup(input: {
 	if (!project) throw new Error('Project not found.');
 
 	const settings = parseProjectCollationSettings(project.collationSettings);
-	const [transcriptionIds, existingCollations, firstSortKey] = await Promise.all([
+	const [transcriptionIds, segmentMembers, firstSortKey] = await Promise.all([
 		getProjectTranscriptionIds(project.id),
-		listProjectCollationNavItems(project.id),
+		listProjectSegmentMembers(project.id),
 		getNextCollationSortKey(project.id),
 	]);
-	const existingVerses = new Set(existingCollations.map(item => item.verseIdentifier.trim()));
+	const existingVerses = new Set(segmentMembers.map(member => member.trim()));
 
 	const createdIds: string[] = [];
 	const skippedVerses: string[] = [];
@@ -172,21 +167,10 @@ export async function prepareCollationGroup(input: {
 				title: segmentName,
 				verseIdentifier,
 				segment,
+				document,
 				groupPath,
 				sortKey,
 				now,
-			});
-			await saveCollationArtifact({
-				collationId,
-				artifactType: COLLATION_DOCUMENT_ARTIFACT_TYPE,
-				payload: serializeCollationDocument(document),
-				now,
-				metadata: {
-					title: segmentName,
-					verseIdentifier,
-					groupPath,
-					sortKey,
-				},
 			});
 
 			existingVerses.add(verseIdentifier);

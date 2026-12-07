@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import {
 		getProjectTranscriptionIds,
-		listProjectCollationNavItems,
+		listProjectSegmentMembers,
 		listProjectTranscriptionOptions,
 	} from '$lib/db/client';
 	import type { ProjectTranscriptionOption } from '$lib/db/repositories/projects';
@@ -89,15 +89,15 @@
 
 	onMount(async () => {
 		try {
-			const [transcriptionIds, options, existing] = await Promise.all([
+			const [transcriptionIds, options, segmentMembers] = await Promise.all([
 				getProjectTranscriptionIds(projectId),
 				listProjectTranscriptionOptions(projectId),
-				listProjectCollationNavItems(projectId),
+				listProjectSegmentMembers(projectId),
 			]);
 			const gathered = await gatherVerses(transcriptionIds);
 			verses = gathered;
 			transcriptions = options;
-			existingVerses = new Set(existing.map(item => item.verseIdentifier.trim()));
+			existingVerses = new Set(segmentMembers.map(member => member.trim()));
 
 			if (gathered.length > 0) {
 				selectedBook = gathered[0].book;

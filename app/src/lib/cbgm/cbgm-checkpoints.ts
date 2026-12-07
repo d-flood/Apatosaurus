@@ -19,6 +19,9 @@ export type CbgmQueueEntry = { request: CbgmComputationRequest; order: number };
 export type WitnessResult = Uint8Array | SubstemmaRow;
 type CheckpointKey = { analysisId: string; phase: ComputationPhase };
 
+export const CBGM_ENGINE_BUILD =
+	'sha256:25d60cbf3db57a2eafa095932611443dd90f6160893626ba9590043288098f77';
+
 type StoredRequest = {
 	analysisId: string;
 	projectId: string;
@@ -26,6 +29,7 @@ type StoredRequest = {
 	settings: CoherenceSettings;
 	notifyOs: boolean;
 	order: number;
+	engine?: string;
 };
 
 const REQUEST_FILE = 'request.json';
@@ -51,6 +55,14 @@ export function cbgmCheckpoints(backend?: StoreBackend) {
 		}
 	}
 
+	async function remove(path: string): Promise<void> {
+		try {
+			await deleteDirectory(path, { ...options, recursive: true });
+		} catch (error) {
+			if (!isMissingStoreEntryError(error)) throw error;
+		}
+	}
+
 	async function load(folder: string): Promise<CbgmQueueEntry | null> {
 		let stored: StoredRequest;
 		try {
@@ -59,7 +71,17 @@ export function cbgmCheckpoints(backend?: StoreBackend) {
 			if (isMissingStoreEntryError(error)) return null;
 			throw error;
 		}
-		const { order, phase, settings, ...rest } = stored;
+		// Rows from another engine build can disagree with this one's, so recompute them all.
+		if (stored.engine !== CBGM_ENGINE_BUILD) {
+			await remove(joinStorePath(folder, WITNESSES_FOLDER));
+			stored = { ...stored, engine: CBGM_ENGINE_BUILD };
+			await writeTextFileAtomic(
+				joinStorePath(folder, REQUEST_FILE),
+				JSON.stringify(stored),
+				options
+			);
+		}
+		const { order, phase, settings, engine: _engine, ...rest } = stored;
 		// Checkpoints saved before trivial reading types existed lack the setting.
 		const request = {
 			...rest,
@@ -103,7 +125,15 @@ export function cbgmCheckpoints(backend?: StoreBackend) {
 			if (request.phase === 'coherence')
 				await writeTextFileAtomic(file(request, INPUT_FILE), request.inputTei, options);
 			else await writeFileBytesAtomic(file(request, CACHE_FILE), request.cache, options);
-			const stored = { analysisId, projectId, phase, settings, notifyOs, order };
+			const stored: StoredRequest = {
+				analysisId,
+				projectId,
+				phase,
+				settings,
+				notifyOs,
+				order,
+				engine: CBGM_ENGINE_BUILD,
+			};
 			await writeTextFileAtomic(file(request, REQUEST_FILE), JSON.stringify(stored), options);
 		},
 
@@ -136,12 +166,8 @@ export function cbgmCheckpoints(backend?: StoreBackend) {
 					);
 		},
 
-		async clear(key: CheckpointKey): Promise<void> {
-			try {
-				await deleteDirectory(file(key), { ...options, recursive: true });
-			} catch (error) {
-				if (!isMissingStoreEntryError(error)) throw error;
-			}
+		clear(key: CheckpointKey): Promise<void> {
+			return remove(file(key));
 		},
 	};
 }

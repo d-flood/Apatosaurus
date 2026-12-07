@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { collationState } from '$lib/collation/collation-state.svelte';
 	import {
 		createCommittedCollationCheckpoint,
@@ -39,6 +39,7 @@
 	let bulkRefreshError = $state<string | null>(null);
 
 	onMount(() => registerPendingSave(collationState.flushPendingSave));
+	onDestroy(collationState.invalidateProjectCache);
 
 	async function flushCollation(id: string) {
 		const flushed = await collationState.flushPendingSave();

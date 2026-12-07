@@ -250,25 +250,27 @@ export async function createCollationWithFilesResult(
 			loadCollationRecordRow(trx, id),
 			loadProjectName(trx, context.projectId),
 		]);
-		const document = buildCollationDocument({
-			collationId: id,
-			projectId: context.projectId,
-			projectName,
-			segment,
-			witnesses: [],
-			rules: [],
-			ignoreWordBreaks: false,
-			lowercase: false,
-			ignoreTokenWhitespace: true,
-			ignorePunctuation: false,
-			suppliedTextMode: 'clear',
-			segmentation: true,
-			alignmentColumns: [],
-			witnessOrder: [],
-			classifiedReadings: new Map(),
-			unitDecisions: new Map(),
-			readingArcs: new Map(),
-		});
+		const document =
+			input.document ??
+			buildCollationDocument({
+				collationId: id,
+				projectId: context.projectId,
+				projectName,
+				segment,
+				witnesses: [],
+				rules: [],
+				ignoreWordBreaks: false,
+				lowercase: false,
+				ignoreTokenWhitespace: true,
+				ignorePunctuation: false,
+				suppliedTextMode: 'clear',
+				segmentation: true,
+				alignmentColumns: [],
+				witnessOrder: [],
+				classifiedReadings: new Map(),
+				unitDecisions: new Map(),
+				readingArcs: new Map(),
+			});
 
 		const semanticDocument = parseCollationDocument(serializeCollationDocument(document));
 		if (!semanticDocument) throw new Error('Invalid collation_document_v1 document.');

@@ -28,12 +28,10 @@
 		void untrack(async () => {
 			error = null;
 			try {
-				if (collationState.collationId !== id) {
-					const loaded = await collationState.loadCollationById(id, { preferredPhase });
-					if (cancelled) return;
-					if (!loaded) {
-						error = `Collation "${id}" not found.`;
-					}
+				const loaded = await collationState.loadCollationById(id, { preferredPhase });
+				if (cancelled) return;
+				if (!loaded) {
+					error = `Collation "${id}" not found.`;
 				}
 			} catch (err) {
 				if (cancelled) return;

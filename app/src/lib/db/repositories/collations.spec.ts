@@ -17,6 +17,7 @@ import {
 	deleteCollation,
 	listCollationsWithProjectNames,
 	listProjectCollationNavItems,
+	listProjectSegmentMembers,
 	saveCollationArtifact,
 	saveCollationProjection,
 	updateCollationMetadata,
@@ -189,6 +190,39 @@ describe('collations repository', () => {
 				createdAt: '2024-01-02T00:00:00.000Z',
 			},
 		]);
+	});
+
+	it('lists segment members of project collations regardless of verse identifier', async () => {
+		await createProject(harness.db, { id: 'project-1', name: 'Romans' });
+		await createProject(harness.db, { id: 'project-2', name: 'Mark' });
+		const documents: Array<[string, string, string[]]> = [
+			['col-custom', 'project-1', ['Rom 1:1']],
+			['col-multi', 'project-1', ['Rom 1:2', 'Rom 1:3']],
+			['col-other', 'project-2', ['Mark 1:1']],
+		];
+		for (const [id, projectId, members] of documents) {
+			await createCollation(harness.db, {
+				id,
+				projectId,
+				title: 'Custom name',
+				verseIdentifier: 'Custom name',
+				now: '2024-01-01T00:00:00.000Z',
+			});
+			await harness.db
+				.insertInto('collation_artifacts')
+				.values({
+					id: `${id}:document`,
+					collation_id: id,
+					artifact_type: 'collation_document_v1',
+					payload: JSON.stringify({ setup: { segment: { members } } }),
+					created_at: '2024-01-01T00:00:00.000Z',
+				})
+				.execute();
+		}
+
+		const members = await listProjectSegmentMembers(harness.db, 'project-1');
+
+		expect(members.sort()).toEqual(['Rom 1:1', 'Rom 1:2', 'Rom 1:3']);
 	});
 
 	it('hard deletes a collation and cascades child artifacts', async () => {

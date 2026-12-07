@@ -101,6 +101,7 @@ export const listProjectTranscriptionSourceCandidates = call(
 
 export const listCollationsWithProjectNames = call('listCollationsWithProjectNames');
 export const listProjectCollationNavItems = call('listProjectCollationNavItems');
+export const listProjectSegmentMembers = call('listProjectSegmentMembers');
 export const getNextCollationSortKey = call('getNextCollationSortKey');
 export const createCollation = call('createCollation');
 export const loadCollation = call('loadCollation');

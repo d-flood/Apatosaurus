@@ -188,8 +188,7 @@
 		isCollating = true;
 		collationError = null;
 		try {
-			await collationState.collate();
-			if (collationState.collationId) {
+			if ((await collationState.collate()) && collationState.collationId) {
 				await goto(`/collation/${collationState.collationId}/alignment`, {
 					replaceState: true,
 				});

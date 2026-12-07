@@ -5,28 +5,25 @@ import type { PreparedWitness } from './collation-runner';
 const {
 	getProject,
 	getProjectTranscriptionIds,
-	listProjectCollationNavItems,
+	listProjectSegmentMembers,
 	getNextCollationSortKey,
 	createCollation,
-	saveCollationArtifact,
 	gatherWitnessesForSegment,
 } = vi.hoisted(() => ({
 	getProject: vi.fn(),
 	getProjectTranscriptionIds: vi.fn(),
-	listProjectCollationNavItems: vi.fn(),
+	listProjectSegmentMembers: vi.fn(),
 	getNextCollationSortKey: vi.fn(),
 	createCollation: vi.fn(),
-	saveCollationArtifact: vi.fn(),
 	gatherWitnessesForSegment: vi.fn(),
 }));
 
 vi.mock('$lib/db/client', () => ({
 	getProject,
 	getProjectTranscriptionIds,
-	listProjectCollationNavItems,
+	listProjectSegmentMembers,
 	getNextCollationSortKey,
 	createCollation,
-	saveCollationArtifact,
 }));
 
 vi.mock('./collation-runner', () => ({
@@ -70,22 +67,9 @@ describe('prepareCollationGroup', () => {
 			collationSettings: { segmentation: false },
 		});
 		getProjectTranscriptionIds.mockResolvedValue(['A-tx', 'B-tx']);
-		listProjectCollationNavItems.mockResolvedValue([
-			{
-				id: 'existing-1',
-				title: 'Rom 1:1',
-				verseIdentifier: 'Rom 1:1',
-				groupPath: 'Romans 1',
-				sortKey: 0,
-				witnessCount: 2,
-				variantUnitCount: 0,
-				unconfirmedUnitCount: 0,
-				createdAt: '2026-01-01T00:00:00.000Z',
-			},
-		]);
+		listProjectSegmentMembers.mockResolvedValue(['Rom 1:1']);
 		getNextCollationSortKey.mockResolvedValue(5);
 		createCollation.mockImplementation(async input => input.id ?? 'col-id');
-		saveCollationArtifact.mockResolvedValue({ artifactId: 'art-1', versionStatus: null });
 		gatherWitnessesForSegment.mockResolvedValue({
 			witnesses: [makePreparedWitness('A', 'παυλος δουλος'), makePreparedWitness('B', 'παυλος αποστολος')],
 			orphanedMembers: [],
@@ -129,7 +113,9 @@ describe('prepareCollationGroup', () => {
 				sortKey: 5,
 			})
 		);
-		expect(saveCollationArtifact).toHaveBeenCalledTimes(1);
+		const { document } = createCollation.mock.calls[0][0];
+		expect(document.setup.segment).toMatchObject({ name: 'Romans 1:2', members: ['Rom 1:2'] });
+		expect(document.alignment.columns.length).toBeGreaterThan(0);
 		expect(progressUpdates.at(-1)).toBe(2);
 	});
 });

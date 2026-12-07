@@ -374,6 +374,37 @@ describe('collation file persistence', () => {
 		).toEqual([]);
 	});
 
+	it('commits a supplied document as the first version', async () => {
+		await createProject(harness.db, { id: 'project-1', name: 'Romans' });
+
+		await createCollationWithFiles(
+			harness.db,
+			{
+				id: 'col-1',
+				projectId: 'project-1',
+				title: 'Romans 1:1',
+				verseIdentifier: 'Romans 1:1',
+				segment: { id: 'segment-1', name: 'Romans 1:1', members: ['Romans 1:1'] },
+				document: parseCollationDocument(completeCollationDocument())!,
+			},
+			{ backend }
+		);
+		const row = await harness.db
+			.selectFrom('collations')
+			.select(['witness_count', 'variant_unit_count'])
+			.where('id', '=', 'col-1')
+			.executeTakeFirstOrThrow();
+		const status = await getCollationVersionStatusWithWorkingFile(
+			harness.db,
+			'col-1',
+			{},
+			{ backend }
+		);
+
+		expect(row).toEqual({ witness_count: 2, variant_unit_count: 1 });
+		expect(status.dirtyToCheckpoint).toBe(false);
+	});
+
 	it.each([
 		['history', 'history/collations/col-created/'],
 		['primary', 'collations/col-created.tei.xml.tmp-'],

@@ -20,6 +20,7 @@ import {
 	hydrateCollationDocument,
 	parseCollationDocument,
 	serializeCollationDocument,
+	summarizeCollationDocument,
 } from './collation-document';
 import type { ClassifiedReading, WitnessConfig } from './collation-types';
 
@@ -609,6 +610,20 @@ it('types preserved untyped subreadings from their source proposals and flags on
 		label: 'a?',
 	});
 	expect(countUntypedSubreadings(document, BUNDLED_READING_TYPES)).toBe(1);
+});
+
+it('counts variation units from preserved readings when present', () => {
+	const document = structuredClone(fixtures[0]) as unknown as CollationDocument;
+	const before = summarizeCollationDocument(document).variantUnitCount;
+	const unit = document.apparatus!.units[0];
+	unit.decisions.preserveReadings = true;
+	const [main, ...rest] = unit.readings;
+	for (const reading of rest) {
+		reading.parentReadingId = main.id;
+		reading.isSubreading = true;
+	}
+	expect(before).toBeGreaterThan(0);
+	expect(summarizeCollationDocument(document).variantUnitCount).toBe(before - 1);
 });
 
 describe('collation document build', () => {

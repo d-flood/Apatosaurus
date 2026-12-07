@@ -59,6 +59,7 @@ import {
 	getNextCollationSortKey,
 	listCollationsWithProjectNames,
 	listProjectCollationNavItems,
+	listProjectSegmentMembers,
 	type CollationVersionStatusOptions,
 	type CreateCollationInput,
 	type SaveCollationArtifactInput,
@@ -297,6 +298,8 @@ export const dbApi = defineApi({
 	listCollationsWithProjectNames: ({ db }) => listCollationsWithProjectNames(db),
 	listProjectCollationNavItems: ({ db }, projectId: string) =>
 		listProjectCollationNavItems(db, projectId),
+	listProjectSegmentMembers: ({ db }, projectId: string) =>
+		listProjectSegmentMembers(db, projectId),
 	getNextCollationSortKey: ({ db }, projectId: string) => getNextCollationSortKey(db, projectId),
 	async createCollation({ db, invalidate, warn }, input: CreateCollationInput) {
 		const result = await createCollationWithFilesResult(db, input);

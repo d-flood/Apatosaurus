@@ -1129,7 +1129,7 @@
 							) {
 								isCollating = true;
 								try {
-									await collationState.collate();
+									if (!(await collationState.collate())) return;
 								} catch (err) {
 									collateError =
 										err instanceof Error ? err.message : 'Collation failed';
