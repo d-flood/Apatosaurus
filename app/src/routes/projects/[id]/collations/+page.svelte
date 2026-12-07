@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { groupProjectCollations } from '$lib/collation/collation-groups';
 	import ClassicCollationImportDialog from '$lib/collation/components/ClassicCollationImportDialog.svelte';
+	import PrepareCollationGroupDialog from '$lib/collation/components/PrepareCollationGroupDialog.svelte';
 
 	import {
 		deleteCollation,
@@ -21,25 +23,8 @@
 	let error = $state<string | null>(null);
 	let loadRunId = 0;
 	let importing = $state(false);
-	const groups = $derived.by(() => {
-		const byPath = new Map<string, CollationVersionStatus[]>();
-		for (const status of projectCollationStatuses)
-			byPath.set(status.groupPath, [...(byPath.get(status.groupPath) ?? []), status]);
-		return [...byPath]
-			.map(([path, statuses]) => ({
-				path,
-				statuses: path
-					? statuses.toSorted(
-							(a, b) => a.sortKey - b.sortKey || a.title.localeCompare(b.title)
-						)
-					: statuses,
-			}))
-			.sort(
-				(a, b) =>
-					Number(Boolean(a.path)) - Number(Boolean(b.path)) ||
-					a.statuses[0].sortKey - b.statuses[0].sortKey
-			);
-	});
+	let preparing = $state(false);
+	const groups = $derived(groupProjectCollations(projectCollationStatuses));
 
 	$effect(() => {
 		void loadProjectCollationStatuses(data.project.id);
@@ -99,10 +84,24 @@
 	<li class="list-row gap-4 items-center">
 		<div class="flex-1 min-w-0">
 			<div class="font-serif font-medium">{status.title}</div>
-			<div class="mt-0.5 flex items-center gap-2 text-xs text-base-content/50">
+			<div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/50">
 				<span class="font-mono">{status.verseIdentifier}</span>
+				{#if status.witnessCount !== undefined && status.witnessCount > 0}
+					<span>· {status.witnessCount} {status.witnessCount === 1 ? 'witness' : 'witnesses'}</span>
+				{/if}
+				{#if status.variantUnitCount !== undefined && status.witnessCount && status.witnessCount > 0}
+					<span>
+						· {status.variantUnitCount}
+						{status.variantUnitCount === 1 ? 'variant' : 'variants'}
+					</span>
+				{/if}
 			</div>
 		</div>
+		{#if status.unconfirmedUnitCount && status.unconfirmedUnitCount > 0}
+			<span class="badge badge-sm badge-warning badge-soft shrink-0">
+				{status.unconfirmedUnitCount} unconfirmed
+			</span>
+		{/if}
 		{#if conflictCopyIds.has(status.collationId)}
 			<span class="badge badge-sm badge-warning">Conflict copy</span>
 			<a
@@ -150,6 +149,9 @@
 			<p class="text-xs text-base-content/50">Collations owned by {data.project.name}.</p>
 		</div>
 		<div class="flex flex-wrap gap-2">
+			<button type="button" class="btn btn-outline btn-sm" onclick={() => (preparing = true)}>
+				Prepare verses
+			</button>
 			<button type="button" class="btn btn-outline btn-sm" onclick={() => (importing = true)}
 				>Import classic collation</button
 			>
@@ -182,22 +184,30 @@
 	{:else}
 		{#each groups as group (group.path)}
 			{#if group.path}
+				{@const unconfirmedVerses = group.items.filter(
+					item => (item.unconfirmedUnitCount ?? 0) > 0
+				).length}
 				<details open class="mt-2">
 					<summary class="cursor-pointer py-1 font-serif text-sm font-semibold">
 						{group.path}
 						<span class="text-xs font-normal text-base-content/50"
-							>· {group.statuses.length}</span
+							>· {group.items.length}</span
 						>
+						{#if unconfirmedVerses > 0}
+							<span class="ml-1 badge badge-xs badge-warning badge-soft font-normal">
+								{unconfirmedVerses} to review
+							</span>
+						{/if}
 					</summary>
 					<ul class="list rounded-box bg-base-100">
-						{#each group.statuses as status (status.collationId)}
+						{#each group.items as status (status.collationId)}
 							{@render collationRow(status)}
 						{/each}
 					</ul>
 				</details>
 			{:else}
 				<ul class="list rounded-box bg-base-100">
-					{#each group.statuses as status (status.collationId)}
+					{#each group.items as status (status.collationId)}
 						{@render collationRow(status)}
 					{/each}
 				</ul>
@@ -212,6 +222,17 @@
 		onclose={() => (importing = false)}
 		onimported={() => {
 			importing = false;
+			void loadProjectCollationStatuses(data.project.id);
+		}}
+	/>
+{/if}
+
+{#if preparing}
+	<PrepareCollationGroupDialog
+		projectId={data.project.id}
+		onclose={() => (preparing = false)}
+		onprepared={() => {
+			preparing = false;
 			void loadProjectCollationStatuses(data.project.id);
 		}}
 	/>

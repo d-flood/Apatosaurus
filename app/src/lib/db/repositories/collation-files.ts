@@ -620,6 +620,9 @@ async function collationVersionStatus(
 			'collations.verse_identifier as verse_identifier',
 			'collations.group_path as group_path',
 			'collations.sort_key as sort_key',
+			'collations.witness_count as witness_count',
+			'collations.variant_unit_count as variant_unit_count',
+			'collations.unconfirmed_unit_count as unconfirmed_unit_count',
 		])
 		.where('collations.id', '=', collationId)
 		.executeTakeFirst();
@@ -636,6 +639,9 @@ async function collationVersionStatus(
 		verseIdentifier: row.verse_identifier,
 		groupPath: row.group_path,
 		sortKey: row.sort_key,
+		witnessCount: row.witness_count,
+		variantUnitCount: row.variant_unit_count,
+		unconfirmedUnitCount: row.unconfirmed_unit_count,
 		currentCheckpoint: await getCollationCommittedHead(db, collationId),
 		witnesses: await getCollationWitnessSourceStatuses(db, collationId, {
 			reuse: reuseWitnessStatuses,
@@ -688,7 +694,10 @@ export async function listProjectCollationVersionStatusesWithWorkingFiles(
 		.selectFrom('collations')
 		.select('id')
 		.where('project_id', '=', projectId)
-		.orderBy('updated_at', 'desc')
+		.orderBy('sort_key', 'asc')
+		.orderBy('created_at', 'asc')
+		.orderBy('title', 'asc')
+		.orderBy('id', 'asc')
 		.execute();
 	return Promise.all(
 		rows.map(row =>

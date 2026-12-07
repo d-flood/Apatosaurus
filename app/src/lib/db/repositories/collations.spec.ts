@@ -16,6 +16,7 @@ import {
 	getCollationWitnessSourceStatuses,
 	deleteCollation,
 	listCollationsWithProjectNames,
+	listProjectCollationNavItems,
 	saveCollationArtifact,
 	saveCollationProjection,
 	updateCollationMetadata,
@@ -110,6 +111,84 @@ describe('collations repository', () => {
 			},
 		]);
 		expect(rows[0]).not.toHaveProperty('payload');
+	});
+
+	it('assigns sequential sort keys on create and lists project nav items in stable order excluding conflict copies', async () => {
+		await createProject(harness.db, { id: 'project-1', name: 'Romans' });
+		await createProject(harness.db, { id: 'project-2', name: 'Mark' });
+		await createCollation(harness.db, {
+			id: 'col-1',
+			projectId: 'project-1',
+			title: 'Rom 1:1',
+			verseIdentifier: 'Rom 1:1',
+			now: '2024-01-01T00:00:00.000Z',
+		});
+		await createCollation(harness.db, {
+			id: 'col-2',
+			projectId: 'project-1',
+			title: 'Rom 1:2',
+			verseIdentifier: 'Rom 1:2',
+			now: '2024-01-02T00:00:00.000Z',
+		});
+		await createCollation(harness.db, {
+			id: 'col-other',
+			projectId: 'project-2',
+			title: 'Mark 1:1',
+			verseIdentifier: 'Mark 1:1',
+			now: '2024-01-03T00:00:00.000Z',
+		});
+		await updateCollationMetadata(harness.db, {
+			id: 'col-1',
+			updatedAt: '2024-02-01T00:00:00.000Z',
+		});
+		await harness.db
+			.insertInto('collations')
+			.values({
+				id: 'col-conflict',
+				project_id: 'project-1',
+				current_revision_id: '',
+				current_content_hash: '',
+				title: 'Rom 1:1 (conflict)',
+				verse_identifier: 'Rom 1:1',
+				status: 'draft',
+				group_path: '',
+				notes: '',
+				sort_key: 0,
+				witness_count: 0,
+				variant_unit_count: 0,
+				unconfirmed_unit_count: 0,
+				conflict_of_collation_id: 'col-1',
+				created_at: '2024-01-01T00:00:00.000Z',
+				updated_at: '2024-01-01T00:00:00.000Z',
+			})
+			.execute();
+
+		const items = await listProjectCollationNavItems(harness.db, 'project-1');
+
+		expect(items).toEqual([
+			{
+				id: 'col-1',
+				title: 'Rom 1:1',
+				verseIdentifier: 'Rom 1:1',
+				groupPath: '',
+				sortKey: 0,
+				witnessCount: 0,
+				variantUnitCount: 0,
+				unconfirmedUnitCount: 0,
+				createdAt: '2024-01-01T00:00:00.000Z',
+			},
+			{
+				id: 'col-2',
+				title: 'Rom 1:2',
+				verseIdentifier: 'Rom 1:2',
+				groupPath: '',
+				sortKey: 1,
+				witnessCount: 0,
+				variantUnitCount: 0,
+				unconfirmedUnitCount: 0,
+				createdAt: '2024-01-02T00:00:00.000Z',
+			},
+		]);
 	});
 
 	it('hard deletes a collation and cascades child artifacts', async () => {
@@ -579,6 +658,9 @@ async function insertCollation(id: string, title: string, updatedAt: string): Pr
 			group_path: '',
 			notes: '',
 			sort_key: 0,
+			witness_count: 0,
+			variant_unit_count: 0,
+			unconfirmed_unit_count: 0,
 			conflict_of_collation_id: '',
 			created_at: '2024-01-01T00:00:00.000Z',
 			updated_at: updatedAt,

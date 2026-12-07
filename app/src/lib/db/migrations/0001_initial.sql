@@ -129,6 +129,9 @@ CREATE TABLE IF NOT EXISTS collations (
 	group_path TEXT NOT NULL DEFAULT '',
 	notes TEXT NOT NULL DEFAULT '',
 	sort_key INTEGER NOT NULL DEFAULT 0,
+	witness_count INTEGER NOT NULL DEFAULT 0,
+	variant_unit_count INTEGER NOT NULL DEFAULT 0,
+	unconfirmed_unit_count INTEGER NOT NULL DEFAULT 0,
 	conflict_of_collation_id TEXT NOT NULL DEFAULT '',
 	created_at TEXT NOT NULL,
 	updated_at TEXT NOT NULL

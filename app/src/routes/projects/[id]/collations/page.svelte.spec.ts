@@ -21,6 +21,9 @@ const { statuses } = vi.hoisted(() => ({
 vi.mock('$lib/collation/components/ClassicCollationImportDialog.svelte', () => ({
 	default: () => {},
 }));
+vi.mock('$lib/collation/components/PrepareCollationGroupDialog.svelte', () => ({
+	default: () => {},
+}));
 vi.mock('$lib/db/client', () => ({
 	deleteCollation: vi.fn(),
 	listConflictCopies: vi.fn(async () => []),

@@ -15,6 +15,7 @@
 	} from '$lib/db/client';
 	import { registerPendingSave } from '$lib/db/pending-saves';
 	import CollationStepper from './CollationStepper.svelte';
+	import CollationNavigator from './CollationNavigator.svelte';
 	import AutoSaveIndicator from './AutoSaveIndicator.svelte';
 	import EntityHeader from '$lib/shell/components/EntityHeader.svelte';
 	import VersionControls, {
@@ -149,6 +150,9 @@
 		bulkRefreshError = null;
 		return subscribeLocalDbInvalidations(event => {
 			if (event.domain === 'collations') collationState.handleCollationsInvalidated();
+			if (event.domain === 'projects' || event.domain === 'all') {
+				collationState.invalidateProjectCache();
+			}
 		});
 	});
 
@@ -200,7 +204,9 @@
 		<div class="flex max-lg:flex-wrap items-center justify-between gap-4 max-w-7xl mx-auto">
 			<div class="flex items-center gap-3">
 				<a
-					href={resolve('/collation')}
+					href={collationState.projectId
+						? resolve('/projects/[id]/collations', { id: collationState.projectId })
+						: resolve('/collation')}
 					class="btn btn-ghost btn-sm btn-circle"
 					title="Back to collations"
 				>
@@ -209,11 +215,7 @@
 				<h1 class="text-xl font-serif font-bold tracking-tight text-base-content/90">
 					Collation
 				</h1>
-				{#if collationState.segment}
-					<span class="text-sm text-base-content/50 font-mono">
-						{collationState.segment.name}
-					</span>
-				{/if}
+				<CollationNavigator />
 				<details class="dropdown">
 					<summary
 						class={[

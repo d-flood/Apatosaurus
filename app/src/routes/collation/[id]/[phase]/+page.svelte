@@ -35,7 +35,7 @@
 		const id = params.id;
 		const phaseParam = params.phase;
 		const unitId = page.url.searchParams.get('unit');
-		if (collationState.isLoading || !collationState.collationId) return;
+		if (collationState.isLoading || collationState.collationId !== id) return;
 		untrack(() => {
 			syncPhaseFromRoute(id, phaseParam);
 			if (unitId && collationState.getVariationUnitSpan(unitId))

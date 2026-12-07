@@ -42,8 +42,13 @@ _Avoid_: Unreviewed, provisional, draft
 
 ### Collation
 
-**Collation segment** — a named set of verse identifiers a collation treats as one unit of text, so that witnesses using different reference conventions can be collated together. The scholar asserts the equivalence and supplies the name; the app never infers either. Its name is the only reference that appears in output.
-_Avoid_: Collation unit (a variation unit is a place within a segment), verse group, alias.
+**Collation segment**:
+A named set of verse identifiers a collation treats as one unit of text, so that witnesses using different reference conventions can be collated together. The scholar asserts any equivalence and owns the name — a single-verse segment may default to its verse identifier for review, while multi-verse equivalences are never inferred. Its name is the only reference that appears in output.
+_Avoid_: Collation unit (a variation unit is a place within a segment), verse group, alias
+
+**Collation group**:
+An ordered, named set of a project's collations worked through in sequence, typically a chapter. It is a label shared by its collations rather than a separate document or container.
+_Avoid_: Section, corpus, batch, chapter
 
 **Base text**:
 The witness of a collation against which variants are cited. Unrelated to a reference edition.
@@ -146,8 +151,12 @@ _Avoid_: Incremental collation, slotting in
 Collating every witness of a collation afresh, keeping each variation unit whose column can still be recognised.
 _Avoid_: Recollation, reset
 
+**Preparation**:
+Creating and aligning one ordinary collation per verse across a range of verses, gathering every project transcription covering each verse and marking auto-assigned attestations as unconfirmed. Produces ordinary collations; no new kind of document exists.
+_Avoid_: Batch collation, bulk collation, pre-collation
+
 **Unconfirmed attestation**:
-A witness's testimony at a variation unit that the app assigned on the scholar's behalf and no scholar has yet looked at.
+A witness's testimony at a variation unit that the app assigned on the scholar's behalf — during placement or preparation — and no scholar has yet looked at.
 _Avoid_: Provisional attestation, auto-assigned reading
 
 **Arc**:

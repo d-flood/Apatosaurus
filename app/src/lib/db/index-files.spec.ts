@@ -6,6 +6,7 @@ import {
 } from '$lib/backup/providers/fake-file-system-access.spec-support';
 
 import { cleanupStaleIndexFiles, removeCurrentIndexFiles } from './index-files';
+import { INDEX_DATABASE_FILENAME } from './schema-version';
 
 describe('cleanupStaleIndexFiles', () => {
 	it('removes legacy and old versioned index files after a successful rebuild', async () => {
@@ -14,8 +15,8 @@ describe('cleanupStaleIndexFiles', () => {
 		await root.getFileHandle('apatosaurus-local-v1.db', { create: true });
 		await root.getFileHandle('user-file.txt', { create: true });
 		const indexDirectory = await nestedDirectory(root, 'apatosaurus/v1/index');
-		await indexDirectory.getFileHandle('apatosaurus-index-v14.db', { create: true });
-		await indexDirectory.getFileHandle('apatosaurus-index-v14.db-wal', { create: true });
+		await indexDirectory.getFileHandle(INDEX_DATABASE_FILENAME, { create: true });
+		await indexDirectory.getFileHandle(`${INDEX_DATABASE_FILENAME}-wal`, { create: true });
 		await indexDirectory.getFileHandle('apatosaurus-index-v3.db', { create: true });
 		await indexDirectory.getFileHandle('apatosaurus-index-v3.db-wal', { create: true });
 		await indexDirectory.getFileHandle('notes.txt', { create: true });
@@ -31,8 +32,8 @@ describe('cleanupStaleIndexFiles', () => {
 		]);
 		expect(await entryNames(root)).toEqual(['apatosaurus', 'user-file.txt']);
 		expect(await entryNames(indexDirectory)).toEqual([
-			'apatosaurus-index-v14.db',
-			'apatosaurus-index-v14.db-wal',
+			INDEX_DATABASE_FILENAME,
+			`${INDEX_DATABASE_FILENAME}-wal`,
 			'notes.txt',
 		]);
 	});
@@ -41,11 +42,11 @@ describe('cleanupStaleIndexFiles', () => {
 describe('removeCurrentIndexFiles', () => {
 	it('removes only the current nested index database and companions', async () => {
 		const root = new FakeDirectoryHandle('');
-		await root.getFileHandle('apatosaurus-index-v14.db', { create: true });
+		await root.getFileHandle(INDEX_DATABASE_FILENAME, { create: true });
 		const indexDirectory = await nestedDirectory(root, 'apatosaurus/v1/index');
-		await indexDirectory.getFileHandle('apatosaurus-index-v14.db', { create: true });
-		await indexDirectory.getFileHandle('apatosaurus-index-v14.db-wal', { create: true });
-		await indexDirectory.getFileHandle('apatosaurus-index-v14.db-shm', { create: true });
+		await indexDirectory.getFileHandle(INDEX_DATABASE_FILENAME, { create: true });
+		await indexDirectory.getFileHandle(`${INDEX_DATABASE_FILENAME}-wal`, { create: true });
+		await indexDirectory.getFileHandle(`${INDEX_DATABASE_FILENAME}-shm`, { create: true });
 		await indexDirectory.getFileHandle('apatosaurus-index-v3.db', { create: true });
 		await indexDirectory.getFileHandle('notes.txt', { create: true });
 
@@ -53,11 +54,11 @@ describe('removeCurrentIndexFiles', () => {
 
 		expect(report.failedPaths).toEqual([]);
 		expect(report.removedPaths.sort()).toEqual([
-			'apatosaurus/v1/index/apatosaurus-index-v14.db',
-			'apatosaurus/v1/index/apatosaurus-index-v14.db-shm',
-			'apatosaurus/v1/index/apatosaurus-index-v14.db-wal',
+			`apatosaurus/v1/index/${INDEX_DATABASE_FILENAME}`,
+			`apatosaurus/v1/index/${INDEX_DATABASE_FILENAME}-shm`,
+			`apatosaurus/v1/index/${INDEX_DATABASE_FILENAME}-wal`,
 		]);
-		expect(await entryNames(root)).toEqual(['apatosaurus', 'apatosaurus-index-v14.db']);
+		expect(await entryNames(root)).toEqual(['apatosaurus', INDEX_DATABASE_FILENAME]);
 		expect(await entryNames(indexDirectory)).toEqual(['apatosaurus-index-v3.db', 'notes.txt']);
 	});
 });

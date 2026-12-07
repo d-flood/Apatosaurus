@@ -1830,4 +1830,218 @@ describe('collationState artifact-first persistence', () => {
 			}
 		);
 	});
+
+	describe('rapid collation switching', () => {
+		function makeLoadedRow(id: string, name: string, aligned: boolean) {
+			const payload = serializeCollationDocument(
+				buildCollationDocument({
+					collationId: id,
+					projectId: 'proj-1',
+					projectName: 'Project 1',
+					segment: { id: `seg-${id}`, name, members: [name] },
+					witnesses: [makeWitness('A', 'alpha', true), makeWitness('B', 'beta')],
+					rules: [],
+					ignoreWordBreaks: false,
+					lowercase: false,
+					ignoreTokenWhitespace: true,
+					ignorePunctuation: false,
+					suppliedTextMode: 'clear',
+					segmentation: true,
+					alignmentColumns: aligned
+						? deserializeAlignmentColumns([
+								{
+									id: `col-${id}`,
+									index: 0,
+									merged: false,
+									cells: [
+										['A', makeTextCell('alpha')],
+										['B', makeTextCell('beta')],
+									],
+								},
+							])
+						: [],
+					witnessOrder: ['A', 'B'],
+					classifiedReadings: new Map(),
+					unitDecisions: new Map(),
+					readingArcs: new Map(),
+				})
+			);
+			return {
+				row: {
+					id,
+					projectId: 'proj-1',
+					title: name,
+					verseIdentifier: name,
+					status: 'draft',
+					groupPath: 'Chapter 1',
+					notes: '',
+					sortKey: 0,
+					createdAt: '2026-03-10T00:00:00.000Z',
+					updatedAt: '2026-03-10T00:00:00.000Z',
+				},
+				artifact: {
+					id: `artifact-${id}`,
+					artifactType: 'collation_document_v1',
+					payload,
+					createdAt: '2026-03-10T00:00:00.000Z',
+				},
+			};
+		}
+
+		it('flushes pending edits before switching, reuses same-project context, and keeps preferredPhase when allowed', async () => {
+			const first = makeLoadedRow('col-1', 'Romans 1:1', true);
+			const second = makeLoadedRow('col-2', 'Romans 1:2', true);
+			const unaligned = makeLoadedRow('col-3', 'Romans 1:3', false);
+			loadCollation.mockImplementation(async (id: string) => {
+				if (id === 'col-1') return first;
+				if (id === 'col-2') return second;
+				if (id === 'col-3') return unaligned;
+				return null;
+			});
+
+			const state = await importState();
+			state.reset();
+			expect(await state.loadCollationById('col-1')).toBe(true);
+			expect(getProject).toHaveBeenCalledTimes(1);
+
+			state.setNotes('Unsaved note on verse 1');
+			expect(state.saveStatus).toBe('unsaved');
+
+			expect(await state.loadCollationById('col-2', { preferredPhase: 'readings' })).toBe(
+				true
+			);
+			expect(saveCollationArtifact).toHaveBeenCalledTimes(1);
+			expect(saveCollationArtifact.mock.calls[0][0]).toMatchObject({
+				collationId: 'col-1',
+				metadata: expect.objectContaining({ notes: 'Unsaved note on verse 1' }),
+			});
+			expect(state.collationId).toBe('col-2');
+			expect(state.segment?.name).toBe('Romans 1:2');
+			expect(state.phase).toBe('readings');
+			expect(getProject).toHaveBeenCalledTimes(1);
+
+			expect(await state.loadCollationById('col-3', { preferredPhase: 'readings' })).toBe(
+				true
+			);
+			expect(state.collationId).toBe('col-3');
+			expect(state.phase).toBe('setup');
+		});
+
+		it('ignores stale out-of-order loads when switching rapidly', async () => {
+			const first = makeLoadedRow('col-1', 'Romans 1:1', true);
+			const second = makeLoadedRow('col-2', 'Romans 1:2', true);
+			const third = makeLoadedRow('col-3', 'Romans 1:3', true);
+			let resolveSecond!: (value: typeof second) => void;
+			let resolveThird!: (value: typeof third) => void;
+			loadCollation.mockImplementation((id: string) => {
+				if (id === 'col-1') return Promise.resolve(first);
+				if (id === 'col-2')
+					return new Promise(resolve => {
+						resolveSecond = resolve;
+					});
+				if (id === 'col-3')
+					return new Promise(resolve => {
+						resolveThird = resolve;
+					});
+				return Promise.resolve(null);
+			});
+
+			const state = await importState();
+			state.reset();
+			expect(await state.loadCollationById('col-1')).toBe(true);
+
+			const loadSecond = state.loadCollationById('col-2', { preferredPhase: 'readings' });
+			const loadThird = state.loadCollationById('col-3', { preferredPhase: 'readings' });
+
+			resolveThird(third);
+			expect(await loadThird).toBe(true);
+			expect(state.collationId).toBe('col-3');
+			expect(state.segment?.name).toBe('Romans 1:3');
+			expect(state.isLoading).toBe(false);
+
+			resolveSecond(second);
+			expect(await loadSecond).toBe(false);
+			expect(state.collationId).toBe('col-3');
+			expect(state.segment?.name).toBe('Romans 1:3');
+			expect(state.isLoading).toBe(false);
+		});
+
+		it('confirms all unconfirmed attestations in a verse in one undoable command', async () => {
+			const payload = serializeCollationDocument(
+				buildCollationDocument({
+					collationId: 'col-unconfirmed',
+					projectId: 'proj-1',
+					projectName: 'Project 1',
+					segment: { id: 'seg-u', name: 'Romans 1:4', members: ['Romans 1:4'] },
+					witnesses: [makeWitness('A', 'alpha gamma', true), makeWitness('B', 'beta delta')],
+					rules: [],
+					ignoreWordBreaks: false,
+					lowercase: false,
+					ignoreTokenWhitespace: true,
+					ignorePunctuation: false,
+					suppliedTextMode: 'clear',
+					segmentation: true,
+					alignmentColumns: deserializeAlignmentColumns([
+						{
+							id: 'c1',
+							index: 0,
+							merged: false,
+							cells: [
+								['A', makeTextCell('alpha')],
+								['B', makeTextCell('beta')],
+							],
+						},
+						{
+							id: 'c2',
+							index: 1,
+							merged: false,
+							cells: [
+								['A', makeTextCell('gamma')],
+								['B', makeTextCell('delta')],
+							],
+						},
+					]),
+					witnessOrder: ['A', 'B'],
+					classifiedReadings: new Map(),
+					unitDecisions: new Map([
+						['unit:c1', { unconfirmedWitnessIds: ['A', 'B'] }],
+						['unit:c2', { unconfirmedWitnessIds: ['A', 'B'] }],
+					]),
+					readingArcs: new Map(),
+				})
+			);
+			loadCollation.mockResolvedValue({
+				row: {
+					id: 'col-unconfirmed',
+					projectId: 'proj-1',
+					title: 'Romans 1:4',
+					verseIdentifier: 'Romans 1:4',
+					status: 'draft',
+					groupPath: 'Chapter 1',
+					notes: '',
+					sortKey: 0,
+					createdAt: '2026-03-10T00:00:00.000Z',
+					updatedAt: '2026-03-10T00:00:00.000Z',
+				},
+				artifact: {
+					id: 'artifact-u',
+					artifactType: 'collation_document_v1',
+					payload,
+					createdAt: '2026-03-10T00:00:00.000Z',
+				},
+			});
+
+			const state = await importState();
+			state.reset();
+			expect(await state.loadCollationById('col-unconfirmed')).toBe(true);
+			expect(state.unconfirmedUnitCount).toBe(2);
+
+			expect(state.confirmAllUnitAttestations()).toBe(2);
+			expect(state.unconfirmedUnitCount).toBe(0);
+			expect(state.saveStatus).toBe('unsaved');
+
+			state.undo();
+			expect(state.unconfirmedUnitCount).toBe(2);
+		});
+	});
 });

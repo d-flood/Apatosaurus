@@ -114,6 +114,9 @@ export interface Collations {
 	group_path: string;
 	notes: string;
 	sort_key: number;
+	witness_count: number;
+	variant_unit_count: number;
+	unconfirmed_unit_count: number;
 	conflict_of_collation_id: string;
 	created_at: string;
 	updated_at: string;

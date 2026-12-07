@@ -143,6 +143,8 @@ export default defineConfig({
 			'phosphor-svelte/lib/BracketsRound',
 			'phosphor-svelte/lib/BracketsSquare',
 			'phosphor-svelte/lib/CaretDown',
+			'phosphor-svelte/lib/CaretLeft',
+			'phosphor-svelte/lib/CaretRight',
 			'phosphor-svelte/lib/CaretUp',
 			'phosphor-svelte/lib/Check',
 			'phosphor-svelte/lib/CheckCircle',

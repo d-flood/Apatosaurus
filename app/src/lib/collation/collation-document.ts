@@ -637,6 +637,49 @@ export function findBaseTextWitnessId(
 	return designated.witnessId;
 }
 
+export interface CollationDocumentSummary {
+	witnessCount: number;
+	variantUnitCount: number;
+	unconfirmedUnitCount: number;
+}
+
+/** Computes active witness, multi-main-reading variation unit, and unconfirmed unit counts. */
+export function summarizeCollationDocument(document: CollationDocument): CollationDocumentSummary {
+	const hydrated = hydrateCollationDocument(document);
+	const activeWitnesses = hydrated.witnesses.filter(witness => !witness.isExcluded);
+	const witnessCount = activeWitnesses.length;
+	if (hydrated.alignmentColumns.length === 0) {
+		return { witnessCount, variantUnitCount: 0, unconfirmedUnitCount: 0 };
+	}
+	const columns = deserializeAlignmentColumns(hydrated.alignmentColumns);
+	const spans = buildVariationUnitSpans(columns, hydrated.declaredUnits);
+	const sourceWitnessIds = activeWitnesses.map(witness => witness.witnessId);
+	const baseWitnessId = findBaseTextWitnessId(hydrated.witnesses);
+	const columnById = new Map(columns.map(column => [column.id, column] as const));
+	const decisionsByUnit = new Map(hydrated.unitDecisions);
+	let variantUnitCount = 0;
+	let unconfirmedUnitCount = 0;
+	for (const span of spans) {
+		const decisions = decisionsByUnit.get(span.unitId) ?? {};
+		if ((decisions.unconfirmedWitnessIds?.length ?? 0) > 0) unconfirmedUnitCount++;
+		const spanColumns = span.columnIds
+			.map(id => columnById.get(id))
+			.filter((column): column is AlignmentColumn => Boolean(column));
+		const proposal = buildReadingProposal({
+			columns: spanColumns,
+			spanColumnIds: span.columnIds,
+			sourceWitnessIds,
+			baseWitnessId,
+		});
+		const applied = applyDecisions(proposal.readings, decisions, { baseWitnessId });
+		const mainReadingCount = applied.readings.filter(
+			reading => reading.parentReadingId === null
+		).length;
+		if (mainReadingCount > 1) variantUnitCount++;
+	}
+	return { witnessCount, variantUnitCount, unconfirmedUnitCount };
+}
+
 function byColumnOrder(alignmentColumns: AlignmentColumn[]) {
 	const indices = new Map<string | null, number>();
 	alignmentColumns.forEach((column, index) => {

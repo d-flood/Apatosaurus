@@ -32,7 +32,7 @@ import {
 	type AlignmentEditContext,
 } from './alignment-edits';
 import { collateToAlignmentSnapshot } from './collation-adapter';
-import { runCollationInWorker } from './collation-service';
+import { runCollationAlignment } from './prepare-collation';
 import { placeWitnessRow } from './alignment-placement';
 import { recognizeColumns } from './alignment-recognition';
 import { alignmentCellFromTokens } from './alignment-cell';
@@ -257,6 +257,8 @@ function createCollationState() {
 	let isLoading = $state(false);
 	let versionStatus = $state<CollationVersionStatus | null>(null);
 	let versionStatusError = $state<string | null>(null);
+	let loadRunId = 0;
+	let cachedProject: Awaited<ReturnType<typeof getProject>> = null;
 
 	let segment = $state<CollationSegment | null>(null);
 	let orphanedMembers = $state<string[]>([]);
@@ -307,6 +309,13 @@ function createCollationState() {
 	let classifiedReadings = $state<Map<string, ClassifiedReading[]>>(new Map());
 	let unitDecisions = $state<Map<string, UnitDecisions>>(new Map());
 	let readingArcs = $state<Map<string, ReadingArc[]>>(new Map());
+	const unconfirmedUnitCount = $derived.by(() => {
+		let count = 0;
+		for (const span of variationUnitSpans) {
+			if (unitDecisions.get(span.unitId)?.unconfirmedWitnessIds?.length) count++;
+		}
+		return count;
+	});
 
 	const spanByUnitId = $derived(
 		new Map(variationUnitSpans.toReversed().map(span => [span.unitId, span]))
@@ -350,7 +359,7 @@ function createCollationState() {
 		return segment?.members[0] ?? '';
 	}
 
-	function applyCollationDocumentPayload(rawDocument: unknown) {
+	function applyCollationDocumentPayload(rawDocument: unknown, preferredPhase?: CollationPhase) {
 		const document = parseCollationDocument(rawDocument);
 		if (!document) throw new Error('Invalid collation document artifact.');
 		const hydrated = hydrateCollationDocument(document);
@@ -386,7 +395,12 @@ function createCollationState() {
 			remembered ??
 			hydrated.legacyView ??
 			defaultCollationViewState(alignmentColumns.length > 0);
-		phase = canNavigateTo(view.phase) ? view.phase : 'setup';
+		phase =
+			preferredPhase && canNavigateTo(preferredPhase)
+				? preferredPhase
+				: canNavigateTo(view.phase)
+					? view.phase
+					: 'setup';
 		alignmentDisplayMode = view.alignmentDisplayMode;
 		alignmentLayout = view.alignmentLayout;
 		if (!remembered || phase !== view.phase) rememberView();
@@ -637,9 +651,14 @@ function createCollationState() {
 		);
 	}
 
+	function invalidateProjectCache() {
+		cachedProject = null;
+	}
+
 	async function hydrateProjectContext(
 		nextProjectId: string | null,
-		keepSettings = false
+		keepSettings = false,
+		prefetchedProject?: Awaited<ReturnType<typeof getProject>>
 	): Promise<void> {
 		projectId = nextProjectId;
 		projectName = null;
@@ -659,14 +678,18 @@ function createCollationState() {
 		projectReadingTags = [];
 		projectManualWitnesses = [];
 		if (!nextProjectId) {
+			cachedProject = null;
 			return;
 		}
 
-		const project = await getProject(nextProjectId);
+		const project =
+			prefetchedProject !== undefined ? prefetchedProject : await getProject(nextProjectId);
 		if (!project) {
 			projectId = null;
+			cachedProject = null;
 			return;
 		}
+		cachedProject = project;
 
 		projectName = project.name;
 		const settings = parseProjectCollationSettings(project.collationSettings);
@@ -899,6 +922,7 @@ function createCollationState() {
 
 	async function persistRulesToProject(nextRules: RegularizationRule[]): Promise<void> {
 		if (!projectId) return;
+		cachedProject = null;
 		try {
 			await updateProjectMetadata({
 				projectId,
@@ -1167,15 +1191,19 @@ function createCollationState() {
 	}
 
 	async function collate() {
-		const invalid = collationInput.diagnostics.find(
-			diagnostic => diagnostic.code === 'invalid_regex'
-		);
-		if (invalid) throw new Error(`Rule ${invalid.pattern} is invalid: ${invalid.message}`);
-		const result = await runCollationInWorker({
-			witnesses: buildCollationWitnessInputs({ forceSourceWitnesses: true }),
-			options: { segmentation },
+		const snapshot = await runCollationAlignment({
+			witnesses,
+			rules,
+			settings: {
+				lowercase,
+				ignoreTokenWhitespace,
+				ignorePunctuation,
+				suppliedTextMode,
+				segmentation,
+			},
+			witnessOrder,
 		});
-		setAlignmentSnapshot(result.snapshot);
+		setAlignmentSnapshot(snapshot);
 	}
 
 	async function refreshWitnessesFromTranscriptionSource(
@@ -2791,6 +2819,34 @@ function createCollationState() {
 		});
 	}
 
+	function confirmAllUnitAttestations(): number {
+		const previous = new Map(unitDecisions);
+		const updated = new Map(unitDecisions);
+		let confirmed = 0;
+		for (const span of variationUnitSpans) {
+			const existing = updated.get(span.unitId);
+			if (!existing?.unconfirmedWitnessIds?.length) continue;
+			const next = cloneUnitDecisions(existing);
+			delete next.unconfirmedWitnessIds;
+			if (Object.keys(next).length === 0) updated.delete(span.unitId);
+			else updated.set(span.unitId, next);
+			confirmed++;
+		}
+		if (confirmed === 0) return 0;
+		unitDecisions = updated;
+		pushCommand({
+			type: 'confirm-all-unit-attestations',
+			description: 'Confirm all unconfirmed attestations in verse',
+			undo: () => {
+				unitDecisions = new Map(previous);
+			},
+			redo: () => {
+				unitDecisions = new Map(updated);
+			},
+		});
+		return confirmed;
+	}
+
 	function resolveAttestation(
 		unitId: string,
 		witnessId: string,
@@ -3702,6 +3758,8 @@ function createCollationState() {
 	}
 
 	function reset() {
+		loadRunId++;
+		cachedProject = null;
 		phase = 'setup';
 		saveStatus = 'saved';
 		collationId = null;
@@ -3748,7 +3806,10 @@ function createCollationState() {
 		orphanedMembers = [];
 		commandHistory = [];
 		commandIndex = -1;
-		if (saveTimeout) clearTimeout(saveTimeout);
+		if (saveTimeout) {
+			clearTimeout(saveTimeout);
+			saveTimeout = null;
+		}
 	}
 
 	function setSegmentName(name: string) {
@@ -3819,10 +3880,23 @@ function createCollationState() {
 		return id;
 	}
 
-	async function loadCollationById(id: string): Promise<boolean> {
+	async function loadCollationById(
+		id: string,
+		options: { preferredPhase?: CollationPhase } = {}
+	): Promise<boolean> {
+		const runId = ++loadRunId;
 		isLoading = true;
 		try {
+			if (
+				collationId &&
+				collationId !== id &&
+				(saveStatus === 'unsaved' || saveStatus === 'error' || saveTimeout || inFlightSave)
+			) {
+				await flushPendingSave();
+				if (runId !== loadRunId) return false;
+			}
 			const loaded = await loadCollation(id);
+			if (runId !== loadRunId) return false;
 			if (!loaded) {
 				isLoading = false;
 				return false;
@@ -3830,16 +3904,24 @@ function createCollationState() {
 			if (!loaded.row.projectId) {
 				throw new Error('Collation is missing its required project association.');
 			}
-
-			collationId = id;
-
 			if (!loaded.artifact?.payload) {
 				throw new Error('Collation document artifact missing.');
 			}
+
+			const project =
+				cachedProject?.id === loaded.row.projectId
+					? cachedProject
+					: await getProject(loaded.row.projectId);
+			if (runId !== loadRunId) return false;
+
+			collationId = id;
 			workspaceArtifactId = loaded.artifact.id;
 			notes = loaded.row.notes ?? '';
-			applyCollationDocumentPayload(loaded.artifact.payload);
-			await hydrateProjectContext(loaded.row.projectId, alignmentColumns.length > 0);
+			versionStatus = null;
+			versionStatusError = null;
+			applyCollationDocumentPayload(loaded.artifact.payload, options.preferredPhase);
+			await hydrateProjectContext(loaded.row.projectId, alignmentColumns.length > 0, project);
+			if (runId !== loadRunId) return false;
 			const repairedCollapsedAlignment = hasCollapsedAlignmentRegression();
 			if (repairedCollapsedAlignment) {
 				realign();
@@ -3858,7 +3940,7 @@ function createCollationState() {
 			return true;
 		} catch (err) {
 			console.error('Failed to load collation:', err);
-			isLoading = false;
+			if (runId === loadRunId) isLoading = false;
 			return false;
 		}
 	}
@@ -4044,6 +4126,9 @@ function createCollationState() {
 		get unitDecisions() {
 			return unitDecisions;
 		},
+		get unconfirmedUnitCount() {
+			return unconfirmedUnitCount;
+		},
 		get readingArcs() {
 			return readingArcs;
 		},
@@ -4132,6 +4217,7 @@ function createCollationState() {
 		mergeReadings,
 		setReadingParent,
 		confirmUnitAttestations,
+		confirmAllUnitAttestations,
 		canMarkSpanning,
 		setReadingSpanning,
 		resolveOverlap,
@@ -4182,6 +4268,7 @@ function createCollationState() {
 		reloadCollation,
 		flushPendingSave,
 		handleCollationsInvalidated,
+		invalidateProjectCache,
 		pushCommand,
 	};
 }

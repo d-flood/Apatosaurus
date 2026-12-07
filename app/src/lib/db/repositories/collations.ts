@@ -3,6 +3,7 @@ import {
 	COLLATION_DOCUMENT_ARTIFACT_TYPE,
 	parseCollationDocument,
 	serializeCollationDocument,
+	summarizeCollationDocument,
 	type CollationSegment,
 } from '$lib/collation/collation-document';
 import type { CollationPayload } from '$lib/storage/formats';
@@ -30,12 +31,26 @@ export interface CollationListItem {
 	updatedAt: string;
 }
 
+export interface ProjectCollationNavItem {
+	id: string;
+	title: string;
+	verseIdentifier: string;
+	groupPath: string;
+	sortKey: number;
+	witnessCount: number;
+	variantUnitCount: number;
+	unconfirmedUnitCount: number;
+	createdAt: string;
+}
+
 export interface CreateCollationInput {
 	id?: string;
 	projectId: string;
 	title: string;
 	verseIdentifier: string;
 	segment?: CollationSegment;
+	groupPath?: string;
+	sortKey?: number;
 	now?: string;
 }
 
@@ -90,6 +105,9 @@ export interface CollationVersionStatus {
 	verseIdentifier: string;
 	groupPath: string;
 	sortKey: number;
+	witnessCount?: number;
+	variantUnitCount?: number;
+	unconfirmedUnitCount?: number;
 	currentCheckpoint: EntityCheckpointHead | null;
 	workingContentHash: string;
 	dirtyToCheckpoint: boolean;
@@ -146,6 +164,7 @@ export interface SaveCollationProjectionInput {
 
 /** The collations row and cached document of a TEI-canonical collation's Current. */
 export function collationIndexRowsFromPayload(projectId: string, payload: CollationPayload) {
+	const summary = summarizeCollationDocument(payload.document);
 	return {
 		collation: {
 			id: payload.id,
@@ -158,6 +177,9 @@ export function collationIndexRowsFromPayload(projectId: string, payload: Collat
 			group_path: payload.group_path,
 			notes: payload.notes,
 			sort_key: payload.sort_key,
+			witness_count: summary.witnessCount,
+			variant_unit_count: summary.variantUnitCount,
+			unconfirmed_unit_count: summary.unconfirmedUnitCount,
 			conflict_of_collation_id: payload.conflict_of_collation_id ?? '',
 			created_at: payload.created_at,
 			updated_at: payload.updated_at,
@@ -289,6 +311,44 @@ export async function listCollationsWithProjectNames(db: DbExecutor): Promise<Co
 	}));
 }
 
+export async function listProjectCollationNavItems(
+	db: DbExecutor,
+	projectId: string
+): Promise<ProjectCollationNavItem[]> {
+	const rows = await db
+		.selectFrom('collations')
+		.select([
+			'id',
+			'title',
+			'verse_identifier',
+			'group_path',
+			'sort_key',
+			'witness_count',
+			'variant_unit_count',
+			'unconfirmed_unit_count',
+			'created_at',
+		])
+		.where('project_id', '=', projectId)
+		.where('conflict_of_collation_id', '=', '')
+		.orderBy('sort_key', 'asc')
+		.orderBy('created_at', 'asc')
+		.orderBy('title', 'asc')
+		.orderBy('id', 'asc')
+		.execute();
+
+	return rows.map(row => ({
+		id: requireId(row.id, 'collation'),
+		title: row.title,
+		verseIdentifier: row.verse_identifier,
+		groupPath: row.group_path,
+		sortKey: row.sort_key,
+		witnessCount: row.witness_count,
+		variantUnitCount: row.variant_unit_count,
+		unconfirmedUnitCount: row.unconfirmed_unit_count,
+		createdAt: row.created_at,
+	}));
+}
+
 export async function getNextCollationSortKey(db: DbExecutor, projectId: string): Promise<number> {
 	const row = await db
 		.selectFrom('collations')
@@ -313,6 +373,7 @@ export async function createCollation(
 ): Promise<string> {
 	const now = input.now ?? new Date().toISOString();
 	const id = input.id ?? crypto.randomUUID();
+	const sortKey = input.sortKey ?? (await getNextCollationSortKey(db, input.projectId));
 	await db
 		.insertInto('collations')
 		.values({
@@ -323,9 +384,12 @@ export async function createCollation(
 			title: input.title,
 			verse_identifier: input.verseIdentifier,
 			status: 'draft',
-			group_path: '',
+			group_path: input.groupPath ?? '',
 			notes: '',
-			sort_key: 0,
+			sort_key: sortKey,
+			witness_count: 0,
+			variant_unit_count: 0,
+			unconfirmed_unit_count: 0,
 			conflict_of_collation_id: '',
 			created_at: now,
 			updated_at: now,
