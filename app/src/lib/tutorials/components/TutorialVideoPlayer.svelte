@@ -5,10 +5,9 @@
 
 	interface Props {
 		lesson: TutorialLesson;
-		compact?: boolean;
 	}
 
-	let { lesson, compact = false }: Props = $props();
+	let { lesson }: Props = $props();
 
 	const speeds = [0.75, 1, 1.25, 1.5] as const;
 	let playbackRate = $state<number>(1);
@@ -36,11 +35,11 @@
 	});
 </script>
 
-<div
-	class="overflow-hidden rounded-box border border-base-300 bg-base-200/70 shadow-sm"
+<figure
+	class="overflow-hidden rounded-box border border-base-300/60 bg-base-100 shadow-sm"
 	data-testid="tutorial-video-player"
 >
-	<div class="relative aspect-video w-full bg-base-300/60">
+	<div class="relative aspect-video w-full bg-base-200">
 		{#key lesson.videoPath}
 			<video
 				bind:this={videoEl}
@@ -62,25 +61,19 @@
 		{/key}
 	</div>
 
-	<div
-		class={[
-			'flex flex-wrap items-center justify-between gap-2 border-t border-base-300 bg-base-100/90',
-			compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm',
-		]}
+	<figcaption
+		class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300/60 px-4 py-2 text-xs text-base-content/60"
 	>
-		<div class="flex items-center gap-2 text-base-content/70">
-			<span class="badge badge-neutral badge-sm font-medium">{lesson.durationLabel}</span>
-			<span class="hidden sm:inline">Silent walkthrough with on-screen step cues</span>
-		</div>
+		<span>Silent walkthrough · {lesson.durationSeconds} sec</span>
 
-		<div class="flex items-center gap-2">
+		<div class="flex items-center gap-1">
 			<div class="join" role="group" aria-label="Playback speed">
 				{#each speeds as speed (speed)}
 					<button
 						type="button"
 						class={[
 							'btn btn-xs join-item',
-							playbackRate === speed ? 'btn-primary' : 'btn-ghost',
+							playbackRate === speed ? 'btn-active' : 'btn-ghost',
 						]}
 						aria-pressed={playbackRate === speed}
 						onclick={() => applySpeed(speed)}
@@ -99,5 +92,5 @@
 				<span>Replay</span>
 			</button>
 		</div>
-	</div>
-</div>
+	</figcaption>
+</figure>

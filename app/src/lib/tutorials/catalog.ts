@@ -19,7 +19,7 @@ export interface TutorialLesson {
 	title: string;
 	shortTitle: string;
 	summary: string;
-	durationLabel: string;
+	durationSeconds: number;
 	videoPath: string;
 	posterPath: string;
 	steps: TutorialStep[];
@@ -30,7 +30,6 @@ export interface TutorialLesson {
 export interface TutorialSection {
 	id: TutorialSectionId;
 	title: string;
-	tagline: string;
 	description: string;
 	lessons: TutorialLesson[];
 }
@@ -44,7 +43,7 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		shortTitle: 'Pages & Layout',
 		summary:
 			'Structure your manuscript into folios, multi-column pages, wrapped words, paragraph starts, and framed catena layouts.',
-		durationLabel: '~25s',
+		durationSeconds: 25,
 		videoPath: '/tutorials/transcription/pages-columns-lines.webm',
 		posterPath: '/tutorials/transcription/pages-columns-lines.png',
 		steps: [
@@ -110,7 +109,7 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		shortTitle: 'Verses & Seeding',
 		summary:
 			'Add Book, Chapter, and Verse milestones, seed passages from a reference edition, confirm reviewed verses, and jump anywhere with Go To Verse.',
-		durationLabel: '~25s',
+		durationSeconds: 25,
 		videoPath: '/tutorials/transcription/verses-and-seeding.webm',
 		posterPath: '/tutorials/transcription/verses-and-seeding.png',
 		steps: [
@@ -170,7 +169,7 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		shortTitle: 'Inline Markup',
 		summary:
 			'Use the selection Bubble Menu to encode supplied letters, uncertain readings, nomina sacra and abbreviations, and manuscript punctuation.',
-		durationLabel: '~22s',
+		durationSeconds: 22,
 		videoPath: '/tutorials/transcription/inline-markup.webm',
 		posterPath: '/tutorials/transcription/inline-markup.png',
 		steps: [
@@ -230,7 +229,7 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		shortTitle: 'Corrections',
 		summary:
 			'Record in-place substitutions and transpositions via the Bubble Menu, or insert standalone correction nodes for additions with full corrector metadata.',
-		durationLabel: '~28s',
+		durationSeconds: 28,
 		videoPath: '/tutorials/transcription/scribal-corrections.webm',
 		posterPath: '/tutorials/transcription/scribal-corrections.png',
 		steps: [
@@ -283,7 +282,7 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		shortTitle: 'Gaps & Marginalia',
 		summary:
 			'Capture physical damage, blank spaces, untranscribed lines, changes of scribe, marginalia with placement metadata, scribal marks, and editorial notes.',
-		durationLabel: '~26s',
+		durationSeconds: 26,
 		videoPath: '/tutorials/transcription/manuscript-features.webm',
 		posterPath: '/tutorials/transcription/manuscript-features.png',
 		steps: [
@@ -351,7 +350,7 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		shortTitle: 'Image Workspace',
 		summary:
 			'Open the side-by-side Image Workspace, load IIIF manifests, direct image URLs, or INTF JSON, and link manuscript folios to canvases for synchronized navigation.',
-		durationLabel: '~24s',
+		durationSeconds: 24,
 		videoPath: '/tutorials/transcription/image-workspace.webm',
 		posterPath: '/tutorials/transcription/image-workspace.png',
 		steps: [
@@ -406,7 +405,7 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		shortTitle: 'Layers & Export',
 		summary:
 			'Filter visual annotation layers, edit manuscript metadata and folio formwork, create named version checkpoints, and export round-trip TEI XML.',
-		durationLabel: '~24s',
+		durationSeconds: 24,
 		videoPath: '/tutorials/transcription/layers-versions-export.webm',
 		posterPath: '/tutorials/transcription/layers-versions-export.png',
 		steps: [
@@ -458,7 +457,6 @@ export const TUTORIAL_SECTIONS: TutorialSection[] = [
 	{
 		id: 'transcription',
 		title: 'Transcription Editor',
-		tagline: '7 short video walkthroughs with written steps',
 		description:
 			'Learn the complete manuscript transcription workflow—from setting up folios, columns, and catena frames to encoding corrections, linking IIIF images, and exporting round-trip TEI XML.',
 		lessons: TRANSCRIPTION_LESSONS,

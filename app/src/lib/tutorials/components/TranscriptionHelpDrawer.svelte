@@ -4,6 +4,7 @@
 	import BookOpenText from 'phosphor-svelte/lib/BookOpenText';
 	import X from 'phosphor-svelte/lib/X';
 	import { TRANSCRIPTION_LESSONS, type TutorialLesson } from '../catalog';
+	import LessonSteps from './LessonSteps.svelte';
 	import TutorialVideoPlayer from './TutorialVideoPlayer.svelte';
 
 	interface Props {
@@ -93,35 +94,9 @@
 				</p>
 			</div>
 
-			<TutorialVideoPlayer lesson={activeLesson} compact />
+			<TutorialVideoPlayer lesson={activeLesson} />
 
-			<ol class="space-y-3">
-				{#each activeLesson.steps as step, index (step.title)}
-					<li class="rounded-box border border-base-300/80 bg-base-200/35 p-3">
-						<div class="flex items-start gap-2.5">
-							<span
-								class="badge badge-primary badge-sm mt-0.5 shrink-0 font-semibold"
-							>
-								{index + 1}
-							</span>
-							<div class="min-w-0 space-y-1">
-								<h4 class="text-sm font-semibold">{step.title}</h4>
-								<p class="text-xs leading-relaxed text-base-content/75">
-									{step.body}
-								</p>
-								{#if step.tip}
-									<p
-										class="rounded bg-base-100/90 px-2.5 py-1.5 text-xs text-base-content/80"
-									>
-										<strong class="font-semibold text-primary">Tip:</strong>
-										{step.tip}
-									</p>
-								{/if}
-							</div>
-						</div>
-					</li>
-				{/each}
-			</ol>
+			<LessonSteps steps={activeLesson.steps} heading="h4" />
 		</div>
 
 		<footer
@@ -134,7 +109,7 @@
 				<span>Open full tutorial page</span>
 				<ArrowRight size={14} aria-hidden="true" />
 			</a>
-			<a href={resolve('/tutorials/transcription')} class="link link-hover text-xs">
+			<a href={resolve('/tutorials')} class="link link-hover text-xs">
 				All {TRANSCRIPTION_LESSONS.length} lessons
 			</a>
 		</footer>
