@@ -201,6 +201,7 @@
 				<li><a href={projectTargets.transcriptions}>Transcriptions</a></li>
 				<li><a href={projectTargets.collations}>Collations</a></li>
 				<li><a href={cbgmTarget}>CBGM {@render cbgmIndicator()}</a></li>
+				<li><a href={resolve('/tutorials')}>Tutorials</a></li>
 				<li class="menu-title">Switch project</li>
 				{#each projects as project (project.id)}
 					<li>
@@ -217,6 +218,7 @@
 			<li class="text-lg"><a href={projectTargets.transcriptions}>Transcriptions</a></li>
 			<li class="text-lg"><a href={projectTargets.collations}>Collations</a></li>
 			<li class="text-lg"><a href={cbgmTarget}>CBGM {@render cbgmIndicator()}</a></li>
+			<li class="text-lg"><a href={resolve('/tutorials')}>Tutorials</a></li>
 		</ul>
 	</div>
 	<div class="navbar-end w-auto gap-2">

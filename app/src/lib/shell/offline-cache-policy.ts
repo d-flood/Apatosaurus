@@ -66,7 +66,9 @@ export function classifyRequest(
 		url.origin !== origin ||
 		url.pathname.startsWith('/@vite') ||
 		url.pathname.startsWith('/@fs/') ||
-		destination === 'serviceworker'
+		destination === 'serviceworker' ||
+		destination === 'video' ||
+		destination === 'audio'
 	) {
 		return 'bypass';
 	}

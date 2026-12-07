@@ -21,7 +21,7 @@ export async function handleAssetRequest(
 
 	const networkUpdate = fetch(request)
 		.then(response => {
-			if (response.ok) {
+			if (response.status === 200) {
 				cache.put(request, response.clone());
 			}
 			return response;
