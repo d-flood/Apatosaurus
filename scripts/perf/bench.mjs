@@ -1,5 +1,8 @@
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(new URL('../../app/package.json', import.meta.url));
 const { chromium } = require('playwright');
@@ -9,13 +12,13 @@ const BASE = process.env.BASE;
 const [NAME = 'bench', COUNT = '100'] = process.argv.slice(2);
 const N = Number(COUNT);
 const T = Number(process.env.T ?? 1_800_000);
-const OUT = new URL(`./out/${NAME}/`, import.meta.url).pathname;
+const PAGE_LOAD_ONLY = process.env.BENCH_PAGE_LOAD_ONLY === '1';
+const TREE = process.env.BENCH_TREE ?? fileURLToPath(new URL('../../', import.meta.url));
+const OUT =
+	resolve(process.env.BENCH_OUT ?? fileURLToPath(new URL(`./out/${NAME}/`, import.meta.url))) + sep;
 mkdirSync(OUT, { recursive: true });
 
-const IGNTP = new URL(
-	'../../app/static/igntp/Romans_Greek_transcriptions/',
-	import.meta.url
-).pathname;
+const IGNTP = resolve(TREE, 'app/static/igntp/Romans_Greek_transcriptions') + sep;
 const FIRST = ['P46', '01', '02', '03', '04', '012', '33', '1739', '1881', '1', '6', '2006', '1909'];
 // 81 and 2127 lack required metadata; 1834 imports as a duplicate.
 const UNIMPORTABLE = ['81', '1834', '2127'];
@@ -25,9 +28,13 @@ const withVerse = readdirSync(IGNTP)
 	.filter(witness => !UNIMPORTABLE.includes(witness))
 	.sort();
 const WITS = [...FIRST, ...withVerse.filter(witness => !FIRST.includes(witness))].slice(0, N);
+if (WITS.length !== N) throw new Error(`Expected ${N} witnesses, found ${WITS.length}`);
+const fixturesHash = createHash('sha256');
+for (const witness of WITS)
+	fixturesHash.update(readFileSync(`${IGNTP}NT_GRC_${witness}_Rom.xml`));
 
 const UNQUEUED = [
-	...readFileSync(new URL('../../app/src/lib/db/api.ts', import.meta.url), 'utf8')
+	...readFileSync(resolve(TREE, 'app/src/lib/db/api.ts'), 'utf8')
 		.match(/unqueuedMethods = new Set<[^>]*>\(\[([^\]]*)\]/)[1]
 		.matchAll(/'(\w+)'/g),
 ].map(match => match[1]);
@@ -40,6 +47,7 @@ const initSteps = [];
 const queue = [];
 const typing = [];
 const typePauseType = [];
+const pageLoads = [];
 const storage = {};
 let phase = 'init';
 
@@ -172,6 +180,14 @@ const context = await chromium.launchPersistentContext(`${OUT}profile`, {
 });
 await context.addInitScript(() => localStorage.setItem('welcomeSkipped', 'true'));
 await context.addInitScript(WRITE_PATCH);
+await context.addInitScript(() => {
+	const observer = new MutationObserver(() => {
+		if (!document.querySelector('nav[aria-label="Primary"]')) return;
+		performance.mark('bench:shell-mounted');
+		observer.disconnect();
+	});
+	observer.observe(document, { childList: true, subtree: true });
+});
 // Times collation actions from the first click or select change after arming.
 await context.addInitScript(() => {
 	for (const type of ['click', 'input', 'change'])
@@ -242,13 +258,113 @@ async function workerIdle(quietMs = 1500) {
 
 let navigationStart = 0;
 // Leaves the old page long enough for its DB worker to release OPFS handles.
-async function hardGoto(url) {
+async function hardGoto(url, waitUntil = 'load') {
 	if (page.url() !== 'about:blank') {
 		await page.goto('about:blank');
 		await page.waitForTimeout(3000);
 	}
 	navigationStart = performance.now();
-	await page.goto(url);
+	await page.goto(url, { waitUntil });
+}
+
+async function waitRendered(selector, count, text) {
+	await page.evaluate(() => (window.__benchReadyFrames = 0));
+	const ready = await page.waitForFunction(
+		({ selector, count, text }) => {
+			const elements = [...document.querySelectorAll(selector)].filter(
+				element =>
+					element.getClientRects().length && (!text || element.textContent.trim() === text)
+			);
+			if (elements.length !== count || !document.querySelector('nav[aria-label="Primary"]')) {
+				window.__benchReadyFrames = 0;
+				return false;
+			}
+			window.__benchReadyFrames = (window.__benchReadyFrames ?? 0) + 1;
+			return window.__benchReadyFrames >= 3 && performance.now();
+		},
+		{ selector, count, text },
+		{ timeout: T }
+	);
+	return await ready.jsonValue();
+}
+
+async function pageLoad(name, url, selector, count, text, extra = () => ({})) {
+	phase = name;
+	await hardGoto(url, 'commit');
+	const readyMs = Math.round(await waitRendered(selector, count, text));
+	if (!Number.isFinite(readyMs) || readyMs <= 0)
+		throw new Error(`Missing workspace readiness timing for ${name}`);
+	await page.waitForFunction(
+		() => performance.getEntriesByType('navigation')[0]?.loadEventEnd > 0,
+		null,
+		{ timeout: T }
+	);
+	const timing = await page.evaluate(() => {
+		const navigation = performance.getEntriesByType('navigation')[0];
+		const rounded = value => value == null ? null : Math.round(value);
+		return {
+			domContentLoadedMs: rounded(navigation.domContentLoadedEventEnd),
+			loadMs: rounded(navigation.loadEventEnd),
+			firstContentfulPaintMs: rounded(
+				performance.getEntriesByName('first-contentful-paint')[0]?.startTime
+			),
+			shellMountedMs: rounded(
+				performance.getEntriesByName('bench:shell-mounted')[0]?.startTime
+			),
+		};
+	});
+	if (timing.shellMountedMs == null || timing.shellMountedMs > readyMs)
+		throw new Error(`Missing shell mount timing for ${name}`);
+	await workerIdle();
+	pageLoads.push({ name, readyMs, ...timing });
+	record(name, readyMs, extra(name));
+	phase = `after ${name}`;
+	console.log('page load', JSON.stringify(pageLoads.at(-1)));
+}
+
+function collationListQueryMetrics(name) {
+	const queries = requests.filter(
+		request => request.phase === name && request.method === 'listProjectCollationVersionStatuses'
+	);
+	return {
+		listRequests: queries.length,
+		listMaxRequestMs: queries.length ? Math.max(...queries.map(request => request.ms)) : null,
+		listWorkerMs: queries.length
+			? queries.reduce((total, request) => total + (request.exclusiveMs ?? 0), 0)
+			: null,
+	};
+}
+
+async function measureCollationList(projectId, collationUrl) {
+	const path = new URL(collationUrl).pathname.replace(/\/alignment$/, '');
+	const row = `ul.list > li.list-row a[href$="${path}"]`;
+	await pageLoad(
+		'collations list (1)',
+		`${BASE}/projects/${projectId}/collations`,
+		row,
+		1,
+		'Open',
+		collationListQueryMetrics
+	);
+	for (let i = 1; i <= 3; i++) {
+		phase = 'prepare collation list navigation';
+		await page.locator('.tabs').getByRole('link', { name: 'Transcriptions', exact: true }).click();
+		await waitRendered('ul[aria-label="Transcriptions"] > li', WITS.length);
+		await workerIdle();
+		const name = `collations list (1): client navigation ${i}`;
+		phase = name;
+		await page.evaluate(() => {
+			window.__actionStart = null;
+			window.__armed = true;
+		});
+		await page.locator('.tabs').getByRole('link', { name: 'Collations', exact: true }).click();
+		const readyAt = await waitRendered(row, 1, 'Open');
+		const clickedAt = await page.evaluate(() => window.__actionStart);
+		if (clickedAt == null || readyAt < clickedAt) throw new Error('Missing collation navigation timing.');
+		await workerIdle();
+		record(name, readyAt - clickedAt, collationListQueryMetrics(name));
+		phase = `after ${name}`;
+	}
 }
 
 async function step(name, action, { idle = true, extra = () => ({}) } = {}) {
@@ -418,8 +534,9 @@ function keystrokeTimes(keys, events) {
 const waitSaved = () =>
 	page.waitForFunction(() => window.__unsaved === false, null, { timeout: T, polling: 50 });
 
-try {
+async function benchmark() {
 	console.log('witnesses', WITS.length, WITS.join(' '));
+	await pageLoad('dashboard: first visit', `${BASE}/`, 'main a', 1, 'Create your first project');
 	let projectId;
 	await step('create project', async () => {
 		await hardGoto(`${BASE}/projects`);
@@ -446,19 +563,30 @@ try {
 	storage.afterImport = await storageUse();
 	console.log('heap after import', await heapMb(), 'MB; storage', formatStorage(storage.afterImport));
 
-	await step('transcriptions page', async () => {
-		await hardGoto(`${BASE}/projects/${projectId}/transcriptions`);
-		await transcriptionRows().nth(WITS.length - 1).waitFor({ timeout: T });
-	});
+	await pageLoad(
+		'dashboard: returning visit',
+		`${BASE}/`,
+		'ul[aria-label="Recent documents"] > li',
+		Math.min(5, WITS.length)
+	);
+	await pageLoad(
+		'transcriptions page',
+		`${BASE}/projects/${projectId}/transcriptions`,
+		'ul[aria-label="Transcriptions"] > li',
+		WITS.length
+	);
 	await step('settings page', async () => {
 		await hardGoto(`${BASE}/projects/${projectId}/settings`);
 		await page.getByRole('heading', { name: 'Project Collation Settings' }).waitFor({ timeout: T });
 	});
-	await step('collations list (empty)', async () => {
-		await hardGoto(`${BASE}/projects/${projectId}/collations`);
-		await page.locator('a.btn-primary', { hasText: 'New Collation' }).waitFor({ timeout: T });
-		await page.getByText('Loading collations...').waitFor({ state: 'hidden', timeout: T });
-	});
+	await pageLoad(
+		'collations list (empty)',
+		`${BASE}/projects/${projectId}/collations`,
+		'div.rounded-box',
+		1,
+		'No collations in this project yet.',
+		collationListQueryMetrics
+	);
 	await step('setup: verses listed', async () => {
 		await page.locator('a.btn-primary', { hasText: 'New Collation' }).click();
 		await page.getByRole('heading', { name: 'Textual Scope' }).waitFor({ timeout: T });
@@ -500,6 +628,11 @@ try {
 		collationUrl = page.url();
 	});
 	console.log('heap after alignment', await heapMb(), 'MB');
+	if (PAGE_LOAD_ONLY) {
+		await measureCollationList(projectId, collationUrl);
+		storage.end = await storageUse();
+		return;
+	}
 
 	await step('switch → readings', async () => {
 		await page.getByRole('button', { name: 'Readings', exact: true }).click();
@@ -530,11 +663,7 @@ try {
 		await hardGoto(collationUrl.replace(/alignment$/, 'readings'));
 		await page.locator('button[data-unit-id]').first().waitFor({ timeout: T });
 	});
-	await step('collations list (1)', async () => {
-		await hardGoto(`${BASE}/projects/${projectId}/collations`);
-		await page.getByText('Loading collations...').waitFor({ state: 'hidden', timeout: T });
-		await page.getByText('Rom 8:28').first().waitFor({ timeout: T });
-	});
+	await measureCollationList(projectId, collationUrl);
 	await step('settings page (with collation)', async () => {
 		await hardGoto(`${BASE}/projects/${projectId}/settings`);
 		await page.getByRole('heading', { name: 'Project Collation Settings' }).waitFor({ timeout: T });
@@ -897,6 +1026,9 @@ try {
 		},
 		{ extra: () => ({ waitBehindBackgroundMs: waitBehindBackground(duringSync) }) }
 	);
+}
+try {
+	await benchmark();
 } catch (error) {
 	console.error('FAILED', error);
 	await page.screenshot({ path: `${OUT}error.png` }).catch(() => {});
@@ -909,6 +1041,7 @@ try {
 			{
 				N,
 				WITS,
+				fixturesHash: fixturesHash.digest('hex'),
 				results,
 				storage,
 				requests,
@@ -917,6 +1050,7 @@ try {
 				startup,
 				typing,
 				typePauseType,
+				pageLoads,
 				queue,
 				initSteps,
 			},

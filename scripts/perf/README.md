@@ -4,6 +4,62 @@ Drives the production build through import, project pages, Setup, Alignment, the
 and the editor with IGNTP Romans witnesses, logging worker requests over 200 ms. Run one benchmark
 at a time on a quiet machine; parallel load skews timings badly.
 
+## Compare two worktrees
+
+Use the same benchmark harness and Chromium installation against independently built production
+apps. Each run uses a fresh Chromium profile and its own preview port, sequentially.
+
+```sh
+git fetch origin
+git worktree add --detach ../Apatosaurus-origin origin/main
+git -C ../Apatosaurus-origin submodule update --init -- collatex
+pnpm --dir ../Apatosaurus-origin install --frozen-lockfile
+pnpm install --frozen-lockfile
+pnpm --dir app exec playwright install chromium
+pnpm exec node scripts/perf/worktrees.mjs ../Apatosaurus-origin . 13
+```
+
+Pass the baseline worktree first and candidate second. The witness count defaults to 100; 13 is
+a smaller full-workflow test including witness 2006. Both worktrees need installed dependencies and
+the CollateX submodule. Uncommitted changes in either worktree are included in its build.
+
+Each invocation creates a unique directory under `scripts/perf/out/worktrees-*` containing
+`comparison.md`, `metadata.json` (commits and worktree status), and each run's build, server and
+benchmark logs, raw results, and isolated browser profile. Negative visible Δ means faster on the
+candidate. Failed runs retain their logs and stop the comparison; mismatched witness fixtures are
+rejected. Repeat runs in both orders when investigating small changes.
+
+### Page load and readiness
+
+The full workflow also measures document navigations: first dashboard visit (fresh browser
+profile, onboarding skipped), returning dashboard visit after import (cached assets, persisted
+workspace), direct entry into the populated transcription list, and the collation list before and
+after creating one collation. It also times three client-side switches from transcriptions to
+collations with the existing app session. To run just these measurements and their fixture setup:
+
+```sh
+pnpm exec node scripts/perf/worktrees.mjs ../Apatosaurus-origin . 13 --page-load-only
+```
+
+`pageLoads[]` records all milestones in milliseconds from the browser's navigation start:
+
+- `domContentLoadedMs` / `loadMs`: browser document events.
+- `firstContentfulPaintMs`: first visible content, possibly a loading spinner.
+- `shellMountedMs`: primary navigation inserted into the DOM by the client app.
+- `readyMs`: expected first-project action, recent documents, or all imported transcription rows
+  rendered, confirmed across two animation frames. This includes mounting and local database
+  startup/queries, not background service-worker cache warming.
+
+The app is client-rendered; the shell and workspace milestones distinguish mounting from actual
+readiness. The report compares each milestone separately; the page-load steps use `readyMs` as
+their visible time, and the report shows the DB worker startup duration separately. For the
+collations list, it also reports the number of status requests, their
+maximum round-trip time (`listMaxRequestMs`, including queue wait), and their summed exclusive
+worker time (`listWorkerMs`). Client-side navigation measures from the click to the rendered row,
+without a new document or DB worker.
+
+## Run individually
+
 ```sh
 cd app && pnpm run build && cd ../scripts/perf
 ./serve.sh 4480 node bench.mjs base100 100      # out/base100/results.json and a fresh profile
