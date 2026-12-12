@@ -108,8 +108,29 @@
 		collationState.alignmentColumns.length === 0 && activeWitnessCount < 2
 	);
 
-	function afterNextPaint(): Promise<void> {
-		return new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)));
+	async function proceedToAlignment() {
+		if (isCollating || !collationState.segment) return;
+		isCollating = true;
+		collateError = null;
+		try {
+			const { name } = collationState.segment;
+			const id =
+				collationState.collationId ??
+				(await collationState.createNewCollation(`Collation ${name}`, name));
+			if (!collationState.alignmentColumns.length && !(await collationState.collate()))
+				return;
+			await Promise.all([
+				goto(resolve('/collation/[id]/[phase]', { id, phase: 'alignment' }), {
+					replaceState: true,
+				}),
+				collationState.flushPendingSave(),
+			]);
+		} catch (err) {
+			collateError = err instanceof Error ? err.message : 'Collation failed';
+			await collationState.flushPendingSave();
+		} finally {
+			isCollating = false;
+		}
 	}
 
 	async function reloadVerses() {
@@ -1150,47 +1171,7 @@
 						type="button"
 						class="btn btn-primary gap-2 max-sm:w-full"
 						disabled={!collationState.canAdvance() || isCollating || cannotAlign}
-						onclick={async () => {
-							collateError = null;
-							let targetId = collationState.collationId;
-							if (!targetId && collationState.segment?.members.length) {
-								targetId = await collationState.createNewCollation(
-									`Collation ${collationState.segment.name}`,
-									collationState.segment.name
-								);
-							}
-							if (
-								collationState.alignmentColumns.length === 0 &&
-								activeWitnessCount >= 2
-							) {
-								isCollating = true;
-								try {
-									if (!(await collationState.collate())) return;
-								} catch (err) {
-									collateError =
-										err instanceof Error ? err.message : 'Collation failed';
-									await collationState.flushPendingSave();
-									return;
-								} finally {
-									isCollating = false;
-								}
-							}
-							collationState.setPhase('alignment');
-							await afterNextPaint();
-							await collationState.flushPendingSave();
-							// The alignment workspace is live during the flush; don't pull back an editor who moved on.
-							if (targetId && collationState.phase === 'alignment') {
-								await goto(
-									resolve('/collation/[id]/[phase]', {
-										id: targetId,
-										phase: 'alignment',
-									}),
-									{
-										replaceState: true,
-									}
-								);
-							}
-						}}
+						onclick={proceedToAlignment}
 					>
 						{#if isCollating}
 							<span class="loading loading-spinner loading-sm"></span>

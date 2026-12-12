@@ -675,6 +675,7 @@ async function createAndCommitCollation(page: Page, projectName: string): Promis
 	await expect(page.getByRole('button', { name: 'Re-align', exact: true })).toBeVisible({
 		timeout: 30_000,
 	});
+	expect(new URL(page.url()).pathname).toMatch(/\/collation\/[^/]+\/alignment$/);
 	await reviewLink.click();
 	await expect(page.getByRole('heading', { name: 'Review', exact: true })).toBeVisible({
 		timeout: 30_000,
