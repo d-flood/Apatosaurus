@@ -75,7 +75,7 @@ test('a scholar imports, extends, reviews and exports a classic collation on a p
 	await expect(
 		page.getByRole('button', { name: 'Remove tag Nomen sacrum from reading b' })
 	).toBeVisible();
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 
 	await addTranscription(page, 'Twin', false);
 	await page.goto(`${collationUrl}/setup`);
@@ -96,7 +96,7 @@ test('a scholar imports, extends, reviews and exports a classic collation on a p
 	await page.getByRole('button', { name: 'Twin', exact: true }).click();
 	await page.getByRole('button', { name: 'Split into a new reading', exact: true }).click();
 	await expect(page.getByRole('textbox', { name: /Text of reading/ })).toHaveCount(3);
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 
 	await addTranscription(page, 'Different', true);
 	await page.goto(`${collationUrl}/setup`);
@@ -136,7 +136,7 @@ test('a scholar imports, extends, reviews and exports a classic collation on a p
 	);
 	await page.getByRole('button', { name: 'B', exact: true }).click();
 	await page.getByRole('button', { name: 'Uncited', exact: true }).click();
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 	await page.reload();
 	await page.getByRole('link', { name: 'Review', exact: true }).click();
 	await expect(

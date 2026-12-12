@@ -172,6 +172,7 @@
 
 	function hidePopover(name: string) {
 		document.getElementById(popoverId(name))?.hidePopover?.();
+		if (sheet?.open) sheet.close();
 	}
 
 	function anchorName(name: string) {
@@ -204,6 +205,18 @@
 
 	let toolbarRoot = $state<HTMLElement | null>(null);
 	let rowCount = $state(1);
+	let compact = $state(false);
+	let sheet = $state<HTMLDialogElement>();
+
+	function dismissTools() {
+		sheet?.close();
+		editor?.commands.focus(undefined, { scrollIntoView: false });
+	}
+
+	function runTool(command: (() => void) | undefined) {
+		if (sheet?.open) sheet.close();
+		command?.();
+	}
 
 	const orderedToolbarItems = $derived.by(() => {
 		const items: ToolbarItemKey[] = [];
@@ -260,6 +273,8 @@
 
 		const availableWidth = toolbarRoot.clientWidth;
 		if (availableWidth <= 0) return;
+		compact = availableWidth < 560;
+		if (compact) return;
 		const renderedItemWidths = Array.from(
 			toolbarRoot.querySelectorAll<HTMLElement>('[data-toolbar-item-key]')
 		)
@@ -280,6 +295,11 @@
 	}
 
 	const groupedToolbarItems = $derived(chunkItems(orderedToolbarItems, rowCount));
+	const primary = $derived(
+		orderedToolbarItems.filter(item =>
+			['insert-page', 'insert-column', 'iiif-workspace', 'milestone'].includes(item)
+		)
+	);
 
 	$effect(() => {
 		orderedToolbarItems;
@@ -308,6 +328,7 @@
 				data-toolbar-item-key={item}
 				data-group-position={position}
 				type="text"
+				aria-label="Page name"
 				bind:value={pageName}
 				oninput={e => onPageNameChange((e.target as HTMLInputElement).value)}
 				placeholder="Page name (e.g. 123r)"
@@ -412,6 +433,7 @@
 					class={['btn', iiifWorkspaceOpen ? 'btn-secondary' : 'btn-primary']}
 					title="Image Workspace"
 					aria-label="Image Workspace"
+					aria-pressed={iiifWorkspaceOpen}
 				>
 					<Image class="inline-block" size={24} />
 				</button>
@@ -425,6 +447,7 @@
 			>
 				<button
 					popovertarget={popoverId('popover-untranscribed')}
+					aria-label="Mark line as untranscribed"
 					style={`anchor-name: ${anchorName('anchor-untranscribed')}`}
 					class={[
 						'btn btn-primary',
@@ -630,7 +653,7 @@
 				data-tip="Insert Marginalia"
 			>
 				<button
-					onclick={onInsertMarginalia}
+					onclick={() => runTool(onInsertMarginalia)}
 					class={[
 						'btn btn-primary',
 						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
@@ -676,11 +699,11 @@
 							<option value="local">Local</option>
 						</select>
 					</label>
-					<label class="form-control">
-						<span class="label-text text-sm font-medium">Text</span>
+					<label class="fieldset">
+						<span class="text-sm font-medium">Text</span>
 						<textarea
 							id={inputId('note-text-input')}
-							class="textarea textarea-bordered min-h-24 bg-base-100 text-base-content"
+							class="textarea w-full min-h-24 bg-base-100 text-base-content"
 							bind:value={noteText}
 							placeholder="Describe the observation"
 						></textarea>
@@ -770,7 +793,7 @@
 				data-tip="Insert Scribal Correction"
 			>
 				<button
-					onclick={onInsertCorrectionNode}
+					onclick={() => runTool(onInsertCorrectionNode)}
 					class={[
 						'btn btn-primary',
 						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
@@ -791,7 +814,7 @@
 				data-tip="Set word as wrapped from previous line"
 			>
 				<button
-					onclick={onToggleWordWrapped}
+					onclick={() => runTool(onToggleWordWrapped)}
 					class={[
 						'btn btn-primary',
 						!hasPage && 'border-none bg-primary/40 text-primary-content shadow-none',
@@ -810,7 +833,7 @@
 				data-tip="Toggle paragraph start on current line"
 			>
 				<button
-					onclick={onToggleParagraphStart}
+					onclick={() => runTool(onToggleParagraphStart)}
 					class={[
 						'btn btn-primary',
 						!hasPage && 'border-none bg-primary/40 text-primary-content shadow-none',
@@ -1000,7 +1023,7 @@
 			>
 				<button
 					type="button"
-					onclick={onReviewVerse}
+					onclick={() => runTool(onReviewVerse)}
 					disabled={!cursorPosition?.verse}
 					class="btn btn-primary"
 					title="Review current verse"
@@ -1018,7 +1041,7 @@
 			>
 				<button
 					type="button"
-					onclick={onOpenSeedPicker}
+					onclick={() => runTool(onOpenSeedPicker)}
 					class="btn btn-primary"
 					title="Seed from a reference edition"
 					aria-label="Seed"
@@ -1034,7 +1057,7 @@
 				data-tip="Export as TEI XML"
 			>
 				<button
-					onclick={onTEIExport}
+					onclick={() => runTool(onTEIExport)}
 					disabled={exportLoading}
 					class="btn btn-primary"
 					aria-label="Export as TEI XML"
@@ -1051,21 +1074,97 @@
 		class={['z-5 mb-2 flex w-full flex-col items-center gap-2', sticky && 'sticky top-4']}
 		id={idPrefix}
 	>
-		<div class="w-full">
-			<div class="flex min-w-fit flex-col items-center gap-2">
-				{#each groupedToolbarItems as group}
-					<div class="toolbar-join-group join w-max max-w-full justify-center">
-						{#each group as item, index}
-							{@render renderToolbarItem(item, getGroupPosition(index, group.length))}
+		{#if compact}
+			<div class="compact-tools flex flex-wrap justify-center gap-1">
+				{#each primary as item}
+					{@render renderToolbarItem(item, 'only')}
+				{/each}
+				<button
+					type="button"
+					aria-haspopup="dialog"
+					class="btn"
+					onclick={() => sheet?.showModal()}>More tools</button
+				>
+			</div>
+			<dialog
+				class="modal modal-bottom"
+				aria-label="Transcription tools"
+				bind:this={sheet}
+				oncancel={event => {
+					event.preventDefault();
+					dismissTools();
+				}}
+			>
+				<div class="modal-box max-h-[75dvh] overflow-y-auto p-3">
+					<div class="flex justify-between items-center mb-3">
+						<h2 class="font-bold">Transcription tools</h2>
+						<button type="button" class="btn btn-sm" onclick={dismissTools}
+							>Close</button
+						>
+					</div>
+					<div class="more-tools grid gap-2">
+						{#each orderedToolbarItems.filter(item => !primary.includes(item)) as item}
+							{@render renderToolbarItem(item, 'only')}
 						{/each}
 					</div>
-				{/each}
+				</div>
+				<button
+					type="button"
+					class="modal-backdrop"
+					aria-label="Dismiss tools"
+					onclick={dismissTools}
+				></button>
+			</dialog>
+		{:else}
+			<div class="w-full">
+				<div class="flex min-w-fit flex-col items-center gap-2">
+					{#each groupedToolbarItems as group}
+						<div class="toolbar-join-group join w-max max-w-full justify-center">
+							{#each group as item, index}
+								{@render renderToolbarItem(
+									item,
+									getGroupPosition(index, group.length)
+								)}
+							{/each}
+						</div>
+					{/each}
+				</div>
 			</div>
-		</div>
+		{/if}
 	</div>
 {/if}
 
 <style>
+	.compact-tools :global(.tooltip > button) {
+		width: 2.625rem;
+		padding: 0;
+	}
+	.more-tools :global(.tooltip > button) {
+		width: 100%;
+		justify-content: flex-start;
+		height: auto;
+		min-height: 2.75rem;
+		text-align: left;
+		white-space: normal;
+	}
+	.more-tools :global(.tooltip > button)::after {
+		content: attr(aria-label);
+	}
+	.more-tools :global(.tooltip)::before,
+	.more-tools :global(.tooltip)::after {
+		display: none;
+	}
+	.compact-tools :global([popover]),
+	.more-tools :global([popover]) {
+		position: fixed;
+		inset: 0;
+		position-area: none;
+		margin: auto;
+		width: min(22rem, 94vw);
+		max-height: 75dvh;
+		overflow-y: auto;
+	}
+
 	:global(.toolbar-join-group) {
 		position: relative;
 	}

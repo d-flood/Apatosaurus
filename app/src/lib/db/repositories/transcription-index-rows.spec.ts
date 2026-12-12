@@ -213,6 +213,38 @@ describe('payload-built transcription index rows', () => {
 		).toMatchObject({ status: 'verified', warnings: [] });
 	});
 
+	it('ignores obsolete read-back results when another save replaces Current', async () => {
+		await createRichTranscription(versesDocument({ 'Romans 1:1': 'alpha' }));
+		const save = (word: string) =>
+			saveWorkingTranscriptionContent(
+				harness.db,
+				{
+					id: TRANSCRIPTION_ID,
+					document: versesDocument({ 'Romans 1:1': word }),
+				},
+				{ backend }
+			);
+		await save('beta');
+		let section = 0;
+		const result = await verifyTranscriptionIndexRows(
+			harness.db,
+			TRANSCRIPTION_ID,
+			{ backend },
+			async run => {
+				if (++section === 2) await save('gamma');
+				return run();
+			}
+		);
+		expect(section).toBe(2);
+		expect(result.status).toBe('skipped');
+		expect(await rowsVerified()).toBe(0);
+		expect(await storedContent()).toContain('gamma');
+		await verifyTranscriptionIndexRows(harness.db, TRANSCRIPTION_ID, { backend });
+		expect(await rowsVerified()).toBe(1);
+		expect(await storedContent()).toContain('gamma');
+		await expectRowsMatchFile();
+	});
+
 	it('read-back check replaces rows from a file the codec wrote differently', async () => {
 		await createRichTranscription(versesDocument({ 'Romans 1:1': 'alpha' }));
 		codec.rewrite = xml => xml.replace('alpha', 'omega');

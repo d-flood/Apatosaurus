@@ -132,11 +132,13 @@ interface SaveCollationProjectionWitnessInput {
 }
 
 export interface LoadedCollation {
+	workingHash?: string;
 	row: CollationRecord;
 	artifact: CollationArtifactRecord | null;
 }
 
 export interface SaveCollationArtifactInput {
+	expectedHash?: string;
 	collationId: string;
 	artifactType: string;
 	payload: string;

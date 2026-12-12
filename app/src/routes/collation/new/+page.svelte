@@ -1,65 +1,42 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { collationState } from '$lib/collation/collation-state.svelte';
-
-	import { ensureDefaultProject, listProjects } from '$lib/db/client';
-	import { resolveCreationTargetProjectId } from '$lib/shell/last-opened-project';
 	import CollationWorkspace from '$lib/collation/components/CollationWorkspace.svelte';
-	import { selectInitialCollationProject } from './new-collation-project';
-	import { onMount } from 'svelte';
-	import type { ProjectOption } from '$lib/db/repositories/projects';
+	import ProjectSelector, {
+		type Destination,
+	} from '$lib/shell/components/ProjectSelector.svelte';
 
-	let projects = $state<ProjectOption[]>([]);
-	let selectedProjectId = $state('');
-	let isSelectingProject = $state(false);
-	let showProjectSelector = $state(false);
+	let selecting = $state(false);
+	let ready = $state(false);
+	let error = $state('');
+	let selection = 0;
 
-	onMount(async () => {
+	async function chooseProject(project: Destination | null) {
+		const token = ++selection;
+		ready = false;
+		error = '';
+		selecting = !!project;
 		collationState.reset();
-		const projectId = page.url.searchParams.get('projectId');
-		if (!projectId) {
-			showProjectSelector = true;
-			const defaultProjectId = await ensureDefaultProject();
-			projects = await listProjects();
-			selectedProjectId = resolveCreationTargetProjectId(
-				projectId,
-				projects,
-				defaultProjectId
-			);
-		}
-		await selectInitialCollationProject(projectId, {
-			ensureDefaultProject: async () => selectedProjectId || ensureDefaultProject(),
-			selectProject: collationState.selectProject,
-		});
-	});
-
-	async function selectProject() {
-		if (!selectedProjectId) return;
-		isSelectingProject = true;
+		if (!project) return;
 		try {
-			await collationState.selectProject(selectedProjectId);
+			await collationState.selectProject(project.id);
+			if (token === selection) ready = true;
+		} catch (err) {
+			if (token === selection)
+				error = err instanceof Error ? err.message : 'Could not open this project.';
 		} finally {
-			isSelectingProject = false;
+			if (token === selection) selecting = false;
 		}
 	}
 </script>
 
-{#if showProjectSelector}
-	<div class="container mx-auto max-w-6xl px-4 pt-4">
-		<label class="select w-full md:max-w-md">
-			<span class="font-bold label">Project*</span>
-			<select
-				bind:value={selectedProjectId}
-				disabled={isSelectingProject}
-				onchange={selectProject}
-				required
-			>
-				{#each projects as project (project.id)}
-					<option value={project.id}>{project.name}</option>
-				{/each}
-			</select>
-		</label>
-	</div>
-{/if}
-
-<CollationWorkspace />
+<div class="container mx-auto max-w-6xl px-4 pt-4 empty:hidden">
+	<ProjectSelector
+		requestedId={page.url.searchParams.get('projectId')}
+		disabled={selecting}
+		hideRequested
+		onChoose={chooseProject}
+	/>
+	{#if error}<p role="alert" class="text-error">{error}</p>{/if}
+</div>
+{#if ready}<CollationWorkspace />{/if}

@@ -7,7 +7,7 @@ import {
 import { createTranscription, createTranscriptions } from '$lib/db/client';
 
 export interface CreateTranscriptionInput {
-	projectId?: string;
+	projectId: string;
 	title: string;
 	siglum: string;
 	description?: string;
@@ -43,6 +43,7 @@ export function formatTranscriptionFieldList(fields: string[]): string {
 }
 
 function buildTranscriptionRecord(input: CreateTranscriptionInput) {
+	if (!input.projectId?.trim()) throw new Error('Choose a project for this transcription.');
 	const now = new Date().toISOString();
 
 	return {
@@ -64,23 +65,37 @@ function buildTranscriptionRecord(input: CreateTranscriptionInput) {
 	};
 }
 
-const DEFAULT_CHUNK_SIZE = 1;
+const BATCH_CHARACTERS = 2_000_000;
+const BATCH_COUNT = 8;
 
-export async function createTranscriptionRecords(
-	inputs: CreateTranscriptionInput[],
-	onChunkComplete?: (completedSoFar: number, total: number) => void,
-	chunkSize: number = DEFAULT_CHUNK_SIZE
-): Promise<string[]> {
-	const records = inputs.map(buildTranscriptionRecord);
-	const ids: string[] = [];
-
-	for (let i = 0; i < records.length; i += chunkSize) {
-		const chunk = records.slice(i, i + chunkSize);
-		ids.push(...(await createTranscriptions(chunk)));
-		onChunkComplete?.(Math.min(i + chunkSize, records.length), records.length);
+export function createTranscriptionBatch() {
+	type Entry = {
+		record: ReturnType<typeof buildTranscriptionRecord>;
+		failed: (error: unknown) => void;
+	};
+	const pending: Entry[] = [];
+	let characters = 0;
+	async function flush() {
+		if (!pending.length) return;
+		const batch = pending.splice(0);
+		characters = 0;
+		try {
+			await createTranscriptions(batch.map(entry => entry.record));
+		} catch (error) {
+			for (const entry of batch) entry.failed(error);
+		}
 	}
 
-	return ids;
+	async function add(input: CreateTranscriptionInput, failed: Entry['failed']) {
+		const record = buildTranscriptionRecord(input);
+		const size = record.contentJson.length;
+		if (characters + size > BATCH_CHARACTERS) await flush();
+		pending.push({ record, failed });
+		characters += size;
+		if (pending.length >= BATCH_COUNT || characters >= BATCH_CHARACTERS) await flush();
+	}
+
+	return { add, flush };
 }
 
 export async function createTranscriptionRecord(input: CreateTranscriptionInput): Promise<string> {

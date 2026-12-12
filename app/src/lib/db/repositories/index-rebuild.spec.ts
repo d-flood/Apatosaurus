@@ -1,4 +1,9 @@
 import {
+	saveEditorTranscription,
+	saveEditorCollation,
+	loadEditorCollation,
+} from '../editor-writes';
+import {
 	createCollationWithFiles,
 	createLocalDbTestHarness,
 	createTranscriptionWithFiles,
@@ -55,7 +60,10 @@ import {
 	listProjects,
 	updateProjectMetadata,
 } from './projects';
-import { listCommittedTranscriptionCheckpoints } from './revisions';
+import {
+	getProjectTranscriptionCheckpointStatus,
+	listCommittedTranscriptionCheckpoints,
+} from './revisions';
 import {
 	createCommittedTranscriptionCheckpointWithFiles,
 	loadTranscriptionWithWorkingFile,
@@ -77,6 +85,110 @@ afterEach(async () => {
 });
 
 describe('rebuildIndexFromStore', () => {
+	it('clears the unfinished schema marker only with the rebuilt rows', async () => {
+		const storeOptions = { backend: new MemoryStoreBackend() };
+		harness.sqlite.pragma('user_version = 1');
+		await createProject(harness.db, { id: 'project-1', name: 'Project' }, storeOptions);
+		harness.sqlite.exec(
+			"CREATE TRIGGER stop_rebuild BEFORE INSERT ON projects BEGIN SELECT RAISE(ABORT, 'stop rebuild'); END;"
+		);
+		await expect(rebuildIndexFromStore(harness.db, storeOptions)).rejects.toThrow(
+			'stop rebuild'
+		);
+		expect(harness.sqlite.pragma('user_version', { simple: true })).toBe(1);
+		harness.sqlite.exec('DROP TRIGGER stop_rebuild');
+		expect((await rebuildIndexFromStore(harness.db, storeOptions)).projectsRestored).toBe(1);
+		expect(harness.sqlite.pragma('user_version', { simple: true })).toBe(0);
+	});
+	it('preserves competing edits in separate files across an index rebuild', async () => {
+		const storeOptions = { backend: new MemoryStoreBackend() };
+		const { db } = harness;
+		await createProject(db, { id: 'project-1', name: 'Project' }, storeOptions);
+		await createTranscriptionWithFiles(
+			harness.db,
+			{
+				id: 'tx-1',
+				projectId: 'project-1',
+				projectTranscriptionId: 'pt-1',
+				title: 'Witness 1',
+				siglum: '01',
+				document: documentWithVerses(['John 1:1']),
+				transcriber: 'Editor',
+				repository: 'Library',
+				settlement: 'City',
+				language: 'grc',
+			},
+			storeOptions
+		);
+		await createCollationWithFiles(
+			harness.db,
+			{
+				id: 'col-1',
+				projectId: 'project-1',
+				title: 'John 1:1',
+				verseIdentifier: 'John 1:1',
+				segment: { id: 'segment-1', name: 'John 1:1', members: ['John 1:1'] },
+			},
+			storeOptions
+		);
+		const original = await loadTranscriptionWithWorkingFile(db, 'tx-1', storeOptions);
+		const write = (verse: string) =>
+			saveEditorTranscription(
+				db,
+				{
+					id: 'tx-1',
+					expectedHash: original!.workingHash,
+					document: documentWithVerses([verse]),
+				},
+				storeOptions
+			);
+		const first = await write('John 1:2');
+		storeOptions.backend.failWrites = true;
+		await expect(write('John 1:3')).rejects.toThrow('simulated write failure');
+		storeOptions.backend.failWrites = false;
+		expect(await db.selectFrom('transcriptions').select('id').execute()).toHaveLength(1);
+		const second = await write('John 1:3');
+		expect(first.savedId).toBe('tx-1');
+		expect(second.savedId).not.toBe(first.savedId);
+		const col = await loadEditorCollation(db, 'col-1', storeOptions);
+		const save = (notes: string) =>
+			saveEditorCollation(
+				db,
+				{
+					collationId: 'col-1',
+					expectedHash: col!.workingHash,
+					artifactType: 'collation_document_v1',
+					payload: col!.artifact!.payload,
+					metadata: { notes },
+				},
+				storeOptions
+			);
+		const a = await save('alpha');
+		const b = await save('beta');
+		expect(a.savedId).toBe('col-1');
+		expect(b.savedId).not.toBe(a.savedId);
+		const link = await db
+			.selectFrom('project_transcriptions')
+			.select('id')
+			.where('transcription_id', '=', second.savedId)
+			.executeTakeFirstOrThrow();
+		expect((await getProjectTranscriptionCheckpointStatus(db, link.id!)).commitState).toBe(
+			'clean'
+		);
+		expect((await loadEditorCollation(db, b.savedId, storeOptions))?.workingHash).toEqual(
+			b.workingHash
+		);
+		await rebuildIndexFromStore(db, storeOptions);
+		expect(
+			(await loadTranscriptionWithWorkingFile(db, first.savedId, storeOptions))?.workingHash
+		).toBe(first.workingHash);
+		expect(
+			(await loadTranscriptionWithWorkingFile(db, second.savedId, storeOptions))?.workingHash
+		).toBe(second.workingHash);
+		expect((await loadEditorCollation(db, a.savedId, storeOptions))?.row.notes).toBe('alpha');
+		expect((await loadEditorCollation(db, b.savedId, storeOptions))?.row.notes).toBe('beta');
+	});
+
 	it('does not publish IIIF index changes when the canonical working write fails', async () => {
 		const backend = new MemoryStoreBackend();
 		const storeOptions = { backend };

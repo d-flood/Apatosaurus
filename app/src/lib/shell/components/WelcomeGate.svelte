@@ -2,41 +2,47 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { signInCompletion } from '$lib/backup/sign-in-completion.svelte';
-	import { listProjects } from '$lib/db/client';
+	import { syncService } from '$lib/backup/sync-service.svelte';
 	import { ensureLocalDbRuntime } from '$lib/db/runtime';
 	import { readWelcomeSkipped, shouldShowWelcome } from '$lib/shell/welcome-gate';
-	import { listStorageAccounts } from '$lib/storage/project-locations';
 	import { onMount, type Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
 
 	let decided = $state(false);
 
-	async function decide() {
-		try {
-			await ensureLocalDbRuntime();
-			const [accounts, projects] = await Promise.all([listStorageAccounts(), listProjects()]);
-			// A sign-in returning here has not written its account record yet.
-			if (
-				!signInCompletion.completing &&
-				!signInCompletion.error &&
-				shouldShowWelcome({
-					accountCount: accounts.length,
-					projectCount: projects.length,
-					skipped: readWelcomeSkipped(),
-				})
-			) {
-				await goto(resolve('/welcome'), { replaceState: true });
-				return;
-			}
-		} catch (error) {
-			console.error('[welcome-gate] decision failed', error);
-		}
-		decided = true;
-	}
+	let runtimeReady = $state(false);
 
 	onMount(() => {
-		void decide();
+		if (readWelcomeSkipped() || new URLSearchParams(window.location.search).has('missing')) {
+			decided = true;
+			return;
+		}
+		void ensureLocalDbRuntime().then(
+			() => (runtimeReady = true),
+			() => (decided = true)
+		);
+	});
+
+	$effect(() => {
+		if (decided || !runtimeReady) return;
+		if (signInCompletion.completing || signInCompletion.error || syncService.loadError) {
+			decided = true;
+			return;
+		}
+		if (!syncService.projectsReady || !syncService.storageReady) return;
+		if (
+			!syncService.storage.locations.length &&
+			shouldShowWelcome({
+				accountCount: syncService.storage.accounts.length,
+				projectCount: syncService.projects.length,
+				skipped: readWelcomeSkipped(),
+			})
+		) {
+			void goto(resolve('/welcome'), { replaceState: true });
+			return;
+		}
+		decided = true;
 	});
 </script>
 

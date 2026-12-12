@@ -34,6 +34,11 @@ export type DbResponse =
 export type DbInvalidationEvent = {
 	type: 'db:invalidate';
 	domain: string;
+	projectId?: string;
+	entityId?: string;
+	workingHash?: string;
+	origin?: 'local' | 'sync';
+	external?: boolean;
 };
 
 type DbWarningsEvent = {

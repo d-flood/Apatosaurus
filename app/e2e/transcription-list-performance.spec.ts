@@ -52,10 +52,20 @@ test('transcription list metadata path stays fast with a large IGNTP transcripti
 	const refreshLoadMs = performance.now() - startedAt;
 	const coldWorkerLogs = logs.splice(0);
 
+	const row = page.getByRole('list', { name: 'Transcriptions' }).getByRole('listitem');
+	startedAt = performance.now();
+	await row.getByRole('link', { name: 'Open' }).click();
+	await expect(page.locator('.ProseMirror > .page')).toHaveCount(547, { timeout: 30_000 });
+	const editorOpenMs = performance.now() - startedAt;
+	const metadata = page.locator('#transcription-metadata-modal');
+	await expect(metadata).toBeAttached();
+	await expect(metadata.locator('input, pre')).toHaveCount(0);
+
 	console.info('IGNTP transcription list performance', {
 		coldLoadMs,
 		warmLoadMs,
 		refreshLoadMs,
+		editorOpenMs,
 		coldRouteLogs,
 		warmRouteLogs,
 		coldWorkerLogs,
@@ -85,9 +95,7 @@ async function importVisibleIgntpCorpus(page: Page, projectId: string): Promise<
 		page.getByRole('heading', { name: 'Import Provided Transcriptions' })
 	).toBeVisible();
 
-	await page.getByRole('button', { name: 'Clear Group' }).click();
-	await page.getByRole('searchbox', { name: 'Search provided transcriptions' }).fill('2006');
-	await page.getByRole('button', { name: 'Select Visible' }).click();
+	await page.getByRole('checkbox', { name: 'NT_GRC_2006_Rom.xml' }).check();
 
 	await page.getByRole('button', { name: /Import Selected/ }).click();
 	await expect(page.getByRole('button', { name: 'Import Selected (0)' })).toBeVisible({
@@ -98,8 +106,9 @@ async function importVisibleIgntpCorpus(page: Page, projectId: string): Promise<
 
 async function waitForTranscriptionList(page: Page): Promise<void> {
 	await expect(page.getByRole('heading', { name: 'Project Transcriptions' })).toBeVisible();
-	await expect(page.getByText('Loading transcriptions...')).not.toBeVisible({ timeout: 60_000 });
-	await page.waitForTimeout(100);
+	await expect(
+		page.getByRole('list', { name: 'Transcriptions' }).getByRole('listitem')
+	).toHaveCount(1);
 }
 
 async function resetBrowserLocalDb(page: Page): Promise<void> {

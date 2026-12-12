@@ -50,7 +50,7 @@
 
 {#if isLoading}
 	<main class="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center p-4">
-		<div class="flex items-center gap-3 text-sm text-base-content/55">
+		<div class="flex items-center gap-3 text-sm text-muted">
 			<span class="loading loading-spinner loading-md"></span>
 			Loading your workspace...
 		</div>
@@ -93,16 +93,14 @@
 			<section class="mb-8" data-testid="dashboard-continue">
 				<div class="mb-3 flex items-end justify-between gap-4">
 					<div>
-						<p
-							class="text-xs font-semibold uppercase tracking-wide text-base-content/45"
-						>
+						<p class="text-xs font-semibold uppercase tracking-wide text-muted">
 							Recent work
 						</p>
 						<h2 class="font-serif text-2xl font-semibold">
 							Continue where you left off
 						</h2>
 					</div>
-					<span class="text-xs text-base-content/45">Most recently changed</span>
+					<span class="text-xs text-muted">Most recently changed</span>
 				</div>
 				<ul
 					class="overflow-hidden rounded-box border border-base-300/60 bg-base-100 shadow-sm"
@@ -120,7 +118,7 @@
 										{document.title}
 									</h3>
 								</div>
-								<p class="mt-1 text-xs text-base-content/50">
+								<p class="mt-1 text-xs text-muted">
 									{document.projectName} · Touched {formatRelativeTime(
 										document.updatedAt
 									)}
@@ -144,7 +142,7 @@
 		{/if}
 
 		<footer
-			class="mt-10 flex items-center justify-between border-t border-base-300/60 py-5 text-xs text-base-content/45"
+			class="mt-10 flex items-center justify-between border-t border-base-300/60 py-5 text-xs text-muted"
 		>
 			<span class="flex gap-4">
 				<a href={resolve('/about')} class="link link-hover">About Apatosaurus</a>
@@ -157,8 +155,12 @@
 
 {#snippet startSomething()}
 	<section class="mb-8 rounded-box bg-base-200/55 p-5" data-testid="dashboard-start">
-		<p class="text-xs font-semibold uppercase tracking-wide text-base-content/45">Create</p>
-		<h2 class="font-serif text-2xl font-semibold">Start something</h2>
+		<p class="text-xs font-semibold uppercase tracking-wide text-muted">Create</p>
+		<h2 class="font-serif text-2xl font-semibold">
+			Start something{#if lastOpenedProject}
+				in {lastOpenedProject.name}{/if}
+		</h2>
+		<a class="link text-sm" href={resolve('/projects')}>All projects</a>
 		{#if lastOpenedProject}
 			<div class="mt-4 flex flex-wrap gap-2">
 				<a
@@ -221,7 +223,7 @@
 							{#if item.onDismiss}
 								<button
 									type="button"
-									class="btn btn-ghost btn-sm text-base-content/60"
+									class="btn btn-ghost btn-sm text-muted"
 									onclick={item.onDismiss}
 								>
 									{item.dismissLabel}

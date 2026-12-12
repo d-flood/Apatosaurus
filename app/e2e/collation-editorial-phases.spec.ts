@@ -105,7 +105,7 @@ test('declares a column run, persists it, and removes it on a phone', async ({ p
 	await expect(remove).toHaveCount(0);
 	await page.getByRole('button', { name: 'Redo', exact: true }).click();
 	await expect(remove).toBeVisible();
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 	await page.reload();
 	await page.getByRole('button', { name: 'Readings', exact: true }).click();
 	await expect(page).toHaveURL(/\/readings$/);
@@ -134,7 +134,7 @@ test('declares a column run, persists it, and removes it on a phone', async ({ p
 			})
 			.toBe(true);
 	}
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 	await page.goto(page.url().replace(/readings$/, 'alignment'));
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await headers.nth(1).click();
@@ -310,7 +310,7 @@ test('the local stemma has one tabstop and supports keyboard source decisions', 
 	await expect(page.getByRole('combobox', { name: /Source of reading/ }).first()).toBeVisible();
 
 	const alignmentUrl = page.url().replace(/stemma$/, 'alignment');
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 	await createAndCommitWitness(page, projectId, 'Stemma Gamma', 'SC', 'βητα');
 	await page.goto(alignmentUrl.replace(/alignment$/, 'setup'));
 	await page.getByRole('button', { name: 'Rebuild Verse Index' }).click();
@@ -330,7 +330,7 @@ test('the local stemma has one tabstop and supports keyboard source decisions', 
 	await expect(
 		page.getByRole('button', { name: /Confirm placed witness/ }).first()
 	).toBeVisible();
-	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 	await page.reload();
 	await expect(
 		page.getByRole('button', { name: /Confirm placed witness/ }).first()

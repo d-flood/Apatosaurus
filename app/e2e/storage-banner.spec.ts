@@ -14,13 +14,16 @@ async function createProject(page: Page, name: string): Promise<void> {
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
 }
 
-test('signing out while keeping projects shows an undismissable signed-out banner with Sign in', async ({
+test('signing out while keeping projects shows a persistent signed-out banner with Sign in', async ({
 	page,
 }) => {
 	const harness = new FakeGoogleSignIn();
 	await harness.install(page);
 	await page.goto(`/auth/google/start?return_to=${encodeURIComponent('/projects')}`);
 	await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
+	await expect(
+		page.getByRole('combobox', { name: 'Location', exact: true }).locator('option:checked')
+	).toContainText('scholar@example.com');
 	await createProject(page, 'Banner Romans');
 	await expect(storageBanner(page)).toHaveCount(0);
 
@@ -33,9 +36,15 @@ test('signing out while keeping projects shows an undismissable signed-out banne
 
 	await page.goto('/projects');
 	const banner = storageBanner(page);
-	await expect(banner).toContainText(
-		'Google Drive is signed out · Changes stay here until you sign in'
-	);
+	await expect(banner).toContainText('Banner Romans');
+	await expect(banner).toContainText('scholar@example.com');
+	await expect(banner).toContainText('Signed out');
+	const picker = page.getByRole('combobox', { name: 'Location', exact: true });
+	await expect(picker).toHaveValue('');
+	const disabledAccount = picker.locator('option').filter({ hasText: 'Google Drive' });
+	await expect(disabledAccount).toContainText('Signed out');
+	await expect(disabledAccount).toHaveJSProperty('disabled', true);
+	await expect(page.getByRole('combobox', { name: 'Import location' })).toHaveValue('');
 	await expect(banner.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
 
 	await banner.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -44,16 +53,43 @@ test('signing out while keeping projects shows an undismissable signed-out banne
 	await expect(storageBanner(page)).toHaveCount(0);
 });
 
-test('on a phone the not-backed-up banner opens a sheet with both providers', async ({ page }) => {
+test('a phone banner names the affected project and offers storage choices', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await createProject(page, 'Phone Romans');
-
 	const banner = storageBanner(page);
-	await expect(banner).toContainText('Not backed up');
-	await expect(banner.getByRole('button', { name: /Sign in with/ })).toHaveCount(0);
-	await banner.getByRole('button', { name: 'Back up' }).click();
+	await expect(banner).toContainText('Phone Romans');
+	await expect(banner).toContainText('This browser only');
+	await banner.getByRole('link', { name: 'Storage options' }).click();
+	await expect(page.getByRole('button', { name: 'Sign in with Google Drive' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Sign in with Dropbox' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Export all projects' })).toBeVisible();
+});
 
-	const sheet = page.getByRole('dialog', { name: 'Back up your projects' });
-	await expect(sheet.getByRole('button', { name: 'Sign in with Google Drive' })).toBeVisible();
-	await expect(sheet.getByRole('button', { name: 'Sign in with Dropbox' })).toBeVisible();
+test('the browser-only warning identifies a different project than the synced one on screen', async ({
+	page,
+}) => {
+	const harness = new FakeGoogleSignIn();
+	await harness.install(page);
+	await page.goto('/auth/google/start?return_to=%2Fprojects');
+	const picker = page.getByRole('combobox', { name: 'Location', exact: true });
+	await expect(picker.locator('option:checked')).toContainText('scholar@example.com');
+	await page.getByPlaceholder('New project name').fill('Corinthians');
+	await page.getByRole('button', { name: 'Create', exact: true }).click();
+	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
+	const projectUrl = page.url();
+	await page.goto('/projects');
+	await picker.selectOption({ value: '' });
+	await page.getByPlaceholder('New project name').fill('Romans');
+	await page.getByRole('button', { name: 'Create', exact: true }).click();
+	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(projectUrl);
+	const banner = storageBanner(page);
+	await expect(banner).toContainText('Romans · This browser only');
+	await expect(banner).not.toContainText('Corinthians');
+	await expect(page.getByRole('heading', { name: 'Corinthians' })).toBeVisible();
+	await expect(page.getByRole('link', { name: /scholar@example.com.*Synced/ })).toBeVisible();
+	await expect
+		.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+		.toBe(true);
 });

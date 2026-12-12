@@ -45,7 +45,7 @@
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
 			<label class="block min-w-0 space-y-1">
 				<span class="text-sm font-medium">Witness</span>
-				<select class="select select-bordered w-full" bind:value={primary}>
+				<select class="select w-full" bind:value={primary}>
 					<option value="" disabled>Choose a witness</option>
 					{#each queries.witnesses as siglum (siglum)}
 						<option value={siglum}>{siglum}</option>
@@ -54,7 +54,7 @@
 			</label>
 			<fieldset class="fieldset min-w-0 rounded-box border border-base-300 p-3">
 				<legend class="fieldset-legend">Compare with</legend>
-				<p class="text-xs text-base-content/60">None chosen compares with every witness.</p>
+				<p class="text-xs text-muted">None chosen compares with every witness.</p>
 				<div class="flex max-h-40 flex-wrap gap-x-3 gap-y-1 overflow-y-auto">
 					{#each queries.witnesses.filter(siglum => siglum !== primary) as siglum (siglum)}
 						<label class="flex items-center gap-1.5 font-mono text-sm">

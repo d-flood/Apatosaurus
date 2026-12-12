@@ -29,7 +29,7 @@
 		<a
 			href={phaseHref(step.phase)}
 			aria-label={step.label}
-			class="group flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+			class="group flex items-center gap-1 sm:gap-2 px-1 sm:px-3 py-2 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
 			class:bg-primary={current}
 			class:text-primary-content={current}
 			class:hover:bg-base-200={!current && navigable}
@@ -52,7 +52,7 @@
 				{i + 1}
 			</div>
 			<span
-				class="text-sm font-medium hidden sm:inline whitespace-nowrap"
+				class={['text-sm font-medium whitespace-nowrap', !current && 'max-sm:hidden']}
 				class:font-bold={current}
 			>
 				{step.label}

@@ -15,7 +15,7 @@ import {
 	type WarmProgress,
 } from '$lib/shell/offline-cache-policy';
 
-import { handleAssetRequest, matchTierCache } from '$lib/shell/offline-cache-assets';
+import { handleAssetRequest } from '$lib/shell/offline-cache-assets';
 
 const manifest: PrecacheManifest = {
 	base,
@@ -78,12 +78,17 @@ async function warmTier(conditions: WarmConditions): Promise<void> {
 	}
 
 	const cache = await caches.open(cacheName(conditions.tier, version));
-	const pending: string[] = [];
-	let completed = 0;
-	for (const url of urls) {
-		if (await matchTierCache(conditions.tier, url, version)) completed += 1;
-		else pending.push(url);
+	const cached = new Set<string>();
+	const names =
+		conditions.tier === 'corpus'
+			? (await caches.keys()).filter(name => name.startsWith('apato-corpus-'))
+			: [cacheName(conditions.tier, version)];
+	for (const name of names) {
+		const entries = await (await caches.open(name)).keys();
+		for (const request of entries) cached.add(new URL(request.url).pathname);
 	}
+	const pending = urls.filter(url => !cached.has(url));
+	let completed = urls.length - pending.length;
 
 	await broadcastWarmProgress({
 		tier: conditions.tier,

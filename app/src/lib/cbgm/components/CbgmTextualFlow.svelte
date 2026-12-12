@@ -105,11 +105,7 @@
 		>
 			<label class="block min-w-0 space-y-1">
 				<span class="text-sm font-medium">Variation unit</span>
-				<select
-					class="select select-bordered w-full"
-					bind:value={unitId}
-					onchange={resetUnit}
-				>
+				<select class="select w-full" bind:value={unitId} onchange={resetUnit}>
 					<option value="" disabled>Choose a unit</option>
 					{#each queries.units as option (option.id)}
 						<option value={option.id}>{option.label}</option>
@@ -118,7 +114,7 @@
 			</label>
 			<label class="block min-w-0 space-y-1">
 				<span class="text-sm font-medium">Graph</span>
-				<select class="select select-bordered w-full" bind:value={kind}>
+				<select class="select w-full" bind:value={kind}>
 					{#each kinds as option (option.id)}
 						<option value={option.id}>{option.label}</option>
 					{/each}
@@ -130,7 +126,7 @@
 					type="number"
 					min="1"
 					step="1"
-					class="input input-bordered w-full"
+					class="input w-full"
 					placeholder="The unit's own"
 					bind:value={connectivityLimit}
 				/>
@@ -157,7 +153,7 @@
 	{:else if graphs && graph}
 		{#if graphs.length > 1}
 			<div class="flex flex-wrap items-center gap-2">
-				<span class="text-sm text-base-content/60">Reading</span>
+				<span class="text-sm text-muted">Reading</span>
 				<div class="join flex-wrap">
 					{#each graphs as option, index (index)}
 						<button

@@ -5,10 +5,17 @@
 		catalog: IgntpCatalog;
 		importedKeys?: string[];
 		isImporting?: boolean;
+		disabled?: boolean;
 		onImport: (paths: string[]) => void | Promise<void>;
 	}
 
-	let { catalog, importedKeys = [], isImporting = false, onImport }: Props = $props();
+	let {
+		catalog,
+		importedKeys = [],
+		isImporting = false,
+		disabled = false,
+		onImport,
+	}: Props = $props();
 	let query = $state('');
 	let selectedPaths = $state<string[]>([]);
 
@@ -83,13 +90,13 @@
 	}
 
 	async function handleImport() {
-		if (isImporting || importablePaths.length === 0) return;
+		if (disabled || isImporting || importablePaths.length === 0) return;
 		await onImport(importablePaths);
 	}
 </script>
 
 <section
-	class="rounded-[1.75rem] flex flex-col h-full min-h-0 border border-base-300 bg-linear-to-br from-base-100 via-base-100 to-base-200/70 p-5 shadow-sm space-y-5 overflow-hidden"
+	class="rounded-box flex flex-col lg:h-full min-h-0 border border-base-300 bg-linear-to-br from-base-100 via-base-100 to-base-200/70 p-3 sm:p-5 shadow-sm space-y-3 lg:space-y-5 lg:overflow-hidden"
 >
 	<div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between shrink-0">
 		<div class="space-y-2">
@@ -104,22 +111,22 @@
 				<p class="max-w-3xl text-sm text-base-content/70">Select witnesses to import.</p>
 			</div>
 		</div>
-		<div class="grid grid-cols-2 gap-2 text-center text-sm md:grid-cols-4">
-			<div class="rounded-2xl border border-base-300 bg-base-100 px-3 py-2">
+		<div class="grid grid-cols-4 gap-1 text-center text-xs md:text-sm">
+			<div class="rounded-box border border-base-300 bg-base-100 py-1 md:px-3 md:py-2">
 				<div class="text-lg font-semibold">{totalEntryCount}</div>
-				<div class="text-base-content/60">Provided</div>
+				<div class="text-base-content/75">Provided</div>
 			</div>
-			<div class="rounded-2xl border border-base-300 bg-base-100 px-3 py-2">
+			<div class="rounded-box border border-base-300 bg-base-100 py-1 md:px-3 md:py-2">
 				<div class="text-lg font-semibold">{duplicateEntryCount}</div>
-				<div class="text-base-content/60">Already Imported</div>
+				<div class="text-base-content/75">Already Imported</div>
 			</div>
-			<div class="rounded-2xl border border-base-300 bg-base-100 px-3 py-2">
+			<div class="rounded-box border border-base-300 bg-base-100 py-1 md:px-3 md:py-2">
 				<div class="text-lg font-semibold">{unsupportedEntryCount}</div>
-				<div class="text-base-content/60">Unsupported</div>
+				<div class="text-base-content/75">Unsupported</div>
 			</div>
-			<div class="rounded-2xl border border-base-300 bg-base-100 px-3 py-2">
+			<div class="rounded-box border border-base-300 bg-base-100 py-1 md:px-3 md:py-2">
 				<div class="text-lg font-semibold">{importablePaths.length}</div>
-				<div class="text-base-content/60">Selected</div>
+				<div class="text-base-content/75">Selected</div>
 			</div>
 		</div>
 	</div>
@@ -144,7 +151,7 @@
 		<button
 			type="button"
 			class="btn btn-primary rounded-full px-6"
-			disabled={isImporting || importablePaths.length === 0}
+			disabled={disabled || isImporting || importablePaths.length === 0}
 			onclick={handleImport}
 		>
 			{isImporting ? 'Importing…' : `Import Selected (${importablePaths.length})`}
@@ -153,7 +160,7 @@
 
 	{#if filteredGroups.length === 0}
 		<div
-			class="rounded-2xl border border-dashed border-base-300 bg-base-100 px-4 py-8 text-center text-sm text-base-content/60 flex-1 min-h-0"
+			class="rounded-2xl border border-dashed border-base-300 bg-base-100 px-4 py-8 text-center text-sm text-base-content/75 flex-1 min-h-0"
 		>
 			No provided transcriptions match this filter.
 		</div>
@@ -164,12 +171,12 @@
 					<div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 						<div>
 							<div
-								class="text-xs font-semibold uppercase tracking-[0.22em] text-base-content/50"
+								class="text-xs font-semibold uppercase tracking-[0.22em] text-base-content/75"
 							>
 								Directory
 							</div>
 							<h3 class="font-serif text-xl font-semibold break-all">{group.name}</h3>
-							<p class="text-sm text-base-content/60">
+							<p class="text-sm text-base-content/75">
 								{group.entries.length} visible TEI file(s)
 							</p>
 						</div>
@@ -177,7 +184,7 @@
 							<button
 								type="button"
 								class="btn btn-sm rounded-full"
-								disabled={isImporting}
+								disabled={disabled || isImporting}
 								onclick={() => selectEntries(group.entries)}
 							>
 								Select Visible
@@ -185,7 +192,7 @@
 							<button
 								type="button"
 								class="btn btn-sm btn-ghost rounded-full"
-								disabled={isImporting}
+								disabled={disabled || isImporting}
 								onclick={() => clearEntries(group.entries)}
 							>
 								Clear Group
@@ -210,7 +217,7 @@
 									type="checkbox"
 									class="checkbox checkbox-sm mt-1"
 									checked={isSelected(entry.path)}
-									disabled={isImporting || !isImportable(entry)}
+									disabled={disabled || isImporting || !isImportable(entry)}
 									aria-label={entry.fileName}
 									onchange={event =>
 										toggleEntry(
@@ -221,7 +228,7 @@
 								<div class="min-w-0 flex-1 space-y-1">
 									<div class="flex flex-wrap items-center gap-2">
 										<span
-											class="min-w-48 flex-1 font-semibold leading-snug line-clamp-2"
+											class="min-w-0 basis-full sm:min-w-48 sm:flex-1 font-semibold leading-snug line-clamp-2"
 										>
 											{entry.title}
 										</span>
@@ -245,7 +252,7 @@
 										{/if}
 									</div>
 									<div
-										class="truncate text-xs uppercase tracking-[0.18em] text-base-content/50"
+										class="truncate text-xs uppercase tracking-[0.18em] text-base-content/75"
 									>
 										/{entry.directory}
 									</div>

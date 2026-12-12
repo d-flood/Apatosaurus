@@ -34,13 +34,11 @@
 		readLastOpenedProjectId,
 		resolveLastOpenedProjectId,
 	} from '$lib/shell/last-opened-project';
-	import {
-		loadProjectBackupOverviews,
-		type ProjectBackupOverview,
-	} from '$lib/backup/project-backup-overview';
+	import { syncService } from '$lib/backup/sync-service.svelte';
+	import { syncStatusLabel } from '$lib/backup/sync-status';
+	import { networkStatus } from '$lib/shell/network-status.svelte';
 	import { dismissPlacementNotice } from '$lib/backup/location-connections';
-	import { isNotBackedUp } from '$lib/backup/sync-status';
-	import { listProjectPlacements } from '$lib/storage/project-locations';
+	import { isBrowserOnly } from '$lib/backup/sync-status';
 	import type { WarmProgress } from '$lib/shell/offline-cache-policy';
 	import { formatConflictCopyTitle } from '$lib/shell/source-labels';
 	import { onCacheWarmProgress } from '$lib/shell/sw-registration';
@@ -164,11 +162,8 @@
 		persistence: StoragePersistenceReport,
 		estimate: StorageEstimateReport
 	): Promise<DashboardAttentionItem[]> {
-		const [overviews, conflictCopies, placements] = await Promise.all([
-			loadProjectBackupOverviews(projectRows.map(project => project.id)),
-			listConflictCopies(),
-			listProjectPlacements(),
-		]);
+		const conflictCopies = await listConflictCopies();
+		const placements = syncService.storage.byProject;
 		const items: DashboardAttentionItem[] = conflictCopies.map(copy => ({
 			id: `conflict-copy:${copy.copyId}`,
 			title: formatConflictCopyTitle(copy),
@@ -177,19 +172,13 @@
 			linkLabel: 'Reconcile',
 		}));
 		for (const project of projectRows) {
-			const overview = overviews[project.id];
-			if (overview.error) {
-				console.warn('[dashboard-route] project backup summary load failed', {
-					projectId: project.id,
-					error:
-						overview.error instanceof Error
-							? overview.error.message
-							: String(overview.error),
-				});
-			}
-			const problem = summarizeBackupProblem(project, overview);
-			if (problem) items.push(problem);
-			const placement = placements.find(candidate => candidate.projectId === project.id);
+			const status = syncService.projectStatus(project.id, networkStatus.online);
+			if (
+				status.state === 'needs-attention' &&
+				!['moved', 'deleted', 'conflict-copy'].includes(status.reason)
+			)
+				items.push(projectBackupAttention(project, syncStatusLabel(status)));
+			const placement = placements.get(project.id);
 			if (placement?.moved) {
 				items.push({
 					id: `moved:${project.id}`,
@@ -228,9 +217,7 @@
 		}
 
 		if (
-			projectRows.some(project =>
-				isNotBackedUp(placements.find(placement => placement.projectId === project.id))
-			) &&
+			projectRows.some(project => isBrowserOnly(placements.get(project.id))) &&
 			shouldShowDurabilityWarning({
 				hasUserData: true,
 				persistenceStatus: persistence.status,
@@ -297,22 +284,13 @@
 		if (runId === loadRunId) subreadingAttentionItems = items;
 	}
 
-	function summarizeBackupProblem(
-		project: ProjectOption,
-		overview: ProjectBackupOverview
-	): DashboardAttentionItem | null {
-		if (overview.status === 'unavailable')
-			return projectBackupAttention(project, 'Backup status is currently unavailable.');
-		return null;
-	}
-
 	function projectBackupAttention(
 		project: ProjectOption,
 		description: string
 	): DashboardAttentionItem {
 		return {
 			id: `project-backup:${project.id}`,
-			title: `${project.name} backup needs attention`,
+			title: `${project.name} storage needs attention`,
 			description,
 			href: `/projects/${project.id}/location`,
 			linkLabel: 'Open project location',

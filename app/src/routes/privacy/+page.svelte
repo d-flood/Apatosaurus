@@ -13,7 +13,8 @@
 			<p class="mt-3">
 				Apatosaurus has no user accounts, no analytics, no advertising, and no database of
 				its own. Your projects live in your browser and, if you choose, in your own Dropbox
-				or Google Drive. We do not sell, rent, or share your data.
+				or Google Drive, or a folder on this computer. We do not sell, rent, or share your
+				data.
 			</p>
 		</section>
 
@@ -37,9 +38,11 @@
 			<ul class="mt-3 list-inside list-disc space-y-1">
 				<li>
 					<strong>Google:</strong> we request your basic profile (name and email) and
-					access only to Drive files that Apatosaurus creates or that you open with it (<code
+					access to Drive files that Apatosaurus creates or that you open with it (<code
 						>drive.file</code
-					>). We cannot see the rest of your Drive.
+					>). If Google team locations are enabled and you choose to add one, the app asks
+					for full Drive access (<code>drive</code>) to work with shared folders. This
+					permits reading, editing and deleting files across your Drive.
 				</li>
 				<li>
 					<strong>Dropbox:</strong> we request your account name and email and permission to

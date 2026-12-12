@@ -1,278 +1,160 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { createProjectRecord } from '$lib/project/projects';
-	import { subscribeLocalDbInvalidations, listProjects } from '$lib/db/client';
-	import { ensureLocalDbRuntime } from '$lib/db/runtime';
 	import { placeProjectInLocation } from '$lib/backup/location-connections';
+	import ProjectStorageStatus from '$lib/backup/components/ProjectStorageStatus.svelte';
 	import { syncService } from '$lib/backup/sync-service.svelte';
 	import { signInCompletion } from '$lib/backup/sign-in-completion.svelte';
-	import {
-		syncStatusLabel,
-		syncStatusReason,
-		worstSyncStatus,
-		type SyncStatusState,
-	} from '$lib/backup/sync-status';
-	import { networkStatus } from '$lib/shell/network-status.svelte';
 	import {
 		readLastUsedLocationId,
 		recordLastUsedLocation,
 		resolveDefaultLocationId,
 	} from '$lib/shell/last-used-location';
-	import {
-		groupProjectsByLocation,
-		type ProjectLocationGroup,
-	} from '$lib/shell/project-location-groups';
-	import {
-		listProjectLocations,
-		listProjectPlacements,
-		listStorageAccounts,
-		type ProjectLocation,
-		type ProjectPlacement,
-		type StorageAccount,
-	} from '$lib/storage/project-locations';
+	import { groupProjectsByLocation } from '$lib/shell/project-location-groups';
 	import ProjectDestination from '$lib/project/components/ProjectDestination.svelte';
 	import ProjectZipImportPanel from '$lib/project/components/ProjectZipImportPanel.svelte';
-	import StorageSignInButtons from '$lib/backup/components/StorageSignInButtons.svelte';
 	import WelcomeGate from '$lib/shell/components/WelcomeGate.svelte';
-	import FolderOpen from 'phosphor-svelte/lib/FolderOpen';
-	import Plus from 'phosphor-svelte/lib/Plus';
-	import { onMount } from 'svelte';
-	import type { ProjectOption } from '$lib/db/repositories/projects';
-	import type { ProjectZipImportResult } from '$lib/backup/project-zip-import';
 
-	const PROJECTS_LOG_PREFIX = '[projects-route]';
-
-	let projects = $state.raw<ProjectOption[]>([]);
-	let placements = $state.raw<ProjectPlacement[]>([]);
-	let locations = $state.raw<ProjectLocation[]>([]);
-	let accounts = $state.raw<StorageAccount[]>([]);
-	let chosenLocationId = $state('');
-	let createName = $state('');
-	let isBooting = $state(true);
-	let isCreating = $state(false);
-	let error = $state<string | null>(null);
-	let appliedSignIn = signInCompletion.lastCompleted;
-
-	let signedIn = $derived(accounts.some(account => account.signedIn));
-	let groups = $derived(groupProjectsByLocation(projects, placements, locations, accounts));
-	let projectCountLabel = $derived(
-		`${projects.length} project${projects.length === 1 ? '' : 's'}`
+	const projects = $derived(syncService.projects);
+	const storage = $derived(syncService.storage);
+	const groups = $derived(
+		groupProjectsByLocation(projects, storage.placements, storage.locations, storage.accounts)
 	);
-	let creationReady = $derived(!isBooting && !signInCompletion.completing);
+	const ready = $derived(
+		syncService.storageReady &&
+			syncService.projectsReady &&
+			!syncService.loadError &&
+			!signInCompletion.completing &&
+			(!signInCompletion.lastCompleted ||
+				storage.byLocation.has(signInCompletion.lastCompleted.location.id))
+	);
+	let createName = $state('');
+	let chosen = $state<string | null>(null);
+	let approved = $state(false);
+	let choosing = $state(false);
+	let working = $state(false);
+	let error = $state('');
+	let failedMove = $state<{ projectId: string; locationId: string } | null>(null);
+	const destination = $derived(
+		chosen ??
+			resolveDefaultLocationId(
+				signInCompletion.lastCompleted?.location.id ?? readLastUsedLocationId(),
+				syncService.destinations.filter(location => !location.issue)
+			) ??
+			''
+	);
+	const canCreate = $derived(
+		ready &&
+			!working &&
+			!choosing &&
+			!failedMove &&
+			!!createName.trim() &&
+			(!destination ||
+				(syncService.canUseDestination(destination) &&
+					(approved || storage.byLocation.get(destination)?.kind !== 'team')))
+	);
 
-	function logProjects(
-		level: 'debug' | 'warn' | 'error',
-		message: string,
-		details?: Record<string, unknown>
-	) {
-		const logger =
-			level === 'error' ? console.error : level === 'warn' ? console.warn : console.debug;
-		logger(`${PROJECTS_LOG_PREFIX} ${message}`, details ?? {});
-	}
-
-	async function loadProjects() {
-		isBooting = true;
-		error = null;
+	async function createProject(event: SubmitEvent) {
+		event.preventDefault();
+		if (!canCreate) return;
+		const locationId = destination;
+		working = true;
+		error = '';
 		try {
-			await ensureLocalDbRuntime();
-			const [projectRows] = await Promise.all([listProjects(), loadLocations()]);
-			projects = projectRows;
-		} catch (cause) {
-			error = cause instanceof Error ? cause.message : 'Failed to load projects';
-			logProjects('error', 'project picker load failed', { error });
-		} finally {
-			isBooting = false;
-		}
-	}
-
-	async function loadLocations() {
-		[placements, locations, accounts] = await Promise.all([
-			listProjectPlacements(),
-			listProjectLocations(),
-			listStorageAccounts(),
-		]);
-		if (!locations.some(location => location.id === chosenLocationId)) {
-			chosenLocationId = resolveDefaultLocationId(readLastUsedLocationId(), locations) ?? '';
-		}
-	}
-
-	$effect(() => {
-		const completed = signInCompletion.lastCompleted;
-		if (!completed || completed === appliedSignIn) return;
-		appliedSignIn = completed;
-		void loadLocations().then(() => (chosenLocationId = completed.location.id));
-	});
-
-	function groupStatus(group: ProjectLocationGroup) {
-		return worstSyncStatus(
-			group.projects.map(project =>
-				syncService.projectStatus(project.id, networkStatus.online)
-			)
-		);
-	}
-
-	const statusBadgeClass: Record<SyncStatusState, string> = {
-		synced: 'badge-success',
-		'saved-on-device': 'badge-ghost',
-		'needs-attention': 'badge-warning',
-	};
-
-	async function createProject() {
-		const name = createName.trim();
-		if (!name || isCreating || !creationReady) return;
-		isCreating = true;
-		error = null;
-		try {
-			const projectId = await createProjectRecord({ name });
-			await placeInChosenLocation(projectId);
-			await openProject(projectId);
+			const projectId = await createProjectRecord({ name: createName.trim() });
+			createName = '';
+			await openNewProject(projectId, locationId);
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : 'Failed to create project';
 		} finally {
-			isCreating = false;
+			working = false;
 		}
 	}
 
-	async function placeInChosenLocation(projectId: string) {
-		await loadLocations();
-		if (!chosenLocationId) return;
-		await placeProjectInLocation(projectId, chosenLocationId);
-		recordLastUsedLocation(chosenLocationId);
-	}
-
-	async function openImportedProject(projectId: string, mode: ProjectZipImportResult['mode']) {
-		if (mode !== 'replaced') await placeInChosenLocation(projectId);
-		await openProject(projectId);
-	}
-
-	async function openProject(projectId: string) {
+	async function openNewProject(projectId: string, locationId: string) {
+		working = true;
+		error = '';
+		try {
+			if (locationId) {
+				await syncService.checkDestination(locationId);
+				await placeProjectInLocation(projectId, locationId);
+			}
+			recordLastUsedLocation(locationId);
+			failedMove = null;
+		} catch (cause) {
+			failedMove = { projectId, locationId };
+			error =
+				'This project was saved in this browser. ' +
+				(cause instanceof Error ? cause.message : 'Could not connect the folder.');
+			return;
+		} finally {
+			working = false;
+		}
 		await goto(resolve('/projects/[id]/transcriptions', { id: projectId }));
 	}
-
-	onMount(() => {
-		void loadProjects();
-		return subscribeLocalDbInvalidations(event => {
-			if (event.domain === 'projects' || event.domain === 'all') void loadProjects();
-			else if (event.domain === 'sync-targets') void loadLocations();
-		});
-	});
 </script>
 
 <WelcomeGate>
 	<main class="container mx-auto max-w-5xl p-4">
-		<header class="mb-6 flex items-end justify-between gap-4">
-			<div>
-				<h1 class="font-serif text-3xl font-bold tracking-tight">Projects</h1>
-			</div>
-			<span class="badge badge-outline text-xs">{projectCountLabel}</span>
+		<header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+			<h1 class="font-serif text-3xl font-bold tracking-tight">Projects</h1>
+			<nav class="flex flex-wrap gap-3 text-sm" aria-label="Project actions">
+				<a href="#create" class="link">New project</a>
+				<a href="#restore" class="link">Restore a ZIP</a>
+				<a href={resolve('/data')} class="link">Folders and accounts</a>
+			</nav>
 		</header>
-
-		{#if error}<div class="alert alert-error mb-4 text-sm">{error}</div>{/if}
-
-		<section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-			<h2 class="font-serif text-xl font-semibold">Create a project</h2>
-			<div class="mt-3 flex max-w-2xl flex-col gap-2 sm:flex-row">
-				<input
-					type="text"
-					class="input input-bordered flex-1"
-					placeholder="New project name"
-					bind:value={createName}
-					onkeydown={event => {
-						if (event.key === 'Enter') {
-							event.preventDefault();
-							void createProject();
-						}
-					}}
-				/>
-				<button
-					type="button"
-					class="btn btn-primary gap-2"
-					disabled={!creationReady || isCreating || !createName.trim()}
-					onclick={createProject}
-				>
-					{#if isCreating}<span class="loading loading-spinner loading-xs"
-						></span>{:else}<Plus size={16} />{/if}
-					Create
-				</button>
+		{#if page.url.searchParams.has('missing')}
+			<div role="alert" class="alert alert-warning mb-4">
+				The requested project is missing on this device. Choose another project below or <a
+					class="link"
+					href={resolve('/data')}>check storage</a
+				>.
 			</div>
-			<div class="mt-2">
-				<ProjectDestination {locations} bind:value={chosenLocationId} />
+		{/if}
+		{#if syncService.loadError}
+			<div role="alert" class="alert alert-error mb-4">
+				{syncService.loadError}
+				<button class="btn" onclick={() => syncService.refreshStorage()}>Retry</button>
 			</div>
-		</section>
-
-		<section class="mt-6" aria-labelledby="project-library-heading">
-			<h2 id="project-library-heading" class="font-serif text-xl font-semibold">
-				Project Library
-			</h2>
-			{#if isBooting}
-				<div
-					class="mt-3 flex items-center gap-2 rounded-box bg-base-200 p-5 text-sm text-base-content/55"
-				>
-					<span class="loading loading-spinner loading-sm"></span> Loading projects...
-				</div>
-			{:else if projects.length === 0}
-				<div class="mt-3 rounded-box border border-dashed border-base-300 p-8 text-center">
-					<FolderOpen size={28} class="mx-auto text-base-content/30" />
-					<p class="mt-2 font-medium">No projects yet</p>
-					{#if signedIn}
-						<p class="mt-1 text-sm text-base-content/55">
-							Name your first project above to begin.
-						</p>
-					{:else}
-						<div class="mx-auto mt-4 max-w-md"><StorageSignInButtons /></div>
-						<p class="mt-3 text-sm text-base-content/55">
-							or name a project above to start in this browser
-						</p>
-					{/if}
-				</div>
-			{:else}
+		{:else if !syncService.projectsReady || !syncService.storageReady}
+			<p class="mb-4" role="status">Checking projects and storage…</p>
+		{:else if !projects.length}
+			<p class="mb-4">A project holds your transcriptions, collations and analyses.</p>
+		{:else}
+			<section class="mb-6 space-y-4" aria-label="Project Library">
 				{#each groups as group (group.id)}
-					{@const status = group.location ? groupStatus(group) : null}
-					<section class="mt-4" aria-label={group.label}>
+					<section aria-label={group.label}>
 						<div class="flex flex-wrap items-center gap-2">
-							<h3 class="font-medium">{group.label}</h3>
-							{#if group.owner}
-								<span class="text-sm text-base-content/55">{group.owner}</span>
-							{/if}
-							{#if status}
-								<span
-									class="badge badge-sm {statusBadgeClass[status.state]}"
-									title={syncStatusReason(status)}
-								>
-									{syncStatusLabel(status)}{status.state === 'synced'
-										? ''
-										: ` · ${syncStatusReason(status)}`}
-								</span>
-							{/if}
+							<h2 class="font-medium break-all">{group.label}</h2>
+							{#if group.owner}<span class="text-sm break-all">{group.owner}</span
+								>{/if}
+							{#if group.location?.kind === 'team'}<span class="badge badge-warning"
+									>Shared</span
+								>{/if}
 						</div>
-						{#if group.signedOut}
-							<p class="mt-1 text-sm text-warning">
-								Changes stay on this device until you sign in again.
-							</p>
-						{/if}
 						<div class="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 							{#each group.projects as project (project.id)}
-								{@const projectStatus = syncService.projectStatus(
-									project.id,
-									networkStatus.online
-								)}
 								<article
-									class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm"
+									class="min-w-0 rounded-box border border-base-300 bg-base-100 p-4"
 								>
-									<h4 class="font-serif text-lg font-semibold">{project.name}</h4>
-									<p class="mt-1 min-h-10 text-sm text-base-content/55">
-										{project.description || 'No description'}
-									</p>
-									<div class="mt-4 flex items-center justify-between gap-3">
-										<span
-											class="badge badge-sm {statusBadgeClass[
-												projectStatus.state
-											]}"
-											title={syncStatusReason(projectStatus)}
+									<h3 class="font-serif text-lg font-semibold break-words">
+										{project.name}
+									</h3>
+									{#if project.description}<p
+											class="mt-1 break-words text-sm text-base-content/80"
 										>
-											{syncStatusLabel(projectStatus)}
-										</span>
+											{project.description}
+										</p>{/if}
+									<div
+										class="mt-4 flex flex-wrap items-center justify-between gap-3"
+									>
+										<ProjectStorageStatus
+											projectId={project.id}
+											showDestination={false}
+										/>
 										<a
 											href={resolve('/projects/[id]/transcriptions', {
 												id: project.id,
@@ -285,13 +167,82 @@
 						</div>
 					</section>
 				{/each}
-			{/if}
-		</section>
-
-		<section class="mt-6 max-w-xl">
-			<ProjectZipImportPanel onImported={openImportedProject} disabled={!creationReady}>
-				<ProjectDestination {locations} bind:value={chosenLocationId} />
-			</ProjectZipImportPanel>
-		</section>
+			</section>
+		{/if}
+		{#if error}
+			<div class="alert alert-warning my-4" role="alert">
+				{error}
+				{#if failedMove}
+					{@const target = failedMove}
+					<button
+						class="btn"
+						disabled={working}
+						onclick={() => openNewProject(target.projectId, target.locationId)}
+						>Retry connection</button
+					>
+					<a
+						class="link"
+						href={resolve('/projects/[id]/location', { id: target.projectId })}
+						>Review project storage</a
+					>
+					<button
+						class="btn"
+						disabled={working}
+						onclick={() => {
+							failedMove = null;
+							error = '';
+						}}>Keep in browser</button
+					>
+				{/if}
+			</div>
+		{/if}
+		<div class="grid gap-4 md:grid-cols-2">
+			<form
+				class="min-w-0 rounded-box border border-base-300 bg-base-100 p-5 space-y-3"
+				id="create"
+				onsubmit={createProject}
+			>
+				<h2 class="font-serif text-xl font-semibold">Create a project</h2>
+				<label class="grid gap-1 text-sm font-medium"
+					>Project name
+					<input
+						type="text"
+						class="input w-full"
+						placeholder="New project name"
+						bind:value={createName}
+						oninput={() => {
+							if (ready && chosen === null) chosen = destination;
+						}}
+						disabled={working ||
+							!syncService.projectsReady ||
+							!syncService.storageReady}
+					/>
+				</label>
+				{#if ready}
+					<ProjectDestination
+						bind:value={() => destination, v => (chosen = v)}
+						bind:approved
+						bind:busy={choosing}
+						disabled={working}
+					/>
+				{:else}
+					<p class="text-sm">Checking locations…</p>
+				{/if}
+				<button type="submit" class="btn btn-primary" disabled={!canCreate}>Create</button>
+			</form>
+			<section id="restore" class="min-w-0">
+				{#if syncService.projectsReady && syncService.storageReady}
+					<ProjectZipImportPanel
+						onImported={(id, mode, locationId) =>
+							mode === 'replaced'
+								? goto(resolve('/projects/[id]/transcriptions', { id }))
+								: openNewProject(id, locationId)}
+						disabled={!ready || working || !!failedMove}
+					/>
+				{:else}
+					<p role="status">Checking restore locations…</p>
+				{/if}
+			</section>
+		</div>
 	</main>
 </WelcomeGate>

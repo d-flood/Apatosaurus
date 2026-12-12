@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SourceDialog from '$lib/shell/components/SourceDialog.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { REALIGN_WARNING } from '$lib/collation/alignment-recognition';
@@ -35,11 +36,7 @@
 		CollationWitnessSourceStatus,
 		CollationWitnessVersionState,
 	} from '$lib/db/repositories/collations';
-	import {
-		getProjectTranscriptionIds,
-		getTranscriptionSourceOptions,
-		syncProjectTranscriptionIds,
-	} from '$lib/db/client';
+	import { getProjectTranscriptionIds, getTranscriptionSourceOptions } from '$lib/db/client';
 
 	interface Props {
 		witnessStatuses?: CollationWitnessSourceStatus[] | null;
@@ -149,7 +146,9 @@
 			if (!isCurrentSetupLoad(projectId, loadToken)) return;
 			allTranscriptions = nextAllTranscriptions;
 
-			const nextSelectedTranscriptionIds = await getProjectTranscriptionIds(projectId);
+			const ids = await getProjectTranscriptionIds(projectId);
+			const excluded = new Set(collationState.excludedTranscriptionIds);
+			const nextSelectedTranscriptionIds = ids.filter(id => !excluded.has(id));
 			if (!isCurrentSetupLoad(projectId, loadToken)) return;
 			selectedTranscriptionIds = nextSelectedTranscriptionIds;
 
@@ -298,29 +297,44 @@
 		};
 	});
 
-	async function toggleProjectTranscription(transcriptionId: string) {
+	async function selectSources(nextIds: string[]) {
 		const projectId = collationState.projectId;
 		if (!projectId) return;
+		if (
+			collationState.alignmentColumns.length &&
+			!nextIds.length &&
+			!window.confirm(REALIGN_WARNING)
+		) {
+			selectedTranscriptionIds = [...selectedTranscriptionIds];
+			return;
+		}
+		const previous = selectedTranscriptionIds;
 		isSavingTranscriptions = true;
 		error = null;
 		statusMessage = null;
 		try {
-			const nextIds = selectedTranscriptionIds.includes(transcriptionId)
-				? selectedTranscriptionIds.filter(id => id !== transcriptionId)
-				: [...selectedTranscriptionIds, transcriptionId];
-			const syncedIds = await syncProjectTranscriptionIds(projectId, nextIds);
-			if (collationState.projectId !== projectId) return;
-			selectedTranscriptionIds = syncedIds;
-			allTranscriptions = await listTranscriptions(projectId);
+			selectedTranscriptionIds = nextIds;
 			await reloadVerses();
+			if (collationState.projectId !== projectId) return;
 			const request = createWitnessLoadRequest(collationState.selectedVerse);
 			if (request) {
 				await loadWitnessesForRequest(request, false);
 			} else {
 				collationState.setWitnesses([]);
 			}
+			if (collationState.projectId !== projectId) return;
+			if (error) {
+				selectedTranscriptionIds = previous;
+				await reloadVerses();
+				return;
+			}
+			const selected = new Set(nextIds);
+			collationState.setExcludedTranscriptionIds(
+				allTranscriptions.filter(t => !selected.has(t.id)).map(t => t.id)
+			);
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to update project transcriptions';
+			selectedTranscriptionIds = previous;
+			error = err instanceof Error ? err.message : 'Could not load the selected sources';
 		} finally {
 			isSavingTranscriptions = false;
 		}
@@ -538,24 +552,29 @@
 </script>
 
 <div class="flex h-full min-h-0 flex-col gap-6 overflow-y-auto lg:flex-row">
-	<div class="shrink-0 lg:w-100 lg:pr-2">
+	<div class="shrink-0 max-lg:order-last lg:w-100 lg:pr-2">
 		<div class="space-y-4">
 			<div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
 				<div class="flex items-center gap-2 mb-1">
-					<FolderOpen size={16} class="text-base-content/50" />
-					<span
-						class="text-xs font-semibold uppercase tracking-wider text-base-content/50"
+					<FolderOpen size={16} class="text-muted" />
+					<span class="text-xs font-semibold uppercase tracking-wider text-muted"
 						>Project</span
 					>
 				</div>
 				<div class="font-serif text-xl font-semibold">
 					{collationState.projectName}
 				</div>
-				<p class="mt-1 text-xs text-base-content/50">
-					Only project-linked transcriptions appear below.
+				<p class="mt-1 text-xs text-muted">
+					Witness sources apply to this collation. Treatments, hands and rules apply
+					across the project.
 				</p>
 				<div class="mt-3 flex flex-wrap gap-2">
-					<a href={resolve('/projects')} class="btn btn-ghost btn-sm">Manage Project</a>
+					<a
+						href={collationState.projectId
+							? resolve('/projects/[id]/settings', { id: collationState.projectId })
+							: resolve('/projects')}
+						class="btn btn-ghost btn-sm">Manage Project</a
+					>
 					{#if !collationState.collationId}
 						<button
 							type="button"
@@ -578,7 +597,7 @@
 				setTreatment={collationState.setProjectTranscriptionTreatment}
 				setHandIncluded={collationState.setProjectTranscriptionHandIncluded}
 				setAllTreatments={collationState.setAllProjectTranscriptionTreatments}
-				onToggleTranscription={toggleProjectTranscription}
+				onSelectionChange={selectSources}
 			/>
 
 			{#if manualWitnesses.length > 0}
@@ -679,23 +698,25 @@
 			/>
 
 			<div
-				class="rounded-box border border-base-300/40 bg-base-200/40 px-3 py-2 text-xs text-base-content/55"
+				class="rounded-box border border-base-300/40 bg-base-200/40 px-3 py-2 text-xs text-muted"
 			>
 				Changing preprocessing may rebuild alignment and readings.
 			</div>
 		</div>
 	</div>
 
-	<div class="min-h-0 flex-1 min-w-0">
+	<div class="min-w-0 max-lg:shrink-0 lg:min-h-0 lg:flex-1">
 		<div class="mb-4 flex items-center justify-between">
 			<div>
 				<h2 class="font-serif text-2xl font-bold tracking-tight text-base-content/90">
 					Textual Scope
 				</h2>
-				<p class="text-sm text-base-content/55">Choose a verse and its witnesses.</p>
+				<p class="text-sm text-muted">
+					Choose a verse, then activate at least two witnesses.
+				</p>
 			</div>
 			{#if collationState.witnesses.length > 0}
-				<span class="text-xs font-mono text-base-content/50">
+				<span class="text-xs font-mono text-muted">
 					{activeWitnessCount} / {collationState.witnesses.length} active
 				</span>
 			{/if}
@@ -716,13 +737,29 @@
 				<div
 					class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-base-300/70 bg-base-200/70"
 				>
-					<FolderOpen size={24} class="text-base-content/40" />
+					<FolderOpen size={24} class="text-muted" />
 				</div>
 				<h3 class="font-serif text-xl font-semibold text-base-content/82">
-					Link at least one transcription
+					{allTranscriptions.length
+						? 'Choose at least one source'
+						: 'Add transcriptions to this project'}
 				</h3>
-				<p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-base-content/55">
-					Select transcriptions in the sidebar.
+				<p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted">
+					{#if allTranscriptions.length}Select transcriptions under Project
+						Transcriptions.{:else if collationState.projectId}
+						<a
+							class="btn btn-primary"
+							href={resolve(
+								`/transcription/import?projectId=${encodeURIComponent(collationState.projectId)}`
+							)}>Import TEI Folder</a
+						>
+						<a
+							class="btn btn-outline"
+							href={resolve(
+								`/transcription/igntp?projectId=${encodeURIComponent(collationState.projectId)}`
+							)}>Import IGNTP</a
+						>
+					{/if}
 				</p>
 			</div>
 		{/if}
@@ -764,7 +801,7 @@
 								Indexing {rebuildProgress.completed} of {rebuildProgress.total}
 							</div>
 							{#if rebuildProgress.currentLabel}
-								<div class="max-w-[16rem] truncate text-xs text-base-content/55">
+								<div class="max-w-[16rem] truncate text-xs text-muted">
 									{rebuildProgress.currentLabel}
 								</div>
 							{/if}
@@ -779,26 +816,26 @@
 
 				{#if isLoadingSetup}
 					<div
-						class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/60"
+						class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-muted"
 					>
 						<span class="loading loading-spinner loading-sm"></span>
 						Loading verses...
 					</div>
 				{:else if verses.length === 0}
 					<div
-						class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-base-content/55"
+						class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-muted"
 					>
 						No verses are available for the current project scope.
 					</div>
 				{:else}
 					<div class="space-y-3">
-						<label class="form-control w-full">
+						<label class="grid gap-1 w-full">
 							<div class="label">
-								<span class="label-text font-medium">Filter verses</span>
+								<span class="text-muted font-medium">Filter verses</span>
 							</div>
 							<input
 								type="text"
-								class="input input-bordered w-full"
+								class="input w-full"
 								placeholder="Search by book, chapter, verse, or identifier"
 								bind:value={verseFilter}
 								disabled={selectedTranscriptionIds.length === 0}
@@ -807,7 +844,7 @@
 
 						<div class="rounded-box border border-base-300/50 bg-base-200/40 p-2">
 							<div
-								class="mb-2 flex items-center justify-between px-1 text-xs text-base-content/50"
+								class="mb-2 flex items-center justify-between px-1 text-xs text-muted"
 							>
 								<span
 									>{filteredVerses.length} match{filteredVerses.length === 1
@@ -822,7 +859,7 @@
 								<div
 									class="mb-2 rounded-box border border-primary/20 bg-primary/5 p-2"
 								>
-									<div class="mb-1 text-xs font-medium text-base-content/60">
+									<div class="mb-1 text-xs font-medium text-muted">
 										Selected segment members
 									</div>
 									<div class="space-y-1">
@@ -849,7 +886,7 @@
 							<div class="max-h-88 space-y-1 overflow-y-auto pr-1">
 								{#if filteredVerses.length === 0}
 									<div
-										class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-base-content/55"
+										class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-muted"
 									>
 										No verses match the current filter.
 									</div>
@@ -877,7 +914,7 @@
 													{verse.count}
 												</span>
 											</div>
-											<div class="mt-1 text-xs text-base-content/50">
+											<div class="mt-1 text-xs text-muted">
 												{verse.count} witness source{verse.count === 1
 													? ''
 													: 's'} in project scope
@@ -891,7 +928,7 @@
 						{#if matchingVerse}
 							<div class="rounded-box bg-base-200/70 p-3 text-sm">
 								<div class="font-serif font-bold">{matchingVerse.identifier}</div>
-								<div class="text-base-content/55">
+								<div class="text-muted">
 									{matchingVerse.count} witness source{matchingVerse.count === 1
 										? ''
 										: 's'} in project scope
@@ -899,13 +936,13 @@
 							</div>
 						{/if}
 
-						<label class="form-control mt-4 w-full">
+						<label class="grid gap-1 mt-4 w-full">
 							<div class="label">
-								<span class="label-text font-medium">Segment name*</span>
+								<span class="text-muted font-medium">Segment name*</span>
 							</div>
 							<input
 								type="text"
-								class="input input-bordered w-full"
+								class="input w-full"
 								placeholder="Name this passage"
 								value={collationState.segment?.name ?? ''}
 								disabled={!collationState.segment}
@@ -914,7 +951,7 @@
 								oninput={event =>
 									collationState.setSegmentName(event.currentTarget.value)}
 							/>
-							<p id="segment-name-hint" class="mt-1 text-xs text-base-content/50">
+							<p id="segment-name-hint" class="mt-1 text-xs text-muted">
 								Shown as the passage reference in output.
 							</p>
 						</label>
@@ -928,9 +965,7 @@
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="font-serif text-lg font-semibold text-base-content/85">Witnesses</h3>
 					{#if matchingVerse}
-						<span class="text-xs font-mono text-base-content/45"
-							>{matchingVerse.identifier}</span
-						>
+						<span class="text-xs font-mono text-muted">{matchingVerse.identifier}</span>
 					{/if}
 				</div>
 
@@ -946,7 +981,7 @@
 						No witnesses were gathered: every selected segment member is orphaned.
 					</div>
 				{:else if !matchingVerse}
-					<div class="flex h-48 items-center justify-center text-sm text-base-content/40">
+					<div class="flex h-48 items-center justify-center text-sm text-muted">
 						Choose a verse to load project witnesses.
 					</div>
 				{:else if collationState.witnesses.length === 0}
@@ -957,7 +992,7 @@
 					<div class="overflow-y-auto max-h-[58vh]">
 						<table class="table table-sm w-full">
 							<thead>
-								<tr class="text-xs uppercase tracking-wider text-base-content/50">
+								<tr class="text-xs uppercase tracking-wider text-muted">
 									<th class="w-10"></th>
 									<th>Siglum</th>
 									<th>Text Preview</th>
@@ -1106,7 +1141,7 @@
 					{#if collateError}
 						<p class="text-sm text-error" role="alert">{collateError}</p>
 					{:else if cannotAlign && collationState.witnesses.length > 0}
-						<p class="text-sm text-base-content/60">
+						<p class="text-sm text-muted">
 							Choose at least two active witnesses to align.
 						</p>
 					{/if}
@@ -1171,104 +1206,89 @@
 </div>
 
 {#if refreshWitnessId && refreshWitness}
-	<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-		<div
-			class="absolute inset-0 bg-black/40"
-			role="button"
-			tabindex="-1"
-			aria-label="Close source dialog"
-			onclick={closeRefreshDialog}
-			onkeydown={event => {
-				if (event.key === 'Escape') closeRefreshDialog();
-			}}
-		></div>
-		<div
-			class="relative z-10 w-full max-w-lg rounded-box border border-base-300/60 bg-base-100 p-5 shadow-xl"
-		>
-			<div class="flex items-start justify-between gap-3">
-				<div class="flex items-start gap-3">
-					<div class="rounded-box bg-secondary/10 p-2 text-secondary">
-						<ArrowsClockwise size={20} />
-					</div>
-					<div>
-						<h2 class="font-serif text-lg font-semibold leading-tight">
-							Choose witness source
-						</h2>
-						<p class="text-xs text-base-content/50">
-							{refreshWitness.siglum} · now {formatWitnessSourceLabel(
-								refreshWitness.source,
-								witnessStatusFor(refreshWitness.witnessId)?.sourceVersionLabel ??
-									null
-							)}
-						</p>
-					</div>
+	<SourceDialog label="Choose witness source" busy={refreshInFlight} close={closeRefreshDialog}>
+		<div class="flex items-start justify-between gap-3">
+			<div class="flex items-start gap-3">
+				<div class="rounded-box bg-secondary/10 p-2 text-secondary">
+					<ArrowsClockwise size={20} />
 				</div>
-				<button
-					type="button"
-					class="btn btn-sm btn-circle btn-ghost"
-					aria-label="Close source dialog"
-					disabled={refreshInFlight}
-					onclick={closeRefreshDialog}
-				>
-					<X size={16} />
-				</button>
-			</div>
-
-			<div class="mt-4 space-y-3 text-sm">
-				<p class="text-base-content/80">
-					Replaces the witness text with a version of the transcription.
-				</p>
-				{#if refreshOptions}
-					<SourceVersionPicker
-						currentEditedAt={refreshOptions.currentEditedAt}
-						versions={refreshOptions.versions}
-						bind:value={selectedRefreshVersionId}
-						disabled={refreshInFlight}
-					/>
-				{:else if !refreshError}
-					<div class="flex items-center gap-2 text-xs text-base-content/60">
-						<span class="loading loading-spinner loading-xs"></span>
-						Loading versions...
-					</div>
-				{/if}
-				<div
-					class="flex items-start gap-2 rounded-box border border-warning/40 bg-warning/10 p-3 text-xs text-base-content/80"
-				>
-					<Warning size={16} class="mt-0.5 shrink-0 text-warning" />
-					<span>
-						Rebuilds alignment and readings. Clears classified readings and stemma.
-					</span>
+				<div>
+					<h2 class="font-serif text-lg font-semibold leading-tight">
+						Choose witness source
+					</h2>
+					<p class="text-xs text-muted">
+						{refreshWitness.siglum} · now {formatWitnessSourceLabel(
+							refreshWitness.source,
+							witnessStatusFor(refreshWitness.witnessId)?.sourceVersionLabel ?? null
+						)}
+					</p>
 				</div>
-				{#if refreshError}
-					<p class="text-sm text-error" role="alert">{refreshError}</p>
-				{/if}
 			</div>
-
-			<div class="mt-5 flex items-center justify-end gap-2">
-				<button
-					type="button"
-					class="btn btn-sm btn-ghost"
-					disabled={refreshInFlight}
-					onclick={closeRefreshDialog}
-				>
-					Cancel
-				</button>
-				<form onsubmit={handleRefreshWitness}>
-					<button
-						type="submit"
-						class="btn btn-sm btn-secondary gap-1"
-						disabled={refreshInFlight || !refreshOptions}
-					>
-						{#if refreshInFlight}
-							<span class="loading loading-spinner loading-xs"></span>
-							Refreshing...
-						{:else}
-							<ArrowsClockwise size={14} />
-							Use this source
-						{/if}
-					</button>
-				</form>
-			</div>
+			<button
+				type="button"
+				class="btn btn-sm btn-circle btn-ghost"
+				aria-label="Close source dialog"
+				disabled={refreshInFlight}
+				onclick={closeRefreshDialog}
+			>
+				<X size={16} />
+			</button>
 		</div>
-	</div>
+
+		<div class="mt-4 space-y-3 text-sm">
+			<p class="text-base-content/80">
+				Replaces the witness text with a version of the transcription.
+			</p>
+			{#if refreshOptions}
+				<SourceVersionPicker
+					currentEditedAt={refreshOptions.currentEditedAt}
+					versions={refreshOptions.versions}
+					bind:value={selectedRefreshVersionId}
+					disabled={refreshInFlight}
+				/>
+			{:else if !refreshError}
+				<div class="flex items-center gap-2 text-xs text-muted">
+					<span class="loading loading-spinner loading-xs"></span>
+					Loading versions...
+				</div>
+			{/if}
+			<div
+				class="flex items-start gap-2 rounded-box border border-warning/40 bg-warning/10 p-3 text-xs text-base-content/80"
+			>
+				<Warning size={16} class="mt-0.5 shrink-0 text-warning" />
+				<span>
+					Rebuilds alignment and readings. Clears classified readings and stemma.
+				</span>
+			</div>
+			{#if refreshError}
+				<p class="text-sm text-error" role="alert">{refreshError}</p>
+			{/if}
+		</div>
+
+		<div class="mt-5 flex items-center justify-end gap-2">
+			<button
+				type="button"
+				class="btn btn-sm btn-ghost"
+				disabled={refreshInFlight}
+				onclick={closeRefreshDialog}
+			>
+				Cancel
+			</button>
+			<form onsubmit={handleRefreshWitness}>
+				<button
+					type="submit"
+					class="btn btn-sm btn-secondary gap-1"
+					disabled={refreshInFlight || !refreshOptions}
+				>
+					{#if refreshInFlight}
+						<span class="loading loading-spinner loading-xs"></span>
+						Refreshing...
+					{:else}
+						<ArrowsClockwise size={14} />
+						Use this source
+					{/if}
+				</button>
+			</form>
+		</div>
+	</SourceDialog>
 {/if}

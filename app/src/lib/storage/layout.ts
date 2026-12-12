@@ -256,6 +256,10 @@ export function backupMetadataFile(): string {
 	return joinStorePath(appFolder(), 'backup-metadata.json');
 }
 
+export function projectMetadataBaselineFile(projectId: string): string {
+	return joinStorePath(appFolder(), 'metadata-baselines', `${validateFileStem(projectId)}.json`);
+}
+
 export function cbgmCheckpointsFolder(): string {
 	return joinStorePath(appFolder(), 'cbgm-checkpoints');
 }

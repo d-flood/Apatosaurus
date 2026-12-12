@@ -1,6 +1,8 @@
+import { createDocumentSession } from './document-session.svelte';
+import { createCommandHistory } from './command-history.svelte';
+import { saveProjectSettings } from './save-project-settings';
 import {
 	createCollation,
-	createProject as createLocalProject,
 	getCollationVersionStatus,
 	getProject,
 	getProjectTranscriptionIds,
@@ -8,8 +10,6 @@ import {
 	loadCollation,
 	loadCommittedTranscriptionCheckpointPayload,
 	listTranscriptionVersions,
-	saveCollationArtifact,
-	updateProjectMetadata,
 } from '$lib/db/client';
 import { coerceTranscriptionDocument } from '$lib/transcription/content';
 import {
@@ -46,12 +46,10 @@ import {
 	isSameWitnessSource,
 } from './witness-config';
 import {
-	COLLATION_DOCUMENT_ARTIFACT_TYPE,
 	buildCollationDocument,
 	findBaseTextWitnessId,
 	hydrateCollationDocument,
 	parseCollationDocument,
-	serializeCollationDocument,
 	type CollationSegment,
 	type ImportNote,
 } from './collation-document';
@@ -126,19 +124,15 @@ import {
 import {
 	buildReadingFamilyGroups,
 	buildVariationUnitSpans,
+	declarationBounds,
 	validDeclaredUnits,
 	type DeclaredUnit,
 	readingText,
 	type VariationUnitSpan,
 } from './collation-variation-units';
 import type { CollationWitnessInput } from './collation-worker-types';
-import type { CollationVersionStatus } from '$lib/db/repositories/collations';
 import type { AggregatedVerse } from './gather-verses';
-import {
-	createProjectCollationSettings,
-	mergeProjectRules,
-	parseProjectCollationSettings,
-} from './project-settings';
+import { mergeProjectRules, parseProjectCollationSettings } from './project-settings';
 import {
 	deriveCollationInput,
 	validateRegularizationRule,
@@ -207,18 +201,6 @@ interface ReadingDisplayValue {
 	regularizedDisplayText: string;
 }
 
-type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'error';
-
-interface CommandEntry {
-	type: string;
-	undo: () => void;
-	redo: () => void;
-	description: string;
-	phase: CollationPhase;
-}
-
-type PendingCommandEntry = Omit<CommandEntry, 'phase'>;
-
 function coerceRegularizationType(value: unknown): RegularizationType {
 	return value === 'ns' ? 'ns' : 'none';
 }
@@ -251,14 +233,11 @@ class PendingSaveError extends Error {}
 
 function createCollationState() {
 	let phase = $state<CollationPhase>('setup');
-	let saveStatus = $state<SaveStatus>('saved');
+	let settingsError = $state<string | null>(null);
 	let collationId = $state<string | null>(null);
 	let projectId = $state<string | null>(null);
 	let projectName = $state<string | null>(null);
-	let workspaceArtifactId = $state<string | null>(null);
 	let isLoading = $state(false);
-	let versionStatus = $state<CollationVersionStatus | null>(null);
-	let versionStatusError = $state<string | null>(null);
 	let loadRunId = 0;
 	let cachedProject: Awaited<ReturnType<typeof getProject>> = null;
 
@@ -291,6 +270,7 @@ function createCollationState() {
 	let projectReadingTypes = $state<ReadingTypeDefinition[]>([]);
 	let projectReadingTags = $state<Array<{ id: string; label: string }>>([]);
 	let projectManualWitnesses = $state<ManualWitnessDefinition[]>([]);
+	let excludedTranscriptionIds = $state.raw<string[]>([]);
 	let manualWitnessOverrides = $state<ManualWitnessOverride[]>([]);
 	let importNotes = $state<ImportNote[]>([]);
 	let notes = $state('');
@@ -354,8 +334,29 @@ function createCollationState() {
 	const localStemmaCache: DepsCache<LocalStemma> = new Map();
 	const familiesByReadings = new WeakMap<ClassifiedReading[], ReadingFamilyView[]>();
 
-	let commandHistory = $state.raw<CommandEntry[]>([]);
-	let commandIndex = $state(-1);
+	const session = createDocumentSession(
+		() => collationId,
+		() => {
+			if (!segment) throw new Error('Collation segment is required.');
+			return { segment, notes, document: buildCollationDocumentPayload() };
+		},
+		() => reloadCollation(true)
+	);
+	const {
+		handleCollationsInvalidated,
+		markUnsaved,
+		onEdit,
+		flushPendingSave,
+		refreshVersionStatus,
+	} = session;
+	const history = createCommandHistory(
+		() => phase,
+		p => {
+			phase = p;
+		},
+		markUnsaved
+	);
+	const { pushCommand, undo, redo } = history;
 
 	function segmentMember(): string {
 		return segment?.members[0] ?? '';
@@ -372,6 +373,7 @@ function createCollationState() {
 		selectedChapter = '';
 		selectedVerseNum = '';
 		witnesses = hydrated.witnesses;
+		excludedTranscriptionIds = hydrated.excludedTranscriptionIds ?? [];
 		manualWitnessOverrides = hydrated.manualWitnessOverrides ?? [];
 		importNotes = hydrated.importNotes ?? [];
 		rules = hydrated.rules.map(rule => ({
@@ -411,8 +413,7 @@ function createCollationState() {
 		selectedCells = new Set();
 		focusedColumn = -1;
 		focusedRow = -1;
-		commandHistory = [];
-		commandIndex = -1;
+		history.reset();
 	}
 
 	function buildCollationDocumentPayload() {
@@ -423,6 +424,7 @@ function createCollationState() {
 			projectName,
 			segment,
 			witnesses,
+			excludedTranscriptionIds,
 			manualWitnessOverrides,
 			importNotes,
 			rules,
@@ -440,144 +442,6 @@ function createCollationState() {
 			unitDecisions,
 			readingArcs,
 		});
-	}
-
-	async function persistDocument(): Promise<boolean> {
-		const id = collationId;
-		if (!id) return false;
-		try {
-			if (!segment) throw new Error('Collation segment is required.');
-			const now = new Date().toISOString();
-			const payload = serializeCollationDocument(buildCollationDocumentPayload());
-			const saved = await saveCollationArtifact({
-				artifactId: workspaceArtifactId,
-				collationId: id,
-				artifactType: COLLATION_DOCUMENT_ARTIFACT_TYPE,
-				payload,
-				now,
-				metadata: {
-					verseIdentifier: segment.name,
-					notes,
-				},
-			});
-			if (collationId === id) {
-				workspaceArtifactId = saved.artifactId;
-				if (saved.versionStatus) {
-					versionStatus = saved.versionStatus;
-					versionStatusError = null;
-				} else void refreshVersionStatus();
-			}
-			return true;
-		} catch (err) {
-			console.error('Failed to persist collation document:', err);
-			saveStatus = 'error';
-			return false;
-		}
-	}
-
-	async function refreshVersionStatus(): Promise<void> {
-		const id = collationId;
-		if (!id) return;
-		try {
-			const next = await getCollationVersionStatus(id);
-			if (collationId !== id) return;
-			versionStatus = next;
-			versionStatusError = null;
-		} catch (err) {
-			if (collationId !== id) return;
-			versionStatusError =
-				err instanceof Error ? err.message : 'Failed to load version status';
-			console.error('Failed to load collation version status:', err);
-		}
-	}
-
-	// Skips invalidations echoed by our own save, whose reply already carries the status.
-	function handleCollationsInvalidated() {
-		if (!inFlightSave) void refreshVersionStatus();
-	}
-
-	const editListeners = new Set<() => void>();
-
-	function markUnsaved() {
-		saveStatus = 'unsaved';
-		scheduleSave();
-		if (collationId) for (const listener of editListeners) listener();
-	}
-
-	function onEdit(listener: () => void): () => void {
-		editListeners.add(listener);
-		return () => editListeners.delete(listener);
-	}
-
-	let saveTimeout: ReturnType<typeof setTimeout> | null = null;
-	let inFlightSave: Promise<boolean> | null = null;
-
-	async function runPersist(): Promise<boolean> {
-		if (!collationId) return false;
-		if (inFlightSave) return inFlightSave;
-		saveStatus = 'saving';
-		const promise = persistDocument();
-		inFlightSave = promise;
-		try {
-			const ok = await promise;
-			if (saveStatus === 'saving') {
-				saveStatus = ok ? 'saved' : 'error';
-			}
-			return ok;
-		} finally {
-			if (inFlightSave === promise) {
-				inFlightSave = null;
-			}
-		}
-	}
-
-	function scheduleSave(delay = 800) {
-		if (saveTimeout) clearTimeout(saveTimeout);
-		saveTimeout = setTimeout(() => {
-			saveTimeout = null;
-			void flushPendingSave();
-		}, delay);
-	}
-
-	async function flushPendingSave(): Promise<boolean> {
-		if (!collationId) return false;
-		if (saveTimeout) {
-			clearTimeout(saveTimeout);
-			saveTimeout = null;
-		}
-		if (inFlightSave) {
-			await inFlightSave;
-		}
-		if (saveStatus === 'unsaved' || saveStatus === 'error') {
-			return runPersist();
-		}
-		return true;
-	}
-
-	function pushCommand(cmd: PendingCommandEntry) {
-		commandHistory = [...commandHistory.slice(0, commandIndex + 1), { ...cmd, phase }].slice(
-			-100
-		);
-		commandIndex = commandHistory.length - 1;
-		markUnsaved();
-	}
-
-	function undo() {
-		if (commandIndex < 0) return;
-		const command = commandHistory[commandIndex];
-		phase = command.phase;
-		command.undo();
-		commandIndex--;
-		markUnsaved();
-	}
-
-	function redo() {
-		if (commandIndex >= commandHistory.length - 1) return;
-		commandIndex++;
-		const command = commandHistory[commandIndex];
-		phase = command.phase;
-		command.redo();
-		markUnsaved();
 	}
 
 	function rememberView() {
@@ -599,7 +463,7 @@ function createCollationState() {
 			return (
 				Boolean(segment?.name.trim()) &&
 				Boolean(segment?.members.length) &&
-				witnesses.some(w => !w.isExcluded)
+				witnesses.filter(w => !w.isExcluded).length >= 2
 			);
 		}
 		if (phase === 'alignment') return alignmentColumns.length > 0;
@@ -620,6 +484,7 @@ function createCollationState() {
 		orphanedMembers = [];
 		selectedVerse = null;
 		witnesses = [];
+		excludedTranscriptionIds = [];
 		manualWitnessOverrides = [];
 		importNotes = [];
 		selectedBook = '';
@@ -722,8 +587,7 @@ function createCollationState() {
 		) {
 			await refreshWitnessesFromTranscriptionSource();
 			if (alignmentColumns.length > 0) realign();
-			saveStatus = 'unsaved';
-			scheduleSave();
+			session.setDirty();
 		}
 	}
 
@@ -814,33 +678,6 @@ function createCollationState() {
 		markUnsaved();
 	}
 
-	async function createProject(name: string): Promise<string> {
-		const now = new Date().toISOString();
-		const id = await createLocalProject({
-			id: crypto.randomUUID(),
-			name,
-			description: '',
-			charter: '',
-			collationSettings: createProjectCollationSettings([], {
-				ignoreWordBreaks: false,
-				lowercase: false,
-				ignoreTokenWhitespace: true,
-				ignorePunctuation: false,
-				suppliedTextMode: 'clear',
-				segmentation: true,
-				transcriptionWitnessTreatments,
-				transcriptionWitnessExcludedHands,
-				readingTypes: projectReadingTypes,
-				readingTags: projectReadingTags,
-				manualWitnesses: projectManualWitnesses,
-			}),
-			createdAt: now,
-			updatedAt: now,
-		});
-		await selectProject(id);
-		return id;
-	}
-
 	function prepareWitnesses(configs: WitnessConfig[]): WitnessConfig[] {
 		const present = new Set(witnesses.map(witness => witness.witnessId));
 		return ensureBaseTextSelection(
@@ -926,25 +763,22 @@ function createCollationState() {
 		if (!projectId) return;
 		cachedProject = null;
 		try {
-			await updateProjectMetadata({
-				projectId,
-				collationSettings: createProjectCollationSettings(nextRules, {
-					ignoreWordBreaks,
-					lowercase,
-					ignoreTokenWhitespace,
-					ignorePunctuation,
-					suppliedTextMode,
-					segmentation,
-					transcriptionWitnessTreatments,
-					transcriptionWitnessExcludedHands,
-					readingTypes: projectReadingTypes,
-					readingTags: projectReadingTags,
-					manualWitnesses: projectManualWitnesses,
-				}),
-				updatedAt: new Date().toISOString(),
+			settingsError = null;
+			await saveProjectSettings(projectId, nextRules, {
+				ignoreWordBreaks,
+				lowercase,
+				ignoreTokenWhitespace,
+				ignorePunctuation,
+				suppliedTextMode,
+				segmentation,
+				transcriptionWitnessTreatments,
+				transcriptionWitnessExcludedHands,
+				readingTypes: projectReadingTypes,
+				readingTags: projectReadingTags,
+				manualWitnesses: projectManualWitnesses,
 			});
 		} catch (err) {
-			console.error('Failed to persist project collation settings:', err);
+			settingsError = err instanceof Error ? err.message : 'Failed to save project settings';
 		}
 	}
 
@@ -1217,13 +1051,14 @@ function createCollationState() {
 	): Promise<boolean> {
 		const member = segmentMember();
 		if (!member) return false;
-		const scopedTranscriptionIds =
+		const scopedTranscriptionIds = (
 			transcriptionIds ??
 			(projectId
 				? await getProjectTranscriptionIds(projectId)
 				: witnesses
 						.map(witness => witness.transcriptionId)
-						.filter((id): id is string => typeof id === 'string' && id.length > 0));
+						.filter((id): id is string => typeof id === 'string' && id.length > 0))
+		).filter(id => !excludedTranscriptionIds.includes(id));
 		if (scopedTranscriptionIds.length === 0 && transcriptionIds === undefined) return false;
 
 		const gathered = await gatherWitnessesForSegment(
@@ -1330,8 +1165,7 @@ function createCollationState() {
 		const didChange = await refreshWitnessesFromTranscriptionSource(transcriptionIds);
 		if (!didChange) return false;
 		handleWitnessSourceChange(previousWitnesses);
-		saveStatus = 'unsaved';
-		scheduleSave();
+		session.setDirty();
 		return true;
 	}
 
@@ -2086,13 +1920,9 @@ function createCollationState() {
 	}
 
 	function declareUnit(columnIds: string[]): boolean {
-		if (columnIds.length === 0 || new Set(columnIds).size !== columnIds.length) return false;
-		const indices = columnIds
-			.map(id => alignmentColumns.findIndex(column => column.id === id))
-			.sort((a, b) => a - b);
-		if (indices[0] < 0 || indices.at(-1)! - indices[0] + 1 !== indices.length) return false;
-		const firstColumnId = alignmentColumns[indices[0]].id;
-		const lastColumnId = alignmentColumns[indices.at(-1)!].id;
+		const bounds = declarationBounds(alignmentColumns, columnIds);
+		if (!bounds) return false;
+		const { firstColumnId, lastColumnId } = bounds;
 		const current = validDeclaredUnits(alignmentColumns, declaredUnits);
 		if (
 			current.some(
@@ -3764,19 +3594,19 @@ function createCollationState() {
 
 	function reset() {
 		loadRunId++;
+		settingsError = null;
 		cachedProject = null;
 		phase = 'setup';
-		saveStatus = 'saved';
+
 		collationId = null;
 		projectId = null;
 		projectName = null;
-		workspaceArtifactId = null;
+		session.reset();
 		isLoading = false;
-		versionStatus = null;
-		versionStatusError = null;
 		segment = null;
 		selectedVerse = null;
 		witnesses = [];
+		excludedTranscriptionIds = [];
 		manualWitnessOverrides = [];
 		importNotes = [];
 		notes = '';
@@ -3809,12 +3639,8 @@ function createCollationState() {
 		unitDecisions = new Map();
 		readingArcs = new Map();
 		orphanedMembers = [];
-		commandHistory = [];
-		commandIndex = -1;
-		if (saveTimeout) {
-			clearTimeout(saveTimeout);
-			saveTimeout = null;
-		}
+		history.reset();
+		session.cancelTimer();
 	}
 
 	function setSegmentName(name: string) {
@@ -3879,9 +3705,8 @@ function createCollationState() {
 			now,
 		});
 		collationId = id;
-		if (saveTimeout) clearTimeout(saveTimeout);
-		saveTimeout = null;
-		saveStatus = 'unsaved';
+		session.reset();
+		session.setDirty(false);
 		return id;
 	}
 
@@ -3916,10 +3741,7 @@ function createCollationState() {
 			if (runId !== loadRunId) return false;
 
 			// The outgoing collation stays editable until the swap, so recheck after every flush.
-			while (
-				collationId &&
-				(saveStatus === 'unsaved' || saveStatus === 'error' || saveTimeout || inFlightSave)
-			) {
+			while (collationId && session.pending) {
 				if (!(await flushPendingSave())) {
 					throw new PendingSaveError(
 						'The open collation could not be saved, so it is still open. Go back to retry.'
@@ -3929,23 +3751,17 @@ function createCollationState() {
 			}
 
 			collationId = id;
-			workspaceArtifactId = loaded.artifact.id;
+			session.reset(loaded.artifact.id, loaded.workingHash);
 			notes = loaded.row.notes ?? '';
-			versionStatus = null;
-			versionStatusError = null;
 			applyCollationDocumentPayload(loaded.artifact.payload, options.preferredPhase);
 			await hydrateProjectContext(loaded.row.projectId, alignmentColumns.length > 0, project);
 			if (runId !== loadRunId) return false;
 			const repairedCollapsedAlignment = hasCollapsedAlignmentRegression();
 			if (repairedCollapsedAlignment) {
 				realign();
-				saveStatus = 'unsaved';
-				scheduleSave();
+				session.setDirty();
 			}
 
-			if (!repairedCollapsedAlignment) {
-				saveStatus = 'saved';
-			}
 			void refreshProjectIndexLinks().catch(err =>
 				console.error('Failed to load collation verse links:', err)
 			);
@@ -3960,19 +3776,26 @@ function createCollationState() {
 		}
 	}
 
-	async function reloadCollation(): Promise<boolean> {
+	async function reloadCollation(external = false): Promise<boolean> {
+		const hash = session.hash;
+		const id = collationId;
 		if (!collationId) return false;
-		if (saveTimeout) {
-			clearTimeout(saveTimeout);
-			saveTimeout = null;
-		}
+		session.cancelTimer();
 		const loaded = await loadCollation(collationId);
+		if (
+			id !== collationId ||
+			(external &&
+				(session.status !== 'saved' ||
+					hash !== session.hash ||
+					loaded?.workingHash === hash))
+		)
+			return false;
 		if (!loaded?.artifact?.payload) return false;
-		workspaceArtifactId = loaded.artifact.id;
+		session.reset(loaded.artifact.id, loaded.workingHash);
 		notes = loaded.row.notes ?? '';
 		applyCollationDocumentPayload(loaded.artifact.payload);
 		await refreshProjectIndexLinks();
-		saveStatus = 'saved';
+
 		return true;
 	}
 
@@ -3981,14 +3804,20 @@ function createCollationState() {
 		get phase() {
 			return phase;
 		},
+		get conflictCopyId() {
+			return session.conflictCopyId;
+		},
+		get settingsError() {
+			return settingsError;
+		},
 		get saveStatus() {
-			return saveStatus;
+			return session.status;
 		},
 		get canUndo() {
-			return commandIndex >= 0;
+			return history.canUndo;
 		},
 		get canRedo() {
-			return commandIndex < commandHistory.length - 1;
+			return history.canRedo;
 		},
 		get collationId() {
 			return collationId;
@@ -4003,10 +3832,10 @@ function createCollationState() {
 			return isLoading;
 		},
 		get versionStatus() {
-			return versionStatus;
+			return session.versionStatus;
 		},
 		get versionStatusError() {
-			return versionStatusError;
+			return session.versionStatusError;
 		},
 		get segment() {
 			return segment;
@@ -4024,6 +3853,13 @@ function createCollationState() {
 		},
 		set selectedVerse(v) {
 			selectedVerse = v;
+			markUnsaved();
+		},
+		get excludedTranscriptionIds() {
+			return excludedTranscriptionIds;
+		},
+		setExcludedTranscriptionIds(ids: string[]) {
+			excludedTranscriptionIds = ids;
 			markUnsaved();
 		},
 		get witnesses() {
@@ -4153,7 +3989,6 @@ function createCollationState() {
 		nextPhase,
 		selectProject,
 		clearProjectSelection,
-		createProject,
 		setWitnesses,
 		wouldRealign,
 		isManualSiglum,

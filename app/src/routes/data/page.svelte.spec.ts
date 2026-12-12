@@ -35,6 +35,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('$lib/shell/capabilities', () => ({
+	getDirectoryPicker: vi.fn(),
+
 	checkStoragePersistence: vi.fn(async () => ({
 		status: 'denied',
 		persisted: false,
@@ -42,7 +44,7 @@ vi.mock('$lib/shell/capabilities', () => ({
 	})),
 	formatStorageBytes: vi.fn((value: number | null) => {
 		if (value === 1536) return '1.5 KB';
-		if (value === 44 * 1024 * 1024) return '44 MB';
+		if (value === CORPUS_APPROXIMATE_BYTES) return 'Corpus size';
 		return 'Unavailable';
 	}),
 	getStorageEstimate: mocks.getStorageEstimate,
@@ -64,6 +66,11 @@ vi.mock('$lib/shell/sw-registration', () => ({
 }));
 
 vi.mock('$lib/db/client', () => ({
+	backupProject: vi.fn(),
+	deleteProject: vi.fn(),
+	emitLocalDbInvalidation: vi.fn(),
+	moveProject: vi.fn(),
+
 	listProjects: mocks.listProjects,
 	listPendingUploadPaths: vi.fn(),
 	exportAllProjectsZip: mocks.exportAllProjectsZip,
@@ -76,6 +83,8 @@ vi.mock('$lib/db/client', () => ({
 vi.mock('$lib/db/runtime', () => ({ ensureLocalDbRuntime: vi.fn() }));
 vi.mock('$lib/shell/download-blob', () => ({ downloadZipArchive: mocks.downloadZipArchive }));
 vi.mock('$lib/storage/project-locations', () => ({
+	upgradeSyncTargetsToPlacements: vi.fn(),
+
 	isPlacedProject: vi.fn(() => true),
 	listProjectLocations: mocks.listProjectLocations,
 	listProjectPlacements: mocks.listProjectPlacements,
@@ -93,6 +102,8 @@ vi.mock('$lib/storage/device-identity', () => ({
 	saveDeviceName: vi.fn(),
 }));
 vi.mock('$lib/backup/location-connections', () => ({
+	placeDiscoveredProjects: vi.fn(),
+
 	addDeviceLocation: mocks.addDeviceLocation,
 	addTeamLocation: vi.fn(),
 	browseTeamFolders: vi.fn(),
@@ -113,9 +124,12 @@ vi.mock('$lib/backup/google-team-locations', async importOriginal => {
 			actual.teamLocationAccounts(accounts, mocks.googleTeamLocations),
 	};
 });
-vi.mock('$lib/backup/sync-service.svelte', () => ({
-	syncService: { reconnectProjectIds: [], projectStatus: () => ({ state: 'synced' }) },
-}));
+import { syncService } from '$lib/backup/sync-service.svelte';
+import { CORPUS_APPROXIMATE_BYTES } from '$lib/shell/offline-cache-policy';
+async function renderPage() {
+	await syncService.refreshStorage();
+	return render(Page);
+}
 vi.mock('$lib/reference-editions/user-reference-editions', () => ({
 	inspectUserReferenceEditions: mocks.inspectUserReferenceEditions,
 }));
@@ -143,46 +157,34 @@ describe('/data layout', () => {
 	});
 
 	it('leads with storage accounts, sync status and export, and keeps device controls in a closed Advanced', async () => {
-		const { container } = render(Page);
+		const { container } = await renderPage();
 		await expect.element(page.getByRole('heading', { name: 'Storage accounts' })).toBeVisible();
 
 		const advanced = container.querySelector<HTMLDetailsElement>('details#advanced')!;
 		expect(advanced.open).toBe(false);
 		const headings = [...container.querySelectorAll('h2')];
 		expect(headingTexts(headings.filter(heading => !advanced.contains(heading)))).toEqual([
-			'Keep your projects safe',
+			'Where your work lives',
 			'Storage accounts',
-			'Project Sync Status',
-			'Whole-Account Export',
-		]);
-		expect(headingTexts(headings.filter(heading => advanced.contains(heading)))).toEqual([
 			'Folder on this computer',
-			'Offline Readiness',
-			'Storage Durability',
-			'Local Storage',
-			'This device',
-			'Your name',
-			'Repair Database',
+			'Project Sync Status',
+			'ZIP snapshots',
 		]);
-		expect(
-			[...advanced.querySelectorAll('button')]
-				.find(button => button.textContent?.trim() === 'Repair database')
-				?.checkVisibility()
-		).toBe(false);
-
+		expect(headingTexts(headings.filter(heading => advanced.contains(heading)))).toEqual([]);
+		expect(advanced.querySelector('button')).toBeNull();
 		await openAdvanced();
 		await expect.element(page.getByRole('button', { name: 'Repair database' })).toBeVisible();
 	});
 
 	it('opens Advanced when the page loads at #advanced', async () => {
 		history.replaceState(null, '', '#advanced');
-		render(Page);
+		await renderPage();
 
 		await expect.element(page.getByRole('button', { name: 'Repair database' })).toBeVisible();
 	});
 
 	it('opens Advanced on a hash change to #advanced', async () => {
-		const { container } = render(Page);
+		const { container } = await renderPage();
 		await expect.element(page.getByRole('heading', { name: 'Storage accounts' })).toBeVisible();
 		expect(container.querySelector<HTMLDetailsElement>('details#advanced')!.open).toBe(false);
 
@@ -209,7 +211,7 @@ describe('/data locations', () => {
 
 	it('offers a folder on this computer when the directory picker exists', async () => {
 		vi.stubGlobal('showDirectoryPicker', vi.fn());
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 
 		const add = page.getByRole('button', { name: 'Add folder on this computer' });
@@ -232,7 +234,7 @@ describe('/data locations', () => {
 		mocks.signOutAccount.mockRejectedValueOnce(
 			new Error('Changes are still waiting to upload in Romans.')
 		);
-		render(Page);
+		await renderPage();
 
 		await page.getByRole('button', { name: 'Sign out' }).click();
 		const keep = page.getByRole('radio', { name: /Keep on this device/ });
@@ -261,7 +263,7 @@ describe('/data locations', () => {
 			signedIn: true,
 		};
 		mocks.listStorageAccounts.mockResolvedValue([google]);
-		render(Page);
+		await renderPage();
 
 		await expect.element(page.getByText('Ada', { exact: true })).toBeInTheDocument();
 		await expect
@@ -270,7 +272,7 @@ describe('/data locations', () => {
 		cleanup();
 
 		mocks.googleTeamLocations = true;
-		render(Page);
+		await renderPage();
 		await page.getByRole('button', { name: 'Add team location' }).click();
 		await page.getByRole('button', { name: 'Continue to Google' }).click();
 
@@ -285,7 +287,7 @@ describe('/data locations', () => {
 		mocks.listStorageAccounts.mockResolvedValue([
 			{ ...google, grantedScopes: ['https://www.googleapis.com/auth/drive'] },
 		]);
-		render(Page);
+		await renderPage();
 		await page.getByRole('button', { name: 'Add team location' }).click();
 		await expect.element(page.getByRole('button', { name: 'Choose folder' })).toBeVisible();
 		await expect.element(page.getByText(/ask once for access/)).not.toBeInTheDocument();
@@ -296,13 +298,13 @@ describe('/data locations', () => {
 
 	it('does not render the folder option without the directory picker', async () => {
 		vi.stubGlobal('showDirectoryPicker', undefined);
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 
 		await expect
 			.element(page.getByRole('heading', { name: 'Folder on this computer' }))
 			.toBeVisible();
-		await expect.element(page.getByText('No folders yet.')).toBeVisible();
+		await expect.element(page.getByText(/cannot connect a computer folder/)).toBeVisible();
 		expect(
 			page.getByRole('button', { name: 'Add folder on this computer' }).elements()
 		).toHaveLength(0);
@@ -326,7 +328,7 @@ describe('/data persistence request', () => {
 			persisted: false,
 			canRequest: true,
 		});
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 
 		const requestButton = page.getByRole('button', { name: 'Request persistent storage' });
@@ -341,19 +343,19 @@ describe('/data persistence request', () => {
 	});
 
 	it('shows shell-only readiness before progress arrives and reports cache usage', async () => {
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 
 		await expect
 			.element(page.getByRole('heading', { name: 'Offline Readiness' }))
 			.toBeInTheDocument();
-		await expect.element(page.getByText('Ready for offline startup')).toBeInTheDocument();
+		await expect.element(page.getByText('Offline startup unverified')).toBeInTheDocument();
 		await expect.element(page.getByText('Shell only')).toBeInTheDocument();
 		await expect.element(page.getByText('1.5 KB')).toBeInTheDocument();
 	});
 
 	it('shows route warm progress and allows immediate preparation', async () => {
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 		await page.getByRole('button', { name: 'Prepare for offline now' }).click();
 		expect(mocks.requestCacheWarmNow).toHaveBeenCalledWith('routes');
@@ -370,7 +372,7 @@ describe('/data persistence request', () => {
 	});
 
 	it('explains a metered-connection skip and offers the same retry action after failure', async () => {
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 		const listener = mocks.warmListeners.at(-1);
 		listener?.({
@@ -401,10 +403,10 @@ describe('/data persistence request', () => {
 
 	it('offers the approximate corpus size and derives opt-in state from cache contents', async () => {
 		mocks.getCorpusCacheEntryCount.mockResolvedValueOnce(0);
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 
-		await expect.element(page.getByText('Approximately 44 MB')).toBeInTheDocument();
+		await expect.element(page.getByText('Approximately Corpus size')).toBeInTheDocument();
 		await expect
 			.element(page.getByRole('button', { name: 'Download reference editions' }))
 			.toBeInTheDocument();
@@ -418,7 +420,7 @@ describe('/data persistence request', () => {
 			usageRatio: 0.6,
 			isNearQuota: false,
 		});
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 
 		await page.getByRole('button', { name: 'Download reference editions' }).click();
@@ -431,7 +433,7 @@ describe('/data persistence request', () => {
 
 	it('shows corpus progress, resumes after a partial download, and releases only its cache', async () => {
 		mocks.getCorpusCacheEntryCount.mockResolvedValueOnce(12);
-		render(Page);
+		await renderPage();
 		await openAdvanced();
 		await expect
 			.element(page.getByRole('button', { name: 'Release reference editions' }))
@@ -471,7 +473,7 @@ describe('/data persistence request', () => {
 				entryPaths: ['reference-editions/user-one.json'],
 			},
 		});
-		render(Page);
+		await renderPage();
 
 		await page.getByRole('button', { name: 'Export all projects' }).click();
 
@@ -486,7 +488,7 @@ describe('/data persistence request', () => {
 		mocks.inspectUserReferenceEditions
 			.mockResolvedValueOnce({ editions: [], invalidPaths: [] })
 			.mockResolvedValueOnce({ editions: [{ id: 'user-restored' }], invalidPaths: [] });
-		render(Page);
+		await renderPage();
 
 		await page
 			.getByLabelText(/Restore editions/)
@@ -504,7 +506,7 @@ describe('/data persistence request', () => {
 			editions: [{ id: 'user-valid' }],
 			invalidPaths: ['app/reference-editions/user-corrupt.json'],
 		});
-		render(Page);
+		await renderPage();
 
 		await expect
 			.element(page.getByRole('alert'))
@@ -560,7 +562,7 @@ describe('/data storage warnings', () => {
 						: {}),
 				},
 			]);
-			render(Page);
+			await renderPage();
 			await expect.element(page.getByRole('link', { name: 'Romans' })).toBeVisible();
 			await openAdvanced();
 			const warning = page.getByText("Storage isn't persistent", { exact: true });
@@ -584,7 +586,7 @@ describe('/data storage warnings', () => {
 			usageRatio: 0.95,
 			isNearQuota: true,
 		});
-		render(Page);
+		await renderPage();
 		await expect.element(page.getByRole('link', { name: 'Romans' })).toBeVisible();
 		await openAdvanced();
 		await expect

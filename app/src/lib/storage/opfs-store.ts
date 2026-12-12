@@ -55,6 +55,8 @@ export interface StoreOperationOptions {
 	quarantineSink?: StoreQuarantineSink;
 	/** True inside writer-lock callbacks; do not reacquire. */
 	writerLockHeld?: boolean;
+	projectLockId?: string;
+	stagedTei?: Map<string, string>;
 }
 
 interface SyncAccessHandle {
@@ -379,7 +381,7 @@ function isCanonicalHistoryPath(path: string): boolean {
 	return classifyDocumentPath(relativePath)?.role === 'version';
 }
 
-function isMissingStoreEntryError(error: unknown): boolean {
+export function isMissingStoreEntryError(error: unknown): boolean {
 	if (typeof DOMException !== 'undefined' && error instanceof DOMException) {
 		return error.name === 'NotFoundError';
 	}

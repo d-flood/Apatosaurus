@@ -96,6 +96,7 @@
 		data,
 		onSaveStateChange,
 		onContentSave,
+		workingHash,
 		onPagesChange,
 		onActivePageChange,
 		onTextSelectionChange,
@@ -112,7 +113,11 @@
 		transcriptionDocument?: StoredTranscriptionDocument | null;
 		data: any;
 		onSaveStateChange?: (saved: boolean) => void;
-		onContentSave?: (save: Promise<{ verseSetChanged: boolean }>, updatedAt: string) => void;
+		workingHash?: string;
+		onContentSave?: (
+			save: ReturnType<typeof updateTranscriptionContent>,
+			updatedAt: string
+		) => void;
 		onPagesChange?: (pages: PageEditorMetadata[]) => void;
 		onActivePageChange?: (page: PageEditorMetadata | null) => void;
 		onTextSelectionChange?: (selection: TranscriptionSelectionQuote | null) => void;
@@ -133,9 +138,9 @@
 
 	let transcriptionElement = $state<HTMLElement | null>(null);
 	let editorState = $state<{ editor: Editor | null }>({ editor: null });
-	let transcriptionMetadataDialog = $state<any>(null);
+	let transcriptionMetadataDialog = $state<HTMLDialogElement | undefined>();
 	let pageName = $state('');
-	let drawerOpen = $state(false);
+	let pagesOpen = $state(false);
 	let exportLoading = $state(false);
 	let exportWarning = $state<string | null>(null);
 	let markVisibility = $state({
@@ -244,19 +249,13 @@
 		}
 
 		let duplicateFound = false;
-		editor.state.doc.descendants(node => {
-			if (node.type.name !== 'page' || node.attrs.pageId === excludedPageId) {
-				return true;
-			}
-
-			if (normalizePageName(node.attrs.pageName) === normalizedName) {
+		editor.state.doc.forEach(node => {
+			if (
+				node.attrs.pageId !== excludedPageId &&
+				normalizePageName(node.attrs.pageName) === normalizedName
+			)
 				duplicateFound = true;
-				return false;
-			}
-
-			return true;
 		});
-
 		return duplicateFound;
 	}
 
@@ -268,7 +267,7 @@
 	function rebuildPageList() {
 		if (!editorState.editor) return;
 		const pageList: PageEditorMetadata[] = [];
-		editorState.editor.state.doc.descendants((node, pos) => {
+		editorState.editor.state.doc.forEach((node, pos) => {
 			if (node.type.name === 'page') {
 				const metadata = extractPageMetadata(node, pos);
 				metadata.pageOrder = pageList.length + 1;
@@ -402,7 +401,7 @@
 	});
 
 	$effect(() => {
-		if (drawerOpen && pagesNeedUpdate) {
+		if (pagesOpen && pagesNeedUpdate) {
 			rebuildPageList();
 			pagesNeedUpdate = false;
 		}
@@ -558,13 +557,6 @@
 			}
 		}
 
-		const dialogElement = document.getElementById(
-			'transcription-metadata-modal'
-		) as HTMLDialogElement;
-		if (dialogElement) {
-			transcriptionMetadataDialog = dialogElement;
-		}
-
 		if (!transcriptionElement || !bubbleMenu || !editorState || !transcription) {
 			console.warn('TranscriptionEditor missing required props:', {
 				transcriptionElement: !!transcriptionElement,
@@ -631,9 +623,6 @@
 			rebuildPageList();
 			updateSelectionDerivedState(editor);
 
-			const modal = document.getElementById(
-				'transcription-metadata-modal'
-			) as HTMLDialogElement;
 			const handleVisibilityChange = () => {
 				if (document.visibilityState === 'hidden') {
 					void flushAutosave();
@@ -644,25 +633,6 @@
 			};
 			document.addEventListener('visibilitychange', handleVisibilityChange);
 			window.addEventListener('beforeunload', handleBeforeUnload);
-			if (modal) {
-				const handleModalToggle = () => {
-					if (modal.open && pagesNeedUpdate) {
-						rebuildPageList();
-						pagesNeedUpdate = false;
-					}
-				};
-
-				modal.addEventListener('toggle', handleModalToggle);
-
-				return () => {
-					void flushAutosave();
-					editor.destroy();
-					modal.removeEventListener('toggle', handleModalToggle);
-					document.removeEventListener('visibilitychange', handleVisibilityChange);
-					window.removeEventListener('beforeunload', handleBeforeUnload);
-				};
-			}
-
 			return () => {
 				void flushAutosave();
 				editor.destroy();
@@ -1017,6 +987,8 @@
 		}
 	}
 
+	let savedId: string | undefined;
+	let savedHash: string | undefined;
 	async function persistDocument({
 		document,
 		contentJson,
@@ -1030,14 +1002,17 @@
 			const now = new Date().toISOString();
 			await ensureLocalDbRuntime();
 			const save = updateTranscriptionContent({
-				id: currentTranscription.id,
+				id: savedId ?? currentTranscription.id,
+				expectedHash: savedHash ?? workingHash,
 				document,
 				contentJson,
 				format: TRANSCRIPTION_FORMAT,
 				updatedAt: now,
 			});
 			onContentSave?.(save, now);
-			await save;
+			const result = await save;
+			savedHash = result?.workingHash;
+			savedId = result?.savedId;
 			const previousReferenceEditions = getReferenceEditionsUsed(canonicalDocument);
 			canonicalDocument = document;
 			if (
@@ -1344,6 +1319,8 @@
 </InspectorHost>
 
 <TranscriptionMetadataDialog
+	bind:dialog={transcriptionMetadataDialog}
+	bind:pagesOpen
 	{transcription}
 	{canonicalDocument}
 	{pages}
@@ -1357,7 +1334,7 @@
 		bind:markVisibility
 		{unconfirmedVerseCount}
 		{exportWarning}
-		bind:transcriptionMetadataDialog
+		{transcriptionMetadataDialog}
 		{cursorPosition}
 		bind:stackColumns
 		sticky={!statusBarTarget}

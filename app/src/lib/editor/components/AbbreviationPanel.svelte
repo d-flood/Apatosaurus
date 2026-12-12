@@ -31,10 +31,10 @@
 			<p class="text-xs text-base-content/70">{description}</p>
 		{/if}
 	</div>
-	<label class="form-control">
-		<span class="label-text text-xs font-semibold">Type</span>
+	<label class="grid gap-1">
+		<span class="text-muted text-xs font-semibold">Type</span>
 		<input
-			class="input input-bordered input-sm"
+			class="input input-sm"
 			bind:value={abbrType}
 			placeholder="e.g. nomSac, ligature"
 			list="shared-abbr-types"
@@ -45,18 +45,14 @@
 			{/each}
 		</datalist>
 	</label>
-	<label class="form-control">
-		<span class="label-text text-xs font-semibold">Expansion</span>
-		<input
-			class="input input-bordered input-sm"
-			bind:value={abbrExpansion}
-			placeholder="e.g. and"
-		/>
+	<label class="grid gap-1">
+		<span class="text-muted text-xs font-semibold">Expansion</span>
+		<input class="input input-sm" bind:value={abbrExpansion} placeholder="e.g. and" />
 	</label>
 	{#if abbrType === 'ligature'}
-		<label class="form-control">
-			<span class="label-text text-xs font-semibold">Rendering Character</span>
-			<input class="input input-bordered input-sm" bind:value={abbrRend} maxlength="2" />
+		<label class="grid gap-1">
+			<span class="text-muted text-xs font-semibold">Rendering Character</span>
+			<input class="input input-sm" bind:value={abbrRend} maxlength="2" />
 		</label>
 	{/if}
 	<div class="flex gap-2 justify-end">

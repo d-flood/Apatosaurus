@@ -17,6 +17,7 @@ import {
 import { placementSyncContext } from './backup-status';
 import { mapConcurrently } from './map-concurrently';
 import { backupProject, recordSyncedFile, type SyncManagerOptions } from './sync-manager';
+import { rememberProjectMetadata } from './project-metadata-sync';
 import {
 	isCloudProviderError,
 	type CloudFileMetadata,
@@ -89,6 +90,12 @@ export async function moveProject(
 	await exclusive(async () => {
 		await upsertProjectPlacements([placement], storeOptions);
 		for (const [index, file] of files.entries()) {
+			if (file.path === 'project.json' && typeof file.content === 'string')
+				await rememberProjectMetadata(
+					placementSyncContext(placement),
+					file.content,
+					storeOptions
+				);
 			await recordSyncedFile(
 				db,
 				placementSyncContext(placement),

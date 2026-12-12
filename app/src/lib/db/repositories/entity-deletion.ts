@@ -295,9 +295,53 @@ async function upsertTombstoneRow(trx: DbTransaction, tombstone: TombstonePayloa
 		.execute();
 }
 
+export async function applySyncedTombstones(
+	db: Kysely<Database>,
+	projectId: string,
+	tombstones: TombstonePayload[],
+	storeOptions: StoreOperationOptions
+): Promise<void> {
+	await db.transaction().execute(async trx => {
+		for (const tombstone of tombstones) {
+			const entityType = tombstone.entity_type;
+			const entityId = tombstone.entity_id;
+			await upsertTombstoneRow(trx, tombstone);
+			if (entityType === 'project-transcription') {
+				const row = await trx
+					.selectFrom('project_transcriptions')
+					.select('transcription_id')
+					.where('project_id', '=', projectId)
+					.where('id', '=', entityId)
+					.executeTakeFirst();
+				if (row)
+					await deleteEntityIndexRows(trx, {
+						entityType,
+						entityId,
+						indexEntityId: row.transcription_id,
+					});
+			} else if (entityType === 'collation' || entityType === CBGM_ANALYSIS_ENTITY_TYPE) {
+				const table = entityType === 'collation' ? 'collations' : 'cbgm_analyses';
+				const row = await trx
+					.selectFrom(table)
+					.select('id')
+					.where('project_id', '=', projectId)
+					.where('id', '=', entityId)
+					.executeTakeFirst();
+				if (row)
+					await deleteEntityIndexRows(trx, {
+						entityType,
+						entityId,
+						indexEntityId: entityId,
+					});
+			}
+		}
+		await writeProjectManifestFile(trx, projectId, {}, storeOptions);
+	});
+}
+
 async function deleteEntityIndexRows(
 	trx: DbTransaction,
-	context: EntityDeletionContext
+	context: Pick<EntityDeletionContext, 'entityType' | 'entityId' | 'indexEntityId'>
 ): Promise<void> {
 	if (context.entityType === 'project-transcription') {
 		await trx

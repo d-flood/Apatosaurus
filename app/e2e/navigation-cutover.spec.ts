@@ -38,7 +38,10 @@ test('navbar follows the last-opened project and the switcher preserves the work
 	await navbar.getByRole('link', { name: 'Transcriptions', exact: true }).click();
 	await expect(page).toHaveURL(`/projects/${betaId}/transcriptions`);
 
-	await navbar.getByRole('link', { name: 'Collations', exact: true }).click();
+	await page
+		.getByRole('navigation', { name: 'Project', exact: true })
+		.getByRole('link', { name: 'Collations', exact: true })
+		.click();
 	await expect(page).toHaveURL(`/projects/${betaId}/collations`);
 
 	await page.goto(`/projects/${alphaId}/collations`);
@@ -56,17 +59,27 @@ test('navbar follows the last-opened project and the switcher preserves the work
 	).toBeVisible();
 	await page.goto(editorPath);
 	await expect(
-		navbar.getByRole('button', { name: /Open project switcher: Navigation Alpha/ })
+		navbar.getByRole('button', { name: /Open project switcher: Navigation Beta/ })
 	).toBeVisible();
 	await navbar.getByRole('link', { name: 'Collations', exact: true }).click();
-	await expect(page).toHaveURL(`/projects/${alphaId}/collations`);
+	await expect(page).toHaveURL(`/projects/${betaId}/collations`);
 
 	await page.goto(editorPath);
 	await expect(
-		navbar.getByRole('button', { name: /Open project switcher: Navigation Alpha/ })
+		navbar.getByRole('button', { name: /Open project switcher: Navigation Beta/ })
 	).toBeVisible();
 	await navbar.getByRole('link', { name: 'Transcriptions', exact: true }).click();
-	await expect(page).toHaveURL(`/projects/${alphaId}/transcriptions`);
+	await expect(page).toHaveURL(`/projects/${betaId}/transcriptions`);
+});
+
+test('a missing explicit project goes to the chooser, even after opening another project', async ({
+	page,
+}) => {
+	await createProject(page, 'Existing project');
+	await page.goto('/projects/does-not-exist/settings');
+	await expect(page).toHaveURL('/projects?missing=does-not-exist');
+	await expect(page.getByText(/requested project is missing/)).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Existing project' })).toBeVisible();
 });
 
 test('mobile navigation mirrors project targets', async ({ page }) => {

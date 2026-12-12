@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { MemoryStoreBackend } from '$lib/storage/memory-store-backend.spec-support';
-import { createProject as createProjectRepository, syncProjectTranscriptionIds } from './projects';
+import { createProject as createProjectRepository, addProjectTranscriptions } from './projects';
 import { createLocalDbTestHarness, type LocalDbTestHarness } from '$lib/testing/local-db-harness';
 import {
 	createTranscription,
@@ -240,7 +240,7 @@ describe('transcriptions repository', () => {
 			{ backend }
 		);
 		await createProject(harness.db, { id: 'project-1', name: 'Project' });
-		const [snapshotId] = await syncProjectTranscriptionIds(harness.db, 'project-1', ['tx-1'], {
+		const [snapshotId] = await addProjectTranscriptions(harness.db, 'project-1', ['tx-1'], {
 			backend,
 		});
 

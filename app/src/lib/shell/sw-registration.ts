@@ -1,3 +1,4 @@
+import { isCorpusAsset } from './corpus-asset';
 import { dev } from '$app/environment';
 import { getStorageEstimate } from '$lib/shell/capabilities';
 import { notificationCenter } from '$lib/shell/notification-center.svelte';
@@ -133,14 +134,28 @@ export function onCacheWarmProgress(listener: (progress: WarmProgress) => void):
 	return () => warmProgressListeners.delete(listener);
 }
 
+let cacheSizeRequest: Promise<number> | undefined;
+
 export async function getOfflineCacheSize(): Promise<number | null> {
 	if (!('caches' in globalThis)) return null;
+	return (cacheSizeRequest ??= measureCacheSize().finally(() => {
+		cacheSizeRequest = undefined;
+	}));
+}
+
+async function measureCacheSize() {
 	const cacheNames = (await caches.keys()).filter(isOfflineCacheName);
 	let total = 0;
 	for (const name of cacheNames) {
 		const cache = await caches.open(name);
 		const responses = await cache.matchAll();
-		for (const response of responses) total += (await response.clone().blob()).size;
+		for (const response of responses) {
+			const length = response.headers.get('content-length');
+			total +=
+				length && !response.headers.has('content-encoding')
+					? Number(length)
+					: (await response.blob()).size;
+		}
 	}
 	return total;
 }
@@ -151,7 +166,9 @@ export async function getCorpusCacheEntryCount(): Promise<number> {
 	const urls = new Set<string>();
 	for (const name of corpusCacheNames) {
 		const cache = await caches.open(name);
-		for (const request of await cache.keys()) urls.add(request.url);
+		for (const request of await cache.keys()) {
+			if (isCorpusAsset(new URL(request.url).pathname)) urls.add(request.url);
+		}
 	}
 	return urls.size;
 }

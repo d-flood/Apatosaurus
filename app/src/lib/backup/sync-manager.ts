@@ -1,12 +1,8 @@
-import type { Kysely, Selectable } from 'kysely';
-import type { Database, SyncFileFingerprints } from '$lib/db/types.generated';
+import type { Kysely } from 'kysely';
+import type { Database } from '$lib/db/types.generated';
 import {
-	createCommittedCollationCheckpointWithFiles,
-	loadCommittedCollationPayloadWithFiles,
-	saveWorkingCollationArtifact,
-} from '$lib/db/repositories/collation-files';
-import { createCommittedTranscriptionCheckpointWithFiles } from '$lib/db/repositories/transcription-files';
-import {
+	CBGM_ANALYSIS_FORMAT,
+	type CbgmAnalysisMetadata,
 	readCanonicalDocument,
 	TOMBSTONE_FORMAT,
 	tombstonedProjectPaths,
@@ -45,13 +41,21 @@ import {
 import { fingerprintContent, type FileFingerprint } from '$lib/storage/content-hash';
 import type { StoreQuarantineRecord, StoreQuarantineReason } from '$lib/storage/quarantine';
 import {
-	addOrphanPrimaryToManifest,
-	rebuildIndexFromStore,
-	restoreOrphanPrimaryToProject,
+	addOrphanPrimariesToManifest,
 	type IndexRebuildProgress,
 } from '$lib/db/repositories/index-rebuild';
 import { refreshChangedDocumentFiles } from '$lib/db/repositories/document-refresh';
+import { upsertAnalysisIndexRow } from '$lib/db/repositories/cbgm-analyses';
+import { applySyncedTombstones } from '$lib/db/repositories/entity-deletion';
 import { writeProjectManifestFile } from '$lib/db/repositories/project-files';
+import { withProjectWriteLock } from '$lib/db/repositories/project-locks';
+import { updateProjectMetadata } from '$lib/db/repositories/projects';
+import {
+	reconcileProjectMetadata,
+	rememberProjectMetadata,
+	type MetadataConflict,
+	type MetadataResolution,
+} from './project-metadata-sync';
 import {
 	createCollationConflictCopy,
 	createProjectTranscriptionConflictCopy,
@@ -69,7 +73,7 @@ import {
 } from './providers/provider';
 import type { DbExecutor } from '$lib/db/worker-kysely';
 import { validateProjectFilesWithTemporaryStaging } from './project-file-staging';
-import { loadLocalEntity, type LocalEntityState } from './backup-summary';
+
 import {
 	loadProjectStoreRoot,
 	isBinaryProjectFile,
@@ -96,6 +100,7 @@ export type SyncUiState =
 	| 'conflict requires resolution';
 
 export interface SyncManagerOptions {
+	metadataResolution?: MetadataResolution;
 	authorName?: string;
 	now?: () => string;
 	storeOptions?: StoreOperationOptions;
@@ -117,6 +122,7 @@ interface SyncQuarantine {
 }
 
 export interface SyncOperationResult {
+	metadataConflict?: MetadataConflict;
 	uiState: SyncUiState;
 	entityType?: SyncEntityType;
 	entityId?: string;
@@ -160,6 +166,7 @@ interface RemoteMirrorFile {
 }
 
 interface LocalMirrorState {
+	synced: Awaited<ReturnType<typeof loadSyncedLocalFingerprints>>;
 	projectRoot: string;
 	localFiles: LocalMirrorFile[];
 	remoteFiles: Map<string, RemoteMirrorFile>;
@@ -187,25 +194,6 @@ type RemoteOperation =
 	  }
 	| { kind: 'delete'; path: string; file: CloudFileMetadata; applied?: boolean };
 
-interface SyncFileFingerprintRecord {
-	targetId: string;
-	projectId: string;
-	filePath: string;
-	localContentHash: string;
-	localSize: number;
-	localModifiedAt: string;
-	remoteFileId: string;
-	remoteRevision: string;
-	remoteContentHash: string;
-	remoteSize: number;
-	remoteModifiedAt: string;
-	syncedAt: string;
-	entityType: string;
-	entityId: string;
-	revisionId: string;
-	entityContentHash: string;
-}
-
 export async function backupProject(
 	db: Kysely<Database>,
 	provider: CloudStorageProvider,
@@ -221,9 +209,10 @@ export async function backupProject(
 			manifestUploaded: false,
 			entityResults: [],
 		};
-	const changes = options.remoteCursor
-		? await remoteChangesSince(provider, context, options.remoteCursor)
-		: null;
+	const changes =
+		options.remoteCursor && !options.metadataResolution
+			? await remoteChangesSince(provider, context, options.remoteCursor)
+			: null;
 	if (changes) {
 		const unchanged = await exclusive(async () => {
 			if (!(await changesAlreadySynced(db, context, changes.entries))) return null;
@@ -280,7 +269,9 @@ async function backupProjectFiles(
 	options: SyncManagerOptions,
 	exclusive: Exclusive
 ): Promise<ProjectBackupResult> {
-	const backupContext = await ensureProjectBackupFolder(provider, context);
+	const backupContext = options.metadataResolution
+		? context
+		: await ensureProjectBackupFolder(provider, context);
 	const result: ProjectBackupResult = {
 		...baseResult('sync pending'),
 		projectId: backupContext.projectId,
@@ -444,40 +435,41 @@ async function mirrorProjectFiles(
 		await downloadRemoteContents(
 			provider,
 			mirrored.filter(
-				({ path, metadata }) => syncedRevisions.get(path) !== metadata.revision
+				({ path, metadata }) =>
+					(options.metadataResolution && path === 'project.json') ||
+					syncedRevisions.get(path) !== metadata.revision
 			),
 			downloaded
 		);
 
 		let operations: RemoteOperation[] | undefined;
-		for (let attempt = 1; !operations; attempt++) {
-			const outcome = await exclusive(async () => {
-				const load = () =>
-					loadLocalMirrorState(
+		while (!operations) {
+			const outcome = await exclusive(() =>
+				withProjectWriteLock(context.projectId, async () => {
+					const local = await loadLocalMirrorState(
 						db,
 						context,
 						mirrored,
 						downloaded,
 						storeOptions,
-						trustsStat(options, context)
+						!options.metadataResolution && trustsStat(options, context)
 					);
-				let local = await load();
-				if (local.missing.length > 0) {
-					if (attempt < 3) return { missing: local.missing };
-					await downloadRemoteContents(provider, local.missing, downloaded);
-					local = await load();
-				}
-				return {
-					operations: await reconcileLocalMirror(
-						db,
-						context,
-						local,
-						result,
-						options,
-						now
-					),
-				};
-			});
+					if (local.missing.length > 0) return { missing: local.missing };
+					return {
+						operations: await reconcileLocalMirror(
+							db,
+							context,
+							local,
+							result,
+							{
+								...options,
+								storeOptions: { ...storeOptions, projectLockId: context.projectId },
+							},
+							now
+						),
+					};
+				})
+			);
 			if ('operations' in outcome) operations = outcome.operations;
 			else await downloadRemoteContents(provider, outcome.missing, downloaded);
 		}
@@ -488,7 +480,7 @@ async function mirrorProjectFiles(
 		} catch (error) {
 			failure = error;
 		}
-		await exclusive(() => recordRemoteOperations(db, context, operations, now));
+		await exclusive(() => recordRemoteOperations(db, context, operations, now, storeOptions));
 		if (failure) throw failure;
 
 		result.uiState = result.quarantines.length > 0 ? 'conflict requires resolution' : 'synced';
@@ -528,19 +520,13 @@ async function loadLocalMirrorState(
 	storeOptions: StoreOperationOptions,
 	trustStat: boolean
 ): Promise<LocalMirrorState> {
-	const projectRoot = await loadProjectStoreRoot(db, context.projectId);
-	const localFiles = await listLocalProjectMirrorFiles(db, context, storeOptions, trustStat);
-	const localByPath = new Map(localFiles.map(file => [file.path, file]));
-	const synced = new Map(
-		(
-			await db
-				.selectFrom('sync_file_fingerprints')
-				.select(['file_path', 'remote_revision', 'remote_content_hash'])
-				.where('target_id', '=', context.connectionId)
-				.where('project_id', '=', context.projectId)
-				.execute()
-		).map(row => [row.file_path, row])
+	const { projectRoot, localFiles, synced } = await listLocalProjectMirrorFiles(
+		db,
+		context,
+		storeOptions,
+		trustStat
 	);
+	const localByPath = new Map(localFiles.map(file => [file.path, file]));
 	const remoteFiles = new Map<string, RemoteMirrorFile>();
 	const missing: Array<{ metadata: CloudFileMetadata; path: string }> = [];
 	for (const { metadata, path } of mirrored) {
@@ -572,17 +558,35 @@ async function loadLocalMirrorState(
 			missing.push({ metadata, path });
 		}
 	}
-	return { projectRoot, localFiles, remoteFiles, missing };
+	return { projectRoot, localFiles, remoteFiles, missing, synced };
 }
 
 async function reconcileLocalMirror(
 	db: Kysely<Database>,
 	context: SyncProjectContext,
-	{ projectRoot, localFiles: initialLocalFiles, remoteFiles }: LocalMirrorState,
+	{ projectRoot, localFiles: initialLocalFiles, remoteFiles, synced }: LocalMirrorState,
 	result: SyncOperationResult,
 	options: SyncManagerOptions,
 	now: string
 ): Promise<RemoteOperation[]> {
+	const unchanged = (file: LocalMirrorFile) => {
+		const cached = synced.get(file.path);
+		const remote = remoteFiles.get(file.path);
+		return (
+			!!cached &&
+			!!remote &&
+			cached.local_content_hash === file.fingerprint.contentHash &&
+			cached.remote_revision === remote.metadata.revision &&
+			cached.remote_content_hash === remote.fingerprint.contentHash &&
+			cached.remote_content_hash === cached.local_content_hash
+		);
+	};
+	if (
+		!options.metadataResolution &&
+		initialLocalFiles.length === remoteFiles.size &&
+		initialLocalFiles.every(unchanged)
+	)
+		return [];
 	const storeOptions = options.storeOptions ?? {};
 	const operations: RemoteOperation[] = [];
 	const upload = async (
@@ -604,6 +608,36 @@ async function reconcileLocalMirror(
 		remoteFiles.delete(file.path);
 	};
 	let localFiles = initialLocalFiles;
+	const localManifest = localFiles.find(file => file.path === 'project.json');
+	const remoteManifest = remoteFiles.get('project.json');
+	const previous = synced.get('project.json');
+	if (options.metadataResolution && !remoteManifest?.content)
+		throw new Error('The shared project settings are no longer available. Retry sync.');
+	if (
+		remoteManifest?.content &&
+		(options.metadataResolution ||
+			remoteManifest.fingerprint.contentHash !== previous?.remote_content_hash)
+	) {
+		if (!localManifest) throw new Error('Missing local project manifest.');
+		const metadata = await reconcileProjectMetadata(
+			context,
+			projectFileText(await localManifest.content()),
+			projectFileText(await remoteManifest.content()),
+			localManifest.fingerprint.contentHash === previous?.local_content_hash,
+			storeOptions,
+			remoteManifest.metadata.revision,
+			options.metadataResolution
+		);
+		if (!metadata.ok) {
+			result.metadataConflict = metadata.conflict;
+			result.quarantines.push(quarantineFor('project.json', metadata.quarantine));
+			return [];
+		}
+		if (metadata.update) {
+			await updateProjectMetadata(db, metadata.update, storeOptions);
+			result.downloadedPaths.push('project.json');
+		}
+	}
 	const pulledFiles: Array<{ localFile: LocalMirrorFile; remoteFile: RemoteMirrorFile }> = [];
 	const remoteOnlyPrimaryPaths: string[] = [];
 	const tombstonedPaths: string[] = [];
@@ -613,12 +647,11 @@ async function reconcileLocalMirror(
 			if (isCoveredByDeletionPaths(paths, file.path)) remove(file);
 	};
 	const conflicts: Array<{ reference: SyncEntityReference; remoteFile: RemoteMirrorFile }> = [];
-	let pulledTombstone = false;
+	const pulledTombstones: TombstonePayload[] = [];
+	const localPrimaryPaths = manifestTeiPrimaryPaths(await localManifest?.content());
 	const teiPrimaryPaths = new Set([
-		...manifestTeiPrimaryPaths(
-			await localFiles.find(file => file.path === 'project.json')?.content()
-		),
-		...manifestTeiPrimaryPaths(await remoteFiles.get('project.json')?.content?.()),
+		...localPrimaryPaths,
+		...manifestTeiPrimaryPaths(await remoteManifest?.content?.()),
 	]);
 
 	for (const localFile of localFiles.filter(file => file.path.startsWith('tombstones/'))) {
@@ -670,6 +703,14 @@ async function reconcileLocalMirror(
 			result.quarantines.push(quarantineFor(remoteFile.path, parsed.quarantine));
 			continue;
 		}
+		if (parsed.payload.project_id !== context.projectId) {
+			result.quarantines.push({
+				path: remoteFile.path,
+				code: 'invalid_shape',
+				message: 'Tombstone belongs to a different project.',
+			});
+			continue;
+		}
 		const pulledLocalFile = await writePulledMirrorFile(projectRoot, remoteFile, storeOptions);
 		const paths = tombstonedProjectPaths(parsed.payload);
 		tombstonedPaths.push(...paths);
@@ -681,19 +722,13 @@ async function reconcileLocalMirror(
 		}
 		pulledFiles.push({ localFile: pulledLocalFile, remoteFile });
 		result.downloadedPaths.push(remoteFile.path);
-		pulledTombstone = true;
+		pulledTombstones.push(parsed.payload);
 		removeRemoteCoveredBy(paths);
 	}
 
-	if (pulledTombstone) {
-		await keepingFingerprints(db, () => rebuildIndexFromStore(db, storeOptions));
-		await writeProjectManifestFile(db, context.projectId, {}, storeOptions);
-		localFiles = await listLocalProjectMirrorFiles(
-			db,
-			context,
-			storeOptions,
-			trustsStat(options, context)
-		);
+	if (pulledTombstones.length) {
+		await applySyncedTombstones(db, context.projectId, pulledTombstones, storeOptions);
+		localFiles = localFiles.filter(file => !isTombstoned(file.path));
 	}
 
 	const analysisWinners = new Map<string, 'local' | 'remote'>();
@@ -702,11 +737,11 @@ async function reconcileLocalMirror(
 		const remoteFile = remoteFiles.get(localFile.path);
 		if (!analysisId || !remoteFile) continue;
 		if (remoteFile.fingerprint.contentHash === localFile.fingerprint.contentHash) continue;
-		const cached = await getFileFingerprint(db, context, localFile.path);
+		const cached = synced.get(localFile.path);
 		analysisWinners.set(
 			analysisId,
-			cached?.localContentHash === localFile.fingerprint.contentHash &&
-				cached.remoteContentHash !== remoteFile.fingerprint.contentHash
+			cached?.local_content_hash === localFile.fingerprint.contentHash &&
+				cached.remote_content_hash !== remoteFile.fingerprint.contentHash
 				? 'remote'
 				: 'local'
 		);
@@ -726,13 +761,14 @@ async function reconcileLocalMirror(
 			if (remoteFile) remove(remoteFile);
 			continue;
 		}
-		const cached = await getFileFingerprint(db, context, localFile.path);
+		const cached = synced.get(localFile.path);
 		if (!remoteFile) {
 			await upload(localFile, localFile.fingerprint, null);
 			continue;
 		}
 
 		if (remoteFile.fingerprint.contentHash === localFile.fingerprint.contentHash) {
+			if (unchanged(localFile)) continue;
 			await upsertFileFingerprint(
 				db,
 				context,
@@ -745,10 +781,10 @@ async function reconcileLocalMirror(
 		}
 
 		const localUnchanged = cached
-			? cached.localContentHash === localFile.fingerprint.contentHash
+			? cached.local_content_hash === localFile.fingerprint.contentHash
 			: false;
 		const remoteUnchanged = cached
-			? cached.remoteContentHash === remoteFile.fingerprint.contentHash
+			? cached.remote_content_hash === remoteFile.fingerprint.contentHash
 			: false;
 		// CBGM results are derived: on divergence this sync's upload is the last write and wins, and
 		// an analysis's files follow its metadata so the cache keeps matching cache_hash.
@@ -800,7 +836,7 @@ async function reconcileLocalMirror(
 			path: localFile.path,
 			code: 'hash_mismatch',
 			message: 'Local and remote files both differ from the last synced fingerprint.',
-			expected: cached?.remoteContentHash ?? localFile.fingerprint.contentHash,
+			expected: cached?.remote_content_hash ?? localFile.fingerprint.contentHash,
 			actual: remoteFile.fingerprint.contentHash,
 		});
 		const reference = primaryReferenceForMirrorPath(localFile.path, teiPrimaryPaths);
@@ -832,17 +868,35 @@ async function reconcileLocalMirror(
 		}
 		const pulledLocalFile = await writePulledMirrorFile(projectRoot, remoteFile, storeOptions);
 		pulledFiles.push({ localFile: pulledLocalFile, remoteFile });
-		if (primaryReferenceForMirrorPath(remoteFile.path, teiPrimaryPaths)) {
+		if (
+			!localPrimaryPaths.has(remoteFile.path) &&
+			primaryReferenceForMirrorPath(remoteFile.path, teiPrimaryPaths)
+		) {
 			remoteOnlyPrimaryPaths.push(joinStorePath(projectRoot, remoteFile.path));
 		}
 		result.downloadedPaths.push(remoteFile.path);
 	}
 
 	for (const { reference, remoteFile } of conflicts) {
-		const local = await loadLocalEntity(db, reference, options.storeOptions);
-		const copyId = await createConflictCopy(db, local, options);
+		const copy = { actorName: options.authorName, now: options.now?.() };
+		const copyId =
+			reference.entityType === 'project-transcription'
+				? (
+						await createProjectTranscriptionConflictCopy(
+							db,
+							{ ...copy, projectTranscriptionId: reference.entityId },
+							storeOptions
+						)
+					).projectTranscriptionId
+				: (
+						await createCollationConflictCopy(
+							db,
+							{ ...copy, collationId: reference.entityId },
+							storeOptions
+						)
+					).collationId;
 		result.conflictCopyId ??= copyId;
-		const mirrorFiles = await listLocalProjectMirrorFiles(
+		const { localFiles: mirrorFiles } = await listLocalProjectMirrorFiles(
 			db,
 			context,
 			storeOptions,
@@ -864,28 +918,28 @@ async function reconcileLocalMirror(
 		result.downloadedPaths.push(remoteFile.path);
 	}
 	if (pulledFiles.length > 0) {
-		// Only TEI document pulls skip the rebuild.
+		await addOrphanPrimariesToManifest(remoteOnlyPrimaryPaths, storeOptions);
 		if (
-			pulledFiles.every(({ localFile }) => isTeiDocumentFile(localFile.path, teiPrimaryPaths))
+			pulledFiles.some(({ localFile }) => isTeiDocumentFile(localFile.path, teiPrimaryPaths))
 		) {
-			for (const path of remoteOnlyPrimaryPaths) {
-				await addOrphanPrimaryToManifest(path, storeOptions);
-			}
 			await refreshChangedDocumentFiles(
 				db,
 				context.projectId,
 				storeOptions,
 				options.onIndexProgress
 			);
-		} else {
-			await keepingFingerprints(db, async () => {
-				await rebuildIndexFromStore(db, storeOptions);
-				for (const path of remoteOnlyPrimaryPaths) {
-					await restoreOrphanPrimaryToProject(db, path, storeOptions);
-				}
-			});
 		}
 		for (const pulled of pulledFiles) {
+			const path = pulled.localFile.path;
+			if (path.startsWith('cbgm/') && path.endsWith('.json')) {
+				const analysis = await readCanonicalDocument<CbgmAnalysisMetadata>(
+					CBGM_ANALYSIS_FORMAT,
+					projectFileText(await pulled.localFile.content()),
+					{ projectId: context.projectId, projectPath: path }
+				);
+				if (!analysis.ok) throw new Error(analysis.quarantine.message);
+				await upsertAnalysisIndexRow(db, analysis.payload);
+			}
 			await upsertFileFingerprint(
 				db,
 				context,
@@ -900,8 +954,13 @@ async function reconcileLocalMirror(
 	await writeProjectManifestFile(db, context.projectId, {}, storeOptions);
 	const manifestFile = await readLocalMirrorFile(projectRoot, 'project.json', storeOptions);
 	if (manifestFile) {
-		const remoteManifest = remoteFiles.get(manifestFile.path) ?? null;
 		if (remoteManifest?.fingerprint.contentHash === manifestFile.fingerprint.contentHash) {
+			if (previous?.local_content_hash !== manifestFile.fingerprint.contentHash)
+				await rememberProjectMetadata(
+					context,
+					projectFileText(await manifestFile.content()),
+					storeOptions
+				);
 			await upsertFileFingerprint(
 				db,
 				context,
@@ -959,7 +1018,8 @@ async function recordRemoteOperations(
 	db: DbExecutor,
 	context: SyncProjectContext,
 	operations: RemoteOperation[],
-	now: string
+	now: string,
+	storeOptions: StoreOperationOptions
 ): Promise<void> {
 	for (const operation of operations) {
 		if (!operation.applied) continue;
@@ -971,6 +1031,12 @@ async function recordRemoteOperations(
 				.where('file_path', '=', operation.path)
 				.execute();
 		} else {
+			if (operation.path === 'project.json')
+				await rememberProjectMetadata(
+					context,
+					projectFileText(operation.content),
+					storeOptions
+				);
 			await upsertFileFingerprint(
 				db,
 				context,
@@ -995,8 +1061,12 @@ export async function listPendingUploadPaths(
 	storeOptions: StoreOperationOptions = {},
 	trustStat = false
 ): Promise<string[]> {
-	const localFiles = await listLocalProjectMirrorFiles(db, context, storeOptions, trustStat);
-	const synced = await loadSyncedLocalFingerprints(db, context);
+	const { localFiles, synced } = await listLocalProjectMirrorFiles(
+		db,
+		context,
+		storeOptions,
+		trustStat
+	);
 	return localFiles
 		.filter(file => synced.get(file.path)?.local_content_hash !== file.fingerprint.contentHash)
 		.map(file => file.path);
@@ -1011,7 +1081,7 @@ async function listLocalProjectMirrorFiles(
 	context: SyncProjectContext,
 	storeOptions: StoreOperationOptions,
 	trustStat: boolean
-): Promise<LocalMirrorFile[]> {
+) {
 	const root = await loadProjectStoreRoot(db, context.projectId);
 	const [stats, synced] = await Promise.all([
 		statFilesUnder(root, storeOptions),
@@ -1059,17 +1129,25 @@ async function listLocalProjectMirrorFiles(
 				.execute();
 		}
 	}
-	return files.sort(
+	files.sort(
 		(left, right) =>
 			mirrorWriteOrder(left.path) - mirrorWriteOrder(right.path) ||
 			left.path.localeCompare(right.path)
 	);
+	return { projectRoot: root, localFiles: files, synced };
 }
 
 async function loadSyncedLocalFingerprints(db: DbExecutor, context: SyncProjectContext) {
 	const rows = await db
 		.selectFrom('sync_file_fingerprints')
-		.select(['file_path', 'local_content_hash', 'local_size', 'local_modified_at'])
+		.select([
+			'file_path',
+			'local_content_hash',
+			'local_size',
+			'local_modified_at',
+			'remote_revision',
+			'remote_content_hash',
+		])
 		.where('target_id', '=', context.connectionId)
 		.where('project_id', '=', context.projectId)
 		.execute();
@@ -1125,25 +1203,6 @@ function isTeiDocumentFile(path: string, teiPrimaryPaths: ReadonlySet<string>): 
 		(file?.role === 'canonical' || file?.role === 'version') &&
 		documentStorageOfPath(path) === 'tei'
 	);
-}
-
-async function keepingFingerprints(
-	db: Kysely<Database>,
-	rebuild: () => Promise<unknown>
-): Promise<void> {
-	const fingerprints = await db.selectFrom('sync_file_fingerprints').selectAll().execute();
-	await rebuild();
-	const projectIds = new Set(
-		(await db.selectFrom('projects').select('id').execute()).map(project => project.id)
-	);
-	const kept = fingerprints.filter(fingerprint => projectIds.has(fingerprint.project_id));
-	for (let start = 0; start < kept.length; start += 50) {
-		await db
-			.insertInto('sync_file_fingerprints')
-			.values(kept.slice(start, start + 50))
-			.onConflict(conflict => conflict.doNothing())
-			.execute();
-	}
 }
 
 async function writePulledMirrorFile(
@@ -1221,21 +1280,6 @@ function storeQuarantineForSync(record: StoreQuarantineRecord): SyncQuarantine {
 		expected: record.expected,
 		actual: record.actual,
 	};
-}
-
-async function getFileFingerprint(
-	db: DbExecutor,
-	context: SyncProjectContext,
-	filePath: string
-): Promise<SyncFileFingerprintRecord | null> {
-	const row = await db
-		.selectFrom('sync_file_fingerprints')
-		.selectAll()
-		.where('target_id', '=', context.connectionId)
-		.where('project_id', '=', context.projectId)
-		.where('file_path', '=', filePath)
-		.executeTakeFirst();
-	return row ? mapSyncFileFingerprint(row) : null;
 }
 
 export async function recordSyncedFile(
@@ -1353,27 +1397,6 @@ async function mirrorPathEntityHead(db: DbExecutor, path: string): Promise<Entit
 	return { entityType: '', entityId: '', revisionId: '', contentHash: '' };
 }
 
-function mapSyncFileFingerprint(row: Selectable<SyncFileFingerprints>): SyncFileFingerprintRecord {
-	return {
-		targetId: row.target_id,
-		projectId: row.project_id,
-		filePath: row.file_path,
-		localContentHash: row.local_content_hash,
-		localSize: row.local_size,
-		localModifiedAt: row.local_modified_at,
-		remoteFileId: row.remote_file_id,
-		remoteRevision: row.remote_revision,
-		remoteContentHash: row.remote_content_hash,
-		remoteSize: row.remote_size,
-		remoteModifiedAt: row.remote_modified_at,
-		syncedAt: row.synced_at,
-		entityType: row.entity_type,
-		entityId: row.entity_id,
-		revisionId: row.revision_id,
-		entityContentHash: row.entity_content_hash,
-	};
-}
-
 const SYNC_ENTITY_TYPES: Record<DocumentKind, SyncEntityType> = {
 	transcription: 'project-transcription',
 	collation: 'collation',
@@ -1450,91 +1473,12 @@ function mirrorWriteOrder(path: string): number {
 	return 2;
 }
 
-async function createConflictCopy(
-	db: Kysely<Database>,
-	local: LocalEntityState,
-	options: SyncManagerOptions
-): Promise<string> {
-	if (local.entityType === 'project-transcription') {
-		const copy = await createProjectTranscriptionConflictCopy(db, {
-			projectTranscriptionId: local.entityId,
-			actorName: options.authorName,
-			now: options.now?.(),
-		});
-		await db.transaction().execute(async trx => {
-			await trx
-				.deleteFrom('transcription_checkpoints')
-				.where('id', '=', copy.currentRevisionId)
-				.execute();
-			await trx
-				.updateTable('transcriptions')
-				.set({ current_revision_id: '', current_content_hash: '' })
-				.where('id', '=', copy.transcriptionId)
-				.execute();
-			await createCommittedTranscriptionCheckpointWithFiles(
-				trx,
-				{
-					projectTranscriptionId: copy.projectTranscriptionId,
-					checkpointId: copy.currentRevisionId,
-					commitMessage: 'Conflicted copy',
-					authorName: options.authorName,
-					createdAt: options.now?.(),
-				},
-				options.storeOptions
-			);
-		});
-		return copy.projectTranscriptionId;
-	}
-	const source = await loadCommittedCollationPayloadWithFiles(
-		db,
-		local.entityId,
-		options.storeOptions
-	);
-	const copy = await createCollationConflictCopy(db, {
-		collationId: local.entityId,
-		actorName: options.authorName,
-		now: options.now?.(),
-	});
-	await db.transaction().execute(async trx => {
-		await trx
-			.deleteFrom('collation_checkpoints')
-			.where('id', '=', copy.currentRevisionId)
-			.execute();
-		await trx
-			.updateTable('collations')
-			.set({ current_revision_id: '', current_content_hash: '' })
-			.where('id', '=', copy.collationId)
-			.execute();
-		await saveWorkingCollationArtifact(
-			trx,
-			{
-				collationId: copy.collationId,
-				artifactType: 'collation_document_v1',
-				payload: JSON.stringify(source.document),
-				now: options.now?.(),
-			},
-			options.storeOptions
-		);
-		await createCommittedCollationCheckpointWithFiles(
-			trx,
-			{
-				collationId: copy.collationId,
-				checkpointId: copy.currentRevisionId,
-				commitMessage: 'Conflicted copy',
-				authorName: options.authorName,
-				createdAt: options.now?.(),
-			},
-			options.storeOptions
-		);
-	});
-	return copy.collationId;
-}
-
 function mergeOperationResult(target: SyncOperationResult, source: SyncOperationResult): void {
 	target.uploadedPaths.push(...source.uploadedPaths);
 	target.downloadedPaths.push(...source.downloadedPaths);
 	target.deletedPaths.push(...source.deletedPaths);
 	target.quarantines.push(...source.quarantines);
+	if (source.metadataConflict) target.metadataConflict = source.metadataConflict;
 	if (source.conflictCopyId) target.conflictCopyId = source.conflictCopyId;
 	if (source.moved) target.moved = source.moved;
 	if (source.deleted) target.deleted = source.deleted;

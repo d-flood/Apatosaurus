@@ -31,7 +31,8 @@ import {
 } from './document-fingerprints';
 import { replaceIiifRows } from './iiif';
 import { transcriptionIndexRowsFromPrimary } from './index-rebuild';
-import { writeProjectManifestFile } from './project-files';
+import { ensureDefaultProject } from './project-bootstrap';
+import { withNewProjectDocuments, writeProjectManifestFile } from './project-files';
 import { withProjectWriteLock } from './project-locks';
 import {
 	createCommittedTranscriptionCheckpoint,
@@ -109,25 +110,37 @@ export async function saveWorkingTranscriptionMetadata(
 	input: UpdateTranscriptionMetadataInput,
 	storeOptions: StoreOperationOptions = {}
 ): Promise<void> {
-	const updatedAt = input.updatedAt ?? new Date().toISOString();
-	const context = await loadTranscriptionFileContext(db, input.id);
-	const snapshot = await loadProjectTranscriptionSnapshotWithFiles(
-		db,
-		context.projectTranscriptionId,
+	const lock = await loadTranscriptionFileContext(db, input.id);
+	return withProjectWriteLock(
+		lock.projectId,
+		async () => {
+			const updatedAt = input.updatedAt ?? new Date().toISOString();
+			const context = await loadTranscriptionFileContext(db, input.id);
+			const snapshot = await loadProjectTranscriptionSnapshotWithFiles(
+				db,
+				context.projectTranscriptionId,
+				storeOptions
+			);
+			const next = {
+				...snapshot,
+				title: input.title.trim(),
+				siglum: input.siglum.trim(),
+				description: input.description.trim(),
+				tags: [...input.tags],
+				transcriber: input.transcriber.trim(),
+				repository: input.repository.trim(),
+				settlement: input.settlement.trim(),
+				language: input.language.trim(),
+			};
+			await writeTeiCurrent(
+				db,
+				context,
+				currentPayload(context, next, updatedAt),
+				storeOptions
+			);
+		},
 		storeOptions
 	);
-	const next = {
-		...snapshot,
-		title: input.title.trim(),
-		siglum: input.siglum.trim(),
-		description: input.description.trim(),
-		tags: [...input.tags],
-		transcriber: input.transcriber.trim(),
-		repository: input.repository.trim(),
-		settlement: input.settlement.trim(),
-		language: input.language.trim(),
-	};
-	await writeTeiCurrent(db, context, currentPayload(context, next, updatedAt), storeOptions);
 }
 
 export async function writeWorkingTranscriptionSnapshot(
@@ -211,22 +224,34 @@ export async function listUnverifiedTranscriptionIds(
 
 export type TranscriptionRowsCheck = 'verified' | 'corrected' | 'skipped';
 
+interface VerificationResult {
+	status: TranscriptionRowsCheck;
+	warnings: PersistenceWarning[];
+	projectId?: string;
+}
+
 /** Indexes the Current file again when the rows a save built from its payload differ from it. */
 export async function verifyTranscriptionIndexRows(
 	db: Kysely<Database>,
 	transcriptionId: string,
-	storeOptions: StoreOperationOptions = {}
-): Promise<{ status: TranscriptionRowsCheck; warnings: PersistenceWarning[] }> {
+	storeOptions: StoreOperationOptions = {},
+	schedule: <T>(run: () => Promise<T>) => Promise<T> = run => run()
+): Promise<VerificationResult> {
 	const skipped = { status: 'skipped' as const, warnings: [] };
-	const context = await loadTranscriptionFileContext(db, transcriptionId).catch(() => null);
-	if (!context) return skipped;
-	const path = documentCanonicalPath('transcription', context.projectTranscriptionId);
-	const fingerprint = await db
-		.selectFrom('document_file_fingerprints')
-		.select(['file_hash', 'rows_verified'])
-		.where('path', '=', path)
-		.executeTakeFirst();
-	if (!fingerprint || fingerprint.rows_verified) return skipped;
+	const read = await schedule(async () => {
+		const context = await loadTranscriptionFileContext(db, transcriptionId).catch(() => null);
+		if (!context) return null;
+		const path = documentCanonicalPath('transcription', context.projectTranscriptionId);
+		const fingerprint = await db
+			.selectFrom('document_file_fingerprints')
+			.select(['file_hash', 'rows_verified'])
+			.where('path', '=', path)
+			.executeTakeFirst();
+		if (!fingerprint || fingerprint.rows_verified) return null;
+		return { context, path, fingerprint };
+	});
+	if (!read) return skipped;
+	const { context, path, fingerprint } = read;
 	const xml = await readTextFile(
 		joinStorePath(projectFolder(context.projectStorageSlug), path),
 		storeOptions
@@ -234,40 +259,53 @@ export async function verifyTranscriptionIndexRows(
 	if ((await hashContent(xml)) !== fingerprint.file_hash) return skipped;
 	const payload = parseTranscriptionTei(xml);
 	const rows = transcriptionIndexRowsFromPrimary(context.projectId, payload);
-	const matches = await indexRowsMatch(db, transcriptionId, rows);
-	await inTransaction(db, async trx => {
-		if (!matches)
-			await replaceTranscriptionIndexRows(
-				trx,
-				transcriptionId,
-				rows,
-				payload.content_json as unknown as StoredTranscriptionDocument
-			);
-		await trx
-			.updateTable('document_file_fingerprints')
-			.set({ rows_verified: 1 })
-			.where('path', '=', path)
-			.execute();
-	});
-	if (matches) return { status: 'verified', warnings: [] };
-	return {
-		status: 'corrected',
-		warnings: [
-			{
-				code: 'index_rows_corrected',
-				entityType: 'transcription',
-				entityId: transcriptionId,
-				message: `${rows.transcription.siglum || rows.transcription.title || transcriptionId} did not read back from its file as saved. The local index now follows the file; check the transcription.`,
-				recoverable: true,
-			},
-		],
-	};
+	const contentHash = await hashContent(rows.transcription.content_json);
+	return schedule(() =>
+		inTransaction<VerificationResult>(db, async trx => {
+			// Another tab can replace Current while this worker parses the file.
+			const current = await trx
+				.selectFrom('document_file_fingerprints')
+				.select(['file_hash', 'rows_verified'])
+				.where('path', '=', path)
+				.executeTakeFirst();
+			if (!current || current.rows_verified || current.file_hash !== fingerprint.file_hash)
+				return skipped;
+			const matches = await indexRowsMatch(trx, transcriptionId, rows, contentHash);
+			if (!matches)
+				await replaceTranscriptionIndexRows(
+					trx,
+					transcriptionId,
+					rows,
+					payload.content_json as unknown as StoredTranscriptionDocument
+				);
+			await trx
+				.updateTable('document_file_fingerprints')
+				.set({ rows_verified: 1 })
+				.where('path', '=', path)
+				.execute();
+			if (matches) return { status: 'verified', warnings: [] };
+			return {
+				status: 'corrected',
+				projectId: context.projectId,
+				warnings: [
+					{
+						code: 'index_rows_corrected',
+						entityType: 'transcription',
+						entityId: transcriptionId,
+						message: `${rows.transcription.siglum || rows.transcription.title || transcriptionId} did not read back from its file as saved. The local index now follows the file; check the transcription.`,
+						recoverable: true,
+					},
+				],
+			};
+		})
+	);
 }
 
 async function indexRowsMatch(
 	db: DbExecutor,
 	transcriptionId: string,
-	rows: TranscriptionIndexRows
+	rows: TranscriptionIndexRows,
+	contentHash: string
 ): Promise<boolean> {
 	const stored = await db
 		.selectFrom('transcriptions')
@@ -280,8 +318,7 @@ async function indexRowsMatch(
 		.select('indexed_content_hash')
 		.where('transcription_id', '=', transcriptionId)
 		.executeTakeFirst();
-	if (state?.indexed_content_hash !== (await hashContent(rows.transcription.content_json)))
-		return false;
+	if (state?.indexed_content_hash !== contentHash) return false;
 	for (const [table, expected] of iiifTables(rows)) {
 		const changes = await changedRowsById(db, table, transcriptionId, expected);
 		if (changes.changed.length || changes.stale.length) return false;
@@ -478,8 +515,14 @@ export async function createTranscriptionsWithFilesResult(
 	inputs: CreateTranscriptionInput[],
 	storeOptions: StoreOperationOptions = {}
 ): Promise<PersistenceResult<string[]>> {
-	return db.transaction().execute(async trx => {
-		const prepared = inputs.map(splitImportedIiif);
+	const defaultId = inputs.some(input => !input.projectId?.trim())
+		? await ensureDefaultProject(db, storeOptions)
+		: '';
+	const prepared = inputs.map(input =>
+		splitImportedIiif({ ...input, projectId: input.projectId?.trim() || defaultId })
+	);
+	const projectIds = inputs.map(input => input.projectId?.trim() || defaultId);
+	return withNewProjectDocuments(db, projectIds, storeOptions, async (trx, staged) => {
 		const ids = await createTranscriptions(
 			trx,
 			prepared.map(entry => entry.input)
@@ -497,7 +540,7 @@ export async function createTranscriptionsWithFilesResult(
 					projectTranscriptionId: context.projectTranscriptionId,
 					createdAt: context.createdAt,
 				},
-				storeOptions
+				{ ...staged, projectLockId: context.projectId }
 			);
 			warnings.push(...(checkpoint.warnings ?? []));
 		}
@@ -529,20 +572,28 @@ export async function createCommittedTranscriptionCheckpointWithFiles(
 		db,
 		input.projectTranscriptionId
 	);
-	return withProjectWriteLock(lockContext.projectId, async () => {
-		const context = await loadTranscriptionFileContextByProjectTranscriptionId(
-			db,
-			input.projectTranscriptionId
-		);
-		const snapshot = await loadProjectTranscriptionSnapshot(db, input.projectTranscriptionId);
-		const checkpointId = input.checkpointId ?? createId();
-		const createdAt = input.createdAt ?? new Date().toISOString();
-		const authorName = input.authorName ?? '';
-		const commitMessage = input.commitMessage ?? null;
-		const label = input.label?.trim() || (await nextTranscriptionVersionLabel(db, snapshot.id));
-		const commit = { ...input, checkpointId, label, createdAt, authorName, commitMessage };
-		return commitTeiTranscription(db, context, snapshot, commit, storeOptions);
-	});
+	return withProjectWriteLock(
+		lockContext.projectId,
+		async () => {
+			const context = await loadTranscriptionFileContextByProjectTranscriptionId(
+				db,
+				input.projectTranscriptionId
+			);
+			const snapshot = await loadProjectTranscriptionSnapshot(
+				db,
+				input.projectTranscriptionId
+			);
+			const checkpointId = input.checkpointId ?? createId();
+			const createdAt = input.createdAt ?? new Date().toISOString();
+			const authorName = input.authorName ?? '';
+			const commitMessage = input.commitMessage ?? null;
+			const label =
+				input.label?.trim() || (await nextTranscriptionVersionLabel(db, snapshot.id));
+			const commit = { ...input, checkpointId, label, createdAt, authorName, commitMessage };
+			return commitTeiTranscription(db, context, snapshot, commit, storeOptions);
+		},
+		storeOptions
+	);
 }
 
 async function commitTeiTranscription(
@@ -593,12 +644,13 @@ async function commitTeiTranscription(
 	const head = { id: commit.checkpointId, content_hash: version.contentHash };
 	await writeTeiCurrent(db, context, { ...current, based_on_checkpoint: head }, storeOptions);
 	await upsertDocumentFingerprint(db, versionFingerprint);
-	await writeProjectManifestFile(
-		db,
-		context.projectId,
-		{ transcriptions: { [context.projectTranscriptionId]: head } },
-		storeOptions
-	);
+	if (!storeOptions.stagedTei)
+		await writeProjectManifestFile(
+			db,
+			context.projectId,
+			{ transcriptions: { [context.projectTranscriptionId]: head } },
+			storeOptions
+		);
 	const checkpoint = await createCommittedTranscriptionCheckpoint(
 		db,
 		commit,
@@ -781,6 +833,7 @@ export async function loadTranscriptionWithWorkingFile(
 	const basedOn = currentRevisionId && currentContentHash;
 	return {
 		...record,
+		workingHash: await hashContent(record.content_json),
 		current_revision_id: basedOn ? currentRevisionId : '',
 		current_content_hash: basedOn ? currentContentHash : '',
 	};

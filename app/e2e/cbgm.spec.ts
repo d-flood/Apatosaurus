@@ -105,7 +105,7 @@ test('a CBGM analysis computes while the scholar works elsewhere, answers every 
 		const source = page.getByRole('combobox', { name: 'Source of reading c', exact: true });
 		await source.selectOption('unclear');
 		await expect(source).toHaveValue('unclear');
-		await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+		await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 
 		await cbgmLink.click();
 		await expect(page).toHaveURL(`/projects/${PROJECT_ID}/cbgm`);
@@ -210,6 +210,19 @@ async function runTools(
 	await expect(compare.locator('tbody tr')).toHaveCount(4);
 	await check();
 
+	const firstTab = page.getByRole('tab', { name: 'Compare witnesses' });
+	const nextTab = page.getByRole('tab', { name: 'Find relatives' });
+	const panelId = await nextTab.getAttribute('aria-controls');
+	const nextPanel = page.locator(`[id="${panelId}"]`);
+	await expect(nextPanel).toBeAttached();
+	await expect(nextPanel.locator('input, select, button')).toHaveCount(0);
+	await firstTab.press('ArrowRight');
+	await expect(nextTab).toBeFocused();
+	await expect(nextPanel).toBeVisible();
+	await nextTab.press('Home');
+	await expect(firstTab).toBeFocused();
+	await expect(compare.getByLabel('Witness')).toHaveValue('B');
+	await expect(compare.locator('tbody tr')).toHaveCount(4);
 	const relatives = await open('Find relatives');
 	await relatives.getByLabel('Witness').selectOption('B');
 	await relatives.getByLabel('Variation unit').selectOption({ label: 'John 1:1/1' });

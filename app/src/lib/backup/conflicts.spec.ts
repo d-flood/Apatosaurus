@@ -59,26 +59,35 @@ describe('local sync conflicts and tombstones', () => {
 			title: 'Romans 1:1',
 			verseIdentifier: 'Romans 1:1',
 		});
+		await saveCollation('col-1', collation({ lemma: 'a', connectivity: 5, lowercase: true }));
 		await createCommittedCollationCheckpoint(harness.db, {
 			collationId: 'col-1',
 			checkpointId: 'col-cp-1',
 		});
 
-		const transcriptionCopy = await createProjectTranscriptionConflictCopy(harness.db, {
-			projectTranscriptionId,
-			conflictProjectTranscriptionId: 'pt-conflict-1',
-			conflictTranscriptionId: 'tx-conflict-1',
-			checkpointId: 'tx-conflict-cp-1',
-			actorName: 'User B',
-			now: '2026-06-09T12:00:00.000Z',
-		});
-		const collationCopy = await createCollationConflictCopy(harness.db, {
-			collationId: 'col-1',
-			conflictCollationId: 'col-conflict-1',
-			checkpointId: 'col-conflict-cp-1',
-			actorName: 'User B',
-			now: '2026-06-09T12:05:00.000Z',
-		});
+		const transcriptionCopy = await createProjectTranscriptionConflictCopy(
+			harness.db,
+			{
+				projectTranscriptionId,
+				conflictProjectTranscriptionId: 'pt-conflict-1',
+				conflictTranscriptionId: 'tx-conflict-1',
+				checkpointId: 'tx-conflict-cp-1',
+				actorName: 'User B',
+				now: '2026-06-09T12:00:00.000Z',
+			},
+			{ backend }
+		);
+		const collationCopy = await createCollationConflictCopy(
+			harness.db,
+			{
+				collationId: 'col-1',
+				conflictCollationId: 'col-conflict-1',
+				checkpointId: 'col-conflict-cp-1',
+				actorName: 'User B',
+				now: '2026-06-09T12:05:00.000Z',
+			},
+			{ backend }
+		);
 
 		expect(transcriptionCopy).toMatchObject({
 			projectTranscriptionId: 'pt-conflict-1',
@@ -126,13 +135,17 @@ describe('reconciling conflict copies', () => {
 			{ id: 'tx-1', document: mine },
 			{ backend }
 		);
-		await createProjectTranscriptionConflictCopy(harness.db, {
-			projectTranscriptionId: 'pt-1',
-			conflictProjectTranscriptionId: 'pt-conflict-1',
-			conflictTranscriptionId: 'tx-conflict-1',
-			actorName: 'User B',
-			now: '2026-06-09T12:00:00.000Z',
-		});
+		await createProjectTranscriptionConflictCopy(
+			harness.db,
+			{
+				projectTranscriptionId: 'pt-1',
+				conflictProjectTranscriptionId: 'pt-conflict-1',
+				conflictTranscriptionId: 'tx-conflict-1',
+				actorName: 'User B',
+				now: '2026-06-09T12:00:00.000Z',
+			},
+			{ backend }
+		);
 		await saveWorkingTranscriptionContent(
 			harness.db,
 			{ id: 'tx-conflict-1', document: theirs },
@@ -182,11 +195,15 @@ describe('reconciling conflict copies', () => {
 		const mine = collation({ lemma: 'a', connectivity: 5, lowercase: true });
 		const theirs = collation({ lemma: 'b', connectivity: 7, lowercase: false });
 		await saveCollation('col-1', mine);
-		await createCollationConflictCopy(harness.db, {
-			collationId: 'col-1',
-			conflictCollationId: 'col-conflict-1',
-			actorName: 'User B',
-		});
+		await createCollationConflictCopy(
+			harness.db,
+			{
+				collationId: 'col-1',
+				conflictCollationId: 'col-conflict-1',
+				actorName: 'User B',
+			},
+			{ backend }
+		);
 		await saveCollation('col-conflict-1', theirs);
 		await expect(listConflictCopies(harness.db, 'project-1')).resolves.toMatchObject([
 			{ kind: 'collation', copyId: 'col-conflict-1', originId: 'col-1', title: 'John 1:1' },

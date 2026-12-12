@@ -20,7 +20,6 @@ vi.mock('$lib/db/client', () => ({
 	listProjectTranscriptionSourceCandidates: vi.fn(async () => []),
 	addProjectTranscriptionFromProject: vi.fn(),
 	refreshProjectTranscription: vi.fn(),
-	syncProjectTranscriptionIds: vi.fn(),
 	getTranscriptionSourceOptions: vi.fn(),
 }));
 

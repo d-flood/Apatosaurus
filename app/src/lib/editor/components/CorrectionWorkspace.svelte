@@ -181,27 +181,23 @@
 		</div>
 
 		<div class="grid gap-3 md:grid-cols-3">
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Hand</span>
-				<input
-					class="input input-bordered input-sm"
-					bind:value={hand}
-					placeholder="corrector"
-				/>
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Hand</span>
+				<input class="input input-sm" bind:value={hand} placeholder="corrector" />
 			</label>
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Type</span>
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Type</span>
 				<input
-					class="input input-bordered input-sm"
+					class="input input-sm"
 					bind:value={type}
 					placeholder="correction"
 					list={`${idPrefix}-types`}
 				/>
 			</label>
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Position</span>
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Position</span>
 				<input
-					class="input input-bordered input-sm"
+					class="input input-sm"
 					bind:value={position}
 					placeholder="above"
 					list={`${idPrefix}-positions`}

@@ -12,4 +12,4 @@ Projects own all transcriptions and collations, and the UI is organized around a
 ## Consequences
 
 - The rule for implementers is mechanical: pages *about a project* carry the project id in the URL; pages *about a document* carry only the document id. Back-links from an editor to its project library are computed from ownership, not from navigation history.
-- If the URL names a missing or deleted project, the page redirects (last-opened project, then most recently updated, then `/projects`) rather than rendering against fallback state.
+- If the URL names a missing or deleted project, explain the missing project in the chooser. Never substitute a different project for an explicit ID.

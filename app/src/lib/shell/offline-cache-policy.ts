@@ -1,3 +1,7 @@
+import { isCorpusAsset } from './corpus-asset';
+
+declare const __CORPUS_BYTES__: number;
+
 export type CacheTier = 'shell' | 'routes' | 'corpus';
 
 export interface PrecacheManifest {
@@ -31,7 +35,7 @@ export interface WarmConditions {
 
 export const WARM_CACHE_MESSAGE = 'OFFLINE_CACHE_WARM';
 export const WARM_PROGRESS_MESSAGE = 'OFFLINE_CACHE_PROGRESS';
-export const CORPUS_APPROXIMATE_BYTES = 44 * 1024 * 1024;
+export const CORPUS_APPROXIMATE_BYTES = __CORPUS_BYTES__;
 
 const CACHE_PREFIX = 'apato';
 const CACHE_TIERS: CacheTier[] = ['shell', 'routes', 'corpus'];
@@ -52,7 +56,12 @@ export function partitionPrecache(manifest: PrecacheManifest): Record<CacheTier,
 	return {
 		shell,
 		routes: unique(manifest.build.filter(entry => !shellEntries.has(entry))),
-		corpus: unique(manifest.files.filter(entry => !shellEntries.has(entry))),
+		corpus: unique(
+			manifest.files.filter(
+				entry =>
+					!shellEntries.has(entry) && isCorpusAsset(entry.slice(manifest.base.length))
+			)
+		),
 	};
 }
 
@@ -88,12 +97,22 @@ export function shouldRevalidateAsset(url: URL, destination: string): boolean {
 	);
 }
 
+const tierIndexes = new WeakMap<PrecacheManifest, Map<string, CacheTier>>();
+
 export function cacheTierForUrl(url: URL, manifest: PrecacheManifest): CacheTier | null {
-	const tiers = partitionPrecache(manifest);
-	for (const tier of CACHE_TIERS) {
-		if (tiers[tier].includes(url.pathname)) return tier;
+	let index = tierIndexes.get(manifest);
+	if (!index) {
+		index = new Map();
+		const tiers = partitionPrecache(manifest);
+		for (const tier of CACHE_TIERS) {
+			for (const path of tiers[tier]) index.set(path, tier);
+		}
+		for (const path of manifest.files) {
+			if (!index.has(path)) index.set(path, 'routes');
+		}
+		tierIndexes.set(manifest, index);
 	}
-	return null;
+	return index.get(url.pathname) ?? null;
 }
 
 export function cacheName(tier: CacheTier, version: string): string {

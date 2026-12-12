@@ -49,7 +49,7 @@
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,14rem)]">
 			<label class="block min-w-0 space-y-1">
 				<span class="text-sm font-medium">Witness</span>
-				<select class="select select-bordered w-full" bind:value={witness}>
+				<select class="select w-full" bind:value={witness}>
 					<option value="" disabled>Choose a witness</option>
 					{#each queries.witnesses as siglum (siglum)}
 						<option value={siglum}>{siglum}</option>
@@ -62,7 +62,7 @@
 					type="number"
 					min="0"
 					step="any"
-					class="input input-bordered w-full"
+					class="input w-full"
 					placeholder="Best solutions only"
 					bind:value={maxCost}
 				/>
@@ -71,7 +71,7 @@
 		{#if maxCostProblem}
 			<p class="text-sm text-error">{maxCostProblem}</p>
 		{:else}
-			<p class="text-xs text-base-content/60">
+			<p class="text-xs text-muted">
 				A maximum cost lists every solution that costs no more.
 			</p>
 		{/if}
@@ -95,7 +95,7 @@
 			({table.primary_extant} extant units)
 		</p>
 		{#if table.rows.length === 0}
-			<p class="text-sm text-base-content/60">No substemma is within this maximum cost.</p>
+			<p class="text-sm text-muted">No substemma is within this maximum cost.</p>
 		{:else}
 			<div class="overflow-x-auto rounded-box border border-base-300">
 				<table class="table table-sm table-zebra">

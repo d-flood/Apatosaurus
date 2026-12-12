@@ -13,7 +13,13 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('$lib/db/client', () => ({
+	backupProject: vi.fn(),
+	deleteProject: vi.fn(),
+	emitLocalDbInvalidation: vi.fn(),
+	moveProject: vi.fn(),
+
 	exportProjectZip: vi.fn(),
+	listProjects: vi.fn(async () => []),
 	forkProject: vi.fn(),
 	subscribeLocalDbInvalidations: vi.fn(() => vi.fn()),
 }));
@@ -21,12 +27,19 @@ vi.mock('$lib/db/client', () => ({
 vi.mock('$lib/db/runtime', () => ({ ensureLocalDbRuntime: vi.fn() }));
 
 vi.mock('$lib/backup/location-connections', () => ({
+	placeDiscoveredProjects: vi.fn(),
+	addDeviceLocation: vi.fn(),
+	reconnectDeviceLocation: vi.fn(),
+
 	completeAccountSignIn: vi.fn(),
 	dismissPlacementNotice: mocks.dismissPlacementNotice,
 	removeProjectFromDevice: mocks.removeProjectFromDevice,
 }));
 
 vi.mock('$lib/storage/project-locations', () => ({
+	isPlacedProject: vi.fn(),
+	upgradeSyncTargetsToPlacements: vi.fn(),
+
 	listProjectLocations: mocks.listProjectLocations,
 	listProjectPlacements: mocks.listProjectPlacements,
 	listStorageAccounts: mocks.listStorageAccounts,
@@ -35,17 +48,23 @@ vi.mock('$lib/storage/project-locations', () => ({
 vi.mock('$lib/shell/download-blob', () => ({ downloadZipArchive: vi.fn() }));
 
 vi.mock('$lib/storage/backup-metadata', () => ({
-	getProjectBackupMetadata: vi.fn(() => ({ lastExportedAt: null })),
+	getProjectBackupMetadata: vi.fn(async () => ({ lastExportedAt: null })),
 	recordProjectZipExport: vi.fn(),
 }));
 
-vi.mock('$lib/backup/sync-service.svelte', () => ({
-	syncService: {
-		moveProject: mocks.moveProject,
-		deleteProject: mocks.deleteProject,
-		projectStatus: vi.fn(() => ({ state: 'synced' })),
-	},
+vi.mock('$lib/backup/local-folder-handles', () => ({
+	deleteLocalFolderHandle: vi.fn(),
+
+	loadLocalFolderHandle: vi.fn(async () => ({})),
+	hasLocalFolderReadWritePermission: vi.fn(async () => true),
 }));
+import { syncService } from '$lib/backup/sync-service.svelte';
+async function renderLocation(props: { projectId: string; onRemoved?: () => void }) {
+	syncService.moveProject = mocks.moveProject;
+	syncService.deleteProject = mocks.deleteProject;
+	await syncService.refreshStorage();
+	return render(ProjectLocationPanel, props);
+}
 
 vi.mock('$lib/backup/project-zip-export', () => ({
 	projectBackupCapabilityMessage: vi.fn(() => ({ message: '' })),
@@ -78,7 +97,7 @@ describe('ProjectLocationPanel', () => {
 	});
 
 	it('shows where the project lives, Move and zip export, and nothing about commit status', async () => {
-		render(ProjectLocationPanel, { projectId: 'project-1' });
+		await renderLocation({ projectId: 'project-1' });
 
 		await expect
 			.element(page.getByTestId('project-location'))
@@ -95,16 +114,77 @@ describe('ProjectLocationPanel', () => {
 		expect(page.getByText(/Last synced|Last version|Last committed/).elements()).toHaveLength(
 			0
 		);
-		await expect.element(page.getByText('All changes synced')).toBeInTheDocument();
+		await expect.element(page.getByText('Checking sync')).toBeInTheDocument();
 		expect(page.getByRole('button', { name: 'Sync now' }).elements()).toHaveLength(0);
+	});
+
+	it('requires a new choice after the reviewed settings change', async () => {
+		await renderLocation({ projectId: 'project-1' });
+		const resolve = vi
+			.spyOn(syncService, 'resolveProjectSettings')
+			.mockResolvedValue(undefined);
+		const snapshot = (token: string, remote: string) => {
+			syncService.projectResults = {
+				'project-1': {
+					projectId: 'project-1',
+					uiState: 'conflict requires resolution',
+					manifestUploaded: false,
+					entityResults: [],
+					uploadedPaths: [],
+					downloadedPaths: [],
+					deletedPaths: [],
+					quarantines: [
+						{
+							path: 'project.json',
+							code: 'hash_mismatch',
+							message: 'Settings differ.',
+						},
+					],
+					metadataConflict: {
+						token,
+						fields: [
+							{ key: 'description', local: 'My edits', remote },
+							{
+								key: 'charter',
+								local: '',
+								remote: 'Team charter',
+								automatic: 'remote',
+							},
+						],
+					},
+				},
+			};
+		};
+		try {
+			snapshot('first', 'Their edits');
+			const apply = page.getByRole('button', { name: 'Apply choices and sync' });
+			await expect.element(apply).toBeDisabled();
+			await expect.element(page.getByText('My edits')).toBeVisible();
+			await expect.element(page.getByText('Their edits')).toBeVisible();
+			await expect.element(page.getByText('Team charter')).toBeVisible();
+			await page.getByRole('radio', { name: 'Description from this device' }).click();
+			await expect.element(apply).toBeEnabled();
+			snapshot('second', 'Newer edits');
+			await expect.element(page.getByText('Newer edits')).toBeVisible();
+			await expect.element(apply).toBeDisabled();
+			await page.getByRole('radio', { name: 'Description from the shared folder' }).click();
+			await apply.click();
+			expect(resolve).toHaveBeenCalledExactlyOnceWith('project-1', {
+				token: 'second',
+				choices: { description: 'remote' },
+			});
+		} finally {
+			syncService.projectResults = {};
+			resolve.mockRestore();
+		}
 	});
 
 	it('moves a browser-only project into a location without asking to confirm', async () => {
 		mocks.listProjectPlacements.mockResolvedValue([]);
-		render(ProjectLocationPanel, { projectId: 'project-1' });
+		await renderLocation({ projectId: 'project-1' });
 
-		await expect.element(page.getByText('This browser only')).toBeInTheDocument();
-		await expect.element(page.getByText('Not backed up').first()).toBeInTheDocument();
+		await expect.element(page.getByTestId('project-location')).toBeInTheDocument();
+		await expect.element(page.getByText(/Clearing site data/).first()).toBeInTheDocument();
 		await page.getByRole('button', { name: 'Move', exact: true }).click();
 
 		expect(mocks.moveProject).toHaveBeenCalledWith('project-1', 'location-1');
@@ -113,7 +193,7 @@ describe('ProjectLocationPanel', () => {
 	it('offers sign-in in place of Add a location for a browser-only project with no account', async () => {
 		mocks.listProjectLocations.mockResolvedValue([]);
 		mocks.listProjectPlacements.mockResolvedValue([]);
-		render(ProjectLocationPanel, { projectId: 'project-1' });
+		await renderLocation({ projectId: 'project-1' });
 
 		await expect
 			.element(page.getByRole('button', { name: 'Sign in with Google Drive' }))
@@ -136,12 +216,12 @@ describe('ProjectLocationPanel', () => {
 				signedIn: true,
 			},
 		]);
-		render(ProjectLocationPanel, { projectId: 'project-1' });
+		await renderLocation({ projectId: 'project-1' });
 
 		await expect
 			.element(page.getByRole('combobox', { name: 'Move to' }))
 			.toHaveTextContent('Shared Folder');
-		await expect.element(page.getByText('Not backed up').first()).toBeInTheDocument();
+		await expect.element(page.getByText(/Clearing site data/).first()).toBeInTheDocument();
 		expect(page.getByRole('button', { name: /^Sign in with/ }).elements()).toHaveLength(0);
 	});
 
@@ -159,12 +239,12 @@ describe('ProjectLocationPanel', () => {
 				},
 			},
 		]);
-		render(ProjectLocationPanel, { projectId: 'project-1' });
+		await renderLocation({ projectId: 'project-1' });
 
 		await expect
 			.element(page.getByTestId('project-moved-notice'))
 			.toHaveTextContent(/Moved by Ada on .*Dropbox\/Lab/);
-		await expect.element(page.getByText('This browser only')).toBeInTheDocument();
+		await expect.element(page.getByTestId('project-location')).toBeInTheDocument();
 		expect(page.getByText('Not backed up').elements()).toHaveLength(0);
 		await page.getByRole('button', { name: 'Dismiss' }).click();
 
@@ -181,7 +261,7 @@ describe('ProjectLocationPanel', () => {
 			},
 		]);
 		const onRemoved = vi.fn();
-		render(ProjectLocationPanel, { projectId: 'project-1', onRemoved });
+		await renderLocation({ projectId: 'project-1', onRemoved });
 
 		await expect.element(page.getByTestId('project-location')).toHaveTextContent('Dropbox/Lab');
 		await page.getByRole('button', { name: 'Delete project' }).click();
@@ -206,7 +286,7 @@ describe('ProjectLocationPanel', () => {
 				needsLocationChoice: false,
 			},
 		]);
-		render(ProjectLocationPanel, { projectId: 'project-1' });
+		await renderLocation({ projectId: 'project-1' });
 
 		await expect.element(page.getByTestId('project-location')).toHaveTextContent('Dropbox/Lab');
 		await page.getByRole('button', { name: 'Delete project' }).click();
@@ -219,7 +299,7 @@ describe('ProjectLocationPanel', () => {
 	});
 
 	it('keeps the personal delete confirmation free of "for everyone"', async () => {
-		render(ProjectLocationPanel, { projectId: 'project-1' });
+		await renderLocation({ projectId: 'project-1' });
 
 		await expect
 			.element(page.getByTestId('project-location'))

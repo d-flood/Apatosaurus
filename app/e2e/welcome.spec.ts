@@ -3,7 +3,7 @@ import { FakeGoogleSignIn } from './fake-google-sign-in';
 
 test.use({ serviceWorkers: 'block', storageState: { cookies: [], origins: [] } });
 
-const HEADLINE = 'Keep your work safe on every device';
+const HEADLINE = 'Welcome to Apatosaurus';
 
 async function apatosaurusFolderNames(harness: FakeGoogleSignIn): Promise<string[]> {
 	const root = harness.drive.findByName('Apatosaurus');
@@ -40,7 +40,7 @@ test('continuing without signing in reaches Projects, and the Dashboard then ope
 	page,
 }) => {
 	await page.goto('/');
-	await page.getByRole('link', { name: 'Continue without signing in' }).click();
+	await page.getByRole('link', { name: 'Create a project' }).click();
 	await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
 	await expect(page).toHaveURL(/\/projects$/);
 
@@ -50,19 +50,20 @@ test('continuing without signing in reaches Projects, and the Dashboard then ope
 	await expect(page).not.toHaveURL(/\/welcome$/);
 });
 
-test('signing in with Google Drive returns to Projects, where a new project lands in Drive', async ({
+test('opening a storage account lets the scholar choose an identified Drive folder', async ({
 	page,
 }) => {
 	const harness = new FakeGoogleSignIn();
 	await harness.install(page);
 	await page.goto('/');
+	await page.getByRole('link', { name: 'Open from a folder or account' }).click();
 	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
-
-	await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
-	await expect(page).toHaveURL(/\/projects$/);
-	await page.locator('.navbar-end .dropdown [role="button"]').click();
-	await expect(page.getByText('Google Drive connected', { exact: true })).toBeVisible();
-
+	await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+	await page.getByRole('link', { name: 'Open projects', exact: true }).click();
+	await expect(
+		page.getByRole('combobox', { name: 'Location', exact: true }).locator('option:checked')
+	).toContainText('scholar@example.com');
+	await expect(page.getByRole('combobox', { name: 'Import location' })).toHaveValue('');
 	await page.getByPlaceholder('New project name').fill('Welcome Romans');
 	await page.getByRole('button', { name: 'Create', exact: true }).click();
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
@@ -71,36 +72,29 @@ test('signing in with Google Drive returns to Projects, where a new project land
 		.toContainEqual(expect.stringMatching(/^welcome-romans-/));
 });
 
-test('offline, the sign-in buttons are disabled and continuing without signing in still works', async ({
-	page,
-	context,
-}) => {
+test('a project can stay in the browser offline', async ({ page, context }) => {
 	await page.goto('/projects');
-	await expect(page.getByRole('heading', { name: HEADLINE, level: 1 })).toBeVisible();
+	await page.getByRole('link', { name: 'Create a project' }).click();
+	await expect(page.getByRole('combobox', { name: 'Location', exact: true })).toHaveValue('');
 	await context.setOffline(true);
-
-	await expect(page.getByRole('button', { name: 'Sign in with Google Drive' })).toBeDisabled();
-	await expect(page.getByRole('button', { name: 'Sign in with Dropbox' })).toBeDisabled();
-	await expect(page.getByText('Connect to the internet to sign in')).toBeVisible();
-	await page.getByRole('link', { name: 'Continue without signing in' }).click();
-	await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
+	await page.getByPlaceholder('New project name').fill('Offline work');
+	await expect(page.getByRole('button', { name: 'Create', exact: true })).toBeEnabled();
+	await expect(page.getByText(/Clearing site data/).first()).toBeVisible();
 });
 
-test('a cancelled welcome sign-in stays on Projects and can be retried there', async ({ page }) => {
+test('a cancelled sign-in can be retried without losing the storage page', async ({ page }) => {
 	const harness = new FakeGoogleSignIn();
 	await harness.install(page);
 	harness.cancelNextSignIn();
 	await page.goto('/welcome');
+	await page.getByRole('link', { name: 'Open from a folder or account' }).click();
 	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
-
 	const alert = page.getByRole('alert').filter({ hasText: 'Sign-in was cancelled.' });
 	await expect(alert).toBeVisible();
-	await expect(page).toHaveURL(/\/projects$/);
-	await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
 	await alert.getByRole('button', { name: 'Sign in with Google Drive' }).click();
 	await expect(alert).toBeHidden();
-	await expect(page).toHaveURL(/\/projects$/);
-	await expect(page.getByText('Saves to Google Drive · Apatosaurus').first()).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+	await expect(page).toHaveURL(/\/data$/);
 });
 
 test('creation and import wait for the signed-in personal location', async ({ page }) => {
@@ -115,15 +109,16 @@ test('creation and import wait for the signed-in personal location', async ({ pa
 		await route.fallback();
 	});
 	try {
-		await page.goto('/welcome');
-		await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
+		await page.goto('/auth/google/start?return_to=%2Fprojects');
 		await page.getByPlaceholder('New project name').fill('Ready Romans');
 		await expect(page.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
 		await expect(page.locator('input[type="file"]')).toBeDisabled();
 	} finally {
 		releaseProfile();
 	}
-	await expect(page.getByText('Saves to Google Drive · Apatosaurus').first()).toBeVisible();
+	await expect(
+		page.getByRole('combobox', { name: 'Location', exact: true }).locator('option:checked')
+	).toContainText('scholar@example.com');
 	await page.getByRole('button', { name: 'Create', exact: true }).click();
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
 	await expect
@@ -131,29 +126,29 @@ test('creation and import wait for the signed-in personal location', async ({ pa
 		.toContainEqual(expect.stringMatching(/^ready-romans-/));
 });
 
-test('on a phone the sign-in buttons stack full width above the skip link', async ({ page }) => {
+test('on a phone all three starting actions fit the viewport and ZIP restore opens import', async ({
+	page,
+}) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/welcome');
-	const google = page.getByRole('button', { name: 'Sign in with Google Drive' });
-	const dropbox = page.getByRole('button', { name: 'Sign in with Dropbox' });
-	const skip = page.getByRole('link', { name: 'Continue without signing in' });
-	const buttonGroup = google.locator('xpath=..');
-
+	const links = page.getByRole('main').getByRole('link');
+	await expect(links).toHaveCount(3);
 	await expect
-		.poll(async () => {
-			const [group, first, second, link] = await Promise.all([
-				buttonGroup.boundingBox(),
-				google.boundingBox(),
-				dropbox.boundingBox(),
-				skip.boundingBox(),
-			]);
-			if (!group || !first || !second || !link) return null;
-			return {
-				firstFullWidth: first.x === group.x && first.width === group.width,
-				secondFullWidth: second.x === group.x && second.width === group.width,
-				stacked: second.y >= first.y + first.height,
-				skipBelow: link.y >= second.y + second.height,
-			};
-		})
-		.toEqual({ firstFullWidth: true, secondFullWidth: true, stacked: true, skipBelow: true });
+		.poll(async () =>
+			links.evaluateAll(elements =>
+				elements.every((el, index) => {
+					const rect = el.getBoundingClientRect();
+					return (
+						rect.width > 0 &&
+						rect.left >= 0 &&
+						rect.right <= window.innerWidth &&
+						(!index || elements[index - 1].getBoundingClientRect().bottom <= rect.top)
+					);
+				})
+			)
+		)
+		.toBe(true);
+	await page.getByRole('link', { name: 'Restore a ZIP' }).click();
+	await expect(page).toHaveURL(/\/projects#restore$/);
+	await expect(page.getByRole('heading', { name: 'Import Project Backup' })).toBeVisible();
 });

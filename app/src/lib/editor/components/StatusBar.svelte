@@ -23,7 +23,7 @@
 		markVisibility: MarkVisibility;
 		unconfirmedVerseCount?: number;
 		exportWarning?: string | null;
-		transcriptionMetadataDialog?: any;
+		transcriptionMetadataDialog?: HTMLDialogElement | null;
 		cursorPosition?: CursorPosition;
 		stackColumns: boolean;
 		sticky?: boolean;
@@ -33,34 +33,31 @@
 		markVisibility = $bindable(),
 		unconfirmedVerseCount = 0,
 		exportWarning = null,
-		transcriptionMetadataDialog = $bindable(),
+		transcriptionMetadataDialog,
 		cursorPosition,
 		stackColumns = $bindable(),
 		sticky = true,
 	}: Props = $props();
 
 	function openModal() {
-		const dialog =
-			transcriptionMetadataDialog ||
-			(document.getElementById('transcription-metadata-modal') as HTMLDialogElement);
-		dialog?.showModal();
+		transcriptionMetadataDialog?.showModal();
 	}
 </script>
 
 <div
 	id="status-bar"
 	class={[
-		'w-full rounded-box border border-base-300 bg-base-200/95 px-4 py-2 shadow-lg backdrop-blur',
+		'w-full rounded-box border border-base-300 bg-base-200/95 px-2 py-1 sm:px-4 sm:py-2 shadow-lg backdrop-blur',
 		sticky ? 'sticky bottom-0 left-0 right-0' : '',
 	]}
 >
-	<div class="flex flex-row items-center justify-between">
-		<div class="flex flex-wrap gap-2 items-center">
+	<div class="flex flex-wrap gap-1 items-center justify-between">
+		<div class="flex min-w-0 flex-1 flex-wrap gap-1 sm:gap-2 items-center">
 			<LayerToggles bind:markVisibility></LayerToggles>
 			<span
 				data-testid="unconfirmed-verse-count"
 				role="status"
-				class="text-xs font-semibold text-warning"
+				class="text-xs font-semibold text-base-content/80"
 			>
 				{unconfirmedVerseCount}
 				{unconfirmedVerseCount === 1 ? 'verse' : 'verses'} unconfirmed
@@ -88,27 +85,37 @@
 			</div>
 		</div>
 
-		<div class="flex items-center flex-nowrap gap-2 text-xs font-semibold mr-2">
+		<div
+			class="order-last flex min-w-0 w-full items-center flex-wrap gap-x-2 text-xs font-semibold sm:order-none sm:w-auto"
+		>
 			{#if cursorPosition?.pageName}
-				<span class="text-nowrap inline-flex items-center gap-1">
+				<span
+					class="[overflow-wrap:anywhere] inline-flex min-w-0 max-w-full items-center gap-1"
+				>
 					<BookmarkSimple size={14} />
 					{cursorPosition.pageName}
 				</span>
 			{/if}
 			{#if cursorPosition?.column}
-				<span class="text-nowrap inline-flex items-center gap-1">
+				<span
+					class="[overflow-wrap:anywhere] inline-flex min-w-0 max-w-full items-center gap-1"
+				>
 					<Columns2 size={14} />
 					Col {cursorPosition.column}
 				</span>
 			{/if}
 			{#if cursorPosition?.line}
-				<span class="text-nowrap inline-flex items-center gap-1">
+				<span
+					class="[overflow-wrap:anywhere] inline-flex min-w-0 max-w-full items-center gap-1"
+				>
 					<Hash size={14} />
 					Line {cursorPosition.line}
 				</span>
 			{/if}
 			{#if cursorPosition?.book || cursorPosition?.chapter || cursorPosition?.verse}
-				<span class="text-nowrap inline-flex items-center gap-1">
+				<span
+					class="[overflow-wrap:anywhere] inline-flex min-w-0 max-w-full items-center gap-1"
+				>
 					<Paragraph size={14} />
 					{cursorPosition?.book || '?'}
 					{#if cursorPosition?.chapter}

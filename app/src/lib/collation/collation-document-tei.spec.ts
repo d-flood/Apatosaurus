@@ -30,6 +30,11 @@ async function expectRoundTrip({ name, document, vocab }: Fixture) {
 }
 
 describe('collation TEI', () => {
+	it('preserves explicit source exclusions without excluding later additions', async () => {
+		const fixture = await stateFixture();
+		fixture.document.setup.excludedTranscriptionIds = ['a', 'b'];
+		await expectRoundTrip(fixture);
+	});
 	it('round-trips the classic-import fixtures', async () => {
 		const fixtures = classicFixtures();
 		expect(fixtures.length).toBeGreaterThan(10);

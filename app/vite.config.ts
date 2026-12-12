@@ -1,6 +1,8 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
+import { readdirSync, statSync } from 'node:fs';
+import { isCorpusAsset } from './src/lib/shell/corpus-asset';
 import devtoolsJson from 'vite-plugin-devtools-json';
 import { defineConfig } from 'vitest/config';
 import { workerPrecache } from './scripts/worker-precache';
@@ -77,8 +79,13 @@ const authProxy = {
 };
 
 const precache = workerPrecache();
+const staticRoot = path.resolve(__dirname, 'static');
+const corpusBytes = readdirSync(staticRoot, { recursive: true })
+	.filter(file => isCorpusAsset('/' + file.split(path.sep).join('/')))
+	.reduce((total, file) => total + statSync(path.join(staticRoot, file)).size, 0);
 
 export default defineConfig({
+	define: { __CORPUS_BYTES__: JSON.stringify(corpusBytes) },
 	plugins: [tailwindcss(), sveltekit(), devtoolsJson(), precache.plugin],
 	worker: { plugins: precache.workers },
 	envPrefix: ['VITE_', 'PUBLIC_'],

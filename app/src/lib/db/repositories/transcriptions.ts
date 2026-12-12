@@ -33,6 +33,7 @@ export type TranscriptionSummary = Omit<
 > & { id: string };
 
 export type TranscriptionRecord = Omit<Selectable<Transcriptions>, 'is_public' | 'tags'> & {
+	workingHash?: string;
 	id: string;
 	is_public: boolean;
 	tags: string[];
@@ -66,6 +67,7 @@ export interface CreateTranscriptionInput {
 }
 
 export interface UpdateTranscriptionContentInput {
+	expectedHash?: string;
 	id: string;
 	document?: StoredTranscriptionDocument | null;
 	contentJson?: string;

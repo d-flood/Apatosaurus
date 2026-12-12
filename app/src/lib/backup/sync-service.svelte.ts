@@ -8,16 +8,17 @@ import {
 	subscribeLocalDbInvalidations,
 } from '$lib/db/client';
 import {
-	listProjectLocations,
-	listProjectPlacements,
-	listStorageAccounts,
 	upgradeSyncTargetsToPlacements,
 	isPlacedProject,
 	type PlacedProject,
 } from '$lib/storage/project-locations';
+import type { ProjectOption } from '$lib/db/repositories/projects';
+import { destinationIssue, indexStorage, locationLabel, readStorageIndex } from './storage-index';
+import { networkStatus } from '$lib/shell/network-status.svelte';
 import { deleteLocalFolderHandle } from './local-folder-handles';
 import { placeDiscoveredProjects } from './location-connections';
-import type { ProjectBackupResult, SyncUiState } from './sync-manager';
+import type { ProjectBackupResult } from './sync-manager';
+import type { MetadataResolution } from './project-metadata-sync';
 import { placementSyncContext } from './backup-status';
 import { syncStatusFor, worstSyncStatus, type SyncStatus } from './sync-status';
 import { OpenObjectSyncPoller } from '$lib/backup/sync-poller';
@@ -28,21 +29,46 @@ interface TargetPoller {
 	key: string;
 }
 
-class SyncService {
-	lastSyncTime = $state<string | null>(null);
+export class SyncService {
 	ready = $state(false);
-	syncStatus = $state<'idle' | 'active' | 'paused' | 'error'>('idle');
-	connected = $state(false);
-	reconnectRequired = $state(false);
-	reconnectProjectIds = $state<string[]>([]);
-	uiState = $state<SyncUiState>('saved locally');
-	projectIds = $state<string[] | null>(null);
-	syncedProjectIds = $state<string[]>([]);
-	signedOutProjectIds = $state<string[]>([]);
-	movedProjectIds = $state<string[]>([]);
-	deletedProjectIds = $state<string[]>([]);
-	projectResults = $state<Record<string, ProjectBackupResult>>({});
-	projectSyncedAt = $state<Record<string, string>>({});
+	projects = $state.raw<ProjectOption[]>([]);
+	storage = $state.raw(indexStorage());
+	storageReady = $state(false);
+	projectsReady = $state(false);
+	loadError = $state<string | null>(null);
+	projectResults = $state.raw<Record<string, ProjectBackupResult>>({});
+	projectSyncedAt = $state.raw<Record<string, string>>({});
+	private pending = $state.raw(new Map<string, number>());
+	private revision = 0;
+	private storageRun = 0;
+	private projectsRun = 0;
+	private uploadTimers = new Map<string, ReturnType<typeof setTimeout>>();
+	reconnectLocationIds = $derived.by(() => {
+		const ids = new Set(this.storage.deniedFolders);
+		for (const result of Object.values(this.projectResults)) {
+			if (
+				result.providerError !== 'reauthorization-required' &&
+				result.providerError !== 'permission-denied'
+			)
+				continue;
+			const locationId = this.storage.byProject.get(result.projectId)?.locationId;
+			if (locationId) ids.add(locationId);
+		}
+		return ids;
+	});
+	destinations = $derived(
+		this.storage.locations.map(location => ({
+			...location,
+			label: locationLabel(location, this.storage),
+			issue: destinationIssue(
+				location,
+				this.storage,
+				networkStatus.online,
+				this.reconnectLocationIds
+			),
+		}))
+	);
+
 	private pollers = new Map<string, TargetPoller>();
 	private runningSyncs = new Map<string, Promise<ProjectBackupResult>>();
 	private movingProjectIds = new Set<string>();
@@ -50,7 +76,6 @@ class SyncService {
 	private discoveryTimer: ReturnType<typeof setInterval> | null = null;
 	private runningDiscovery: Promise<void> | null = null;
 	private eventsAttached = false;
-	private uploadTimer: ReturnType<typeof setTimeout> | null = null;
 	private markPageRendered!: () => void;
 	private readonly pageRendered = new Promise<void>(resolve => {
 		this.markPageRendered = resolve;
@@ -58,13 +83,6 @@ class SyncService {
 
 	async initLocalDB(_dbName: string): Promise<void> {
 		this.ready = true;
-		this.syncStatus = 'paused';
-		this.connected = false;
-		this.reconnectRequired = false;
-		this.reconnectProjectIds = [];
-		this.lastSyncTime = null;
-		this.uiState = 'saved locally';
-		this.projectResults = {};
 		if (!browser) return;
 		this.attachEvents();
 		this.attachInvalidations();
@@ -74,7 +92,7 @@ class SyncService {
 		} catch (error) {
 			console.warn('[sync] sync target upgrade failed', error);
 		}
-		await Promise.all([this.reloadProjects(), this.reloadTargets()]);
+		await this.refreshStorage();
 		void this.discoverLocations();
 		this.discoveryTimer ??= setInterval(
 			() => void this.discoverLocations(),
@@ -88,20 +106,18 @@ class SyncService {
 
 	stopSync(): void {
 		this.ready = false;
-		this.connected = false;
-		this.reconnectRequired = false;
-		this.reconnectProjectIds = [];
-		this.syncStatus = 'idle';
-		this.uiState = 'saved locally';
-		this.projectIds = null;
-		this.syncedProjectIds = [];
-		this.signedOutProjectIds = [];
-		this.movedProjectIds = [];
-		this.deletedProjectIds = [];
+		this.storageRun++;
+		this.projectsRun++;
+		this.storageReady = this.projectsReady = false;
+		this.projects = [];
+		this.storage = indexStorage();
 		this.projectResults = {};
+		this.projectSyncedAt = {};
+		this.pending = new Map();
 		if (this.discoveryTimer) clearInterval(this.discoveryTimer);
 		this.discoveryTimer = null;
-		this.cancelScheduledUpload();
+		for (const timer of this.uploadTimers.values()) clearTimeout(timer);
+		this.uploadTimers.clear();
 		for (const entry of this.pollers.values()) entry.poller.stop();
 		this.pollers.clear();
 		this.runningSyncs.clear();
@@ -118,41 +134,103 @@ class SyncService {
 		return this.ready;
 	}
 
-	async updateSyncTimestamp(): Promise<void> {
-		this.lastSyncTime = new Date().toISOString();
+	async refreshStorage(): Promise<void> {
+		this.loadError = null;
+		try {
+			await Promise.all([this.reloadProjects(), this.reloadTargets()]);
+		} catch (error) {
+			this.loadError =
+				error instanceof Error ? error.message : 'Storage could not be loaded.';
+		}
 	}
 
-	async loadLastSyncTime(): Promise<void> {
-		return;
+	projectLocation(projectId: string) {
+		const id = this.storage.byProject.get(projectId)?.locationId;
+		return id ? this.storage.byLocation.get(id) : undefined;
+	}
+
+	destinationLabel(projectId: string) {
+		const location = this.projectLocation(projectId);
+		if (location) return locationLabel(location, this.storage);
+		return this.storage.byProject.get(projectId)?.locationId
+			? 'Unknown folder'
+			: 'This browser only';
 	}
 
 	projectStatus(projectId: string, online: boolean): SyncStatus {
+		if (this.loadError) return { state: 'needs-attention', reason: 'unavailable' };
+		if (!this.storageReady) return { state: 'saved-on-device', reason: 'checking' };
+		const placement = this.storage.byProject.get(projectId);
+		const location = this.projectLocation(projectId);
 		const result = this.projectResults[projectId];
 		return syncStatusFor({
-			hasLocation: this.syncedProjectIds.includes(projectId),
-			signedOut: this.signedOutProjectIds.includes(projectId),
-			moved: this.movedProjectIds.includes(projectId),
-			deleted: this.deletedProjectIds.includes(projectId),
-			online,
+			hasLocation: !!placement?.locationId,
+			signedOut:
+				!!location?.accountId && !this.storage.byAccount.get(location.accountId)?.signedIn,
+			moved: !!(placement?.moved || result?.moved),
+			deleted: !!(placement?.deleted || result?.deleted),
+			online: online || location?.kind === 'device',
 			uiState: result?.uiState,
-			providerError: result?.providerError,
+			providerError:
+				placement?.locationId && !location
+					? 'not-found'
+					: location && this.reconnectLocationIds.has(location.id)
+						? 'permission-denied'
+						: result?.providerError,
 			hasConflictCopies: result?.hasConflictCopies,
+			hasQuarantines: !!result?.quarantines.length,
+			settingsConflict: !!result?.metadataConflict,
+			pending: this.pending.has(projectId),
 		});
 	}
 
-	overallStatus(online: boolean): SyncStatus {
-		const offline: SyncStatus[] = online
-			? []
-			: [{ state: 'saved-on-device', reason: 'offline' }];
-		if (!this.projectIds)
-			return worstSyncStatus([...offline, { state: 'saved-on-device', reason: 'uploading' }]);
-		return worstSyncStatus([
-			...offline,
-			...this.projectIds.map(projectId => this.projectStatus(projectId, online)),
-		]);
+	overallStatus(online: boolean) {
+		return worstSyncStatus(
+			this.projects.map(project => this.projectStatus(project.id, online))
+		);
+	}
+
+	async retryProject(projectId: string) {
+		await this.pollers.get(projectId)?.poller.pollNow();
+	}
+
+	async resolveProjectSettings(projectId: string, resolution: MetadataResolution) {
+		await this.runningSyncs.get(projectId);
+		const entry = this.pollers.get(projectId);
+		if (
+			!entry ||
+			this.projectResults[projectId]?.metadataConflict?.token !== resolution.token ||
+			this.runningSyncs.has(projectId)
+		)
+			throw new Error(
+				'Project settings or location changed. Retry sync before choosing again.'
+			);
+		await this.runTargetSync(entry.target, resolution);
+	}
+
+	canUseDestination(locationId: string) {
+		return (
+			this.storageReady &&
+			!this.loadError &&
+			this.destinations.some(item => item.id === locationId && !item.issue)
+		);
+	}
+
+	async checkDestination(locationId: string) {
+		const storage = await readStorageIndex();
+		const location = storage.byLocation.get(locationId);
+		if (!location) throw new Error('This folder is no longer available.');
+		const issue = destinationIssue(
+			location,
+			storage,
+			networkStatus.online,
+			this.reconnectLocationIds
+		);
+		if (issue) throw new Error(issue);
 	}
 
 	async moveProject(projectId: string, locationId: string): Promise<void> {
+		await this.checkDestination(locationId);
 		this.movingProjectIds.add(projectId);
 		this.pollers.get(projectId)?.poller.stop();
 		this.pollers.delete(projectId);
@@ -178,25 +256,6 @@ class SyncService {
 		}
 	}
 
-	setUiState(uiState: SyncUiState): void {
-		this.uiState = uiState;
-	}
-
-	markRemoteUpdateAvailable(): void {
-		this.setUiState('remote update available');
-	}
-
-	markConflict(): void {
-		this.setUiState('conflict requires resolution');
-	}
-
-	markSynced(): void {
-		this.setUiState('synced');
-		this.connected = true;
-		this.syncStatus = 'active';
-		this.lastSyncTime = new Date().toISOString();
-	}
-
 	private attachEvents(): void {
 		if (this.eventsAttached || typeof window === 'undefined') return;
 		const refresh = () => {
@@ -207,10 +266,7 @@ class SyncService {
 		window.addEventListener('online', refresh);
 		document.addEventListener('visibilitychange', () => {
 			if (document.visibilityState === 'visible') refresh();
-			else if (this.uploadTimer) {
-				this.cancelScheduledUpload();
-				void this.syncAllNow();
-			}
+			else for (const id of this.uploadTimers.keys()) this.flushUpload(id);
 		});
 		this.eventsAttached = true;
 	}
@@ -218,79 +274,87 @@ class SyncService {
 	private attachInvalidations(): void {
 		if (this.unsubscribeInvalidations) return;
 		this.unsubscribeInvalidations = subscribeLocalDbInvalidations(event => {
-			if (event.domain === 'sync-targets' || event.domain === 'all') {
-				if (event.domain === 'all') void this.reloadProjects();
-				void this.reloadTargets();
-				return;
-			}
-			if (
-				event.domain === 'projects' ||
-				event.domain === 'transcriptions' ||
-				event.domain === 'collations'
+			if (event.domain === 'all') {
+				void this.refreshStorage();
+				if (event.projectId && event.origin !== 'sync')
+					this.scheduleUpload(event.projectId);
+			} else if (event.domain === 'sync-targets')
+				void this.reloadTargets().catch(this.reportFailure);
+			else if (
+				['projects', 'transcriptions', 'collations', 'cbgm-analyses'].includes(event.domain)
 			) {
-				if (event.domain === 'projects') void this.reloadProjects();
-				this.scheduleUpload();
+				if (event.domain === 'projects')
+					void this.reloadProjects().catch(this.reportFailure);
+				if (event.origin === 'sync') return;
+				if (event.projectId) this.scheduleUpload(event.projectId);
+				else for (const id of this.pollers.keys()) this.scheduleUpload(id);
 			}
 		});
 	}
 
+	private reportFailure = (error: unknown) => {
+		this.loadError = error instanceof Error ? error.message : 'Storage could not be loaded.';
+	};
+
 	private async reloadProjects(): Promise<void> {
-		if (!this.ready || !browser) return;
-		this.projectIds = (await listProjects()).map(project => project.id);
+		const run = ++this.projectsRun;
+		const projects = await listProjects();
+		if (run !== this.projectsRun) return;
+		this.projects = projects;
+		this.projectsReady = true;
 	}
 
 	private async reloadTargets(): Promise<void> {
+		const run = ++this.storageRun;
+		const storage = await readStorageIndex();
+		if (run !== this.storageRun) return;
+		this.storage = storage;
+		this.storageReady = true;
 		if (!this.ready || !browser) return;
-		const [placements, signedOutLocationIds] = await Promise.all([
-			listProjectPlacements(),
-			listSignedOutLocationIds(),
-		]);
-		this.movedProjectIds = placements
-			.filter(placement => placement.moved)
-			.map(placement => placement.projectId);
-		this.deletedProjectIds = placements
-			.filter(placement => placement.deleted)
-			.map(placement => placement.projectId);
-		const placed = placements.filter(isPlacedProject);
-		const targets = placed.filter(
-			target =>
-				!signedOutLocationIds.has(target.locationId) &&
+		const targets = storage.placements.filter(isPlacedProject).filter(target => {
+			const location = storage.byLocation.get(target.locationId);
+			return (
+				location &&
+				(!location.accountId || storage.byAccount.get(location.accountId)?.signedIn) &&
+				!storage.deniedFolders.has(target.locationId) &&
 				!this.movingProjectIds.has(target.projectId)
-		);
-		this.signedOutProjectIds = placed
-			.filter(target => signedOutLocationIds.has(target.locationId))
-			.map(target => target.projectId);
-		const activeIds = new Set(targets.map(target => target.projectId));
+			);
+		});
+		const active = new Map(targets.map(target => [target.projectId, targetKey(target)]));
+		const retained = new Set<string>();
 		for (const [projectId, entry] of this.pollers) {
-			if (!activeIds.has(projectId)) {
-				entry.poller.stop();
-				this.pollers.delete(projectId);
+			if (active.get(projectId) === entry.key) {
+				retained.add(projectId);
+				continue;
 			}
+			entry.poller.stop();
+			this.pollers.delete(projectId);
+			clearTimeout(this.uploadTimers.get(projectId));
+			this.uploadTimers.delete(projectId);
 		}
-
-		this.syncedProjectIds = targets.map(target => target.projectId);
 		this.projectResults = Object.fromEntries(
-			Object.entries(this.projectResults).filter(([projectId]) =>
-				this.syncedProjectIds.includes(projectId)
-			)
+			Object.entries(this.projectResults).filter(([id]) => retained.has(id))
 		);
+		this.projectSyncedAt = Object.fromEntries(
+			Object.entries(this.projectSyncedAt).filter(([id]) => retained.has(id))
+		);
+		this.pending = new Map([...this.pending].filter(([id]) => retained.has(id)));
 		for (const target of targets) this.ensurePoller(target);
-		this.connected = this.pollers.size > 0;
-		this.syncStatus = this.connected ? 'active' : 'paused';
 	}
 
 	private discoverLocations(): Promise<void> {
-		this.runningDiscovery ??= this.performDiscovery().finally(() => {
-			this.runningDiscovery = null;
-		});
+		this.runningDiscovery ??= this.performDiscovery()
+			.catch(this.reportFailure)
+			.finally(() => {
+				this.runningDiscovery = null;
+			});
 		return this.runningDiscovery;
 	}
 
 	private async performDiscovery(): Promise<void> {
-		if (!this.ready || !browser) return;
-		const signedOut = await listSignedOutLocationIds();
-		for (const location of await listProjectLocations()) {
-			if (signedOut.has(location.id)) continue;
+		if (!this.ready || !browser || !this.storage.locations.length) return;
+		for (const location of this.destinations) {
+			if (location.issue) continue;
 			try {
 				await placeDiscoveredProjects(location.id);
 			} catch (error) {
@@ -318,17 +382,20 @@ class SyncService {
 		poller.start();
 	}
 
-	private scheduleUpload(): void {
-		this.cancelScheduledUpload();
-		this.uploadTimer = setTimeout(() => {
-			this.uploadTimer = null;
-			void this.syncAllNow();
-		}, UPLOAD_IDLE_MS);
+	private scheduleUpload(projectId: string) {
+		if (!this.pollers.has(projectId)) return;
+		this.pending = new Map(this.pending).set(projectId, ++this.revision);
+		clearTimeout(this.uploadTimers.get(projectId));
+		this.uploadTimers.set(
+			projectId,
+			setTimeout(() => this.flushUpload(projectId), UPLOAD_IDLE_MS)
+		);
 	}
 
-	private cancelScheduledUpload(): void {
-		if (this.uploadTimer) clearTimeout(this.uploadTimer);
-		this.uploadTimer = null;
+	private flushUpload(projectId: string) {
+		clearTimeout(this.uploadTimers.get(projectId));
+		this.uploadTimers.delete(projectId);
+		if (this.pending.has(projectId)) void this.retryProject(projectId);
 	}
 
 	private async syncAllNow(): Promise<void> {
@@ -337,46 +404,49 @@ class SyncService {
 		await Promise.all([...this.pollers.values()].map(entry => entry.poller.pollNow()));
 	}
 
-	private runTargetSync(target: PlacedProject): Promise<ProjectBackupResult> {
+	private runTargetSync(
+		target: PlacedProject,
+		resolution?: MetadataResolution
+	): Promise<ProjectBackupResult> {
 		const existing = this.runningSyncs.get(target.projectId);
 		if (existing) return existing;
-		const run = this.performTargetSync(target).finally(() => {
+		const run = this.performTargetSync(target, resolution).finally(() => {
 			this.runningSyncs.delete(target.projectId);
 		});
 		this.runningSyncs.set(target.projectId, run);
 		return run;
 	}
 
-	private async performTargetSync(target: PlacedProject): Promise<ProjectBackupResult> {
+	private async performTargetSync(
+		target: PlacedProject,
+		resolution?: MetadataResolution
+	): Promise<ProjectBackupResult> {
+		const id = target.projectId;
+		const revision = this.pending.get(id);
+		let result: ProjectBackupResult;
 		try {
-			const result = await backupProject(placementSyncContext(target));
-			this.applyResult(result, target);
-			if (result.uiState === 'synced') {
-				const syncedAt = new Date().toISOString();
-				this.projectSyncedAt = { ...this.projectSyncedAt, [target.projectId]: syncedAt };
-				this.lastSyncTime = syncedAt;
-			}
-			return result;
+			const context = placementSyncContext(target);
+			result = resolution
+				? await backupProject(context, resolution)
+				: await backupProject(context);
 		} catch (error) {
-			const result = failureResult(target, error);
-			this.applyResult(result, target);
+			result = failureResult(target, error);
+		}
+		if (this.pollers.get(id)?.key !== targetKey(target)) return result;
+		if (this.pending.get(id) !== revision) {
+			if (!this.uploadTimers.has(id)) this.scheduleUpload(id);
 			return result;
 		}
-	}
-
-	private applyResult(result: ProjectBackupResult, target: PlacedProject): void {
-		this.uiState = result.uiState;
-		this.projectResults = { ...this.projectResults, [target.projectId]: result };
-		const reconnect =
-			result.providerError === 'reauthorization-required' ||
-			result.providerError === 'permission-denied';
-		this.reconnectProjectIds = reconnect
-			? [...new Set([...this.reconnectProjectIds, target.projectId])]
-			: this.reconnectProjectIds.filter(projectId => projectId !== target.projectId);
-		this.reconnectRequired = this.reconnectProjectIds.length > 0;
-		this.connected = this.pollers.size > 0 && !this.reconnectRequired;
-		this.syncStatus = reconnect ? 'paused' : result.providerError ? 'error' : 'active';
-		if (result.uiState === 'synced') this.lastSyncTime = new Date().toISOString();
+		this.projectResults = { ...this.projectResults, [id]: result };
+		if (result.uiState === 'synced' && !result.providerError && !result.quarantines.length) {
+			this.projectSyncedAt = { ...this.projectSyncedAt, [id]: new Date().toISOString() };
+			if (this.pending.has(id)) {
+				const pending = new Map(this.pending);
+				pending.delete(id);
+				this.pending = pending;
+			}
+		}
+		return result;
 	}
 }
 
@@ -392,21 +462,6 @@ function idleMoment(): Promise<void> {
 			requestIdleCallback(() => resolve(), { timeout: FIRST_POLL_IDLE_TIMEOUT_MS });
 		else setTimeout(resolve, 0);
 	});
-}
-
-async function listSignedOutLocationIds(): Promise<Set<string>> {
-	const [locations, accounts] = await Promise.all([
-		listProjectLocations(),
-		listStorageAccounts(),
-	]);
-	const signedIn = new Set(
-		accounts.filter(account => account.signedIn).map(account => account.id)
-	);
-	return new Set(
-		locations
-			.filter(location => location.accountId !== null && !signedIn.has(location.accountId))
-			.map(location => location.id)
-	);
 }
 
 function targetKey(target: PlacedProject): string {

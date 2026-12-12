@@ -1,6 +1,7 @@
 import { notificationCenter } from '$lib/shell/notification-center.svelte';
 import { indexRebuildProgress } from './index-rebuild-progress.svelte';
 import type { SyncProjectContext } from '$lib/backup/backup-status';
+import type { MetadataResolution } from '$lib/backup/project-metadata-sync';
 import type { DbApi, DbApiContext } from './api';
 import type { PersistenceWarning } from './repositories/revisions';
 import type { UpdateTranscriptionContentInput } from './repositories/transcriptions';
@@ -51,6 +52,10 @@ export function subscribeLocalDbInvalidations(
 
 export function emitLocalDbInvalidation(domain: string): void {
 	const event: DbInvalidationEvent = { type: 'db:invalidate', domain };
+	notify(event);
+}
+
+function notify(event: DbInvalidationEvent) {
 	for (const listener of invalidationListeners) listener(event);
 }
 
@@ -71,10 +76,14 @@ export const listVerseCountsForTranscriptions = call('listVerseCountsForTranscri
 export const rebuildVerseIndexForTranscriptions = call('rebuildVerseIndexForTranscriptions');
 
 export async function updateTranscriptionContent(input: UpdateTranscriptionContentInput) {
-	const { id, contentJson, format, updatedAt } = input;
+	const { id, contentJson, format, updatedAt, expectedHash } = input;
 	return send<DbResult<'updateTranscriptionContent'>>({
 		method: 'updateTranscriptionContent',
-		args: [contentJson === undefined ? input : { id, contentJson, format, updatedAt }],
+		args: [
+			contentJson === undefined
+				? input
+				: { id, contentJson, format, updatedAt, expectedHash },
+		],
 	});
 }
 
@@ -92,7 +101,6 @@ export const getProjectTranscriptionStatusForOwnedTranscription = call(
 	'getProjectTranscriptionStatusForOwnedTranscription'
 );
 export const getProjectTranscriptionIds = call('getProjectTranscriptionIds');
-export const syncProjectTranscriptionIds = call('syncProjectTranscriptionIds');
 export const refreshProjectTranscription = call('refreshProjectTranscription');
 export const addProjectTranscriptionFromProject = call('addProjectTranscriptionFromProject');
 export const listProjectTranscriptionSourceCandidates = call(
@@ -173,8 +181,11 @@ export function listPendingUploadPaths(context: SyncProjectContext) {
 	return call('listPendingUploadPaths')({ ...context });
 }
 
-export function backupProject(context: SyncProjectContext) {
-	return call('backupProject')({ ...context });
+export function backupProject(
+	context: SyncProjectContext,
+	metadataResolution?: MetadataResolution
+) {
+	return call('backupProject')({ ...context }, metadataResolution);
 }
 
 export const discoverLocationProjects = call('discoverLocationProjects');
@@ -206,12 +217,22 @@ function reportPersistenceWarnings(warnings: PersistenceWarning[]): void {
 	}
 }
 
-export function attachLocalDbClient(worker: Worker): void {
+export function attachLocalDbClient(worker: Worker): () => void {
+	const channel =
+		typeof window !== 'undefined' && window.BroadcastChannel
+			? new BroadcastChannel('apatosaurus:database')
+			: null;
+	if (channel)
+		channel.onmessage = ({ data }: MessageEvent<DbInvalidationEvent>) => {
+			if (data?.type === 'db:invalidate') notify({ ...data, external: true });
+		};
 	worker.addEventListener('message', (event: MessageEvent<DbWorkerMessage>) => {
 		const message = event.data;
 		if ('type' in message) {
-			if (message.type === 'db:invalidate') emitLocalDbInvalidation(message.domain);
-			else if (message.type === 'db:warnings') reportPersistenceWarnings(message.warnings);
+			if (message.type === 'db:invalidate') {
+				channel?.postMessage(message);
+				notify(message);
+			} else if (message.type === 'db:warnings') reportPersistenceWarnings(message.warnings);
 			else if (message.type === 'db:index-verified') markIndexVerified();
 			else if (message.type === 'db:index-damaged') void repairDamagedIndex(message.details);
 			else if (message.type === 'db:index-rebuild-progress') {
@@ -227,6 +248,12 @@ export function attachLocalDbClient(worker: Worker): void {
 		if (message.ok) pendingRequest.resolve(message.result);
 		else pendingRequest.reject(new Error(message.error));
 	});
+	return () => {
+		channel?.close();
+		for (const request of pending.values())
+			request.reject(new Error('Local database worker stopped. Retry your save.'));
+		pending.clear();
+	};
 }
 
 async function repairDamagedIndex(details: string[]): Promise<void> {
@@ -252,12 +279,21 @@ function reportAutomaticIndexRebuild(message: DbIndexRebuiltEvent): void {
 	});
 }
 
+export function sendCheckpoint() {
+	return send<void>({ type: 'checkpoint' });
+}
+
 async function send<T>(payload: DbRequestPayload): Promise<T> {
 	await ensureLocalDbRuntime();
 	const worker = getLocalDbWorker();
 	const id = nextRequestId++;
 	return new Promise<T>((resolve, reject) => {
 		pending.set(id, { resolve: value => resolve(value as T), reject });
-		worker.postMessage({ ...payload, id });
+		try {
+			worker.postMessage({ ...payload, id });
+		} catch (error) {
+			pending.delete(id);
+			reject(error);
+		}
 	});
 }

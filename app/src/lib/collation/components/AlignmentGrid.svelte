@@ -494,7 +494,7 @@
 			'px-2.5 py-1.5 text-sm font-greek whitespace-nowrap border-r border-b border-base-300/40 transition-colors duration-100';
 		if (cell?.isOmission) cls += ' bg-base-300/30 text-base-content/20 italic';
 		else if (cell?.kind === 'gap' || cell?.kind === 'untranscribed')
-			cls += ' bg-base-200/70 text-base-content/60 italic';
+			cls += ' bg-base-200/70 text-muted italic';
 		else if (isVariationColumn(col)) cls += ' bg-warning/8';
 		if (isBaseRow) cls += ' bg-info/10';
 		if (isFocused) cls += ' ring-2 ring-inset ring-primary/60';
@@ -754,7 +754,7 @@
 	<div class="flex flex-1 gap-3 min-h-0">
 		<div class="flex-1 overflow-auto rounded-box border border-base-300/60 bg-base-100">
 			{#if collationState.alignmentColumns.length === 0}
-				<div class="flex items-center justify-center h-full text-base-content/40">
+				<div class="flex items-center justify-center h-full text-muted">
 					Run collation to view and edit the alignment table.
 				</div>
 			{:else if alignmentLayout === 'variation-units'}
@@ -786,7 +786,7 @@
 					<thead>
 						<tr>
 							<th
-								class="sticky left-0 z-20 bg-base-200 px-3 py-2 text-xs font-bold uppercase tracking-wider text-base-content/50 border-r-2 border-b border-base-300 min-w-[180px]"
+								class="sticky left-0 z-20 bg-base-200 px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted border-r-2 border-b border-base-300 min-w-[180px]"
 							>
 								Witnesses
 							</th>
@@ -797,7 +797,7 @@
 										col.id
 									)
 										? 'bg-primary/15 text-primary'
-										: 'bg-base-200 text-base-content/60'}"
+										: 'bg-base-200 text-muted'}"
 									onclick={e => handleHeaderClick(col.id, e)}
 									oncontextmenu={e => handleContextMenu(col.id, e)}
 									draggable="false"
@@ -1016,12 +1016,12 @@
 						/>
 					</label>
 
-					<label class="form-control w-full">
+					<label class="grid gap-1 w-full">
 						<div class="label py-0.5">
-							<span class="label-text text-xs">Supplied text mode</span>
+							<span class="text-muted text-xs">Supplied text mode</span>
 						</div>
 						<select
-							class="select select-bordered select-sm w-full"
+							class="select select-sm w-full"
 							value={collationState.suppliedTextMode}
 							onchange={event =>
 								collationState.setSuppliedTextMode(
@@ -1036,63 +1036,57 @@
 				</div>
 
 				<div class="bg-base-100 rounded-box p-3 border border-base-300/50 space-y-2 mb-3">
-					<label class="form-control w-full">
+					<label class="grid gap-1 w-full">
 						<div class="label py-0.5">
-							<span class="label-text text-xs">Pattern (regex)</span>
+							<span class="text-muted text-xs">Pattern (regex)</span>
 						</div>
 						<input
 							type="text"
-							class="input input-bordered input-sm w-full font-mono"
+							class="input input-sm w-full font-mono"
 							class:input-error={Boolean(newPatternError)}
 							placeholder="e.g. ν(?=\\s|$)"
 							bind:value={newPattern}
 						/>
 						{#if newPatternError}
 							<div class="label py-0.5">
-								<span class="label-text-alt text-error">{newPatternError}</span>
+								<span class="text-xs text-muted text-error">{newPatternError}</span>
 							</div>
 						{/if}
 					</label>
-					<label class="form-control w-full">
+					<label class="grid gap-1 w-full">
 						<div class="label py-0.5">
-							<span class="label-text text-xs">Replacement</span>
+							<span class="text-muted text-xs">Replacement</span>
 						</div>
 						<input
 							type="text"
-							class="input input-bordered input-sm w-full font-mono"
+							class="input input-sm w-full font-mono"
 							placeholder="empty to delete"
 							bind:value={newReplacement}
 						/>
 					</label>
-					<label class="form-control w-full">
+					<label class="grid gap-1 w-full">
 						<div class="label py-0.5">
-							<span class="label-text text-xs">Scope</span>
+							<span class="text-muted text-xs">Scope</span>
 						</div>
-						<select
-							class="select select-bordered select-sm w-full"
-							bind:value={newScope}
-						>
+						<select class="select select-sm w-full" bind:value={newScope}>
 							<option value="verse">Verse-Level</option>
 							<option value="project">Project-Level</option>
 						</select>
 					</label>
-					<label class="form-control w-full">
-						<div class="label py-0.5"><span class="label-text text-xs">Type</span></div>
-						<select
-							class="select select-bordered select-sm w-full"
-							bind:value={newType}
-						>
+					<label class="grid gap-1 w-full">
+						<div class="label py-0.5"><span class="text-muted text-xs">Type</span></div>
+						<select class="select select-sm w-full" bind:value={newType}>
 							<option value="none">None</option>
 							<option value="ns">Nomen sacrum</option>
 						</select>
 					</label>
-					<label class="form-control w-full">
+					<label class="grid gap-1 w-full">
 						<div class="label py-0.5">
-							<span class="label-text text-xs">Description</span>
+							<span class="text-muted text-xs">Description</span>
 						</div>
 						<input
 							type="text"
-							class="input input-bordered input-sm w-full"
+							class="input input-sm w-full"
 							placeholder="Optional note"
 							bind:value={newDescription}
 						/>
@@ -1109,7 +1103,7 @@
 				</div>
 
 				{#if collationState.rules.length === 0}
-					<div class="text-center text-sm text-base-content/40 py-4">No rules yet.</div>
+					<div class="text-center text-sm text-muted py-4">No rules yet.</div>
 				{:else}
 					<div class="space-y-2">
 						{#each collationState.rules as rule (rule.id)}
@@ -1131,7 +1125,7 @@
 									{#if rule.enabled}
 										<ToggleRight size={18} class="text-success" />
 									{:else}
-										<ToggleLeft size={18} class="text-base-content/40" />
+										<ToggleLeft size={18} class="text-muted" />
 									{/if}
 								</button>
 								<div class="flex-1 min-w-0">
@@ -1143,7 +1137,7 @@
 										>
 									</div>
 									{#if rule.description}
-										<div class="text-xs text-base-content/50 truncate mt-0.5">
+										<div class="text-xs text-muted truncate mt-0.5">
 											{rule.description}
 										</div>
 									{/if}
@@ -1156,7 +1150,7 @@
 											{rule.scope}
 										</span>
 										<select
-											class="select select-bordered select-xs max-w-[8rem]"
+											class="select select-xs max-w-[8rem]"
 											value={rule.type}
 											onchange={e =>
 												collationState.setRuleType(
@@ -1174,7 +1168,7 @@
 											Invalid regex: {ruleError}
 										</div>
 									{:else if rule.enabled}
-										<div class="text-xs text-base-content/60 mt-1">
+										<div class="text-xs text-muted mt-1">
 											{#if changedEffects.length === 0}
 												No tokens changed in this verse.
 											{:else}

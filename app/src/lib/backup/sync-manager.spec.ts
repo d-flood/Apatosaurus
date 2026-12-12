@@ -6,9 +6,14 @@ import {
 } from '$lib/testing/local-db-harness';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { projectWriteLockName } from '$lib/db/repositories/project-locks';
 import type { StoredTranscriptionDocument } from '$lib/transcription/content';
 import { createCollation, updateCollationMetadata } from '$lib/db/repositories/collations';
-import { createProject as createProjectRepository } from '$lib/db/repositories/projects';
+import {
+	createProject as createProjectRepository,
+	getProject,
+	updateProjectMetadata,
+} from '$lib/db/repositories/projects';
 import type { CollationCheckpoint } from '$lib/db/repositories/revisions';
 import {
 	createCommittedCollationCheckpointWithFiles,
@@ -52,6 +57,7 @@ import {
 	joinStorePath,
 	projectFolder,
 	projectManifestFile,
+	projectMetadataBaselineFile,
 	transcriptionTeiFile,
 } from '$lib/storage/layout';
 import { sealDocument, serializeSealedDocument } from '$lib/storage/envelope';
@@ -133,6 +139,402 @@ function syncStagingEntries(): string[] {
 }
 
 describe('sync manager', () => {
+	it.each([false, true])(
+		'pulls a remote-only project description with a rebuilt index: %s',
+		async rebuilt => {
+			const { storeB, storeOptionsB, syncA, syncB, contextA, provider } =
+				await teiCollationOnTwoStores();
+			const { projectId } = contextA;
+			try {
+				if (rebuilt) await rebuildIndexFromStore(storeB.db, storeOptionsB);
+				await updateProjectMetadata(
+					harness.db,
+					{ projectId, description: 'New description' },
+					storeOptions
+				);
+				await syncA();
+				const remote = (await remoteFile(provider, contextA, 'project.json'))!;
+				const pulled = await syncB();
+				expect(pulled.uploadedPaths).toEqual([]);
+				expect(pulled.downloadedPaths).toEqual(['project.json']);
+				expect((await remoteFile(provider, contextA, 'project.json'))?.revision).toBe(
+					remote.revision
+				);
+				await rebuildIndexFromStore(storeB.db, storeOptionsB);
+				expect((await getProject(storeB.db, projectId))?.description).toBe(
+					'New description'
+				);
+				expect((await syncB()).uploadedPaths).toEqual([]);
+			} finally {
+				await storeB.destroy();
+			}
+		}
+	);
+
+	it('merges independent metadata edits while retaining new local documents', async () => {
+		const { storeB, storeOptionsB, syncA, syncB, contextA } = await teiCollationOnTwoStores();
+		const { projectId } = contextA;
+		try {
+			const settings = { ignorePunctuation: false, readingTypes: ['orthographic'] };
+			await updateProjectMetadata(
+				harness.db,
+				{ projectId, name: 'Renamed', collationSettings: settings },
+				storeOptions
+			);
+			await updateProjectMetadata(
+				storeB.db,
+				{ projectId, charter: 'New charter' },
+				storeOptionsB
+			);
+			await createTeiTranscription();
+			await syncB();
+			expect((await syncA()).uiState).toBe('synced');
+			expect((await syncB()).uiState).toBe('synced');
+			for (const db of [harness.db, storeB.db]) {
+				expect(await getProject(db, projectId)).toMatchObject({
+					name: 'Renamed',
+					charter: 'New charter',
+					collationSettings: settings,
+				});
+				expect(await db.selectFrom('transcriptions').select('id').execute()).toEqual([
+					{ id: 'tx-1' },
+				]);
+			}
+			expect((await syncA()).uploadedPaths).toEqual([]);
+		} finally {
+			await storeB.destroy();
+		}
+	});
+
+	it('preserves both descriptions when a local save wins the project lock during a pull', async () => {
+		const { storeB, storeOptionsB, syncA, syncB, contextA, provider } =
+			await teiCollationOnTwoStores();
+		const { projectId } = contextA;
+		try {
+			await updateProjectMetadata(
+				harness.db,
+				{ projectId, description: 'First' },
+				storeOptions
+			);
+			await syncA();
+			const remote = (await remoteFile(provider, contextA, 'project.json'))!;
+			let saved = false;
+			vi.stubGlobal('navigator', {
+				locks: {
+					async request(name: string, run: () => Promise<unknown>) {
+						if (name === projectWriteLockName(projectId) && !saved) {
+							saved = true;
+							await updateProjectMetadata(
+								storeB.db,
+								{ projectId, description: 'Second' },
+								{ ...storeOptionsB, projectLockId: projectId }
+							);
+						}
+						return run();
+					},
+				},
+			});
+			const result = await syncB();
+			expect(saved).toBe(true);
+			expect(result.uiState).toBe('conflict requires resolution');
+			expect(result.quarantines).toContainEqual(
+				expect.objectContaining({
+					path: 'project.json',
+					message: expect.stringContaining('description'),
+				})
+			);
+			expect((await getProject(storeB.db, projectId))?.description).toBe('Second');
+			expect((await remoteFile(provider, contextA, 'project.json'))?.revision).toBe(
+				remote.revision
+			);
+			expect((await syncB()).uiState).toBe('conflict requires resolution');
+			await updateProjectMetadata(
+				storeB.db,
+				{ projectId, description: 'First' },
+				storeOptionsB
+			);
+			expect((await syncB()).uiState).toBe('synced');
+		} finally {
+			vi.unstubAllGlobals();
+			await storeB.destroy();
+		}
+	});
+
+	it('applies only explicit settings choices and merges unrelated changes on both stores', async () => {
+		const { storeB, storeOptionsB, syncA, syncB, contextA, provider } =
+			await teiCollationOnTwoStores();
+		const { projectId } = contextA;
+		try {
+			await updateProjectMetadata(
+				harness.db,
+				{ projectId, name: 'Shared name', description: 'Cloud', charter: 'Team charter' },
+				storeOptions
+			);
+			await updateProjectMetadata(
+				storeB.db,
+				{ projectId, name: 'Browser name', description: 'Device' },
+				storeOptionsB
+			);
+			await syncA();
+			const before = await remoteFile(provider, contextA, 'project.json');
+			const { metadataConflict } = await syncB();
+			expect(metadataConflict?.fields).toEqual([
+				{ key: 'name', local: 'Browser name', remote: 'Shared name' },
+				{ key: 'description', local: 'Device', remote: 'Cloud' },
+				{ key: 'charter', local: '', remote: 'Team charter', automatic: 'remote' },
+			]);
+			const token = metadataConflict!.token;
+			const incomplete = await syncB({
+				metadataResolution: { token, choices: { name: 'local' } },
+			});
+			expect(incomplete.uiState).toBe('conflict requires resolution');
+			expect(await remoteFile(provider, contextA, 'project.json')).toEqual(before);
+			expect((await getProject(storeB.db, projectId))?.charter).toBe('');
+			const result = await syncB({
+				metadataResolution: { token, choices: { name: 'local', description: 'remote' } },
+				remoteCursor: 'unused',
+			});
+			expect(result.uiState).toBe('synced');
+			expect((await syncA()).uiState).toBe('synced');
+			for (const db of [harness.db, storeB.db])
+				expect(await getProject(db, projectId)).toMatchObject({
+					name: 'Browser name',
+					description: 'Cloud',
+					charter: 'Team charter',
+				});
+			expect((await syncB()).uploadedPaths).toEqual([]);
+		} finally {
+			await storeB.destroy();
+		}
+	});
+
+	it.each(['local', 'remote'])(
+		'rejects a stale comparison after another %s settings edit',
+		async side => {
+			const { storeB, storeOptionsB, syncA, syncB, contextA, provider } =
+				await teiCollationOnTwoStores();
+			const { projectId } = contextA;
+			try {
+				await updateProjectMetadata(
+					harness.db,
+					{ projectId, description: 'Cloud' },
+					storeOptions
+				);
+				await updateProjectMetadata(
+					storeB.db,
+					{ projectId, description: 'Device' },
+					storeOptionsB
+				);
+				await syncA();
+				const { metadataConflict } = await syncB();
+				expect(metadataConflict).toBeDefined();
+				if (side === 'remote') {
+					await updateProjectMetadata(
+						harness.db,
+						{ projectId, description: 'Changed' },
+						storeOptions
+					);
+					await syncA();
+				} else
+					await updateProjectMetadata(
+						storeB.db,
+						{ projectId, description: 'Changed' },
+						storeOptionsB
+					);
+				const before = await remoteFile(provider, contextA, 'project.json');
+				const result = await syncB({
+					metadataResolution: {
+						token: metadataConflict!.token,
+						choices: { description: side === 'local' ? 'remote' : 'local' },
+					},
+				});
+				expect(result.uiState).toBe('conflict requires resolution');
+				expect(result.metadataConflict?.token).not.toBe(metadataConflict!.token);
+				expect(result.metadataConflict?.fields[0][side as 'local' | 'remote']).toBe(
+					'Changed'
+				);
+				expect(await remoteFile(provider, contextA, 'project.json')).toEqual(before);
+				expect((await getProject(storeB.db, projectId))?.description).toBe(
+					side === 'local' ? 'Changed' : 'Device'
+				);
+			} finally {
+				await storeB.destroy();
+			}
+		}
+	);
+
+	it('rejects a damaged remote manifest after reviewing a settings conflict', async () => {
+		const { storeB, storeOptionsB, syncA, syncB, contextA, provider } =
+			await teiCollationOnTwoStores();
+		const { projectId } = contextA;
+		try {
+			await updateProjectMetadata(
+				harness.db,
+				{ projectId, description: 'Cloud' },
+				storeOptions
+			);
+			await updateProjectMetadata(
+				storeB.db,
+				{ projectId, description: 'Device' },
+				storeOptionsB
+			);
+			await syncA();
+			const { metadataConflict } = await syncB();
+			const remote = (await remoteFile(provider, contextA, 'project.json'))!;
+			const damaged = (await provider.downloadFile(remote.id)).replace('Cloud', 'Altered');
+			await provider.updateFile(remote.id, damaged, remote.revision);
+			const result = await syncB({
+				metadataResolution: {
+					token: metadataConflict!.token,
+					choices: { description: 'remote' },
+				},
+			});
+			expect(result.metadataConflict).toBeUndefined();
+			expect(result.quarantines[0]).toMatchObject({
+				path: 'project.json',
+				code: 'hash_mismatch',
+			});
+			expect(await provider.downloadFile(remote.id)).toBe(damaged);
+			expect((await getProject(storeB.db, projectId))?.description).toBe('Device');
+		} finally {
+			await storeB.destroy();
+		}
+	});
+
+	it('batches a mixed pull of new primaries and a cache', async () => {
+		const { storeB, backendB, syncA, syncB } = await teiCollationOnTwoStores();
+		try {
+			await createTeiTranscription();
+			await createTranscriptionWithFiles(
+				harness.db,
+				{
+					id: 'tx-2',
+					projectId: 'project-1',
+					projectTranscriptionId: 'pt-2',
+					title: 'Witness 02',
+					siglum: '02',
+					document: documentWithVerses(['Romans 1:1']),
+					transcriber: '',
+					repository: '',
+					settlement: '',
+					language: 'grc',
+				},
+				storeOptions
+			);
+			const root = projectFolder(await loadProjectStorageSlug('project-1'));
+			await writeFileBytesAtomic(
+				joinStorePath(root, 'cbgm/x.sqlite'),
+				binaryCache(4096, 1),
+				storeOptions
+			);
+			await syncA();
+			const reads = vi.spyOn(backendB, 'listDirectory');
+			expect((await syncB()).uiState).toBe('synced');
+			expect(
+				await storeB.db.selectFrom('transcriptions').select('id').execute()
+			).toHaveLength(2);
+			expect(reads.mock.calls.filter(([path]) => path.endsWith('/projects'))).toHaveLength(0);
+		} finally {
+			await storeB.destroy();
+		}
+	});
+
+	it('keeps both manifests if neither profile can prove the last shared settings', async () => {
+		const { storeB, backendB, storeOptionsB, syncA, syncB, contextA, provider } =
+			await teiCollationOnTwoStores();
+		const { projectId } = contextA;
+		try {
+			await updateProjectMetadata(
+				harness.db,
+				{ projectId, description: 'Remote' },
+				storeOptions
+			);
+			await syncA();
+			await backendB.deleteFile(
+				[...backendB.files.keys()].find(path =>
+					path.endsWith(projectMetadataBaselineFile(projectId))
+				)!
+			);
+			await rebuildIndexFromStore(storeB.db, storeOptionsB);
+			const remote = (await remoteFile(provider, contextA, 'project.json'))!;
+			const result = await syncB();
+			expect(result.uiState).toBe('conflict requires resolution');
+			expect((await getProject(storeB.db, projectId))?.description).toBe('');
+			expect((await remoteFile(provider, contextA, 'project.json'))?.revision).toBe(
+				remote.revision
+			);
+		} finally {
+			await storeB.destroy();
+		}
+	});
+
+	it('releases exclusive access before every retry when local fingerprints disappear', async () => {
+		await createCommittedProjectCollation('Initial notes', 'col-cp-1');
+		const { provider, context } = await createConnectedProvider();
+		await backupProject(harness.db, provider, context, syncOptions());
+		const { exclusive, guard, violations } = guardedExclusive();
+		const files = await listRemoteFiles(provider, context);
+		expect(files).toHaveLength(3);
+		let turn = 0;
+		const result = await backupProject(
+			harness.db,
+			guard(provider),
+			context,
+			syncOptions({
+				exclusive: work =>
+					exclusive(async () => {
+						const value = await work();
+						if (++turn >= 2 && files.length) {
+							await harness.db
+								.deleteFrom('sync_file_fingerprints')
+								.where('file_path', '=', files.pop()!)
+								.execute();
+						}
+						return value;
+					}),
+			})
+		);
+		expect(result.uiState).toBe('synced');
+		expect(files).toEqual([]);
+		expect(violations).toEqual([]);
+	});
+
+	it('leaves unchanged OPFS files and sync fingerprints alone on a full scan', async () => {
+		await createCommittedProjectCollation('Initial notes', 'col-cp-1');
+		const { provider, context } = await createConnectedProvider();
+		await backupProject(harness.db, provider, context, syncOptions());
+		const writes = backend.writeOperations.length;
+		const updated = await harness.db
+			.selectFrom('sync_file_fingerprints')
+			.selectAll()
+			.orderBy('file_path')
+			.execute();
+		const statements = vi.spyOn(harness.sqlite, 'prepare');
+		const result = await backupProject(
+			harness.db,
+			provider,
+			context,
+			syncOptions({ now: () => '2030-06-10T13:00:00.000Z' })
+		);
+		const reads = statements.mock.calls
+			.map(([sql]) => sql)
+			.filter(sql => sql.includes('sync_file_fingerprints'));
+		expect(reads.length).toBeGreaterThan(0);
+		expect(reads.length).toBeLessThanOrEqual(2);
+		for (const sql of reads) {
+			expect(sql).toMatch(/^select .*where "target_id" = \? and "project_id" = \?$/i);
+		}
+		expect(result.uiState).toBe('synced');
+		expect(backend.writeOperations).toHaveLength(writes);
+		expect(
+			await harness.db
+				.selectFrom('sync_file_fingerprints')
+				.selectAll()
+				.orderBy('file_path')
+				.execute()
+		).toEqual(updated);
+	});
+
 	it('derives local cloud backup state from committed heads and sync metadata', async () => {
 		const checkpoint = await createCommittedProjectCollation('Initial notes', 'col-cp-1');
 		const { provider, context } = await createConnectedProvider();

@@ -13,6 +13,8 @@
 	import type { PageEditorMetadata } from '../pageFormwork';
 
 	interface Props {
+		dialog?: HTMLDialogElement;
+		pagesOpen?: boolean;
 		data: any;
 		transcription: TranscriptionRecord | undefined | null;
 		canonicalDocument: StoredTranscriptionDocument;
@@ -27,6 +29,8 @@
 	}
 
 	let {
+		dialog = $bindable(),
+		pagesOpen = $bindable(false),
 		transcription,
 		canonicalDocument,
 		pages,
@@ -36,6 +40,13 @@
 		data,
 	}: Props = $props();
 	let editMode = $state(false);
+	let preservedOpen = $state(false);
+	const fields = [
+		['pageLabel', 'Page label', 'Visible page number / folio label'],
+		['runningTitle', 'Running title', 'Running title / page header'],
+		['catchword', 'Catchword', 'Catchword at page boundary'],
+		['quireSignature', 'Quire signature', 'Quire signature / codicological mark'],
+	] as const;
 	let pageNameDrafts = $state<Record<string, string>>({});
 
 	function valueFromMetadata(node: HTMLInputElement, value: string) {
@@ -151,7 +162,16 @@
 	}
 </script>
 
-<dialog id="transcription-metadata-modal" class="modal">
+<dialog
+	bind:this={dialog}
+	id="transcription-metadata-modal"
+	aria-labelledby="metadata-title"
+	class="modal"
+	onclose={() => {
+		pagesOpen = false;
+		preservedOpen = false;
+	}}
+>
 	<div class="modal-box h-auto max-h-[90vh] overflow-y-auto w-full">
 		<form method="dialog" class="mb-4">
 			<button
@@ -163,7 +183,7 @@
 			</button>
 		</form>
 
-		<h2 class="text-lg font-bold mb-4">Transcription Metadata</h2>
+		<h2 id="metadata-title" class="text-lg font-bold mb-4">Transcription Metadata</h2>
 
 		{#if editMode}
 			<div class="mb-6">
@@ -221,7 +241,9 @@
 						>Document TEI Context</summary
 					>
 					<div class="collapse-content text-sm space-y-4">
-						<p class="text-gray-600">TEI witness and manuscript details from import.</p>
+						<p class="text-base-content/80">
+							TEI witness and manuscript details from import.
+						</p>
 						{#if teiHeader}
 							<div>
 								<h3 class="font-semibold mb-2">Typed TEI Context</h3>
@@ -258,195 +280,164 @@
 								</dl>
 							</div>
 						{:else}
-							<p class="text-gray-500">No TEI context.</p>
+							<p class="text-base-content/80">No TEI context.</p>
 						{/if}
 					</div>
 				</details>
-				<details class="collapse bg-base-100 border-base-300 border collapse-arrow w-full">
+				<details
+					bind:open={preservedOpen}
+					class="collapse bg-base-100 border-base-300 border collapse-arrow w-full"
+				>
 					<summary class="collapse-title font-semibold w-full">
-						Preserved TEI Sections ({preservedSections.length})
+						Preserved TEI Sections
 					</summary>
 					<div class="collapse-content text-sm space-y-3">
-						{#if preservedSections.length > 0}
-							<p class="text-gray-600">Kept unchanged for export.</p>
-							{#each preservedSections as section}
-								<div class="rounded border border-base-300 p-3">
-									<div class="font-semibold mb-2">
-										{section.label} ({section.items.length})
+						{#if preservedOpen}
+							{#if preservedSections.length > 0}
+								<p class="text-base-content/80">Kept unchanged for export.</p>
+								{#each preservedSections as section}
+									<div class="rounded border border-base-300 p-3">
+										<div class="font-semibold mb-2">
+											{section.label} ({section.items.length})
+										</div>
+										<div class="space-y-2">
+											{#each section.items as xml}
+												<details class="bg-base-200 rounded p-2">
+													<summary
+														class="cursor-pointer font-mono text-xs break-all"
+													>
+														{summarizeXml(xml)}
+													</summary>
+													<pre
+														class="mt-2 whitespace-pre-wrap break-all text-xs">{xml}</pre>
+												</details>
+											{/each}
+										</div>
 									</div>
-									<div class="space-y-2">
-										{#each section.items as xml}
-											<details class="bg-base-200 rounded p-2">
-												<summary
-													class="cursor-pointer font-mono text-xs break-all"
-												>
-													{summarizeXml(xml)}
-												</summary>
-												<pre
-													class="mt-2 whitespace-pre-wrap break-all text-xs">{xml}</pre>
-											</details>
-										{/each}
-									</div>
-								</div>
-							{/each}
-						{:else}
-							<p class="text-gray-500">No preserved sections.</p>
+								{/each}
+							{:else}
+								<p class="text-base-content/80">No preserved sections.</p>
+							{/if}
 						{/if}
 					</div>
 				</details>
-				<details class="collapse bg-base-100 border-base-300 border collapse-arrow">
+				<details
+					bind:open={pagesOpen}
+					class="collapse bg-base-100 border-base-300 border collapse-arrow"
+				>
 					<summary class="collapse-title font-semibold w-full"
 						>Page Metadata ({pages.length} pages)</summary
 					>
 					<div class="collapse-content text-sm">
-						{#each pages as page, index (page.pageId)}
-							<div class="rounded border border-base-300 p-3 space-y-3">
-								<div class="flex items-start justify-between gap-3">
-									<div class="font-semibold text-sm">Page {index + 1}</div>
-									<button
-										type="button"
-										class="btn btn-sm btn-outline btn-error"
-										onclick={() => confirmDeletePage(page)}
-									>
-										<Trash size={14} />
-										Remove page
-									</button>
-								</div>
-								<div class="flex gap-2 items-center">
-									<span class="text-sm text-gray-600 w-28">Page name</span>
-									<input
-										type="text"
-										value={pageNameValue(page)}
-										oninput={e =>
-											handlePageNameInput(page, e.currentTarget.value)}
-										placeholder="Page name (e.g. 123r)"
-										aria-invalid={pendingPageNameDraft(page) !== undefined}
-										class={[
-											'rounded px-3 py-1 border flex-1',
-											pendingPageNameDraft(page) !== undefined
-												? 'border-error'
-												: 'border-gray-300',
-										]}
-									/>
-								</div>
-								{#if pendingPageNameDraft(page) !== undefined}
-									<p class="-mt-1 text-xs text-error">
-										Page names must be unique.
-									</p>
-								{/if}
-								<div class="flex gap-2 items-center">
-									<span class="text-sm text-gray-600 w-28">Page label</span>
-									{#key page.pageLabel?.pos ?? 'none'}
-										<input
-											type="text"
-											use:valueFromMetadata={page.pageLabel?.text || ''}
-											oninput={e =>
-												onUpdatePageFormWork(
-													page.pageId,
-													'pageLabel',
-													e.currentTarget.value
-												)}
-											placeholder="Visible page number / folio label"
-											class="rounded px-3 py-1 border border-gray-300 flex-1"
-										/>
-									{/key}
-								</div>
-								<div class="flex gap-2 items-center">
-									<span class="text-sm text-gray-600 w-28">Running title</span>
-									{#key page.runningTitle?.pos ?? 'none'}
-										<input
-											type="text"
-											use:valueFromMetadata={page.runningTitle?.text || ''}
-											oninput={e =>
-												onUpdatePageFormWork(
-													page.pageId,
-													'runningTitle',
-													e.currentTarget.value
-												)}
-											placeholder="Running title / page header"
-											class="rounded px-3 py-1 border border-gray-300 flex-1"
-										/>
-									{/key}
-								</div>
-								<div class="flex gap-2 items-center">
-									<span class="text-sm text-gray-600 w-28">Catchword</span>
-									{#key page.catchword?.pos ?? 'none'}
-										<input
-											type="text"
-											use:valueFromMetadata={page.catchword?.text || ''}
-											oninput={e =>
-												onUpdatePageFormWork(
-													page.pageId,
-													'catchword',
-													e.currentTarget.value
-												)}
-											placeholder="Catchword at page boundary"
-											class="rounded px-3 py-1 border border-gray-300 flex-1"
-										/>
-									{/key}
-								</div>
-								<div class="flex gap-2 items-center">
-									<span class="text-sm text-gray-600 w-28">Quire signature</span>
-									{#key page.quireSignature?.pos ?? 'none'}
-										<input
-											type="text"
-											use:valueFromMetadata={page.quireSignature?.text || ''}
-											oninput={e =>
-												onUpdatePageFormWork(
-													page.pageId,
-													'quireSignature',
-													e.currentTarget.value
-												)}
-											placeholder="Quire signature / codicological mark"
-											class="rounded px-3 py-1 border border-gray-300 flex-1"
-										/>
-									{/key}
-								</div>
-								{#if page.pageLabel || page.runningTitle || page.catchword || page.quireSignature}
-									<div class="flex flex-wrap gap-2 text-xs text-base-content/70">
-										{#if page.pageLabel}
-											<span
-												class="badge badge-outline badge-sm inline-flex items-center gap-1"
-											>
-												<BookmarkSimple size={12} />
-												pageLabel: {page.pageLabel.attrs?.type || 'pageNum'}
-											</span>
-										{/if}
-										{#if page.runningTitle}
-											<span
-												class="badge badge-outline badge-sm inline-flex items-center gap-1"
-											>
-												<PanelTop size={12} />
-												runningTitle: {page.runningTitle.attrs?.type ||
-													'runTitle'}
-											</span>
-										{/if}
-										{#if page.catchword}
-											<span
-												class="badge badge-outline badge-sm inline-flex items-center gap-1"
-											>
-												<FlagBanner size={12} />
-												catchword: {page.catchword.attrs?.type ||
-													'catchword'}
-											</span>
-										{/if}
-										{#if page.quireSignature}
-											<span
-												class="badge badge-outline badge-sm inline-flex items-center gap-1"
-											>
-												<BookmarkSimple size={12} />
-												quireSignature: {page.quireSignature.attrs?.type ||
-													'sig'}
-											</span>
-										{/if}
+						{#if pagesOpen}
+							{#each pages as page, index (page.pageId)}
+								{@const invalid = pendingPageNameDraft(page) !== undefined}
+								<fieldset
+									class="rounded-box min-w-0 border border-base-300 p-3 space-y-3"
+								>
+									<legend class="font-semibold text-sm">Page {index + 1}</legend>
+									<div class="flex items-start justify-between gap-3">
+										<button
+											type="button"
+											class="btn btn-sm btn-outline btn-error"
+											aria-label={`Remove page ${index + 1}`}
+											onclick={() => confirmDeletePage(page)}
+										>
+											<Trash size={14} />
+											Remove page
+										</button>
 									</div>
-								{/if}
-							</div>
-						{/each}
-						{#if pages.length === 0}
-							<p class="text-gray-500 text-sm">
-								No pages yet. Add a page using the button below.
-							</p>
+
+									<label class="fieldset">
+										<span class="font-medium">Page name</span>
+										<input
+											type="text"
+											value={pageNameValue(page)}
+											oninput={e =>
+												handlePageNameInput(page, e.currentTarget.value)}
+											placeholder="Page name (e.g. 123r)"
+											aria-invalid={invalid}
+											aria-describedby={invalid
+												? `page-name-error-${index}`
+												: undefined}
+											class="input w-full"
+											class:input-error={invalid}
+										/>
+									</label>
+									{#if invalid}
+										<p
+											id={`page-name-error-${index}`}
+											class="text-xs text-error"
+										>
+											Page names must be unique.
+										</p>
+									{/if}
+									{#each fields as [kind, label, placeholder]}
+										<label class="fieldset">
+											<span class="font-medium">{label}</span>
+											<input
+												type="text"
+												use:valueFromMetadata={page[kind]?.text ?? ''}
+												oninput={e =>
+													onUpdatePageFormWork(
+														page.pageId,
+														kind,
+														e.currentTarget.value
+													)}
+												{placeholder}
+												class="input w-full"
+											/>
+										</label>
+									{/each}
+									{#if page.pageLabel || page.runningTitle || page.catchword || page.quireSignature}
+										<div
+											class="flex flex-wrap gap-2 text-xs text-base-content/70"
+										>
+											{#if page.pageLabel}
+												<span
+													class="badge badge-outline badge-sm inline-flex items-center gap-1"
+												>
+													<BookmarkSimple size={12} />
+													pageLabel: {page.pageLabel.attrs?.type ||
+														'pageNum'}
+												</span>
+											{/if}
+											{#if page.runningTitle}
+												<span
+													class="badge badge-outline badge-sm inline-flex items-center gap-1"
+												>
+													<PanelTop size={12} />
+													runningTitle: {page.runningTitle.attrs?.type ||
+														'runTitle'}
+												</span>
+											{/if}
+											{#if page.catchword}
+												<span
+													class="badge badge-outline badge-sm inline-flex items-center gap-1"
+												>
+													<FlagBanner size={12} />
+													catchword: {page.catchword.attrs?.type ||
+														'catchword'}
+												</span>
+											{/if}
+											{#if page.quireSignature}
+												<span
+													class="badge badge-outline badge-sm inline-flex items-center gap-1"
+												>
+													<BookmarkSimple size={12} />
+													quireSignature: {page.quireSignature.attrs
+														?.type || 'sig'}
+												</span>
+											{/if}
+										</div>
+									{/if}
+								</fieldset>
+							{/each}
+							{#if pages.length === 0}
+								<p class="text-base-content/80 text-sm">
+									No pages yet. Add a page from the toolbar.
+								</p>
+							{/if}
 						{/if}
 					</div>
 				</details>

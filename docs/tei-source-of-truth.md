@@ -84,6 +84,11 @@ are a `revisionDesc/change[@type="version"]` in the snapshot. Editing a note rew
 
 ## Collation file
 
+Setup stores explicit exclusions in `excludedTranscriptionIds` on the collation. An absent field
+means no explicit exclusions. Refresh can therefore include a newly imported witness. Removing
+a witness from Setup preserves project membership, transcription files and version history.
+Witness treatment and excluded hands remain project settings.
+
 Today's collation TEI export is lossy: it drops the alignment grid, settings, rules, witness provenance,
 subreading links and most decision state, and it refuses to write unfinished collations. The canonical
 file has two layers in one TEI document:
@@ -123,6 +128,10 @@ the JSON, and the apparatus layer is made identical to it where they overlap.
 
 ## Reading and writing
 
+- Editors send the content hash of the revision they loaded. Under the project write lock, a
+  stale save creates a conflict copy. Further saves from that session follow the copy.
+- Background verification reads the indexed fingerprint, releases the database queue to parse
+  the TEI, then checks the fingerprint again in the transaction that applies any corrections.
 - **Save:** document → TEI string and content hash → atomic file write → SQLite update (parsed content,
   verse slices, hands, hashes, listings) in the same worker request.
 - **Load:** from SQLite when the stored file hash matches the file; otherwise parse the file and reindex.
@@ -134,6 +143,12 @@ the JSON, and the apparatus layer is made identical to it where they overlap.
 
 ## Sync, conflicts, zip
 
+- The browser keeps a per-project record of the last shared settings hashes under
+  `metadata-baselines/` in app storage. It applies only to the recorded location. Sync compares
+  name, description, charter and collation settings separately. Collation settings count as one
+  field. Divergent edits require a choice, and a changed snapshot invalidates the review.
+- Manifest regeneration preserves heads for unreadable documents unless a deletion tombstone
+  identifies them. Repairing a malformed file can therefore restore its place in the project.
 - The `.tei.xml` is the synced primary. Remove the code that skips and regenerates TEI.
 - Three-way compare stays byte-based. When both sides changed and the content hashes differ, create a
   conflict copy as today; equal content hashes take the remote file.

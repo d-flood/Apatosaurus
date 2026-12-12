@@ -14,6 +14,7 @@
 </script>
 
 <div
+	inert={!open}
 	class={[
 		'inspector-host',
 		variant === 'fixed' ? 'inspector-host-fixed' : 'inspector-host-embedded',

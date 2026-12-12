@@ -33,6 +33,61 @@ test('bare creation pages use the last-opened project and honor a changed destin
 	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveValue(lastOpenedProjectId);
 });
 
+test('opening a form never creates Default or silently redirects a missing project', async ({
+	page,
+}) => {
+	const projectId = await createProject(page, 'Chosen project');
+	await page.goto(`/transcription/new?projectId=${projectId}`);
+	const destination = page.getByRole('combobox', { name: 'Project*' });
+	await expect(destination).toHaveValue(projectId);
+	await page.goto('/transcription/new?projectId=removed');
+	await expect(page.getByText(/That project is unavailable/)).toBeVisible();
+	await expect(destination).toHaveValue('');
+	await fillTranscriptionForm(page, 'Orphan witness', 'OW');
+	const submit = page.getByRole('button', { name: 'Create Transcription' });
+	await expect(submit).toBeDisabled();
+	await destination.selectOption(projectId);
+	await expect(submit).toBeEnabled();
+	await page.goto('/projects');
+	await expect(page.getByRole('heading', { name: 'Chosen project' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Default' })).toHaveCount(0);
+});
+
+test('imports freeze the destination and check for duplicates within that project', async ({
+	page,
+}) => {
+	const first = await createProject(page, 'First destination');
+	const second = await createProject(page, 'Second destination');
+	await page.goto(`/transcription/igntp?projectId=${first}`);
+	const destination = page.getByRole('combobox', { name: 'Import into project' });
+	await expect(destination).toHaveValue(first);
+	const file = 'NT_GRC_P118_Rom.xml';
+	await page.getByRole('searchbox', { name: 'Search provided transcriptions' }).fill(file);
+	const witness = page.getByRole('checkbox', { name: file });
+	await witness.check();
+	const pending = page.waitForRequest('**/' + file);
+	const gate = Promise.withResolvers<void>();
+	await page.route('**/' + file, async route => {
+		await gate.promise;
+		await route.continue();
+	});
+	await page.getByRole('button', { name: 'Import Selected (1)' }).click();
+	try {
+		await pending;
+		await expect(destination).toBeDisabled();
+	} finally {
+		gate.resolve();
+	}
+	await expect(
+		page.getByRole('link', { name: 'Open 1 transcription in First destination' })
+	).toHaveAttribute('href', `/projects/${first}/transcriptions`, { timeout: 30_000 });
+	await expect(witness).toBeDisabled();
+	await destination.selectOption(second);
+	await expect(witness).toBeEnabled();
+	await destination.selectOption(first);
+	await expect(witness).toBeDisabled();
+});
+
 test('first creation with no projects still uses Default', async ({ page }) => {
 	await page.goto('/transcription/new');
 	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveText(/Default/);
@@ -44,11 +99,11 @@ test('first creation with no projects still uses Default', async ({ page }) => {
 
 	await page.goto('/projects');
 	await expect(page.getByRole('heading', { name: 'Default' })).toBeVisible();
-	await page.getByRole('link', { name: 'Open' }).click();
+	await page.getByRole('link', { name: 'Open', exact: true }).click();
 	await expect(page.getByText('First Run Witness', { exact: true }).first()).toBeVisible();
 });
 
-test('creating a project asks no location question with one place', async ({
+test('creating a project keeps the browser option alongside a computer folder', async ({
 	browser,
 	baseURL,
 }) => {
@@ -57,27 +112,25 @@ test('creating a project asks no location question with one place', async ({
 
 	await page.goto('/projects');
 	await expect(page.getByPlaceholder('New project name')).toBeVisible();
-	await expect(page.getByRole('combobox', { name: 'Location' })).toHaveCount(0);
-	await expect(
-		page
-			.getByText(
-				'Saves only in this browser · Sign in with Google Drive or Dropbox to back up'
-			)
-			.first()
-	).toBeVisible();
+	const location = page.getByRole('combobox', { name: 'Location', exact: true });
+	await expect(location).toHaveValue('');
+	await expect(page.getByText(/Clearing site data/).first()).toBeVisible();
 	await createProject(page, 'Browser Only Project');
 
 	await addFolderLocation(page, 'Desk Folder');
 	await page.goto('/projects');
 	await expect(page.getByPlaceholder('New project name')).toBeVisible();
-	await expect(page.getByRole('combobox', { name: 'Location' })).toHaveCount(0);
-	await expect(page.getByText('Saves to Desk Folder').first()).toBeVisible();
-	await createProject(page, 'Desk Project');
-
+	await expect(location).toHaveValue('');
+	await location.selectOption({ label: 'Desk Folder · This computer' });
+	await page.getByPlaceholder('New project name').fill('Desk Project');
+	await page.getByRole('button', { name: 'Create', exact: true }).click();
+	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
+	await expect(page.getByRole('heading', { name: 'Desk Project', level: 1 })).toBeVisible();
+	await expect(page.getByRole('link', { name: /Desk Folder · This computer/ })).toBeVisible();
 	await page.goto('/projects');
 	await expect(
 		page
-			.getByRole('region', { name: 'Not backed up' })
+			.getByRole('region', { name: 'This browser only' })
 			.getByRole('heading', { name: 'Browser Only Project' })
 	).toBeVisible();
 	await expect(
@@ -87,7 +140,7 @@ test('creating a project asks no location question with one place', async ({
 	).toBeVisible();
 });
 
-test('creating a project with two locations offers a picker defaulting to the last used', async ({
+test('two eligible folders require a choice before remembering the last used', async ({
 	browser,
 	baseURL,
 }) => {
@@ -98,16 +151,17 @@ test('creating a project with two locations offers a picker defaulting to the la
 	await addFolderLocation(page, 'Lab Folder');
 
 	await page.goto('/projects');
-	const location = page.getByRole('combobox', { name: 'Location' }).first();
-	await expect(location.locator('option:checked')).toHaveText('Desk Folder');
-	await location.selectOption({ label: 'Lab Folder' });
+	const location = page.getByRole('combobox', { name: 'Location', exact: true });
+	await expect(location).toHaveValue('');
+	await location.selectOption({ label: 'Lab Folder · This computer' });
+	await expect(location.locator('option:checked')).toHaveText('Lab Folder · This computer');
 	await page.getByPlaceholder('New project name').fill('Lab Project');
 	await page.getByRole('button', { name: 'Create' }).click();
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
 	await expect(page.getByRole('heading', { name: 'Lab Project' })).toBeVisible();
 
 	await page.goto('/projects');
-	await expect(location.locator('option:checked')).toHaveText('Lab Folder');
+	await expect(location.locator('option:checked')).toHaveText('Lab Folder · This computer');
 	await expect(
 		page
 			.getByRole('region', { name: 'Lab Folder' })

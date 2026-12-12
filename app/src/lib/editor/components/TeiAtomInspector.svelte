@@ -47,10 +47,10 @@
 
 <div class="space-y-3">
 	{#if isNote}
-		<label class="form-control">
-			<span class="label-text text-xs font-semibold">Note Type</span>
+		<label class="grid gap-1">
+			<span class="text-muted text-xs font-semibold">Note Type</span>
 			<input
-				class="input input-bordered input-sm"
+				class="input input-sm"
 				bind:value={noteType}
 				list="tei-note-type-options"
 				placeholder="e.g. editorial, local"
@@ -64,9 +64,9 @@
 	{/if}
 
 	{#if canEditText}
-		<label class="form-control">
-			<span class="label-text text-xs font-semibold">Text Content</span>
-			<textarea class="textarea textarea-bordered min-h-24" bind:value={textDraft}></textarea>
+		<label class="grid gap-1">
+			<span class="text-muted text-xs font-semibold">Text Content</span>
+			<textarea class="textarea min-h-24" bind:value={textDraft}></textarea>
 		</label>
 	{:else if textContent === null}
 		<div class="rounded bg-base-200 p-3 text-xs text-base-content/70">

@@ -613,7 +613,10 @@ describe('large transcription rendering', () => {
 			const loaded = editor.state.doc.toJSON();
 			const eager = editor.schema.nodeFromJSON(toProseMirror(stored)).toJSON();
 
-			expect(loaded.content.length).toBeGreaterThan(500);
+			expect(loaded.content.length).toBe(547);
+			const dialog = harness.container.querySelector('#transcription-metadata-modal');
+			expect(dialog).not.toBeNull();
+			expect(dialog!.querySelectorAll('input, pre')).toHaveLength(0);
 			expect(withoutGeneratedIds(loaded)).toEqual(withoutGeneratedIds(eager));
 
 			const ids = {

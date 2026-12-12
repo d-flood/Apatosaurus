@@ -1,7 +1,12 @@
 import type { Insertable } from 'kysely';
 
 import { joinStorePath, projectFolder } from '$lib/storage/layout';
-import { statFile, writeTextFileAtomic, type StoreOperationOptions } from '$lib/storage/opfs-store';
+import {
+	isMissingStoreEntryError,
+	statFile,
+	writeTextFileAtomic,
+	type StoreOperationOptions,
+} from '$lib/storage/opfs-store';
 import type { StoreQuarantineCode } from '$lib/storage/quarantine';
 import type { DocumentFileFingerprints, DocumentFileProblems } from '../types.generated';
 import type { DbExecutor } from '../worker-kysely';
@@ -41,7 +46,18 @@ export async function writeTeiFile(
 	write: TeiFileWrite,
 	storeOptions: StoreOperationOptions
 ): Promise<Insertable<DocumentFileFingerprints>> {
-	const storePath = joinStorePath(projectFolder(write.projectSlug), write.path);
+	const target = joinStorePath(projectFolder(write.projectSlug), write.path);
+	const staged = storeOptions.stagedTei;
+	if (staged && !staged.has(target)) {
+		try {
+			await statFile(target, storeOptions);
+			throw new Error(`Cannot replace existing file ${target}.`);
+		} catch (error) {
+			if (!isMissingStoreEntryError(error)) throw error;
+		}
+		staged.set(target, `${target}.tmp-${crypto.randomUUID()}`);
+	}
+	const storePath = staged?.get(target) ?? target;
 	await writeTextFileAtomic(storePath, write.xml, storeOptions);
 	return documentFingerprintRow(write, (await statFile(storePath, storeOptions)).lastModified);
 }

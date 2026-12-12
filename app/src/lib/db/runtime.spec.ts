@@ -129,4 +129,22 @@ describe('local database runtime', () => {
 		expect(worker.terminate).not.toHaveBeenCalled();
 		expect(reload).not.toHaveBeenCalled();
 	});
+	it('rejects pending writes after worker failure and restarts on the next request', async () => {
+		const worker = workers[0];
+		const write = updateTranscriptionContent({ id: 'late', contentJson: '{}' });
+		await vi.waitFor(() =>
+			expect(worker.requests.at(-1)).toMatchObject({
+				method: 'updateTranscriptionContent',
+				args: [{ id: 'late' }],
+			})
+		);
+		worker.dispatchEvent(new Event('messageerror'));
+		await expect(write).rejects.toThrow(/worker/);
+		expect(worker.terminate).toHaveBeenCalled();
+		const restart = ensureLocalDbRuntime();
+		const next = workers.at(-1)!;
+		expect(next).not.toBe(worker);
+		next.emit({ id: next.requests[0].id!, ok: true });
+		await restart;
+	});
 });

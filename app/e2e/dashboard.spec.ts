@@ -24,7 +24,7 @@ test('Continue resumes a collation at its current phase and About preserves the 
 	await expect(page.getByRole('heading', { name: 'Local and Offline First' })).toBeVisible();
 });
 
-test('a fresh user creates and edits a project without signing in, and a dismissable banner asks them to sign in', async ({
+test('a fresh user creates and edits a project without signing in, and a dismissible banner links to storage options', async ({
 	page,
 	context,
 }) => {
@@ -34,9 +34,11 @@ test('a fresh user creates and edits a project without signing in, and a dismiss
 	await expect(banner).toHaveCount(0);
 
 	const projectId = await createProject(page, 'Fresh Romans');
-	await expect(banner).toContainText('Not backed up');
-	await expect(banner.getByRole('button', { name: 'Sign in with Google Drive' })).toBeVisible();
-	await expect(banner.getByRole('button', { name: 'Sign in with Dropbox' })).toBeVisible();
+	await expect(banner).toContainText('This browser only');
+	await expect(banner.getByRole('link', { name: 'Storage options' })).toHaveAttribute(
+		'href',
+		'/data'
+	);
 
 	await importRomansTranscription(page, projectId);
 	await page.goto(`/projects/${projectId}/transcriptions`);
@@ -65,7 +67,7 @@ test('a fresh user creates and edits a project without signing in, and a dismiss
 	const relaunched = await context.newPage();
 	await relaunched.goto('/');
 	await expect(relaunched.getByRole('region', { name: 'Storage', exact: true })).toContainText(
-		'Not backed up'
+		'This browser only'
 	);
 });
 
@@ -149,3 +151,43 @@ async function fillTranscriptionForm(page: Page, title: string, siglum: string):
 	await page.locator('input[name="settlement"]').fill('Test City');
 	await page.locator('input[name="language"]').fill('Greek');
 }
+
+test('clearing one or all witness sources preserves the library and another tab receives saved text', async ({
+	page,
+	context,
+}) => {
+	const id = await createProject(page, 'Sources');
+	await importRomansTranscription(page, id, 'NT_GRC_P118_Rom.xml');
+	await page.goto('/collation/new?projectId=' + id);
+	const source = page.getByRole('checkbox', { name: /Romans in P118/ });
+	const all = page.getByRole('checkbox', { name: /Select all/ });
+	await expect(source).toBeChecked();
+	await source.uncheck();
+	await expect(all).not.toBeChecked();
+	await all.check();
+	await expect(source).toBeChecked();
+	await all.uncheck();
+	await expect(source).not.toBeChecked();
+	await expect(source).toBeEnabled();
+	await page.goto('/projects/' + id + '/transcriptions');
+	await page.getByRole('link', { name: 'Open', exact: true }).click();
+	const lines = (p: Page) => p.locator('.ProseMirror .line-content').filter({ hasText: /\S/ });
+	await expect(lines(page).first()).toBeVisible();
+	const other = await context.newPage();
+	await other.goto(page.url());
+	await expect(lines(other).first()).toBeVisible();
+	await page.bringToFront();
+	await placeCaretAtLineEnd(lines(page).first());
+	await page.keyboard.type(' ALPHAMARK');
+	await expect(page.getByText('Unsaved local edits')).toBeVisible();
+	await expect(page.getByText('Unsaved local edits')).toBeHidden({ timeout: 20000 });
+	await other.bringToFront();
+	await expect(lines(other).first()).toContainText('ALPHAMARK');
+	await placeCaretAtLineEnd(lines(other).last());
+	await other.keyboard.type(' BETAMARK');
+	await expect(other.getByText('Unsaved local edits')).toBeVisible();
+	await expect(other.getByText('Unsaved local edits')).toBeHidden({ timeout: 20000 });
+	await page.reload();
+	await expect(lines(page).first()).toContainText('ALPHAMARK');
+	await expect(lines(page).last()).toContainText('BETAMARK');
+});

@@ -75,7 +75,11 @@
 	--noise: 0;
 }
 
-@custom-variant dark (&:is([data-theme=dark], [data-theme=dark] *));
+@utility text-muted {
+	color: color-mix(in oklab, var(--color-base-content) 78%, var(--color-base-100));
+}
+
+@custom-variant dark (&:is([data-theme=minuscule], [data-theme=minuscule] *));
 
 @theme {
 	--font-serif: 'Lora-Regular', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;

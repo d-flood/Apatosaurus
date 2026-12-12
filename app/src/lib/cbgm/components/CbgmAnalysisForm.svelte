@@ -159,7 +159,7 @@
 	<label class="block space-y-1">
 		<span class="text-sm font-medium">Name</span>
 		<input
-			class={['input input-bordered w-full', isDuplicateName && 'input-error']}
+			class={['input w-full', isDuplicateName && 'input-error']}
 			bind:value={name}
 			placeholder="e.g. Romans, first hands"
 			aria-invalid={isDuplicateName}
@@ -175,7 +175,7 @@
 		<fieldset class="fieldset min-w-0 rounded-box border border-base-300 p-3">
 			<legend class="fieldset-legend">Collations</legend>
 			{#if collations.length === 0 && unavailable.length === 0}
-				<p class="text-sm text-base-content/55">No collations in this project yet.</p>
+				<p class="text-sm text-muted">No collations in this project yet.</p>
 			{/if}
 			{#each collations as collation (collation.collationId)}
 				<label class="flex min-w-0 items-start gap-2 text-sm">
@@ -188,14 +188,12 @@
 					/>
 					<span class="min-w-0 break-words">
 						{collation.title}
-						<span class="font-mono text-xs text-base-content/50"
-							>{collation.segmentName}</span
-						>
+						<span class="font-mono text-xs text-muted">{collation.segmentName}</span>
 					</span>
 				</label>
 			{/each}
 			{#each unavailable as collation (collation.collationId)}
-				<div class="flex min-w-0 items-start gap-2 text-sm text-base-content/55">
+				<div class="flex min-w-0 items-start gap-2 text-sm text-muted">
 					<input type="checkbox" class="checkbox checkbox-sm mt-0.5" disabled />
 					<span class="min-w-0 break-words">
 						{collation.title}
@@ -207,9 +205,9 @@
 
 		<fieldset class="fieldset min-w-0 rounded-box border border-base-300 p-3">
 			<legend class="fieldset-legend">Witnesses</legend>
-			<div class="text-xs font-medium text-base-content/60">Correctors to include</div>
+			<div class="text-xs font-medium text-muted">Correctors to include</div>
 			{#if input.availableCorrectors.length === 0}
-				<p class="text-sm text-base-content/55">First hands only.</p>
+				<p class="text-sm text-muted">First hands only.</p>
 			{:else}
 				<div class="flex flex-wrap gap-x-3 gap-y-1">
 					{#each input.availableCorrectors as siglum (siglum)}
@@ -225,9 +223,9 @@
 					{/each}
 				</div>
 			{/if}
-			<div class="mt-2 text-xs font-medium text-base-content/60">Witnesses to exclude</div>
+			<div class="mt-2 text-xs font-medium text-muted">Witnesses to exclude</div>
 			{#if input.witnesses.length === 0}
-				<p class="text-sm text-base-content/55">No witnesses in the chosen collations.</p>
+				<p class="text-sm text-muted">No witnesses in the chosen collations.</p>
 			{:else}
 				<div class="flex max-h-40 flex-wrap gap-x-3 gap-y-1 overflow-y-auto">
 					{#each input.witnesses as siglum (siglum)}
@@ -253,7 +251,7 @@
 					type="number"
 					min="0"
 					step="1"
-					class="input input-bordered input-sm w-full"
+					class="input input-sm w-full"
 					placeholder="No minimum"
 					bind:value={draft.minExtantUnits}
 				/>
@@ -265,7 +263,7 @@
 					min="0"
 					max="1"
 					step="0.01"
-					class="input input-bordered input-sm w-full"
+					class="input input-sm w-full"
 					placeholder="No minimum (0 to 1)"
 					bind:value={draft.minExtantProportion}
 				/>
@@ -293,9 +291,7 @@
 				/>
 				Count split readings as agreeing
 			</label>
-			<div class="mt-2 text-xs font-medium text-base-content/60">
-				Drop main readings of these types
-			</div>
+			<div class="mt-2 text-xs font-medium text-muted">Drop main readings of these types</div>
 			<div class="flex flex-wrap gap-x-3 gap-y-1">
 				{#each vocabulary as type (type.id)}
 					<label class="flex items-center gap-1.5 text-sm">
@@ -309,7 +305,7 @@
 					</label>
 				{/each}
 			</div>
-			<div class="mt-2 text-xs font-medium text-base-content/60">
+			<div class="mt-2 text-xs font-medium text-muted">
 				Count main readings of these types as agreeing with their source
 			</div>
 			<div class="flex flex-wrap gap-x-3 gap-y-1">
@@ -380,7 +376,7 @@
 		<button type="submit" value="native" class="btn w-full sm:w-auto" disabled={!canStart}>
 			Compute natively
 		</button>
-		<p class="text-xs text-base-content/55">
+		<p class="text-xs text-muted">
 			Compute natively freezes the inputs for open-cbgm on a workstation or cluster. Import
 			its results on the analysis page.
 		</p>

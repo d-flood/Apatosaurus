@@ -495,9 +495,7 @@
 
 			<div class="grid min-h-0 flex-1 gap-4 overflow-hidden p-5 md:grid-cols-[15rem_1fr]">
 				<section class="min-h-0 space-y-2">
-					<h3
-						class="text-xs font-semibold uppercase tracking-[0.12em] text-base-content/60"
-					>
+					<h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
 						Edition
 					</h3>
 					<div class="space-y-2" role="list" aria-label="Reference editions">
@@ -550,10 +548,10 @@
 					{/if}
 					{#if pendingRegistration}
 						<div class="space-y-2 rounded-box border border-base-300 p-3">
-							<label class="form-control">
-								<span class="label-text text-xs">Attribution</span>
+							<label class="grid gap-1">
+								<span class="text-muted text-xs">Attribution</span>
 								<input
-									class="input input-sm input-bordered"
+									class="input input-sm"
 									bind:value={suppliedAttribution}
 									placeholder="Edition and licence"
 								/>
@@ -687,7 +685,7 @@
 									{formatUnitLabel(unit)}
 								</button>
 							{:else}
-								<div class="p-4 text-sm text-base-content/60">
+								<div class="p-4 text-sm text-muted">
 									No units match this filter.
 								</div>
 							{/each}
@@ -695,7 +693,7 @@
 
 						<div class="rounded-box border border-base-300 bg-base-200/35 p-3">
 							<h3
-								class="text-xs font-semibold uppercase tracking-[0.12em] text-base-content/60"
+								class="text-xs font-semibold uppercase tracking-[0.12em] text-muted"
 							>
 								Preview
 							</h3>

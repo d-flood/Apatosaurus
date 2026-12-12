@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 
-	import { isNotBackedUp } from '$lib/backup/sync-status';
+	import { isBrowserOnly } from '$lib/backup/sync-status';
 	import {
 		deleteAnalysis,
 		recomputePrefill,
@@ -148,7 +148,7 @@
 						status: analysis ? analysisCollationStatus(analysis, current) : null,
 					};
 				}),
-				locationLabel: isNotBackedUp(placement)
+				locationLabel: isBrowserOnly(placement)
 					? 'Not backed up'
 					: (locations.find(location => location.id === placement?.locationId)
 							?.displayPath ?? 'Needs attention'),
@@ -248,14 +248,14 @@
 
 	{#if !analyses}
 		<div
-			class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/60"
+			class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/75"
 		>
 			<span class="loading loading-spinner loading-sm"></span>
 			Loading analyses...
 		</div>
 	{:else if analyses.entries.length === 0}
 		<div
-			class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-base-content/55"
+			class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-base-content/75"
 		>
 			No analyses in this project yet.
 		</div>
@@ -271,12 +271,12 @@
 							{analysis?.name ?? 'Unavailable analysis'}
 						</a>
 						{#if analysis}
-							<div class="text-xs text-base-content/55">
+							<div class="text-xs text-base-content/75">
 								Frozen {formatAnalysisTime(analysis.inputs_frozen_at)} · Completed {formatAnalysisTime(
 									analysis.completed_at
 								)}
 							</div>
-							<div class="text-xs text-base-content/55">
+							<div class="text-xs text-base-content/75">
 								{inputCounts(analysis)}
 							</div>
 							<CbgmComputationProgress analysisId={row.id} />
@@ -298,7 +298,7 @@
 								>{globalStemmaLabel(analysis.global_stemma)}</span
 							>
 							{#if isComputing(analysis) && analysis.computing_device}
-								<span class="text-xs text-base-content/60">
+								<span class="text-xs text-base-content/75">
 									by {analysis.computing_device.author_name}
 								</span>
 							{/if}
@@ -357,11 +357,17 @@
 			<div class="alert alert-error text-sm">{collationsErrorMessage}</div>
 		{:else if !collations}
 			<div
-				class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/60"
+				class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/75"
 			>
 				<span class="loading loading-spinner loading-sm"></span>
 				Loading collations...
 			</div>
+		{:else if !collations.collations.length && !collations.unavailable.length}
+			<p class="mb-3 text-sm">Prepare or import collations before starting an analysis.</p>
+			<a
+				class="btn btn-primary"
+				href={resolve('/projects/[id]/collations', { id: projectId })}>Open collations</a
+			>
 		{:else}
 			{#key activeRecompute}
 				<CbgmAnalysisForm

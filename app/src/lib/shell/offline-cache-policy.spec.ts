@@ -1,3 +1,4 @@
+import { readdirSync, statSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAssetRequest } from './offline-cache-assets';
 
@@ -30,7 +31,7 @@ const manifest: PrecacheManifest = {
 };
 
 describe('offline cache policy', () => {
-	it('partitions a realistic manifest exhaustively into disjoint cache tiers', () => {
+	it('only warms reference texts with the optional corpus', () => {
 		const tiers = partitionPrecache(manifest);
 
 		expect(tiers).toEqual({
@@ -48,11 +49,11 @@ describe('offline cache policy', () => {
 				'/_app/immutable/nodes/2.hash.js',
 				'/_app/immutable/assets/editor.hash.css',
 			],
-			corpus: ['/favicon.ico', '/fonts/app.woff2', '/igntp/reference.xml'],
+			corpus: ['/igntp/reference.xml'],
 		});
 
 		const partitioned = Object.values(tiers).flat();
-		const expected = ['/', ...manifest.build, ...manifest.files, ...manifest.prerendered];
+		const expected = ['/', ...manifest.build, '/manifest.json', '/igntp/reference.xml'];
 		expect(new Set(partitioned)).toEqual(new Set(expected));
 		expect(partitioned).toHaveLength(new Set(partitioned).size);
 	});
@@ -247,7 +248,19 @@ describe('offline cache policy', () => {
 				quota: 100 * 1024 * 1024,
 			})
 		).toBe(false);
-		expect(CORPUS_APPROXIMATE_BYTES).toBe(44 * 1024 * 1024);
+		const files = readdirSync('static', { recursive: true, encoding: 'utf8' }).map(
+			file => '/app/' + file.replaceAll('\\', '/')
+		);
+		const { corpus } = partitionPrecache({ ...manifest, base: '/app', files });
+		expect(corpus.some(file => file.endsWith('/byz.xml'))).toBe(true);
+		expect(corpus.some(file => file.endsWith('/NT_GRC_2006_Rom.xml'))).toBe(true);
+		expect(corpus.every(file => file.endsWith('.xml'))).toBe(true);
+		expect(CORPUS_APPROXIMATE_BYTES).toBe(
+			corpus.reduce(
+				(size, file) => size + statSync('static' + file.slice('/app'.length)).size,
+				0
+			)
+		);
 	});
 
 	it('permits a corpus download when enough storage is available or the estimate is unavailable', () => {

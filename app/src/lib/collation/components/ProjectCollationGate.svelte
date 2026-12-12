@@ -3,7 +3,6 @@
 	import { collationState } from '$lib/collation/collation-state.svelte';
 
 	import FolderOpen from 'phosphor-svelte/lib/FolderOpen';
-	import Plus from 'phosphor-svelte/lib/Plus';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import { onMount } from 'svelte';
 	import { listProjects } from '$lib/db/client';
@@ -12,8 +11,6 @@
 	let projects = $state<ProjectOption[]>([]);
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
-	let projectName = $state('');
-	let creating = $state(false);
 	let selectingId = $state<string | null>(null);
 
 	async function refreshProjects() {
@@ -39,22 +36,6 @@
 			error = err instanceof Error ? err.message : 'Failed to select project';
 		} finally {
 			selectingId = null;
-		}
-	}
-
-	async function createProject() {
-		const name = projectName.trim();
-		if (!name) return;
-		creating = true;
-		error = null;
-		try {
-			await collationState.createProject(name);
-			projectName = '';
-			await refreshProjects();
-		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to create project';
-		} finally {
-			creating = false;
 		}
 	}
 </script>
@@ -115,37 +96,5 @@
 		</ul>
 	{/if}
 
-	<div class="divider text-xs text-base-content/40">OR CREATE A NEW PROJECT</div>
-
-	<div class="bg-base-100 rounded-box shadow-md p-5">
-		<div class="flex gap-3">
-			<label class="form-control flex-1">
-				<input
-					type="text"
-					class="input input-bordered w-full"
-					placeholder="Project name, e.g. Romans Majuscule Study"
-					bind:value={projectName}
-					onkeydown={event => {
-						if (event.key === 'Enter') {
-							event.preventDefault();
-							void createProject();
-						}
-					}}
-				/>
-			</label>
-			<button
-				type="button"
-				class="btn btn-primary gap-2"
-				disabled={creating || !projectName.trim()}
-				onclick={createProject}
-			>
-				{#if creating}
-					<span class="loading loading-spinner loading-sm"></span>
-				{:else}
-					<Plus size={16} />
-				{/if}
-				Create
-			</button>
-		</div>
-	</div>
+	<a class="btn btn-primary" href={resolve('/projects')}>Create a project</a>
 </div>

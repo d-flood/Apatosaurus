@@ -9,3 +9,4 @@ dist/
 scratch*
 .scratch*
 docs/agents
+/.stampede/artifacts/

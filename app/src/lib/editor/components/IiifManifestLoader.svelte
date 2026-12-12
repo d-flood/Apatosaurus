@@ -69,7 +69,7 @@
 		{#if loaderMode === 'manifest'}
 			<input
 				type="url"
-				class="input input-bordered w-full"
+				class="input w-full"
 				placeholder="https://example.org/iiif/manifest.json"
 				value={manifestInput}
 				oninput={event =>
@@ -84,7 +84,7 @@
 			</button>
 		{:else if loaderMode === 'images'}
 			<textarea
-				class="textarea textarea-bordered min-h-28 w-full"
+				class="textarea min-h-28 w-full"
 				placeholder="https://example.org/image-1.jpg
 https://example.org/image-2.png"
 				value={imageUrlsInput}
@@ -98,10 +98,10 @@ https://example.org/image-2.png"
 			>
 				{busy ? 'Loading...' : 'Load images'}
 			</button>
-			<p class="text-xs text-base-content/60">One image URL per line.</p>
+			<p class="text-xs text-muted">One image URL per line.</p>
 		{:else}
 			<textarea
-				class="textarea textarea-bordered min-h-36 w-full"
+				class="textarea min-h-36 w-full"
 				placeholder="Paste the INTF manuscript JSON response here."
 				value={intfJsonInput}
 				oninput={event =>
@@ -117,7 +117,7 @@ https://example.org/image-2.png"
 							(event.currentTarget as HTMLInputElement).checked
 						)}
 				/>
-				<span class="label-text text-sm flex-1 whitespace-normal text-left leading-tight"
+				<span class="text-muted text-sm flex-1 whitespace-normal text-left leading-tight"
 					>Auto-associate pages by folio when possible</span
 				>
 			</label>

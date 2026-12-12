@@ -64,7 +64,7 @@
 		<div class="rounded-box border border-base-300 bg-base-100 p-5 shadow-sm">
 			<h2 class="font-serif text-xl font-semibold">A working copy on this device</h2>
 			<p class="mt-2 text-sm leading-relaxed text-base-content/70">
-				Apatosaurus keeps a working copy of your projects on this device, including your
+				Apatosaurus keeps a working copy of your projects in this browser, including your
 				transcriptions, collations and named versions. Every edit saves automatically, so
 				you can work offline. Projects in a cloud location also sync your changes to your
 				account when you reconnect.
@@ -73,9 +73,9 @@
 		<div class="rounded-box border border-base-300 bg-base-100 p-5 shadow-sm">
 			<h2 class="font-serif text-xl font-semibold">Taking your work elsewhere</h2>
 			<p class="mt-2 text-sm leading-relaxed text-base-content/70">
-				Projects in Google Drive or Dropbox live in an Apatosaurus folder in your account.
-				You can also export any project as a zip. Transcriptions and collations include
-				standard TEI files you can open outside Apatosaurus.
+				Personal cloud projects live in your account’s Apatosaurus folder. You can also
+				export any project as a zip. Transcriptions and collations include standard TEI
+				files you can open outside Apatosaurus.
 			</p>
 		</div>
 	</section>

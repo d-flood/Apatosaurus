@@ -802,7 +802,7 @@
 <div class="flex h-full flex-col gap-2">
 	<div class="rounded-xl bg-base-200/50 px-4 py-3">
 		<div class="mb-2 flex items-center justify-between">
-			<h2 class="text-xs font-semibold uppercase tracking-[0.2em] text-base-content/50">
+			<h2 class="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
 				Readings Review
 			</h2>
 			<span class="text-xs text-base-content/30">Select a variation unit</span>
@@ -881,7 +881,7 @@
 				Alignment
 			</button>
 			{#if selectedSpan}
-				<span class="text-sm text-base-content/40">
+				<span class="text-sm text-muted">
 					Unit {getUnitOrdinal(selectedSpan.unitId)} · ids {getSelectedUnitLabel()}
 				</span>
 			{/if}
@@ -1051,7 +1051,7 @@
 			<span class="text-sm font-medium text-base-content/70" data-testid="selection-count">
 				{selectionCount}
 				{selectionCount === 1 ? 'witness' : 'witnesses'} selected
-				<span class="text-base-content/40">({siglaOf(selectedWitnessIdsInOrder)})</span>
+				<span class="text-muted">({siglaOf(selectedWitnessIdsInOrder)})</span>
 			</span>
 			{#if manualOnlySelection}
 				<button
@@ -1070,10 +1070,10 @@
 				>
 			{/if}
 			<!-- Explicit apply: arrowing a closed select fires change. -->
-			<label class="flex items-center gap-1 text-xs text-base-content/60">
+			<label class="flex items-center gap-1 text-xs text-muted">
 				<span>Move to</span>
 				<select
-					class="select select-bordered select-xs"
+					class="select select-xs"
 					aria-label="Move selected witnesses to reading"
 					bind:value={moveTargetId}
 				>
@@ -1103,10 +1103,10 @@
 			>
 				Split into a new reading
 			</button>
-			<label class="flex items-center gap-1 text-xs text-base-content/60">
+			<label class="flex items-center gap-1 text-xs text-muted">
 				<span>Merge readings into</span>
 				<select
-					class="select select-bordered select-xs"
+					class="select select-xs"
 					aria-label="Merge the selected readings into"
 					disabled={selectedReadingIds.length < 2}
 					bind:value={mergeTargetId}
@@ -1136,7 +1136,7 @@
 			>
 				Merge
 			</button>
-			<fieldset class="flex flex-wrap items-center gap-1.5 text-xs text-base-content/60">
+			<fieldset class="flex flex-wrap items-center gap-1.5 text-xs text-muted">
 				<legend class="sr-only">Readings the selected witnesses could support</legend>
 				<span aria-hidden="true">Ambiguous between</span>
 				{#each readings as reading (reading.id)}
@@ -1233,7 +1233,7 @@
 												>lemma</span
 											>
 										{:else if baseTextWitnessId && reading.witnessIds.includes(baseTextWitnessId)}
-											<span class="block text-[0.65rem] text-base-content/45"
+											<span class="block text-[0.65rem] text-muted"
 												>base text</span
 											>
 										{/if}
@@ -1300,7 +1300,7 @@
 										{/if}
 										<button
 											type="button"
-											class="ml-1 rounded px-1 text-xs text-base-content/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+											class="ml-1 rounded px-1 text-xs text-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
 											data-slot={`witness-${reading.id}`}
 											aria-label={`Add manual witness to reading ${reading.label}`}
 											aria-expanded={witnessEditorFor === reading.id}
@@ -1596,11 +1596,11 @@
 													NO_VALUE}
 												<div class="flex items-end gap-1">
 													<label
-														class="block min-w-0 flex-1 text-xs text-base-content/50"
+														class="block min-w-0 flex-1 text-xs text-muted"
 													>
 														<span>New subreading type</span>
 														<select
-															class="select select-bordered select-xs mt-1 w-full"
+															class="select select-xs mt-1 w-full"
 															value={newSubreadingType}
 															onchange={event =>
 																newSubreadingTypeDrafts.set(
@@ -1635,10 +1635,10 @@
 												</div>
 											{/if}
 
-											<label class="block text-xs text-base-content/50">
+											<label class="block text-xs text-muted">
 												<span>Attach as subreading of</span>
 												<select
-													class="select select-bordered select-xs mt-1 w-full"
+													class="select select-xs mt-1 w-full"
 													value={attachParentId}
 													onchange={event =>
 														attachParentDrafts.set(
@@ -1660,12 +1660,10 @@
 											</label>
 											{#if attachParentId !== (reading.parentReadingId ?? NO_VALUE)}
 												{#if attachParentId !== NO_VALUE}
-													<label
-														class="block text-xs text-base-content/50"
-													>
+													<label class="block text-xs text-muted">
 														<span>Subreading type</span>
 														<select
-															class="select select-bordered select-xs mt-1 w-full"
+															class="select select-xs mt-1 w-full"
 															value={attachTypeId}
 															onchange={event =>
 																attachTypeDrafts.set(
@@ -1708,7 +1706,7 @@
 												<Trash size={12} /> Delete reading
 											</button>
 											{#if attesting.length > 0}
-												<p class="text-[0.65rem] text-base-content/40">
+												<p class="text-[0.65rem] text-muted">
 													{attesting.length} witness(es) still attest this reading.
 													Move them first.
 												</p>
@@ -1728,9 +1726,9 @@
 							addAuthored();
 						}}
 					>
-						<span class="pl-0.5 text-base-content/40" aria-hidden="true">+</span>
+						<span class="pl-0.5 text-muted" aria-hidden="true">+</span>
 						<input
-							class="w-full min-w-0 border-b border-base-300 bg-transparent py-0.5 font-greek text-lg placeholder:font-sans placeholder:text-sm placeholder:text-base-content/40 focus:border-primary focus:outline-none"
+							class="w-full min-w-0 border-b border-base-300 bg-transparent py-0.5 font-greek text-lg placeholder:font-sans placeholder:text-sm placeholder:text-muted focus:border-primary focus:outline-none"
 							aria-label="New reading text"
 							placeholder="Add a reading, or om. for an omission"
 							bind:value={authoredText}
@@ -1746,12 +1744,12 @@
 								class="flex flex-wrap items-baseline gap-x-4 gap-y-1"
 								aria-label="Manual witnesses with nothing recorded"
 							>
-								<h4 class="w-32 shrink-0 text-base-content/60">Not recorded</h4>
+								<h4 class="w-32 shrink-0 text-muted">Not recorded</h4>
 								<div class="flex min-w-0 flex-1 flex-wrap items-baseline gap-0.5">
 									{#each unitView.unrecordedManualWitnessIds as id (id)}
 										{@render witnessChip(id)}
 									{/each}
-									<span class="ml-2 text-xs text-base-content/55"
+									<span class="ml-2 text-xs text-muted"
 										><span class="text-warning" aria-hidden="true">●</span> needs
 										a decision</span
 									>
@@ -1763,7 +1761,7 @@
 								class="flex flex-wrap items-baseline gap-x-4 gap-y-1"
 								aria-label="Uncited manual witnesses"
 							>
-								<h4 class="w-32 shrink-0 text-base-content/60">Uncited</h4>
+								<h4 class="w-32 shrink-0 text-muted">Uncited</h4>
 								<div class="flex min-w-0 flex-1 flex-wrap items-baseline gap-0.5">
 									{#each unitView.uncitedManualWitnessIds as id (id)}
 										{@render witnessChip(id)}
@@ -1779,7 +1777,7 @@
 								class="flex flex-wrap items-baseline gap-x-4 gap-y-1"
 								aria-label="Witnesses that do not testify"
 							>
-								<h4 class="w-32 shrink-0 text-base-content/60">Does not testify</h4>
+								<h4 class="w-32 shrink-0 text-muted">Does not testify</h4>
 								<div class="min-w-0 flex-1 space-y-0.5">
 									<div class="flex flex-wrap items-baseline gap-0.5">
 										{#if transcribedNonAttesting.length > 0}
@@ -1792,13 +1790,13 @@
 										{#each unitView.nonAttestingManualWitnessIds as id (id)}
 											{@render witnessChip(id)}
 										{/each}
-										<span class="ml-2 text-xs text-base-content/45"
+										<span class="ml-2 text-xs text-muted"
 											>Damaged, lost or illegible. Takes no letter and no
 											place in the local stemma.</span
 										>
 									</div>
 									{#if nonAttestation.untranscribedWitnessIds.length > 0}
-										<div class="px-1 text-xs text-base-content/45">
+										<div class="px-1 text-xs text-muted">
 											Not yet transcribed: {getSortedWitnesses(
 												nonAttestation.untranscribedWitnessIds
 											)
@@ -1814,7 +1812,7 @@
 								class="flex flex-wrap items-baseline gap-x-4 gap-y-1"
 								aria-label="Ambiguous attestations"
 							>
-								<h4 class="w-32 shrink-0 text-base-content/60">Ambiguous</h4>
+								<h4 class="w-32 shrink-0 text-muted">Ambiguous</h4>
 								<div class="min-w-0 flex-1">
 									<ul class="space-y-0.5">
 										{#each ambiguousAttestations as attestation (attestation.id)}
@@ -1839,7 +1837,7 @@
 											</li>
 										{/each}
 									</ul>
-									<p class="px-1 text-xs text-base-content/45">
+									<p class="px-1 text-xs text-muted">
 										Compatible with more than one reading. Takes no letter and
 										no place in the local stemma.
 									</p>

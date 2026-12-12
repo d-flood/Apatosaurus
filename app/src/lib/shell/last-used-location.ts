@@ -22,6 +22,7 @@ export function resolveDefaultLocationId(
 	storedId: string | null,
 	locations: readonly Pick<ProjectLocation, 'id' | 'kind'>[]
 ): string | null {
-	if (storedId && locations.some(location => location.id === storedId)) return storedId;
-	return (locations.find(location => location.kind === 'personal') ?? locations[0])?.id ?? null;
+	const eligible = locations.filter(location => location.kind !== 'team');
+	if (storedId !== null) return eligible.find(location => location.id === storedId)?.id ?? null;
+	return eligible.length === 1 ? eligible[0].id : null;
 }

@@ -59,7 +59,7 @@
 		>
 			<label class="block min-w-0 space-y-1">
 				<span class="text-sm font-medium">Witness</span>
-				<select class="select select-bordered w-full" bind:value={witness}>
+				<select class="select w-full" bind:value={witness}>
 					<option value="" disabled>Choose a witness</option>
 					{#each queries.witnesses as siglum (siglum)}
 						<option value={siglum}>{siglum}</option>
@@ -68,11 +68,7 @@
 			</label>
 			<label class="block min-w-0 space-y-1">
 				<span class="text-sm font-medium">Variation unit</span>
-				<select
-					class="select select-bordered w-full"
-					bind:value={unitId}
-					onchange={resetUnit}
-				>
+				<select class="select w-full" bind:value={unitId} onchange={resetUnit}>
 					<option value="" disabled>Choose a unit</option>
 					{#each queries.units as option (option.id)}
 						<option value={option.id}>{option.label}</option>
@@ -84,7 +80,7 @@
 			>
 				<legend class="fieldset-legend">Readings</legend>
 				{#if unit}
-					<p class="text-xs text-base-content/60">None chosen includes every reading.</p>
+					<p class="text-xs text-muted">None chosen includes every reading.</p>
 					<div class="flex flex-wrap gap-x-3 gap-y-1">
 						{#each unit.readings as reading (reading)}
 							<label class="flex items-center gap-1.5 font-mono text-sm">
@@ -99,7 +95,7 @@
 						{/each}
 					</div>
 				{:else}
-					<p class="text-xs text-base-content/60">Choose a unit to limit its readings.</p>
+					<p class="text-xs text-muted">Choose a unit to limit its readings.</p>
 				{/if}
 			</fieldset>
 		</div>

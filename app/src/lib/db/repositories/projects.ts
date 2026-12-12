@@ -32,12 +32,16 @@ import {
 	loadProjectTranscriptionSnapshotWithFiles,
 } from './transcription-files';
 import { replaceTranscriptionVerseIndexRows } from './transcriptions';
-import { writeEmptyProjectManifestFile, writeProjectManifestFile } from './project-files';
+import { withProjectWriteLock } from './project-locks';
+import {
+	withNewProjectDocuments,
+	writeEmptyProjectManifestFile,
+	writeProjectManifestFile,
+} from './project-files';
 import {
 	createCommittedCollationCheckpointWithFiles,
 	saveWorkingCollationArtifact,
 } from './collation-files';
-import { deleteTranscriptionWithFiles } from './entity-deletion';
 import {
 	PROJECT_MANIFEST_FORMAT,
 	projectManifestSchemaVersion,
@@ -210,7 +214,7 @@ export async function createProject(
 		createdAt: input.createdAt ?? now,
 		updatedAt: input.updatedAt ?? input.createdAt ?? now,
 	};
-	await writeEmptyProjectManifestFile(project, storeOptions);
+	if (!storeOptions.stagedTei) await writeEmptyProjectManifestFile(project, storeOptions);
 	await db
 		.insertInto('projects')
 		.values({
@@ -232,35 +236,41 @@ export async function updateProjectMetadata(
 	input: UpdateProjectMetadataInput,
 	storeOptions: StoreOperationOptions = {}
 ): Promise<void> {
-	const project = await getProject(db, input.projectId);
-	if (!project) throw new Error(`Project ${input.projectId} was not found.`);
-	const updates: Partial<Selectable<Projects>> = {
-		updated_at: input.updatedAt ?? new Date().toISOString(),
-	};
-	if (input.name !== undefined) updates.name = input.name.trim();
-	if (input.description !== undefined) updates.description = input.description.trim();
-	if (input.charter !== undefined) updates.charter = input.charter;
-	if (input.collationSettings !== undefined)
-		updates.collation_settings = JSON.stringify(input.collationSettings);
-	await writeProjectManifestFile(db, input.projectId, {}, storeOptions, {
-		...project,
-		name: updates.name ?? project.name,
-		description: updates.description ?? project.description,
-		charter: updates.charter ?? project.charter,
-		collationSettings:
-			input.collationSettings === undefined
-				? project.collationSettings
-				: input.collationSettings,
-		updatedAt: updates.updated_at ?? project.updatedAt,
-	});
+	return withProjectWriteLock(
+		input.projectId,
+		async () => {
+			const project = await getProject(db, input.projectId);
+			if (!project) throw new Error(`Project ${input.projectId} was not found.`);
+			const updates: Partial<Selectable<Projects>> = {
+				updated_at: input.updatedAt ?? new Date().toISOString(),
+			};
+			if (input.name !== undefined) updates.name = input.name.trim();
+			if (input.description !== undefined) updates.description = input.description.trim();
+			if (input.charter !== undefined) updates.charter = input.charter;
+			if (input.collationSettings !== undefined)
+				updates.collation_settings = JSON.stringify(input.collationSettings);
+			await writeProjectManifestFile(db, input.projectId, {}, storeOptions, {
+				...project,
+				name: updates.name ?? project.name,
+				description: updates.description ?? project.description,
+				charter: updates.charter ?? project.charter,
+				collationSettings:
+					input.collationSettings === undefined
+						? project.collationSettings
+						: input.collationSettings,
+				updatedAt: updates.updated_at ?? project.updatedAt,
+			});
 
-	const result = await db
-		.updateTable('projects')
-		.set(updates)
-		.where('id', '=', input.projectId)
-		.executeTakeFirst();
-	if (Number(result.numUpdatedRows) === 0)
-		throw new Error(`Project ${input.projectId} was not found.`);
+			const result = await db
+				.updateTable('projects')
+				.set(updates)
+				.where('id', '=', input.projectId)
+				.executeTakeFirst();
+			if (Number(result.numUpdatedRows) === 0)
+				throw new Error(`Project ${input.projectId} was not found.`);
+		},
+		storeOptions
+	);
 }
 
 export async function forkProject(
@@ -297,103 +307,107 @@ export async function forkProject(
 		);
 		sourceCollations.set(head.collation_id, parseCollationPayloadTei(raw));
 	}
-	return db.transaction().execute(async trx => {
-		const now = input.createdAt ?? new Date().toISOString();
-		const targetProjectId = createId();
-		const targetName =
-			(input.name ?? `${sourceProject.name} Fork`).trim() || `${sourceProject.name} Fork`;
-		await createProject(
-			trx,
-			{
-				id: targetProjectId,
-				name: targetName,
-				description: input.description?.trim() ?? sourceProject.description,
-				charter: sourceProject.charter,
-				collationSettings: sourceProject.collationSettings,
-				createdAt: now,
-				updatedAt: now,
-			},
-			storeOptions
-		);
+	const targetProjectId = createId();
+	return withNewProjectDocuments(
+		db,
+		[targetProjectId],
+		storeOptions,
+		async (trx, batchOptions) => {
+			const now = input.createdAt ?? new Date().toISOString();
 
-		const transcriptionMap = await forkProjectTranscriptions(
-			trx,
-			input.sourceProjectId,
-			targetProjectId,
-			now,
-			sourceTranscriptionPayloads
-		);
-		const forkedTranscriptions = uniqueForkedProjectTranscriptions(transcriptionMap);
-		const warnings: PersistenceWarning[] = [];
-		for (const transcription of forkedTranscriptions) {
-			const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
+			const targetName =
+				(input.name ?? `${sourceProject.name} Fork`).trim() || `${sourceProject.name} Fork`;
+			await createProject(
 				trx,
 				{
-					projectTranscriptionId: transcription.projectTranscriptionId,
-					checkpointId: transcription.checkpointId,
+					id: targetProjectId,
+					name: targetName,
+					description: input.description?.trim() ?? sourceProject.description,
+					charter: sourceProject.charter,
+					collationSettings: sourceProject.collationSettings,
 					createdAt: now,
-					commitMessage: 'Fork project',
+					updatedAt: now,
 				},
-				storeOptions
+				batchOptions
 			);
-			transcription.contentHash = checkpoint.contentHash;
-			warnings.push(...(checkpoint.warnings ?? []));
-		}
-		const collationIds = await forkProjectCollations(
-			trx,
-			input.sourceProjectId,
-			targetProjectId,
-			transcriptionMap,
-			now,
-			sourceCollations
-		);
-		for (const collation of collationIds) {
-			await saveWorkingCollationArtifact(
+
+			const transcriptionMap = await forkProjectTranscriptions(
 				trx,
-				{
-					collationId: collation.id,
-					artifactType: 'collation_document_v1',
-					payload: JSON.stringify(collation.document),
-					now,
-				},
-				storeOptions
+				input.sourceProjectId,
+				targetProjectId,
+				now,
+				sourceTranscriptionPayloads
 			);
-			const checkpoint = await createCommittedCollationCheckpointWithFiles(
+			const forkedTranscriptions = uniqueForkedProjectTranscriptions(transcriptionMap);
+			const warnings: PersistenceWarning[] = [];
+			for (const transcription of forkedTranscriptions) {
+				const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
+					trx,
+					{
+						projectTranscriptionId: transcription.projectTranscriptionId,
+						checkpointId: transcription.checkpointId,
+						createdAt: now,
+						commitMessage: 'Fork project',
+					},
+					batchOptions
+				);
+				transcription.contentHash = checkpoint.contentHash;
+				warnings.push(...(checkpoint.warnings ?? []));
+			}
+			const collationIds = await forkProjectCollations(
 				trx,
-				{
-					collationId: collation.id,
-					checkpointId: collation.checkpointId,
-					createdAt: now,
-					commitMessage: 'Fork project',
-				},
-				storeOptions
+				input.sourceProjectId,
+				targetProjectId,
+				transcriptionMap,
+				now,
+				sourceCollations
 			);
-			warnings.push(...(checkpoint.warnings ?? []));
-		}
-		await writeProjectManifestFile(
-			trx,
-			targetProjectId,
-			{
-				forkedFrom: {
-					source_project_id: input.sourceProjectId,
-					source_manifest_content_hash: await hashCanonicalPayload(
-						sourceManifestRead.payload
-					),
-					source_manifest_schema_version: projectManifestSchemaVersion(
-						sourceManifestRead.payload
-					),
-				},
+			for (const collation of collationIds) {
+				await saveWorkingCollationArtifact(
+					trx,
+					{
+						collationId: collation.id,
+						artifactType: 'collation_document_v1',
+						payload: JSON.stringify(collation.document),
+						now,
+					},
+					batchOptions
+				);
+				const checkpoint = await createCommittedCollationCheckpointWithFiles(
+					trx,
+					{
+						collationId: collation.id,
+						checkpointId: collation.checkpointId,
+						createdAt: now,
+						commitMessage: 'Fork project',
+					},
+					batchOptions
+				);
+				warnings.push(...(checkpoint.warnings ?? []));
+			}
+
+			return {
+				projectId: targetProjectId,
+				projectTranscriptionIds: forkedTranscriptions.map(
+					row => row.projectTranscriptionId
+				),
+				projectOwnedTranscriptionIds: forkedTranscriptions.map(row => row.transcriptionId),
+				collationIds: collationIds.map(collation => collation.id),
+				warnings,
+			};
+		},
+		{
+			forkedFrom: {
+				source_project_id: input.sourceProjectId,
+				source_manifest_content_hash: await hashCanonicalPayload(
+					sourceManifestRead.payload
+				),
+				source_manifest_schema_version: projectManifestSchemaVersion(
+					sourceManifestRead.payload
+				),
 			},
-			storeOptions
-		);
-		return {
-			projectId: targetProjectId,
-			projectTranscriptionIds: forkedTranscriptions.map(row => row.projectTranscriptionId),
-			projectOwnedTranscriptionIds: forkedTranscriptions.map(row => row.transcriptionId),
-			collationIds: collationIds.map(collation => collation.id),
-			warnings,
-		};
-	});
+		}
+	);
 }
 
 function uniqueForkedProjectTranscriptions(
@@ -633,7 +647,7 @@ export async function getProjectTranscriptionIds(
 	return rows.map(row => requireId(row.transcription_id, 'project transcription'));
 }
 
-export async function syncProjectTranscriptionIds(
+export async function addProjectTranscriptions(
 	db: Kysely<Database>,
 	projectId: string,
 	nextIds: string[],
@@ -661,14 +675,10 @@ export async function syncProjectTranscriptionIds(
 		if (row.origin_transcription_id) currentByRequestedId.set(row.origin_transcription_id, row);
 	}
 
-	const keptProjectTranscriptionIds = new Set<string>();
 	const syncedIds: string[] = [];
 	for (const requestedId of uniqueIds) {
 		const current = currentByRequestedId.get(requestedId);
 		if (current) {
-			keptProjectTranscriptionIds.add(
-				requireId(current.project_transcription_id, 'project transcription')
-			);
 			syncedIds.push(requireId(current.transcription_id, 'project transcription'));
 			continue;
 		}
@@ -701,23 +711,7 @@ export async function syncProjectTranscriptionIds(
 			},
 			{ storeOptions }
 		);
-		keptProjectTranscriptionIds.add(copied.projectTranscriptionId);
 		syncedIds.push(copied.projectOwnedTranscriptionId);
-	}
-
-	for (const row of currentRows) {
-		if (
-			!keptProjectTranscriptionIds.has(
-				requireId(row.project_transcription_id, 'project transcription')
-			)
-		) {
-			await deleteTranscriptionWithFiles(
-				db,
-				requireId(row.transcription_id, 'project transcription'),
-				{},
-				storeOptions
-			);
-		}
 	}
 
 	return syncedIds;
@@ -813,117 +807,132 @@ export async function refreshProjectTranscription(
 	if (!target) {
 		throw new Error(`Project transcription ${input.projectTranscriptionId} was not found.`);
 	}
-	const targetCheckpointStatus = await getProjectTranscriptionCheckpointStatus(
-		db,
-		input.projectTranscriptionId
+	return withProjectWriteLock(
+		target.project_id,
+		async () => {
+			const targetCheckpointStatus = await getProjectTranscriptionCheckpointStatus(
+				db,
+				input.projectTranscriptionId
+			);
+			if (targetCheckpointStatus.dirtyToCheckpoint && !input.allowReplaceDirty) {
+				throw new RefreshDirtyProjectTranscriptionError(input.projectTranscriptionId);
+			}
+
+			const loaded = await loadSourceContent(
+				db,
+				input.sourceTranscriptionId,
+				input.sourceVersionId,
+				options
+			);
+			if (
+				!targetCheckpointStatus.dirtyToCheckpoint &&
+				target.origin_revision_id === loaded.revisionId &&
+				target.origin_content_hash === loaded.contentHash &&
+				!loaded.capturedAt
+			) {
+				return getProjectTranscriptionStatus(db, input.projectTranscriptionId, options);
+			}
+			if (targetCheckpointStatus.dirtyToCheckpoint) {
+				const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
+					db,
+					{
+						projectTranscriptionId: input.projectTranscriptionId,
+						commitMessage: 'Local state before refresh from source',
+						createdAt: input.updatedAt,
+					},
+					{ ...options.storeOptions, projectLockId: target.project_id }
+				);
+				warnings.push(...(checkpoint.warnings ?? []));
+			}
+
+			await db.transaction().execute(async trx => {
+				const targetLink = await trx
+					.selectFrom('project_transcriptions')
+					.select(['id', 'project_id', 'transcription_id'])
+					.where('id', '=', input.projectTranscriptionId)
+					.executeTakeFirst();
+				if (!targetLink) {
+					throw new Error(
+						`Project transcription ${input.projectTranscriptionId} was not found.`
+					);
+				}
+				const projectId = requireId(targetLink.project_id, 'project transcription project');
+				const targetTranscriptionId = requireId(
+					targetLink.transcription_id,
+					'project-owned transcription'
+				);
+
+				const sourceRow = await trx
+					.selectFrom('transcriptions')
+					.select(['project_id'])
+					.where('id', '=', input.sourceTranscriptionId)
+					.executeTakeFirst();
+				if (!sourceRow) {
+					throw new Error(
+						`Source transcription ${input.sourceTranscriptionId} was not found.`
+					);
+				}
+
+				const now = input.updatedAt ?? new Date().toISOString();
+				const payload = loaded.payload;
+				const contentJson = JSON.stringify(payload.content_json);
+				await trx
+					.updateTable('transcriptions')
+					.set({
+						content_json: contentJson,
+						format: payload.format,
+						title: payload.title,
+						siglum: payload.siglum,
+						description: payload.description,
+						owner: payload.owner,
+						is_public: payload.is_public ? 1 : 0,
+						tags: JSON.stringify(payload.tags ?? []),
+						transcriber: payload.transcriber,
+						repository: payload.repository,
+						settlement: payload.settlement,
+						language: payload.language,
+						origin_type: 'project_snapshot',
+						origin_project_id: sourceRow.project_id,
+						origin_transcription_id: input.sourceTranscriptionId,
+						origin_revision_id: loaded.revisionId,
+						origin_content_hash: loaded.contentHash,
+						origin_captured_at: loaded.capturedAt,
+						updated_at: now,
+					})
+					.where('id', '=', targetTranscriptionId)
+					.executeTakeFirst();
+
+				await replaceTranscriptionVerseIndexRows(
+					trx,
+					targetTranscriptionId,
+					contentJson,
+					now
+				);
+				await replaceIiifRows(trx, targetTranscriptionId, payload, now);
+
+				await trx
+					.updateTable('projects')
+					.set({ updated_at: now })
+					.where('id', '=', projectId)
+					.execute();
+				const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
+					trx,
+					{
+						projectTranscriptionId: input.projectTranscriptionId,
+						commitMessage: 'Refresh from source',
+						createdAt: input.updatedAt,
+					},
+					{ ...options.storeOptions, projectLockId: target.project_id }
+				);
+				warnings.push(...(checkpoint.warnings ?? []));
+			});
+			return {
+				...(await getProjectTranscriptionStatus(db, input.projectTranscriptionId, options)),
+				warnings,
+			};
+		},
+		options.storeOptions
 	);
-	if (targetCheckpointStatus.dirtyToCheckpoint && !input.allowReplaceDirty) {
-		throw new RefreshDirtyProjectTranscriptionError(input.projectTranscriptionId);
-	}
-
-	const loaded = await loadSourceContent(
-		db,
-		input.sourceTranscriptionId,
-		input.sourceVersionId,
-		options
-	);
-	if (
-		!targetCheckpointStatus.dirtyToCheckpoint &&
-		target.origin_revision_id === loaded.revisionId &&
-		target.origin_content_hash === loaded.contentHash &&
-		!loaded.capturedAt
-	) {
-		return getProjectTranscriptionStatus(db, input.projectTranscriptionId, options);
-	}
-	if (targetCheckpointStatus.dirtyToCheckpoint) {
-		const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
-			db,
-			{
-				projectTranscriptionId: input.projectTranscriptionId,
-				commitMessage: 'Local state before refresh from source',
-				createdAt: input.updatedAt,
-			},
-			options.storeOptions
-		);
-		warnings.push(...(checkpoint.warnings ?? []));
-	}
-
-	await db.transaction().execute(async trx => {
-		const targetLink = await trx
-			.selectFrom('project_transcriptions')
-			.select(['id', 'project_id', 'transcription_id'])
-			.where('id', '=', input.projectTranscriptionId)
-			.executeTakeFirst();
-		if (!targetLink) {
-			throw new Error(`Project transcription ${input.projectTranscriptionId} was not found.`);
-		}
-		const projectId = requireId(targetLink.project_id, 'project transcription project');
-		const targetTranscriptionId = requireId(
-			targetLink.transcription_id,
-			'project-owned transcription'
-		);
-
-		const sourceRow = await trx
-			.selectFrom('transcriptions')
-			.select(['project_id'])
-			.where('id', '=', input.sourceTranscriptionId)
-			.executeTakeFirst();
-		if (!sourceRow) {
-			throw new Error(`Source transcription ${input.sourceTranscriptionId} was not found.`);
-		}
-
-		const now = input.updatedAt ?? new Date().toISOString();
-		const payload = loaded.payload;
-		const contentJson = JSON.stringify(payload.content_json);
-		await trx
-			.updateTable('transcriptions')
-			.set({
-				content_json: contentJson,
-				format: payload.format,
-				title: payload.title,
-				siglum: payload.siglum,
-				description: payload.description,
-				owner: payload.owner,
-				is_public: payload.is_public ? 1 : 0,
-				tags: JSON.stringify(payload.tags ?? []),
-				transcriber: payload.transcriber,
-				repository: payload.repository,
-				settlement: payload.settlement,
-				language: payload.language,
-				origin_type: 'project_snapshot',
-				origin_project_id: sourceRow.project_id,
-				origin_transcription_id: input.sourceTranscriptionId,
-				origin_revision_id: loaded.revisionId,
-				origin_content_hash: loaded.contentHash,
-				origin_captured_at: loaded.capturedAt,
-				updated_at: now,
-			})
-			.where('id', '=', targetTranscriptionId)
-			.executeTakeFirst();
-
-		await replaceTranscriptionVerseIndexRows(trx, targetTranscriptionId, contentJson, now);
-		await replaceIiifRows(trx, targetTranscriptionId, payload, now);
-
-		await trx
-			.updateTable('projects')
-			.set({ updated_at: now })
-			.where('id', '=', projectId)
-			.execute();
-		const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
-			trx,
-			{
-				projectTranscriptionId: input.projectTranscriptionId,
-				commitMessage: 'Refresh from source',
-				createdAt: input.updatedAt,
-			},
-			options.storeOptions
-		);
-		warnings.push(...(checkpoint.warnings ?? []));
-	});
-	return {
-		...(await getProjectTranscriptionStatus(db, input.projectTranscriptionId, options)),
-		warnings,
-	};
 }
 
 interface ForkedProjectTranscriptionIds {
@@ -1161,112 +1170,122 @@ export async function addProjectTranscriptionFromProject(
 	projectOwnedTranscriptionId: string;
 	warnings: PersistenceWarning[];
 }> {
-	return db.transaction().execute(async trx => {
-		const sourceLink = await trx
-			.selectFrom('project_transcriptions')
-			.innerJoin(
-				'transcriptions',
-				'transcriptions.id',
-				'project_transcriptions.transcription_id'
-			)
-			.select([
-				'project_transcriptions.id as project_transcription_id',
-				'project_transcriptions.project_id as source_project_id',
-				'project_transcriptions.transcription_id as source_transcription_id',
-			])
-			.where('project_transcriptions.id', '=', input.sourceProjectTranscriptionId)
-			.executeTakeFirst();
-		if (!sourceLink) {
-			throw new Error(
-				`Source project transcription ${input.sourceProjectTranscriptionId} was not found.`
-			);
-		}
-		const sourceProjectId = requireId(sourceLink.source_project_id, 'source project');
-		const sourceTranscriptionId = requireId(
-			sourceLink.source_transcription_id,
-			'source project-owned transcription'
-		);
-		if (sourceProjectId === input.targetProjectId) {
-			throw new AddFromProjectSameProjectError(input.sourceProjectTranscriptionId);
-		}
+	return withProjectWriteLock(
+		input.targetProjectId,
+		() =>
+			db.transaction().execute(async trx => {
+				const sourceLink = await trx
+					.selectFrom('project_transcriptions')
+					.innerJoin(
+						'transcriptions',
+						'transcriptions.id',
+						'project_transcriptions.transcription_id'
+					)
+					.select([
+						'project_transcriptions.id as project_transcription_id',
+						'project_transcriptions.project_id as source_project_id',
+						'project_transcriptions.transcription_id as source_transcription_id',
+					])
+					.where('project_transcriptions.id', '=', input.sourceProjectTranscriptionId)
+					.executeTakeFirst();
+				if (!sourceLink) {
+					throw new Error(
+						`Source project transcription ${input.sourceProjectTranscriptionId} was not found.`
+					);
+				}
+				const sourceProjectId = requireId(sourceLink.source_project_id, 'source project');
+				const sourceTranscriptionId = requireId(
+					sourceLink.source_transcription_id,
+					'source project-owned transcription'
+				);
+				if (sourceProjectId === input.targetProjectId) {
+					throw new AddFromProjectSameProjectError(input.sourceProjectTranscriptionId);
+				}
 
-		const loaded = await loadSourceContent(
-			trx,
-			sourceTranscriptionId,
-			input.sourceVersionId ?? null,
-			options
-		);
-		const payload = loaded.payload;
-		const now = input.createdAt ?? new Date().toISOString();
-		const targetTranscriptionId = createId();
-		const contentJson = JSON.stringify(payload.content_json);
+				const loaded = await loadSourceContent(
+					trx,
+					sourceTranscriptionId,
+					input.sourceVersionId ?? null,
+					options
+				);
+				const payload = loaded.payload;
+				const now = input.createdAt ?? new Date().toISOString();
+				const targetTranscriptionId = createId();
+				const contentJson = JSON.stringify(payload.content_json);
 
-		const targetRow: Selectable<Transcriptions> = {
-			id: targetTranscriptionId,
-			project_id: input.targetProjectId,
-			origin_type: 'project_snapshot',
-			origin_project_id: sourceProjectId,
-			origin_transcription_id: sourceTranscriptionId,
-			origin_revision_id: loaded.revisionId,
-			origin_content_hash: loaded.contentHash,
-			origin_captured_at: loaded.capturedAt,
-			current_revision_id: '',
-			current_content_hash: '',
-			title: payload.title,
-			siglum: payload.siglum,
-			description: payload.description,
-			content_json: contentJson,
-			format: payload.format,
-			created_at: now,
-			updated_at: now,
-			owner: payload.owner,
-			is_public: payload.is_public ? 1 : 0,
-			tags: JSON.stringify(payload.tags ?? []),
-			transcriber: payload.transcriber,
-			repository: payload.repository,
-			settlement: payload.settlement,
-			language: payload.language,
-		};
-		await trx.insertInto('transcriptions').values(targetRow).execute();
+				const targetRow: Selectable<Transcriptions> = {
+					id: targetTranscriptionId,
+					project_id: input.targetProjectId,
+					origin_type: 'project_snapshot',
+					origin_project_id: sourceProjectId,
+					origin_transcription_id: sourceTranscriptionId,
+					origin_revision_id: loaded.revisionId,
+					origin_content_hash: loaded.contentHash,
+					origin_captured_at: loaded.capturedAt,
+					current_revision_id: '',
+					current_content_hash: '',
+					title: payload.title,
+					siglum: payload.siglum,
+					description: payload.description,
+					content_json: contentJson,
+					format: payload.format,
+					created_at: now,
+					updated_at: now,
+					owner: payload.owner,
+					is_public: payload.is_public ? 1 : 0,
+					tags: JSON.stringify(payload.tags ?? []),
+					transcriber: payload.transcriber,
+					repository: payload.repository,
+					settlement: payload.settlement,
+					language: payload.language,
+				};
+				await trx.insertInto('transcriptions').values(targetRow).execute();
 
-		await replaceTranscriptionVerseIndexRows(trx, targetTranscriptionId, contentJson, now);
-		await replaceIiifRows(trx, targetTranscriptionId, payload, now);
+				await replaceTranscriptionVerseIndexRows(
+					trx,
+					targetTranscriptionId,
+					contentJson,
+					now
+				);
+				await replaceIiifRows(trx, targetTranscriptionId, payload, now);
 
-		const projectTranscriptionId = createId();
-		const linkRow: Selectable<ProjectTranscriptions> = {
-			id: projectTranscriptionId,
-			project_id: input.targetProjectId,
-			transcription_id: targetTranscriptionId,
-			canonical_transcription_id: null,
-			added_at: now,
-		};
-		await trx
-			.insertInto('project_transcriptions')
-			.values(linkRow)
-			.onConflict(oc => oc.columns(['project_id', 'transcription_id']).doNothing())
-			.execute();
+				const projectTranscriptionId = createId();
+				const linkRow: Selectable<ProjectTranscriptions> = {
+					id: projectTranscriptionId,
+					project_id: input.targetProjectId,
+					transcription_id: targetTranscriptionId,
+					canonical_transcription_id: null,
+					added_at: now,
+				};
+				await trx
+					.insertInto('project_transcriptions')
+					.values(linkRow)
+					.onConflict(oc => oc.columns(['project_id', 'transcription_id']).doNothing())
+					.execute();
 
-		await trx
-			.updateTable('projects')
-			.set({ updated_at: now })
-			.where('id', '=', input.targetProjectId)
-			.execute();
+				await trx
+					.updateTable('projects')
+					.set({ updated_at: now })
+					.where('id', '=', input.targetProjectId)
+					.execute();
 
-		const created = {
-			projectTranscriptionId,
-			projectOwnedTranscriptionId: targetTranscriptionId,
-		};
-		const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
-			trx,
-			{
-				projectTranscriptionId: created.projectTranscriptionId,
-				commitMessage: 'Add from project',
-				createdAt: input.createdAt,
-			},
-			options.storeOptions
-		);
-		return { ...created, warnings: checkpoint.warnings ?? [] };
-	});
+				const created = {
+					projectTranscriptionId,
+					projectOwnedTranscriptionId: targetTranscriptionId,
+				};
+				const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
+					trx,
+					{
+						projectTranscriptionId: created.projectTranscriptionId,
+						commitMessage: 'Add from project',
+						createdAt: input.createdAt,
+					},
+					{ ...options.storeOptions, projectLockId: input.targetProjectId }
+				);
+				return { ...created, warnings: checkpoint.warnings ?? [] };
+			}),
+		options.storeOptions
+	);
 }
 
 export interface ProjectTranscriptionSourceCandidate {

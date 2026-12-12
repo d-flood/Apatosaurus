@@ -161,6 +161,21 @@ function createEditorForProfile(profile: EditorProfile, options: BaseEditorOptio
 			...(profile === 'main-manuscript'
 				? {
 						scrollThreshold: 80,
+						handleDOMEvents: {
+							mousedown(_view, event) {
+								const line = event.target;
+								if (!(line instanceof HTMLElement) || !line.matches('.line'))
+									return false;
+								const content = line.querySelector('.line-content');
+								if (
+									!content ||
+									event.clientX >= content.getBoundingClientRect().left
+								)
+									return false;
+								event.preventDefault();
+								return true;
+							},
+						},
 						scrollMargin: {
 							top: 50,
 							bottom: 50,

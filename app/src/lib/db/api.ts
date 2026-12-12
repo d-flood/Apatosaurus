@@ -8,6 +8,7 @@ import {
 } from '$lib/backup/conflicts';
 import type { CompareChoices } from '$lib/shell/version-compare';
 import type { SyncProjectContext } from '$lib/backup/backup-status';
+import type { MetadataResolution } from '$lib/backup/project-metadata-sync';
 import {
 	getProjectLocation,
 	isPlacedProject,
@@ -38,7 +39,8 @@ import type {
 	CollationPayload,
 	ProjectTranscriptionPayload,
 } from '$lib/storage/formats';
-import type { DbInvalidationDomain } from './rpc';
+import { saveEditorTranscription, saveEditorCollation, loadEditorCollation } from './editor-writes';
+import type { DbInvalidationEvent, DbInvalidationDomain } from './rpc';
 import type { Database } from './types.generated';
 import { checkTranscriptionRows, checkTranscriptionRowsLater } from './transcription-read-back';
 import {
@@ -48,10 +50,8 @@ import {
 	getSavedCollationVersionStatus,
 	listProjectCollationVersionStatusesWithWorkingFiles,
 	loadCollationVersionDocument,
-	loadCollationWithWorkingFile,
 	replaceCollationCurrent,
 	restoreCollationVersion,
-	saveWorkingCollationArtifact,
 	saveWorkingCollationMetadata,
 	updateCollationVersionNote,
 } from './repositories/collation-files';
@@ -99,7 +99,6 @@ import {
 	listProjectTranscriptionSourceCandidates,
 	listProjectTranscriptionStatuses,
 	refreshProjectTranscription,
-	syncProjectTranscriptionIds,
 	updateProjectMetadata,
 	type AddProjectTranscriptionFromProjectInput,
 	type CreateProjectInput,
@@ -131,7 +130,6 @@ import {
 	reimportTranscriptionContent,
 	replaceTranscriptionCurrent,
 	restoreTranscriptionVersion,
-	saveWorkingTranscriptionContent,
 	saveWorkingTranscriptionMetadata,
 	updateTranscriptionVersionNote,
 } from './repositories/transcription-files';
@@ -150,6 +148,9 @@ import {
 
 export interface DbApiContext {
 	db: Kysely<Database>;
+	scope?: (
+		details: Pick<DbInvalidationEvent, 'projectId' | 'entityId' | 'workingHash' | 'origin'>
+	) => void;
 	invalidate: (...domains: DbInvalidationDomain[]) => void;
 	warn: (warnings: PersistenceWarning[]) => void;
 	exclusive: <T>(work: () => Promise<T>) => Promise<T>;
@@ -164,6 +165,31 @@ const lastBackups = new Map<string, { remoteCursor?: string; state: string }>();
 const failedImports = new Map<string, string>();
 const hashedProjects = new Set<string>();
 
+async function scopeDocument(
+	context: DbApiContext,
+	table: 'transcriptions' | 'collations',
+	entityId: string
+) {
+	if (!context.scope) return;
+	const row = await context.db
+		.selectFrom(table)
+		.select('project_id')
+		.where('id', '=', entityId)
+		.executeTakeFirstOrThrow();
+	context.scope({ projectId: row.project_id, entityId });
+}
+
+type ProjectTranscriptionInput = CreateTranscriptionInput & { projectId: string };
+
+async function validateTargets({ db }: DbApiContext, inputs: ProjectTranscriptionInput[]) {
+	const ids = [...new Set(inputs.map(input => input.projectId))];
+	if (!ids.length) return;
+	if (ids.some(id => !id?.trim())) throw new Error('Choose a project for this transcription.');
+	const projects = await db.selectFrom('projects').select('id').where('id', 'in', ids).execute();
+	if (projects.length !== ids.length)
+		throw new Error('The selected project is no longer available.');
+}
+
 export const dbApi = defineApi({
 	listTranscriptionSummaries: ({ db }) => listTranscriptionSummaries(db),
 	getTranscriptionSummary: ({ db }, id: string) => getTranscriptionSummary(db, id),
@@ -172,32 +198,44 @@ export const dbApi = defineApi({
 		exportTranscriptionTeiWithFiles(db, id, document),
 	getCurrentVerseSources: ({ db }, verseIdentifier: string, transcriptionIds: string[]) =>
 		getCurrentVerseSources(db, verseIdentifier, transcriptionIds),
-	async createTranscription(context, input: CreateTranscriptionInput) {
+	async createTranscription(context, input: ProjectTranscriptionInput) {
+		await validateTargets(context, [input]);
 		const result = await createTranscriptionWithFilesResult(context.db, input);
+		context.scope?.({ projectId: input.projectId, entityId: result.value });
 		context.invalidate('transcriptions', 'projects');
 		context.warn(result.warnings);
 		checkTranscriptionRows(context, [result.value]);
 		return result.value;
 	},
-	async createTranscriptions(context, inputs: CreateTranscriptionInput[]) {
+	async createTranscriptions(context, inputs: ProjectTranscriptionInput[]) {
+		await validateTargets(context, inputs);
 		const result = await createTranscriptionsWithFilesResult(context.db, inputs);
+		if (inputs.every(i => i.projectId === inputs[0]?.projectId))
+			context.scope?.({ projectId: inputs[0]?.projectId });
 		context.invalidate('transcriptions', 'projects');
 		context.warn(result.warnings);
 		checkTranscriptionRows(context, result.value);
 		return result.value;
 	},
 	async updateTranscriptionContent(context, input: UpdateTranscriptionContentInput) {
-		const result = await saveWorkingTranscriptionContent(context.db, input);
+		const result = await saveEditorTranscription(context.db, input);
+		context.scope?.({
+			projectId: result.projectId,
+			entityId: result.savedId,
+			workingHash: result.workingHash,
+		});
 		context.invalidate('transcriptions');
-		checkTranscriptionRowsLater(context, input.id);
+		checkTranscriptionRowsLater(context, result.savedId);
 		return result;
 	},
 	async updateTranscriptionMetadata(context, input: UpdateTranscriptionMetadataInput) {
+		await scopeDocument(context, 'transcriptions', input.id);
 		await saveWorkingTranscriptionMetadata(context.db, input);
 		context.invalidate('transcriptions');
 		checkTranscriptionRowsLater(context, input.id);
 	},
 	async reimportTranscriptionContent(context, id: string, contentJson: string) {
+		await scopeDocument(context, 'transcriptions', id);
 		context.warn(await reimportTranscriptionContent(context.db, id, contentJson));
 		context.invalidate('transcriptions', 'projects');
 		checkTranscriptionRows(context, [id]);
@@ -208,7 +246,9 @@ export const dbApi = defineApi({
 		await reconcileConflictCopy(db, copyId, choices);
 		invalidate('transcriptions', 'collations', 'projects');
 	},
-	async deleteTranscription({ db, invalidate, warn }, id: string) {
+	async deleteTranscription(context, id: string) {
+		await scopeDocument(context, 'transcriptions', id);
+		const { db, invalidate, warn } = context;
 		warn(await deleteTranscriptionWithFiles(db, id));
 		invalidate('transcriptions', 'projects');
 	},
@@ -226,24 +266,28 @@ export const dbApi = defineApi({
 	},
 
 	listProjects: ({ db }) => listProjects(db),
-	async ensureDefaultProject({ db, invalidate }) {
+	async ensureDefaultProject({ db, scope, invalidate }) {
 		const id = await ensureDefaultProject(db);
+		scope?.({ projectId: id });
 		invalidate('projects');
 		return id;
 	},
 	getProject: ({ db }, projectId: string) => getProject(db, projectId),
-	async createProject({ db, invalidate }, input: CreateProjectInput) {
+	async createProject({ db, scope, invalidate }, input: CreateProjectInput) {
 		const id = await createProject(db, input);
+		scope?.({ projectId: id });
 		invalidate('projects');
 		return id;
 	},
-	async forkProject({ db, invalidate, warn }, input: ForkProjectInput) {
+	async forkProject({ db, scope, invalidate, warn }, input: ForkProjectInput) {
 		const result = await forkProject(db, input);
+		scope?.({ projectId: result.projectId });
 		invalidate('projects', 'transcriptions', 'collations', 'iiif');
 		warn(result.warnings);
 		return result;
 	},
-	async updateProjectMetadata({ db, invalidate }, input: UpdateProjectMetadataInput) {
+	async updateProjectMetadata({ db, invalidate, scope }, input: UpdateProjectMetadataInput) {
+		scope?.({ projectId: input.projectId });
 		await updateProjectMetadata(db, input);
 		invalidate('projects');
 	},
@@ -269,11 +313,6 @@ export const dbApi = defineApi({
 		),
 	getProjectTranscriptionIds: ({ db }, projectId: string) =>
 		getProjectTranscriptionIds(db, projectId),
-	async syncProjectTranscriptionIds({ db, invalidate }, projectId: string, nextIds: string[]) {
-		const ids = await syncProjectTranscriptionIds(db, projectId, nextIds);
-		invalidate('projects', 'transcriptions', 'iiif');
-		return ids;
-	},
 	async refreshProjectTranscription(
 		{ db, invalidate, warn },
 		input: RefreshProjectTranscriptionInput
@@ -284,10 +323,11 @@ export const dbApi = defineApi({
 		return status;
 	},
 	async addProjectTranscriptionFromProject(
-		{ db, invalidate, warn },
+		{ db, scope, invalidate, warn },
 		input: AddProjectTranscriptionFromProjectInput
 	) {
 		const result = await addProjectTranscriptionFromProject(db, input);
+		scope?.({ projectId: input.targetProjectId });
 		invalidate('projects', 'transcriptions', 'iiif');
 		warn(result.warnings);
 		return result;
@@ -301,13 +341,14 @@ export const dbApi = defineApi({
 	listProjectSegmentMembers: ({ db }, projectId: string) =>
 		listProjectSegmentMembers(db, projectId),
 	getNextCollationSortKey: ({ db }, projectId: string) => getNextCollationSortKey(db, projectId),
-	async createCollation({ db, invalidate, warn }, input: CreateCollationInput) {
+	async createCollation({ db, scope, invalidate, warn }, input: CreateCollationInput) {
 		const result = await createCollationWithFilesResult(db, input);
+		scope?.({ projectId: input.projectId, entityId: result.value });
 		invalidate('collations');
 		warn(result.warnings);
 		return result.value;
 	},
-	loadCollation: ({ db }, id: string) => loadCollationWithWorkingFile(db, id),
+	loadCollation: ({ db }, id: string) => loadEditorCollation(db, id),
 	listProjectCollationVersionStatuses: (
 		{ db },
 		projectId: string,
@@ -318,54 +359,66 @@ export const dbApi = defineApi({
 		collationId: string,
 		options?: CollationVersionStatusOptions
 	) => getCollationVersionStatusWithWorkingFile(db, collationId, options),
-	async saveCollationArtifact({ db, invalidate }, input: SaveCollationArtifactInput) {
-		const artifactId = await saveWorkingCollationArtifact(db, input);
+	async saveCollationArtifact({ db, invalidate, scope }, input: SaveCollationArtifactInput) {
+		const result = await saveEditorCollation(db, input);
+		scope?.({
+			projectId: result.projectId,
+			entityId: result.savedId,
+			workingHash: result.workingHash,
+		});
 		invalidate('collations');
-		const versionStatus = await getSavedCollationVersionStatus(db, input.collationId).catch(
+		const versionStatus = await getSavedCollationVersionStatus(db, result.savedId).catch(
 			() => null
 		);
-		return { artifactId, versionStatus };
+		return { ...result, versionStatus };
 	},
-	async updateCollationMetadata({ db, invalidate }, input: UpdateCollationMetadataInput) {
+	async updateCollationMetadata(context, input: UpdateCollationMetadataInput) {
+		await scopeDocument(context, 'collations', input.id);
+		const { db, invalidate } = context;
 		await saveWorkingCollationMetadata(db, input);
 		invalidate('collations');
 	},
-	async deleteCollation({ db, invalidate, warn }, id: string) {
+	async deleteCollation(context, id: string) {
+		await scopeDocument(context, 'collations', id);
+		const { db, invalidate, warn } = context;
 		warn(await deleteCollationWithFiles(db, id));
 		invalidate('collations', 'projects');
 	},
 
 	async createCbgmAnalysis(
-		{ db, invalidate },
+		{ db, scope, invalidate },
 		projectId: string,
 		input: cbgmAnalyses.CreateCbgmAnalysisInput
 	) {
 		const analysis = await cbgmAnalyses.createAnalysis(db, projectId, input);
+		scope?.({ projectId });
 		invalidate('cbgm-analyses');
 		return analysis;
 	},
 	async completeCbgmCoherence(
-		{ db, invalidate },
+		{ db, scope, invalidate },
 		projectId: string,
 		analysisId: string,
 		cache: Uint8Array
 	) {
 		const analysis = await cbgmAnalyses.completeCoherence(db, projectId, analysisId, cache);
+		scope?.({ projectId });
 		invalidate('cbgm-analyses');
 		return analysis;
 	},
 	async failCbgmCoherence(
-		{ db, invalidate },
+		{ db, scope, invalidate },
 		projectId: string,
 		analysisId: string,
 		failure: string
 	) {
 		const analysis = await cbgmAnalyses.failCoherence(db, projectId, analysisId, failure);
+		scope?.({ projectId });
 		invalidate('cbgm-analyses');
 		return analysis;
 	},
 	async setCbgmGlobalStemmaState(
-		{ db, invalidate },
+		{ db, scope, invalidate },
 		projectId: string,
 		analysisId: string,
 		state: CbgmGlobalStemmaState,
@@ -380,16 +433,18 @@ export const dbApi = defineApi({
 			cache,
 			dot
 		);
+		scope?.({ projectId });
 		invalidate('cbgm-analyses');
 		return analysis;
 	},
 	async failCbgmGlobalStemma(
-		{ db, invalidate },
+		{ db, scope, invalidate },
 		projectId: string,
 		analysisId: string,
 		failure: string
 	) {
 		const analysis = await cbgmAnalyses.failGlobalStemma(db, projectId, analysisId, failure);
+		scope?.({ projectId });
 		invalidate('cbgm-analyses');
 		return analysis;
 	},
@@ -407,8 +462,13 @@ export const dbApi = defineApi({
 	exportCbgmNativeInputs: ({ db }, analysisId: string) =>
 		cbgmAnalyses.exportNativeInputs(db, analysisId),
 	listCbgmAnalyses: ({ db }, projectId: string) => cbgmAnalyses.listAnalyses(db, projectId),
-	async deleteCbgmAnalysis({ db, invalidate, warn }, projectId: string, analysisId: string) {
+	async deleteCbgmAnalysis(
+		{ db, scope, invalidate, warn },
+		projectId: string,
+		analysisId: string
+	) {
 		warn(await deleteCbgmAnalysisWithFiles(db, projectId, analysisId));
+		scope?.({ projectId });
 		invalidate('cbgm-analyses', 'projects');
 	},
 
@@ -485,11 +545,15 @@ export const dbApi = defineApi({
 			...input,
 			authorName: input.authorName ?? (await effectiveAuthorName(project_id)) ?? undefined,
 		});
+		context.scope?.({ projectId: project_id, entityId: transcription_id });
 		context.invalidate('transcriptions');
 		checkTranscriptionRows(context, [transcription_id]);
 		return checkpoint;
 	},
-	async createCommittedCollationCheckpoint({ db, invalidate }, input: CommitCollationInput) {
+	async createCommittedCollationCheckpoint(
+		{ db, invalidate, scope },
+		input: CommitCollationInput
+	) {
 		const { project_id } = await db
 			.selectFrom('collations')
 			.select('project_id')
@@ -499,6 +563,7 @@ export const dbApi = defineApi({
 			...input,
 			authorName: input.authorName ?? (await effectiveAuthorName(project_id)) ?? undefined,
 		});
+		scope?.({ projectId: project_id, entityId: input.collationId });
 		invalidate('collations');
 		return checkpoint;
 	},
@@ -510,6 +575,7 @@ export const dbApi = defineApi({
 		getTranscriptionSourceOptions(db, transcriptionId),
 	listCollationVersions: ({ db }, collationId: string) => listCollationVersions(db, collationId),
 	async restoreTranscriptionVersion(context, transcriptionId: string, checkpointId: string) {
+		await scopeDocument(context, 'transcriptions', transcriptionId);
 		const previous = await restoreTranscriptionVersion(
 			context.db,
 			transcriptionId,
@@ -524,6 +590,7 @@ export const dbApi = defineApi({
 		transcriptionId: string,
 		payload: ProjectTranscriptionPayload
 	) {
+		await scopeDocument(context, 'transcriptions', transcriptionId);
 		await replaceTranscriptionCurrent(context.db, transcriptionId, payload);
 		context.invalidate('transcriptions', 'iiif');
 		checkTranscriptionRowsLater(context, transcriptionId);
@@ -537,16 +604,16 @@ export const dbApi = defineApi({
 		await updateTranscriptionVersionNote(db, transcriptionId, checkpointId, note);
 		invalidate('transcriptions');
 	},
-	async restoreCollationVersion({ db, invalidate }, collationId: string, checkpointId: string) {
+	async restoreCollationVersion(context, collationId: string, checkpointId: string) {
+		await scopeDocument(context, 'collations', collationId);
+		const { db, invalidate } = context;
 		const previous = await restoreCollationVersion(db, collationId, checkpointId);
 		invalidate('collations');
 		return previous;
 	},
-	async replaceCollationCurrent(
-		{ db, invalidate },
-		collationId: string,
-		payload: CollationPayload
-	) {
+	async replaceCollationCurrent(context, collationId: string, payload: CollationPayload) {
+		await scopeDocument(context, 'collations', collationId);
+		const { db, invalidate } = context;
 		await replaceCollationCurrent(db, collationId, payload);
 		invalidate('collations');
 	},
@@ -584,12 +651,18 @@ export const dbApi = defineApi({
 
 	listPendingUploadPaths: ({ db }, context: SyncProjectContext) =>
 		listPendingUploadPaths(db, context),
-	async backupProject({ db, invalidate, exclusive, progress }, context: SyncProjectContext) {
+	async backupProject(
+		{ db, invalidate, exclusive, progress, scope },
+		context: SyncProjectContext,
+		metadataResolution?: MetadataResolution
+	) {
+		scope?.({ projectId: context.projectId, origin: 'sync' });
 		const provider = await createProviderForLocation(context.connectionId);
 		const key = `${context.connectionId}/${context.projectId}/${context.cloudFolderId}`;
 		const result = await backupProject(db, provider, context, {
 			authorName: (await effectiveAuthorName(context.projectId)) ?? undefined,
 			remoteCursor: lastBackups.get(key)?.remoteCursor,
+			metadataResolution,
 			exclusive,
 			onIndexProgress: progress,
 			hashedProjects,
@@ -617,7 +690,8 @@ export const dbApi = defineApi({
 		clearEditingPresence(projectId, documentId),
 	readEditingNotice: (_context, projectId: string, documentId: string) =>
 		readEditingNotice(projectId, documentId),
-	async discoverLocationProjects({ db, invalidate, exclusive }, locationId: string) {
+	async discoverLocationProjects({ db, invalidate, exclusive, scope }, locationId: string) {
+		scope?.({ origin: 'sync' });
 		const provider = await createProviderForLocation(locationId);
 		const result = await discoverLocationProjects(db, provider, LOCATION_ROOT_FOLDER_ID, {
 			exclusive,
@@ -628,7 +702,7 @@ export const dbApi = defineApi({
 		}
 		return result;
 	},
-	async moveProject({ db, invalidate, exclusive }, projectId: string, locationId: string) {
+	async moveProject({ db, scope, invalidate, exclusive }, projectId: string, locationId: string) {
 		const placement = (await listProjectPlacements())
 			.filter(isPlacedProject)
 			.find(candidate => candidate.projectId === projectId);
@@ -668,9 +742,10 @@ export const dbApi = defineApi({
 			},
 			{ authorName, exclusive }
 		);
+		scope?.({ projectId });
 		invalidate('sync-targets');
 	},
-	async deleteProject({ db, invalidate, exclusive }, projectId: string) {
+	async deleteProject({ db, scope, invalidate, exclusive }, projectId: string) {
 		const placement = (await listProjectPlacements())
 			.filter(isPlacedProject)
 			.find(candidate => candidate.projectId === projectId);
@@ -689,6 +764,7 @@ export const dbApi = defineApi({
 			);
 		}
 		await exclusive(() => deleteProjectLocally(db, projectId));
+		scope?.({ projectId });
 		invalidate(
 			'projects',
 			'transcriptions',
@@ -714,11 +790,12 @@ export const dbApi = defineApi({
 	exportProjectZip: ({ db }, projectId: string) => exportProjectZip(db, projectId),
 	exportAllProjectsZip: ({ db }) => exportAllProjectsZip(db),
 	async importProjectZip(
-		{ db, invalidate },
+		{ db, scope, invalidate },
 		bytes: Uint8Array,
 		collisionMode?: ProjectZipImportCollisionMode
 	) {
 		const result = await importProjectZip(db, bytes, { collisionMode });
+		if (result.ok) scope?.({ projectId: result.projectId });
 		if (result.ok)
 			invalidate('projects', 'transcriptions', 'collations', 'iiif', 'cbgm-analyses');
 		return result;

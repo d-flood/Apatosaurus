@@ -136,6 +136,7 @@ export interface CollationDocument {
 	setup: {
 		segment: CollationSegment;
 		witnesses: CollationWitnessNode[];
+		excludedTranscriptionIds?: string[];
 		manualWitnessOverrides?: ManualWitnessOverride[];
 	};
 	settings: {
@@ -159,6 +160,7 @@ export interface CollationDocumentSeed {
 	projectName: string | null;
 	segment: CollationSegment;
 	witnesses: WitnessConfig[];
+	excludedTranscriptionIds?: string[];
 	manualWitnessOverrides?: ManualWitnessOverride[];
 	rules: RegularizationRule[];
 	ignoreWordBreaks: boolean;
@@ -184,6 +186,7 @@ export interface HydratedCollationDocument {
 	projectName: string | null;
 	segment: CollationSegment;
 	witnesses: WitnessConfig[];
+	excludedTranscriptionIds?: string[];
 	manualWitnessOverrides?: ManualWitnessOverride[];
 	rules: RegularizationRule[];
 	ignoreWordBreaks: boolean;
@@ -793,6 +796,9 @@ export function buildCollationDocument(seed: CollationDocumentSeed): CollationDo
 		setup: {
 			segment: assertCollationSegment(seed.segment),
 			witnesses: memoize(witnessNodes, seed.witnesses, normalizeWitnesses),
+			...(seed.excludedTranscriptionIds?.length
+				? { excludedTranscriptionIds: [...seed.excludedTranscriptionIds] }
+				: {}),
 			...(seed.manualWitnessOverrides?.length
 				? {
 						manualWitnessOverrides: seed.manualWitnessOverrides.map(entry => ({
@@ -909,6 +915,7 @@ export function hydrateCollationDocument(document: CollationDocument): HydratedC
 		projectName: document.meta.projectName ?? null,
 		segment: assertCollationSegment(document.setup?.segment),
 		witnesses: parseWitnesses(document.setup?.witnesses),
+		excludedTranscriptionIds: document.setup.excludedTranscriptionIds ?? [],
 		manualWitnessOverrides:
 			document.setup.manualWitnessOverrides?.map(entry => ({ ...entry })) ?? [],
 		rules: Array.isArray(document.settings?.regularizationRules)
@@ -1005,8 +1012,14 @@ function hasValidDeclaredUnits(alignment: unknown): boolean {
 	});
 }
 
-function hasValidManualWitnessOverrides(setup: unknown): boolean {
+function hasValidSourceOverrides(setup: unknown): boolean {
 	if (!setup || typeof setup !== 'object') return false;
+	const excluded = (setup as Record<string, unknown>).excludedTranscriptionIds;
+	if (
+		excluded !== undefined &&
+		(!Array.isArray(excluded) || !excluded.every(id => typeof id === 'string' && id.trim()))
+	)
+		return false;
 	const overrides = (setup as Record<string, unknown>).manualWitnessOverrides;
 	if (overrides === undefined) return true;
 	const ids = new Set<string>();
@@ -1061,7 +1074,7 @@ export function parseCollationDocument(value: unknown): CollationDocument | null
 		candidate.type !== 'collationDocument' ||
 		candidate.version !== 1 ||
 		!hasValidImportNotes(candidate.importNotes) ||
-		!hasValidManualWitnessOverrides(candidate.setup) ||
+		!hasValidSourceOverrides(candidate.setup) ||
 		!hasValidDeclaredUnits(candidate.alignment) ||
 		!hasValidStemmaConnectivity(candidate.stemma) ||
 		hasApparatusConnectivity(candidate.apparatus) ||

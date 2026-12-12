@@ -3,7 +3,7 @@ import type { CloudProviderErrorCode } from './providers/provider';
 import type { SyncUiState } from './sync-manager';
 import type { ProjectPlacement } from '$lib/storage/project-locations';
 import {
-	isNotBackedUp,
+	isBrowserOnly,
 	syncStatusFor,
 	syncStatusLabel,
 	syncStatusReason,
@@ -15,20 +15,20 @@ const states = ['synced', 'saved-on-device', 'needs-attention'];
 
 const expectedByUiState: Record<SyncUiState, SyncStatus> = {
 	synced: { state: 'synced' },
-	'saved locally': { state: 'saved-on-device', reason: 'uploading' },
-	'sync pending': { state: 'saved-on-device', reason: 'uploading' },
-	'remote update available': { state: 'saved-on-device', reason: 'uploading' },
+	'saved locally': { state: 'saved-on-device', reason: 'pending' },
+	'sync pending': { state: 'saved-on-device', reason: 'pending' },
+	'remote update available': { state: 'saved-on-device', reason: 'remote' },
 	'conflict requires resolution': { state: 'needs-attention', reason: 'conflict-copy' },
 };
 
 const expectedByProviderError: Record<CloudProviderErrorCode, SyncStatus> = {
 	'reauthorization-required': { state: 'needs-attention', reason: 'reconnect' },
 	'permission-denied': { state: 'needs-attention', reason: 'reconnect' },
-	'provider-unavailable': { state: 'saved-on-device', reason: 'offline' },
-	'rate-limited': { state: 'saved-on-device', reason: 'uploading' },
-	conflict: { state: 'saved-on-device', reason: 'uploading' },
-	'not-found': { state: 'saved-on-device', reason: 'uploading' },
-	unknown: { state: 'saved-on-device', reason: 'uploading' },
+	'provider-unavailable': { state: 'needs-attention', reason: 'unavailable' },
+	'rate-limited': { state: 'saved-on-device', reason: 'rate-limited' },
+	conflict: { state: 'needs-attention', reason: 'conflict' },
+	'not-found': { state: 'needs-attention', reason: 'missing' },
+	unknown: { state: 'needs-attention', reason: 'failed' },
 };
 
 describe('syncStatusFor', () => {
@@ -76,10 +76,10 @@ describe('syncStatusFor', () => {
 		});
 	});
 
-	it('treats a project not yet synced as uploading', () => {
+	it('checks an unverified project', () => {
 		expect(syncStatusFor({ hasLocation: true, online: true })).toEqual({
 			state: 'saved-on-device',
-			reason: 'uploading',
+			reason: 'checking',
 		});
 	});
 
@@ -125,27 +125,27 @@ describe('syncStatusFor', () => {
 });
 
 describe('syncStatusLabel', () => {
-	it('calls a browser-only project not backed up', () => {
+	it('describes browser storage', () => {
 		expect(syncStatusLabel({ state: 'saved-on-device', reason: 'browser-only' })).toBe(
-			'Not backed up'
+			'This browser only'
 		);
 	});
 
 	it('keeps the state labels for projects in a location', () => {
 		expect(syncStatusLabel({ state: 'synced' })).toBe('Synced');
-		expect(syncStatusLabel({ state: 'saved-on-device', reason: 'uploading' })).toBe(
-			'Saved on this device'
+		expect(syncStatusLabel({ state: 'saved-on-device', reason: 'pending' })).toBe(
+			'Sync pending'
 		);
 		expect(syncStatusLabel({ state: 'saved-on-device', reason: 'offline' })).toBe(
-			'Saved on this device'
+			'Offline · Sync paused'
 		);
 		expect(syncStatusLabel({ state: 'needs-attention', reason: 'reconnect' })).toBe(
-			'Needs attention'
+			'Reconnect storage'
 		);
 	});
 });
 
-describe('isNotBackedUp', () => {
+describe('isBrowserOnly', () => {
 	const browserOnly: ProjectPlacement = {
 		projectId: 'project-1',
 		locationId: null,
@@ -154,23 +154,23 @@ describe('isNotBackedUp', () => {
 	};
 
 	it('is true for a project with no placement', () => {
-		expect(isNotBackedUp(undefined)).toBe(true);
+		expect(isBrowserOnly(undefined)).toBe(true);
 	});
 
 	it('is true for a browser-only placement, including an alpha project choosing a location', () => {
-		expect(isNotBackedUp(browserOnly)).toBe(true);
-		expect(isNotBackedUp({ ...browserOnly, needsLocationChoice: true })).toBe(true);
+		expect(isBrowserOnly(browserOnly)).toBe(true);
+		expect(isBrowserOnly({ ...browserOnly, needsLocationChoice: true })).toBe(true);
 	});
 
 	it('is false for a project in a location, a folder on this computer included', () => {
 		expect(
-			isNotBackedUp({ ...browserOnly, locationId: 'device-folder', folderName: 'project-1' })
+			isBrowserOnly({ ...browserOnly, locationId: 'device-folder', folderName: 'project-1' })
 		).toBe(false);
 	});
 
 	it('is false for a copy left behind by a move or deletion elsewhere', () => {
 		expect(
-			isNotBackedUp({
+			isBrowserOnly({
 				...browserOnly,
 				moved: {
 					movedAt: '2026-10-03T12:00:00.000Z',
@@ -180,7 +180,7 @@ describe('isNotBackedUp', () => {
 			})
 		).toBe(false);
 		expect(
-			isNotBackedUp({
+			isBrowserOnly({
 				...browserOnly,
 				deleted: { deletedAt: '2026-10-03T12:00:00.000Z', deletedBy: 'Ada' },
 			})
@@ -189,8 +189,8 @@ describe('isNotBackedUp', () => {
 });
 
 describe('worstSyncStatus', () => {
-	it('is synced for no projects', () => {
-		expect(worstSyncStatus([])).toEqual({ state: 'synced' });
+	it('stays neutral for no projects', () => {
+		expect(worstSyncStatus([])).toBeNull();
 	});
 
 	it('orders needs attention over saved on this device over synced', () => {

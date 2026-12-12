@@ -1,13 +1,14 @@
 import { notificationCenter } from '$lib/shell/notification-center.svelte';
-import { attachLocalDbClient } from './client';
+import { attachLocalDbClient, sendCheckpoint } from './client';
 import { purgeLocalDbStorage } from './storage-reset';
-import type { DbRequest, DbResponse, DbWorkerMessage } from './rpc';
+import type { DbRequest, DbWorkerMessage } from './rpc';
 
 const RUNTIME_FAILURE_NOTIFICATION_ID = 'local-db-runtime-init-failed';
 const RUNTIME_INIT_TIMEOUT_MS = 60_000;
 const INDEX_VERIFIED_KEY = 'apatosaurus:index-verified';
 
 let worker: Worker | null = null;
+let detach: (() => void) | undefined;
 let initialized = false;
 let initPromise: Promise<void> | null = null;
 
@@ -37,14 +38,24 @@ export async function ensureLocalDbRuntime(): Promise<void> {
 export function getLocalDbWorker(): Worker {
 	if (!worker) {
 		worker = new Worker(new URL('./db.worker.ts', import.meta.url), { type: 'module' });
-		attachLocalDbClient(worker);
+		detach = attachLocalDbClient(worker);
+		const active = worker;
+		const failure = () => {
+			if (active !== worker || !initialized) return;
+			void destroyLocalDbWorker();
+			reportRuntimeInitFailure(
+				new Error('Database worker stopped. Retry your last change.'),
+				'Local save interrupted'
+			);
+		};
+		worker.addEventListener('error', failure);
+		worker.addEventListener('messageerror', failure);
 	}
 	return worker;
 }
 
 export async function checkpointLocalDb(): Promise<void> {
-	await ensureLocalDbRuntime();
-	await postWorkerMessage({ type: 'checkpoint' });
+	await sendCheckpoint();
 }
 
 async function resetLocalDb(): Promise<void> {
@@ -59,6 +70,8 @@ async function destroyLocalDbWorker(): Promise<void> {
 	worker = null;
 	initialized = false;
 	initPromise = null;
+	detach?.();
+	detach = undefined;
 	dbWorker.terminate();
 }
 
@@ -196,19 +209,4 @@ function now(): number {
 
 function elapsed(startedAt: number): number {
 	return Math.round(now() - startedAt);
-}
-
-function postWorkerMessage(payload: Omit<DbRequest, 'id'>): Promise<void> {
-	const dbWorker = getLocalDbWorker();
-	return new Promise((resolve, reject) => {
-		const id = Date.now() + Math.floor(Math.random() * 1000);
-		const onMessage = (event: MessageEvent<DbResponse>) => {
-			if (event.data.id !== id) return;
-			dbWorker.removeEventListener('message', onMessage);
-			if (event.data.ok) resolve();
-			else reject(new Error(event.data.error));
-		};
-		dbWorker.addEventListener('message', onMessage);
-		dbWorker.postMessage({ id, ...payload });
-	});
 }

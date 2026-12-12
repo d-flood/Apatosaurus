@@ -314,13 +314,18 @@ describe('TranscriptionEditor page metadata commands (mounted, multi-page fixtur
 	async function openMetadataDialog() {
 		const dialog = document.getElementById('transcription-metadata-modal') as HTMLDialogElement;
 		dialog.showModal();
-		dialog.dispatchEvent(new Event('toggle'));
 		await tick();
 		const details = Array.from(dialog.querySelectorAll('details')).find(candidate =>
 			(candidate.querySelector('summary')?.textContent || '').includes('Page Metadata')
 		);
 		if (!details) throw new Error('no Page Metadata section');
-		details.open = true;
+		if (!details.open) {
+			const opened = new Promise(resolve =>
+				details.addEventListener('toggle', resolve, { once: true })
+			);
+			details.open = true;
+			await opened;
+		}
 		await tick();
 		return details;
 	}
@@ -328,7 +333,6 @@ describe('TranscriptionEditor page metadata commands (mounted, multi-page fixtur
 	function closeMetadataDialog() {
 		const dialog = document.getElementById('transcription-metadata-modal') as HTMLDialogElement;
 		dialog.close();
-		dialog.dispatchEvent(new Event('toggle'));
 	}
 
 	function pageMetadataInputs(details: HTMLElement, placeholder: string): HTMLInputElement[] {
@@ -336,6 +340,31 @@ describe('TranscriptionEditor page metadata commands (mounted, multi-page fixtur
 			details.querySelectorAll<HTMLInputElement>(`input[placeholder^="${placeholder}"]`)
 		);
 	}
+
+	it('keeps closed page metadata unmounted and preserves an invalid draft on collapse', async () => {
+		const harness = await mountEditor();
+		try {
+			const dialog = document.getElementById('transcription-metadata-modal')!;
+			expect(dialog.querySelectorAll('input, pre')).toHaveLength(0);
+			const details = await openMetadataDialog();
+			expect(details.querySelectorAll('input')).toHaveLength(15);
+			const input = pageMetadataInputs(details, 'Page name')[1];
+			setInput(input, '2r');
+			details.open = false;
+			details.dispatchEvent(new Event('toggle'));
+			await tick();
+			expect(details.querySelectorAll('input')).toHaveLength(0);
+			details.open = true;
+			details.dispatchEvent(new Event('toggle'));
+			await tick();
+			expect(pageMetadataInputs(details, 'Page name')[1].value).toBe('2r');
+			expect(pageMetadataInputs(details, 'Page name')[1].getAttribute('aria-invalid')).toBe(
+				'true'
+			);
+		} finally {
+			harness.dispose();
+		}
+	});
 
 	it('updatePageName renames the addressed page only', async () => {
 		const harness = await mountEditor();

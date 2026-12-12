@@ -21,7 +21,8 @@ export async function persistLocalFolderHandle(
 export async function loadLocalFolderHandle(
 	connectionId: string
 ): Promise<FileSystemDirectoryHandle | null> {
-	if (useE2eSharedFolder) return {} as FileSystemDirectoryHandle;
+	if (useE2eSharedFolder)
+		return { queryPermission: async () => 'granted' } as unknown as FileSystemDirectoryHandle;
 	const db = await openHandleDb();
 	try {
 		return await readStore<FileSystemDirectoryHandle | null>(db, store => {

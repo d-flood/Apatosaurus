@@ -122,14 +122,27 @@ export async function saveWorkingCollationMetadata(
 	input: UpdateCollationMetadataInput,
 	storeOptions: StoreOperationOptions = {}
 ): Promise<void> {
-	const context = await loadCollationFileContext(db, input.id);
-	const source = await readCurrentPayload(db, context, storeOptions);
-	if (!source) throw new Error(`Canonical collation file for ${input.id} was not found.`);
-	const updatedAt = input.updatedAt ?? new Date().toISOString();
-	const content = withMetadata(collationPayloadToContent(source), input);
-	await writeTeiCurrent(db, context, currentPayload(context, content, updatedAt), storeOptions, {
-		projection: false,
-	});
+	const lock = await loadCollationFileContext(db, input.id);
+	return withProjectWriteLock(
+		lock.projectId,
+		async () => {
+			const context = await loadCollationFileContext(db, input.id);
+			const source = await readCurrentPayload(db, context, storeOptions);
+			if (!source) throw new Error(`Canonical collation file for ${input.id} was not found.`);
+			const updatedAt = input.updatedAt ?? new Date().toISOString();
+			const content = withMetadata(collationPayloadToContent(source), input);
+			await writeTeiCurrent(
+				db,
+				context,
+				currentPayload(context, content, updatedAt),
+				storeOptions,
+				{
+					projection: false,
+				}
+			);
+		},
+		storeOptions
+	);
 }
 
 function withMetadata(
@@ -243,61 +256,66 @@ export async function createCollationWithFilesResult(
 ): Promise<PersistenceResult<string>> {
 	const segment = input.segment;
 	if (!segment) throw new Error('Collation segment is required.');
-	return db.transaction().execute(async trx => {
-		const id = await createCollation(trx, input);
-		const context = await loadCollationFileContext(trx, id);
-		const [collation, projectName] = await Promise.all([
-			loadCollationRecordRow(trx, id),
-			loadProjectName(trx, context.projectId),
-		]);
-		const document =
-			input.document ??
-			buildCollationDocument({
-				collationId: id,
-				projectId: context.projectId,
-				projectName,
-				segment,
-				witnesses: [],
-				rules: [],
-				ignoreWordBreaks: false,
-				lowercase: false,
-				ignoreTokenWhitespace: true,
-				ignorePunctuation: false,
-				suppliedTextMode: 'clear',
-				segmentation: true,
-				alignmentColumns: [],
-				witnessOrder: [],
-				classifiedReadings: new Map(),
-				unitDecisions: new Map(),
-				readingArcs: new Map(),
-			});
+	return withProjectWriteLock(
+		input.projectId,
+		() =>
+			db.transaction().execute(async trx => {
+				const id = await createCollation(trx, input);
+				const context = await loadCollationFileContext(trx, id);
+				const [collation, projectName] = await Promise.all([
+					loadCollationRecordRow(trx, id),
+					loadProjectName(trx, context.projectId),
+				]);
+				const document =
+					input.document ??
+					buildCollationDocument({
+						collationId: id,
+						projectId: context.projectId,
+						projectName,
+						segment,
+						witnesses: [],
+						rules: [],
+						ignoreWordBreaks: false,
+						lowercase: false,
+						ignoreTokenWhitespace: true,
+						ignorePunctuation: false,
+						suppliedTextMode: 'clear',
+						segmentation: true,
+						alignmentColumns: [],
+						witnessOrder: [],
+						classifiedReadings: new Map(),
+						unitDecisions: new Map(),
+						readingArcs: new Map(),
+					});
 
-		const semanticDocument = parseCollationDocument(serializeCollationDocument(document));
-		if (!semanticDocument) throw new Error('Invalid collation_document_v1 document.');
-		const source = currentPayload(
-			context,
-			buildCurrentCollationContent(collation, semanticDocument),
-			context.createdAt
-		);
-		const checkpoint = await withProjectWriteLock(context.projectId, async () =>
-			commitTeiCollation(
-				trx,
-				context,
-				source,
-				{
-					collationId: id,
-					checkpointId: createId(),
-					label: await nextCollationVersionLabel(trx, id),
-					createdAt: context.createdAt,
-					authorName: '',
-					commitMessage: null,
-				},
-				storeOptions,
-				{ projection: true }
-			)
-		);
-		return { value: id, warnings: checkpoint.warnings ?? [] };
-	});
+				const semanticDocument = parseCollationDocument(
+					serializeCollationDocument(document)
+				);
+				if (!semanticDocument) throw new Error('Invalid collation_document_v1 document.');
+				const source = currentPayload(
+					context,
+					buildCurrentCollationContent(collation, semanticDocument),
+					context.createdAt
+				);
+				const checkpoint = await commitTeiCollation(
+					trx,
+					context,
+					source,
+					{
+						collationId: id,
+						checkpointId: createId(),
+						label: await nextCollationVersionLabel(trx, id),
+						createdAt: context.createdAt,
+						authorName: '',
+						commitMessage: null,
+					},
+					storeOptions,
+					{ projection: true }
+				);
+				return { value: id, warnings: checkpoint.warnings ?? [] };
+			}),
+		storeOptions
+	);
 }
 
 export async function createCommittedCollationCheckpointWithFiles(
@@ -306,20 +324,26 @@ export async function createCommittedCollationCheckpointWithFiles(
 	storeOptions: StoreOperationOptions = {}
 ): Promise<CollationCheckpoint> {
 	const lockContext = await loadCollationFileContext(db, input.collationId);
-	return withProjectWriteLock(lockContext.projectId, async () => {
-		const context = await loadCollationFileContext(db, input.collationId);
-		const source = await readCurrentPayload(db, context, storeOptions);
-		if (!source)
-			throw new Error(`Canonical collation file for ${context.collationId} was not found.`);
-		const checkpointId = input.checkpointId ?? createId();
-		const createdAt = input.createdAt ?? new Date().toISOString();
-		const authorName = input.authorName ?? '';
-		const commitMessage = input.commitMessage ?? null;
-		const label =
-			input.label?.trim() || (await nextCollationVersionLabel(db, context.collationId));
-		const commit = { ...input, checkpointId, label, createdAt, authorName, commitMessage };
-		return commitTeiCollation(db, context, source, commit, storeOptions);
-	});
+	return withProjectWriteLock(
+		lockContext.projectId,
+		async () => {
+			const context = await loadCollationFileContext(db, input.collationId);
+			const source = await readCurrentPayload(db, context, storeOptions);
+			if (!source)
+				throw new Error(
+					`Canonical collation file for ${context.collationId} was not found.`
+				);
+			const checkpointId = input.checkpointId ?? createId();
+			const createdAt = input.createdAt ?? new Date().toISOString();
+			const authorName = input.authorName ?? '';
+			const commitMessage = input.commitMessage ?? null;
+			const label =
+				input.label?.trim() || (await nextCollationVersionLabel(db, context.collationId));
+			const commit = { ...input, checkpointId, label, createdAt, authorName, commitMessage };
+			return commitTeiCollation(db, context, source, commit, storeOptions);
+		},
+		storeOptions
+	);
 }
 
 async function commitTeiCollation(
@@ -363,12 +387,13 @@ async function commitTeiCollation(
 		projection,
 	});
 	await upsertDocumentFingerprint(db, versionFingerprint);
-	await writeProjectManifestFile(
-		db,
-		context.projectId,
-		{ collations: { [context.collationId]: head } },
-		storeOptions
-	);
+	if (!storeOptions.stagedTei)
+		await writeProjectManifestFile(
+			db,
+			context.projectId,
+			{ collations: { [context.collationId]: head } },
+			storeOptions
+		);
 	const checkpoint = await recordCommittedCollationCheckpoint(
 		db,
 		context.collationId,

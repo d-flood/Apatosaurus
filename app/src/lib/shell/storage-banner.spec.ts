@@ -61,6 +61,7 @@ function banner(
 	return deriveStorageBanner({
 		projectIds: input.placements.map(placement => placement.projectId),
 		locations,
+		unavailableIds: new Set(['folder']),
 		reconnectAccountIds: new Set(),
 		lastUsedLocationId: null,
 		dismissed: false,
@@ -151,7 +152,13 @@ describe('deriveStorageBanner', () => {
 		).toEqual({ kind: 'sign-in', count: 1 });
 	});
 
-	it('offers to move not-backed-up projects only while an account is signed in', () => {
+	it('allows an authorized computer folder without signing in', () => {
+		expect(
+			banner({ placements: [browserOnly('one')], accounts: [], unavailableIds: new Set() })
+		).toEqual({ kind: 'move', count: 1, destination: locations[2] });
+	});
+
+	it('offers to move browser-only projects to connected accounts', () => {
 		const placements = [
 			browserOnly('loose'),
 			browserOnly('stray'),

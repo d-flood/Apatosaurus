@@ -1,10 +1,8 @@
 <script lang="ts">
+	import { saveProjectSettings } from '$lib/collation/save-project-settings';
 	import { invalidateAll } from '$app/navigation';
 	import { listTranscriptions, type ProjectTranscriptionOption } from '$lib/project/projects';
-	import {
-		createProjectCollationSettings,
-		parseProjectCollationSettings,
-	} from '$lib/collation/project-settings';
+	import { parseProjectCollationSettings } from '$lib/collation/project-settings';
 	import type {
 		ManualWitnessDefinition,
 		RegularizationRule,
@@ -20,7 +18,6 @@
 		listProjectTranscriptionSourceCandidates,
 		listProjectTranscriptionStatuses,
 		refreshProjectTranscription,
-		syncProjectTranscriptionIds,
 		updateProjectMetadata,
 	} from '$lib/db/client';
 	import AddProjectTranscriptionFromProjectDialog from '$lib/project/components/AddProjectTranscriptionFromProjectDialog.svelte';
@@ -72,7 +69,6 @@
 	let selectedTranscriptionIds = $state.raw<string[]>([]);
 	let isLoadingProjectTranscriptions = $state(true);
 	let isLoadingTranscriptions = $state(false);
-	let isSavingTranscriptions = $state(false);
 	let bootstrapRunId = 0;
 	let projectTranscriptionStatuses = $state.raw<ProjectTranscriptionStatus[]>([]);
 	let isLoadingStatuses = $state(false);
@@ -278,11 +274,10 @@
 			nextState?.transcriptionWitnessTreatments ?? transcriptionWitnessTreatments;
 		const nextExcludedHands =
 			nextState?.transcriptionWitnessExcludedHands ?? transcriptionWitnessExcludedHands;
-		const now = new Date().toISOString();
 		isSavingSettings = true;
 		error = null;
 		try {
-			const collationSettings = createProjectCollationSettings(nextRules, {
+			await saveProjectSettings(openProject.id, nextRules, {
 				ignoreWordBreaks: nextIgnoreWordBreaks,
 				lowercase: nextLowercase,
 				ignoreTokenWhitespace: true,
@@ -294,11 +289,6 @@
 				readingTypes: nextState?.readingTypes ?? projectReadingTypes,
 				readingTags: nextState?.readingTags ?? readingTags,
 				manualWitnesses: nextState?.manualWitnesses ?? manualWitnesses,
-			});
-			await updateProjectMetadata({
-				projectId: openProject.id,
-				collationSettings,
-				updatedAt: now,
 			});
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Failed to save project settings';
@@ -480,44 +470,6 @@
 		void persistProjectSettings({ transcriptionWitnessExcludedHands: nextExcludedHands });
 	}
 
-	async function toggleAllProjectTranscriptions(checked: boolean) {
-		const projectId = openProject.id;
-		isSavingTranscriptions = true;
-		error = null;
-		try {
-			const nextIds = checked ? allTranscriptions.map(transcription => transcription.id) : [];
-			const syncedIds = await syncProjectTranscriptionIds(projectId, nextIds);
-			if (openProject.id !== projectId) return;
-			const runId = ++bootstrapRunId;
-			selectedTranscriptionIds = syncedIds;
-			await loadTranscriptionCatalog(runId, projectId);
-		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to update project transcriptions';
-		} finally {
-			isSavingTranscriptions = false;
-		}
-	}
-
-	async function toggleProjectTranscription(transcriptionId: string) {
-		const projectId = openProject.id;
-		isSavingTranscriptions = true;
-		error = null;
-		try {
-			const nextIds = selectedTranscriptionIds.includes(transcriptionId)
-				? selectedTranscriptionIds.filter(id => id !== transcriptionId)
-				: [...selectedTranscriptionIds, transcriptionId];
-			const syncedIds = await syncProjectTranscriptionIds(projectId, nextIds);
-			if (openProject.id !== projectId) return;
-			const runId = ++bootstrapRunId;
-			selectedTranscriptionIds = syncedIds;
-			await loadTranscriptionCatalog(runId, projectId);
-		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to update project transcriptions';
-		} finally {
-			isSavingTranscriptions = false;
-		}
-	}
-
 	function resolveRefreshSourceTranscriptionId(status: ProjectTranscriptionStatus) {
 		const state: ProjectTranscriptionSourceState = status.sourceState;
 		return state.kind === 'up-to-date' || state.kind === 'source-changed'
@@ -630,24 +582,24 @@
 	</div>
 
 	<div class="grid gap-3">
-		<label class="form-control">
+		<label class="grid gap-1">
 			<div class="label pb-1">
-				<span class="label-text text-xs text-base-content/50">Name</span>
+				<span class="text-muted text-xs text-muted">Name</span>
 			</div>
-			<input type="text" class="input input-bordered w-full" bind:value={nameDraft} />
+			<input type="text" class="input w-full" bind:value={nameDraft} />
 		</label>
-		<label class="form-control">
+		<label class="grid gap-1">
 			<div class="label pb-1">
-				<span class="label-text text-xs text-base-content/50">Description</span>
+				<span class="text-muted text-xs text-muted">Description</span>
 			</div>
 			<textarea
-				class="textarea textarea-bordered min-h-24 w-full"
+				class="textarea min-h-24 w-full"
 				placeholder="Add a description for this project."
 				bind:value={descriptionDraft}
 			></textarea>
 		</label>
 		<div class="flex items-center justify-between gap-3">
-			<span class="text-xs text-base-content/40">
+			<span class="text-xs text-muted">
 				Updated {new Date(openProject.updatedAt).toLocaleString()}
 			</span>
 			<button
@@ -676,7 +628,7 @@
 	>
 		<label class="min-w-0 flex-1 text-sm"
 			>Siglum<input
-				class="input input-bordered mt-1 w-full"
+				class="input mt-1 w-full"
 				aria-label="Manual witness siglum"
 				bind:value={manualSiglum}
 			/></label
@@ -691,7 +643,7 @@
 		<div class="flex flex-wrap items-center gap-2">
 			<span class="min-w-0 flex-1 break-all">{witness.siglum}</span>
 			<select
-				class="select select-bordered select-sm max-w-full"
+				class="select select-sm max-w-full"
 				aria-label={`Treatment for ${witness.siglum}`}
 				value={witness.treatment}
 				disabled={isSavingSettings}
@@ -720,7 +672,7 @@
 				Include in CBGM by default
 			</label>
 			<input
-				class="input input-bordered input-sm w-full"
+				class="input input-sm w-full"
 				aria-label={`Description for ${witness.siglum}`}
 				placeholder="Description"
 				value={witness.description ?? ''}
@@ -748,7 +700,7 @@
 	>
 		<label class="min-w-0 flex-1 text-sm"
 			>Tag<input
-				class="input input-bordered mt-1 w-full"
+				class="input mt-1 w-full"
 				aria-label="Reading tag label"
 				bind:value={tagLabel}
 			/></label
@@ -795,14 +747,12 @@
 	{allTranscriptions}
 	{selectedTranscriptionIds}
 	isLoading={isLoadingProjectTranscriptions || isLoadingTranscriptions}
-	isSaving={isSavingTranscriptions || isSavingSettings}
+	isSaving={isSavingSettings}
 	getTreatment={getProjectTranscriptionTreatment}
 	isHandIncluded={isProjectTranscriptionHandIncluded}
 	setTreatment={setProjectTranscriptionTreatment}
 	setHandIncluded={setProjectTranscriptionHandIncluded}
 	setAllTreatments={setAllProjectTranscriptionTreatments}
-	onToggleTranscription={toggleProjectTranscription}
-	onToggleAllTranscriptions={toggleAllProjectTranscriptions}
 />
 
 <ProjectTranscriptionVersionsPanel

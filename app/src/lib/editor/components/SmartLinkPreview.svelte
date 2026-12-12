@@ -67,10 +67,10 @@
 
 <div class="space-y-3 rounded-box border border-base-300 bg-base-100 p-3">
 	<div class="grid gap-3 md:grid-cols-2">
-		<label class="form-control">
+		<label class="grid gap-1">
 			<span class="label flex flex-wrap items-start justify-between gap-2 px-0 pb-1">
 				<span
-					class="label-text max-w-full pr-2 text-xs font-semibold uppercase tracking-[0.12em]"
+					class="text-muted max-w-full pr-2 text-xs font-semibold uppercase tracking-[0.12em]"
 					>Start page</span
 				>
 				<button
@@ -80,7 +80,7 @@
 				>
 			</span>
 			<select
-				class="select select-bordered select-sm w-full"
+				class="select select-sm w-full"
 				value={startPageId}
 				onchange={event =>
 					onStartPageChange((event.currentTarget as HTMLSelectElement).value)}
@@ -93,13 +93,13 @@
 				{/each}
 			</select>
 			<span class="label px-0 pt-1">
-				<span class="label-text-alt text-[11px] opacity-70">{currentPageHint}</span>
+				<span class="text-xs text-muted text-[11px] opacity-70">{currentPageHint}</span>
 			</span>
 		</label>
-		<label class="form-control">
+		<label class="grid gap-1">
 			<span class="label flex flex-wrap items-start justify-between gap-2 px-0 pb-1">
 				<span
-					class="label-text max-w-full pr-2 text-xs font-semibold uppercase tracking-[0.12em]"
+					class="text-muted max-w-full pr-2 text-xs font-semibold uppercase tracking-[0.12em]"
 					>End page</span
 				>
 				<button
@@ -109,7 +109,7 @@
 				>
 			</span>
 			<select
-				class="select select-bordered select-sm w-full"
+				class="select select-sm w-full"
 				value={endPageId}
 				onchange={event =>
 					onEndPageChange((event.currentTarget as HTMLSelectElement).value)}
@@ -122,13 +122,13 @@
 				{/each}
 			</select>
 			<span class="label px-0 pt-1">
-				<span class="label-text-alt text-[11px] opacity-70">{currentPageHint}</span>
+				<span class="text-xs text-muted text-[11px] opacity-70">{currentPageHint}</span>
 			</span>
 		</label>
-		<label class="form-control">
+		<label class="grid gap-1">
 			<span class="label flex flex-wrap items-start justify-between gap-2 px-0 pb-1">
 				<span
-					class="label-text max-w-full pr-2 text-xs font-semibold uppercase tracking-[0.12em]"
+					class="text-muted max-w-full pr-2 text-xs font-semibold uppercase tracking-[0.12em]"
 					>Start canvas</span
 				>
 				<button
@@ -138,7 +138,7 @@
 				>
 			</span>
 			<select
-				class="select select-bordered select-sm w-full"
+				class="select select-sm w-full"
 				value={startCanvasId}
 				onchange={event =>
 					onStartCanvasChange((event.currentTarget as HTMLSelectElement).value)}
@@ -151,13 +151,13 @@
 				{/each}
 			</select>
 			<span class="label px-0 pt-1">
-				<span class="label-text-alt text-[11px] opacity-70">{currentCanvasHint}</span>
+				<span class="text-xs text-muted text-[11px] opacity-70">{currentCanvasHint}</span>
 			</span>
 		</label>
-		<label class="form-control">
+		<label class="grid gap-1">
 			<span class="label flex flex-wrap items-start justify-between gap-2 px-0 pb-1">
 				<span
-					class="label-text max-w-full pr-2 text-xs font-semibold uppercase tracking-[0.12em]"
+					class="text-muted max-w-full pr-2 text-xs font-semibold uppercase tracking-[0.12em]"
 					>End canvas</span
 				>
 				<button
@@ -167,7 +167,7 @@
 				>
 			</span>
 			<select
-				class="select select-bordered select-sm w-full"
+				class="select select-sm w-full"
 				value={endCanvasId}
 				onchange={event =>
 					onEndCanvasChange((event.currentTarget as HTMLSelectElement).value)}
@@ -180,7 +180,7 @@
 				{/each}
 			</select>
 			<span class="label px-0 pt-1">
-				<span class="label-text-alt text-[11px] opacity-70">{currentCanvasHint}</span>
+				<span class="text-xs text-muted text-[11px] opacity-70">{currentCanvasHint}</span>
 			</span>
 		</label>
 	</div>

@@ -20,6 +20,7 @@ vi.mock('$lib/db/client', async () => {
 		createTranscriptions: vi.fn(),
 		ensureDefaultProject: vi.fn(),
 		exportTranscriptionTei: exportTranscriptionTeiWithFixtureRecord,
+		getProject: vi.fn(),
 		getTranscription: vi.fn(),
 		listProjects: vi.fn(),
 		updateTranscriptionMetadata: vi.fn(),

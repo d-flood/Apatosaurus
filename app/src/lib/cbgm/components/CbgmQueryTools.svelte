@@ -21,7 +21,37 @@
 	] as const;
 
 	let tool = $state<(typeof tools)[number]['id']>('compare');
-	let globalStemmaVisited = $state(false);
+	const prefix = $props.id();
+	const visited = $state<Partial<Record<(typeof tools)[number]['id'], boolean>>>({
+		compare: true,
+	});
+	function choose(id: (typeof tools)[number]['id']) {
+		tool = id;
+		visited[id] = true;
+	}
+	function navigate(event: KeyboardEvent, index: number) {
+		const count = tools.length;
+		let next: number;
+		switch (event.key) {
+			case 'ArrowLeft':
+				next = (index + count - 1) % count;
+				break;
+			case 'ArrowRight':
+				next = (index + 1) % count;
+				break;
+			case 'Home':
+				next = 0;
+				break;
+			case 'End':
+				next = count - 1;
+				break;
+			default:
+				return;
+		}
+		event.preventDefault();
+		choose(tools[next].id);
+		document.getElementById(`${prefix}-tab-${tool}`)?.focus();
+	}
 	let session = $state.raw<{
 		cacheHash: string | null;
 		queries: CbgmQueries | null;
@@ -68,38 +98,44 @@
 	</p>
 {:else}
 	<div class="space-y-4">
-		<div role="tablist" class="tabs tabs-box bg-base-200">
-			{#each tools as item (item.id)}
+		<div role="tablist" aria-label="Analysis tools" class="tabs tabs-box bg-base-200">
+			{#each tools as item, index (item.id)}
 				<button
 					type="button"
 					role="tab"
 					class={['tab', tool === item.id && 'tab-active']}
 					aria-selected={tool === item.id}
-					onclick={() => {
-						tool = item.id;
-						globalStemmaVisited ||= item.id === 'global-stemma';
-					}}
+					id={`${prefix}-tab-${item.id}`}
+					aria-controls={`${prefix}-panel-${item.id}`}
+					tabindex={tool === item.id ? 0 : -1}
+					onclick={() => choose(item.id)}
+					onkeydown={event => navigate(event, index)}
 				>
 					{item.label}
 				</button>
 			{/each}
 		</div>
-		<div role="tabpanel" aria-label="Compare witnesses" hidden={tool !== 'compare'}>
-			<CbgmCompareWitnesses analysisName={analysis.name} {queries} />
-		</div>
-		<div role="tabpanel" aria-label="Find relatives" hidden={tool !== 'relatives'}>
-			<CbgmFindRelatives analysisName={analysis.name} {queries} />
-		</div>
-		<div role="tabpanel" aria-label="Optimize substemmata" hidden={tool !== 'substemmata'}>
-			<CbgmOptimizeSubstemmata analysisName={analysis.name} {queries} />
-		</div>
-		<div role="tabpanel" aria-label="Textual flow" hidden={tool !== 'flow'}>
-			<CbgmTextualFlow analysisName={analysis.name} {queries} />
-		</div>
-		<div role="tabpanel" aria-label="Global stemma" hidden={tool !== 'global-stemma'}>
-			{#if globalStemmaVisited}
-				<CbgmGlobalStemma {analysis} {queries} />
-			{/if}
-		</div>
+		{#each tools as item (item.id)}
+			<div
+				role="tabpanel"
+				id={`${prefix}-panel-${item.id}`}
+				aria-labelledby={`${prefix}-tab-${item.id}`}
+				hidden={tool !== item.id}
+			>
+				{#if visited[item.id]}
+					{#if item.id === 'compare'}
+						<CbgmCompareWitnesses analysisName={analysis.name} {queries} />
+					{:else if item.id === 'relatives'}
+						<CbgmFindRelatives analysisName={analysis.name} {queries} />
+					{:else if item.id === 'substemmata'}
+						<CbgmOptimizeSubstemmata analysisName={analysis.name} {queries} />
+					{:else if item.id === 'flow'}
+						<CbgmTextualFlow analysisName={analysis.name} {queries} />
+					{:else}
+						<CbgmGlobalStemma {analysis} {queries} />
+					{/if}
+				{/if}
+			</div>
+		{/each}
 	</div>
 {/if}

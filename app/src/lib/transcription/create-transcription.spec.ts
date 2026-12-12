@@ -10,9 +10,10 @@ vi.mock('$lib/db/client', () => ({
 	createTranscriptions,
 }));
 
-import { createTranscriptionRecord, createTranscriptionRecords } from './create-transcription';
+import { createTranscriptionRecord, createTranscriptionBatch } from './create-transcription';
 
 const baseInput = {
+	projectId: 'p1',
 	title: 'Romans Witness',
 	siglum: 'P46',
 	transcriber: 'Editor',
@@ -25,9 +26,7 @@ describe('create-transcription storage calls', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		createTranscription.mockResolvedValue('tx-single');
-		createTranscriptions
-			.mockResolvedValueOnce(['tx-1', 'tx-2'])
-			.mockResolvedValueOnce(['tx-3']);
+		createTranscriptions.mockResolvedValue([]);
 	});
 
 	it('creates a single transcription through the local DB client', async () => {
@@ -45,24 +44,35 @@ describe('create-transcription storage calls', () => {
 		);
 	});
 
-	it('creates bulk transcriptions in chunks and reports progress', async () => {
-		const onChunkComplete = vi.fn();
-
-		const ids = await createTranscriptionRecords(
-			[
-				baseInput,
-				{ ...baseInput, siglum: 'P47', title: 'Romans Witness 2' },
-				{ ...baseInput, siglum: 'P48', title: 'Romans Witness 3' },
-			],
-			onChunkComplete,
-			2
+	it('rejects an unresolved destination before writing', async () => {
+		await expect(createTranscriptionRecord({ ...baseInput, projectId: ' ' })).rejects.toThrow(
+			'Choose a project'
 		);
+		expect(createTranscription).not.toHaveBeenCalled();
+	});
 
-		expect(ids).toEqual(['tx-1', 'tx-2', 'tx-3']);
-		expect(createTranscriptions).toHaveBeenCalledTimes(2);
-		expect(createTranscriptions.mock.calls[0][0]).toHaveLength(2);
+	it('publishes small records together and drains the last partial batch', async () => {
+		const batch = createTranscriptionBatch();
+		const failed = vi.fn();
+		for (let i = 0; i < 9; i++) await batch.add({ ...baseInput, title: String(i) }, failed);
+		expect(createTranscriptions).toHaveBeenCalledOnce();
+		expect(createTranscriptions.mock.calls[0][0]).toHaveLength(8);
+		await batch.flush();
 		expect(createTranscriptions.mock.calls[1][0]).toHaveLength(1);
-		expect(onChunkComplete).toHaveBeenNthCalledWith(1, 2, 3);
-		expect(onChunkComplete).toHaveBeenNthCalledWith(2, 3, 3);
+		expect(failed).not.toHaveBeenCalled();
+	});
+
+	it('reports each affected record once when a batch fails and accepts the next batch', async () => {
+		createTranscriptions.mockRejectedValueOnce(new Error('Storage full'));
+		const batch = createTranscriptionBatch();
+		const failed = vi.fn();
+		await batch.add(baseInput, failed);
+		await batch.add(baseInput, failed);
+		await batch.flush();
+		await batch.add(baseInput, failed);
+		await batch.flush();
+		expect(failed).toHaveBeenCalledTimes(2);
+		expect(failed).toHaveBeenCalledWith(expect.objectContaining({ message: 'Storage full' }));
+		expect(createTranscriptions).toHaveBeenCalledTimes(2);
 	});
 });

@@ -5,7 +5,8 @@
 
 	import { activeComputation, isComputing } from '$lib/cbgm/cbgm-progress';
 	import { cbgmScheduler, type CbgmScheduler } from '$lib/cbgm/cbgm-scheduler.svelte';
-	import { subscribeLocalDbInvalidations, listProjects } from '$lib/db/client';
+	import { syncService } from '$lib/backup/sync-service.svelte';
+	import { documentOwner } from '$lib/shell/document-owner.svelte';
 	import {
 		buildNavbarProjectTargets,
 		buildProjectSwitcherTarget,
@@ -21,17 +22,30 @@
 	import Pause from 'phosphor-svelte/lib/Pause';
 	import Sun from 'phosphor-svelte/lib/Sun';
 	import { onMount } from 'svelte';
-	import type { ProjectOption } from '$lib/db/repositories/projects';
 
 	let { scheduler = cbgmScheduler }: { scheduler?: Pick<CbgmScheduler, 'progress'> } = $props();
 
 	let theme = $state('');
-	let projects = $state.raw<ProjectOption[]>([]);
+	const scopedDocument = $derived(
+		/^\/(?:transcription|collation|cbgm)\//.test(page.url.pathname)
+	);
+	const projectPage = $derived(
+		/^\/projects\/[^/]+\/(?:collations|transcriptions|settings|cbgm|location)$/.test(
+			page.url.pathname
+		)
+	);
+	const projects = $derived(syncService.projects);
+	const linkProjects = $derived(
+		scopedDocument && !projects.some(project => project.id === navigationProjectId())
+			? []
+			: projects
+	);
+
 	let projectTargets = $derived.by(() => {
-		return buildNavbarProjectTargets(navigationProjectId(), projects);
+		return buildNavbarProjectTargets(navigationProjectId(), linkProjects);
 	});
 	let lastOpenedProjectName = $derived.by(() => {
-		const projectId = resolveLastOpenedProjectId(navigationProjectId(), projects);
+		const projectId = resolveLastOpenedProjectId(navigationProjectId(), linkProjects);
 		return projects.find(project => project.id === projectId)?.name ?? 'Projects';
 	});
 	let runningAnalysisId = $derived(activeComputation(scheduler.progress)?.analysisId ?? null);
@@ -60,30 +74,22 @@
 
 	onMount(() => {
 		if (browser) {
-			theme = localStorage.getItem('theme') || 'light';
+			theme = document.documentElement.dataset.theme ?? 'majuscule';
 		}
-		void loadProjects();
-		return subscribeLocalDbInvalidations(event => {
-			if (event.domain === 'projects' || event.domain === 'all') void loadProjects();
-		});
 	});
-
-	async function loadProjects() {
-		try {
-			projects = await listProjects();
-		} catch (error) {
-			console.error('Failed to load projects for navigation', error);
-		}
-	}
 
 	function navigationProjectId(): string | null {
 		const projectId = page.url.pathname.match(
-			/^\/projects\/([^/]+)\/(?:transcriptions|collations|cbgm|settings|backup)(?:\/|$)/
+			/^\/projects\/([^/]+)\/(?:transcriptions|collations|cbgm|settings|location|backup|conflicts)(?:\/|$)/
 		)?.[1];
-		return projectId ? decodeURIComponent(projectId) : readLastOpenedProjectId();
+		if (projectId) return decodeURIComponent(projectId);
+		if (scopedDocument) return documentOwner.projectId;
+		return readLastOpenedProjectId();
 	}
 
 	function openProjectSection(): ProjectSection {
+		if (page.url.pathname.startsWith('/collation/')) return 'collations';
+		if (page.url.pathname.startsWith('/cbgm/')) return 'cbgm';
 		const section = page.url.pathname.match(
 			/^\/projects\/[^/]+\/(transcriptions|collations|cbgm|settings|location)(?:\/|$)/
 		)?.[1];
@@ -215,18 +221,30 @@
 		</div>
 
 		<ul class="menu menu-horizontal hidden px-1 lg:flex">
-			<li class="text-lg"><a href={projectTargets.transcriptions}>Transcriptions</a></li>
-			<li class="text-lg"><a href={projectTargets.collations}>Collations</a></li>
-			<li class="text-lg"><a href={cbgmTarget}>CBGM {@render cbgmIndicator()}</a></li>
+			{#if projectPage}
+				<li class="text-lg"><a href={resolve('/')}>Dashboard</a></li>
+				<li class="text-lg"><a href={resolve('/projects')}>Projects</a></li>
+			{:else}
+				<li class="text-lg"><a href={projectTargets.transcriptions}>Transcriptions</a></li>
+				<li class="text-lg"><a href={projectTargets.collations}>Collations</a></li>
+			{/if}
+			{#if !projectPage || runningAnalysisId}
+				<li class="text-lg"><a href={cbgmTarget}>CBGM {@render cbgmIndicator()}</a></li>
+			{/if}
 			<li class="text-lg"><a href={resolve('/tutorials')}>Tutorials</a></li>
 		</ul>
 	</div>
 	<div class="navbar-end w-auto gap-2">
-		<a href={resolve('/data')} aria-label="Data & Storage" class="rounded-field">
+		<a href={resolve('/data')} class="rounded-field">
 			<SyncStatusIndicator />
 		</a>
 		<div class="dropdown dropdown-end">
-			<div tabindex="0" role="button" class="btn btn-ghost btn-circle">
+			<div
+				tabindex="0"
+				role="button"
+				aria-label="Notifications"
+				class="btn btn-ghost btn-circle"
+			>
 				<div class="indicator">
 					<Bell size={22} />
 					{#if notificationCenter.count > 0}
@@ -294,7 +312,7 @@
 			</div>
 		</div>
 		<label class="swap swap-rotate h-10 w-10" aria-label="Toggle Theme">
-			<input type="checkbox" onchange={toggleTheme} checked={theme === 'dark'} />
+			<input type="checkbox" onchange={toggleTheme} checked={theme === 'minuscule'} />
 			<Sun class="swap-on h-10 w-10 fill-current" />
 			<Moon class="swap-off h-10 w-10 fill-current" />
 		</label>

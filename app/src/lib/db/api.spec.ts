@@ -34,6 +34,26 @@ function apiContext() {
 }
 
 describe('database api invalidation', () => {
+	it('rejects empty destinations before writing any part of a batch', async () => {
+		const { context, invalidated } = apiContext();
+		const record = {
+			title: 'A',
+			siglum: 'A',
+			transcriber: 'A',
+			repository: 'Library',
+			settlement: 'Rome',
+			language: 'grc',
+			projectId: ' ',
+		};
+		await expect(dbApi.createTranscription(context, record)).rejects.toThrow(
+			'Choose a project'
+		);
+		await expect(
+			dbApi.createTranscriptions(context, [{ ...record, projectId: 'other' }, record])
+		).rejects.toThrow('Choose a project');
+		expect(invalidated).toEqual([]);
+	});
+
 	it('invalidates analyses when a sync downloads files', async () => {
 		const { context, invalidated } = apiContext();
 

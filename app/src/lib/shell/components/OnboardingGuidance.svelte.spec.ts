@@ -4,37 +4,33 @@ import { render } from 'vitest-browser-svelte';
 
 import OnboardingGuidance from './OnboardingGuidance.svelte';
 
-const browserPage = page as any;
-
 describe('OnboardingGuidance', () => {
-	it('offers a single sign-in step and no folder on this computer', async () => {
+	it('describes local copies, locations and recovery', async () => {
 		render(OnboardingGuidance);
 
-		const guidance = browserPage.getByTestId('onboarding-guidance');
+		const guidance = page.getByTestId('onboarding-guidance');
 		await expect
-			.element(browserPage.getByRole('heading', { name: 'Keep your projects safe' }))
+			.element(page.getByRole('heading', { name: 'Where your work lives' }))
 			.toBeInTheDocument();
 		const steps = guidance.getByRole('listitem');
-		await expect.element(steps).toHaveTextContent('Sign in with Google Drive or Dropbox');
-		expect(steps.elements()).toHaveLength(1);
-		await expect.element(guidance).not.toHaveTextContent('folder on this computer');
+		await expect
+			.element(guidance)
+			.toHaveTextContent('Signing in alone leaves browser-only projects here');
+		expect(steps.elements()).toHaveLength(3);
+		await expect.element(guidance).toHaveTextContent('folder on this computer');
 		await expect.element(guidance).not.toHaveTextContent('Install the app');
 		await expect.element(guidance).not.toHaveTextContent('persistent storage');
-		await expect.element(browserPage.getByTestId('data-ownership')).not.toBeInTheDocument();
+		await expect.element(page.getByTestId('data-ownership')).not.toBeInTheDocument();
 	});
 
 	it('states the data ownership model and exit paths only on About', async () => {
 		render(OnboardingGuidance, { variant: 'about' });
 
-		const ownership = browserPage.getByTestId('data-ownership');
-		await expect
-			.element(ownership)
-			.toHaveTextContent(
-				'Project files live in a working copy on this device, inside Apatosaurus project folders.'
-			);
+		const ownership = page.getByTestId('data-ownership');
+		await expect.element(ownership).toHaveTextContent('People with access to a shared folder');
 		await expect.element(ownership).not.toHaveTextContent('Origin Private File System');
-		await expect.element(ownership).toHaveTextContent('exact copy');
+		await expect.element(ownership).toHaveTextContent('restore a ZIP');
 		await expect.element(ownership).toHaveTextContent('TEI');
-		await expect.element(ownership).toHaveTextContent('zip export');
+		await expect.element(ownership).toHaveTextContent('reconnect its folder');
 	});
 });

@@ -7,6 +7,7 @@ on:
       - "collatex"
       - "collatex/collatex-tsport/**"
       - "packages/tei-transcription/**"
+      - "packages/open-cbgm-wasm/**"
       - "packages/auth-worker/**"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -18,6 +19,7 @@ on:
       - "collatex"
       - "collatex/collatex-tsport/**"
       - "packages/tei-transcription/**"
+      - "packages/open-cbgm-wasm/**"
       - "packages/auth-worker/**"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -105,6 +107,15 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: CBGM types
+        run: pnpm --filter @apatosaurus/open-cbgm-wasm typecheck
+
+      - name: CBGM parity tests
+        run: pnpm --filter @apatosaurus/open-cbgm-wasm test
+
+      - name: Check reproducible CBGM build
+        run: pnpm --filter @apatosaurus/open-cbgm-wasm build:check
 
       - name: TEI tests
         run: pnpm --filter @apatosaurus/tei-transcription test

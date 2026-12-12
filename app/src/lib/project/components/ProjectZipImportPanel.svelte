@@ -5,18 +5,20 @@
 		ProjectZipImportCollisionMode,
 		ProjectZipImportResult,
 	} from '$lib/backup/project-zip-import';
-	import type { Snippet } from 'svelte';
+	import ProjectDestination from './ProjectDestination.svelte';
+	import { syncService } from '$lib/backup/sync-service.svelte';
+	import { networkStatus } from '$lib/shell/network-status.svelte';
+	import { syncStatusLabel } from '$lib/backup/sync-status';
 
 	let {
 		onImported,
-		children,
 		disabled = false,
 	}: {
 		onImported?: (
 			projectId: string,
-			mode: ProjectZipImportResult['mode']
+			mode: ProjectZipImportResult['mode'],
+			destination: string
 		) => void | Promise<void>;
-		children?: Snippet;
 		disabled?: boolean;
 	} = $props();
 
@@ -24,23 +26,45 @@
 	let result = $state<ProjectZipImportResult | null>(null);
 	let error = $state<string | null>(null);
 	let importing = $state(false);
+	let destination = $state('');
+	let choosing = $state(false);
+	let approved = $state(false);
+	let replaceApprovedFor = $state<string | null>(null);
+	const canImport = $derived(
+		!choosing &&
+			!disabled &&
+			!importing &&
+			(!destination ||
+				(syncService.canUseDestination(destination) &&
+					(approved || syncService.storage.byLocation.get(destination)?.kind !== 'team')))
+	);
 
 	async function selectFile(event: Event) {
 		const file = (event.currentTarget as HTMLInputElement).files?.[0];
-		if (!file) return;
-		bytes = new Uint8Array(await file.arrayBuffer());
+		if (!file || !canImport) return;
+		replaceApprovedFor = null;
 		result = null;
 		error = null;
-		await runImport();
+		await runImport(undefined, file);
 	}
 
-	async function runImport(collisionMode?: ProjectZipImportCollisionMode) {
-		if (!bytes || importing || disabled) return;
+	async function runImport(collisionMode?: ProjectZipImportCollisionMode, file?: File) {
+		if (disabled || importing || (collisionMode !== 'replace' && !canImport)) return;
+		if (collisionMode === 'replace' && result?.collision) {
+			const location = syncService.projectLocation(result.collision.projectId);
+			if (location?.kind === 'team' && replaceApprovedFor !== location.id) return;
+		}
+		const locationId = destination;
 		importing = true;
 		error = null;
 		try {
+			if (file) bytes = new Uint8Array(await file.arrayBuffer());
+			if (!bytes) return;
 			result = await importProjectZip(bytes, collisionMode);
-			if (result.ok) await onImported?.(result.projectId, result.mode);
+			if (result.ok) {
+				bytes = null;
+				await onImported?.(result.projectId, result.mode, locationId);
+			}
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : 'Project import failed.';
 		} finally {
@@ -53,33 +77,62 @@
 	}
 </script>
 
-<div class="rounded-box border border-base-300/60 bg-base-200/40 p-3">
-	<h3 class="font-serif text-sm font-semibold">Import Project Backup</h3>
-	<p class="mt-1 text-xs leading-relaxed text-base-content/55">
-		Choose a project .zip backup. Nothing changes until it validates.
+<div class="rounded-box border border-base-300 bg-base-100 p-5">
+	<h2 class="font-serif text-xl font-semibold">Import Project Backup</h2>
+	<p class="mt-1 text-sm leading-relaxed text-base-content/80">
+		Choose where to restore the project, then select a ZIP. Import starts after validation.
 	</p>
-	<div class="mt-3">
+	<div class="mt-3 space-y-3">
+		<ProjectDestination
+			label={result?.collision ? 'Location for a copy' : 'Import location'}
+			bind:value={destination}
+			bind:busy={choosing}
+			bind:approved
+			disabled={importing || disabled}
+		/>
 		<FilePicker
 			label="Backup"
 			accept=".zip,application/zip"
-			disabled={importing || disabled}
+			disabled={!canImport}
 			onchange={selectFile}
 		/>
 	</div>
-	{#if children}<div class="mt-2">{@render children()}</div>{/if}
 	{#if error}
-		<div class="alert alert-error mt-3 py-2 text-xs">{error}</div>
+		<div role="alert" class="alert alert-error mt-3 py-2 text-sm">{error}</div>
 	{/if}
 	{#if result?.collision}
-		<div class="alert alert-warning mt-3 block text-xs">
+		{@const id = result.collision.projectId}
+		{@const location = syncService.projectLocation(id)}
+		{@const existing = syncService.projects.find(project => project.id === id)}
+		<div class="alert alert-warning mt-3 block text-sm">
 			<div class="font-semibold">This project already exists on this device.</div>
+			<p class="my-1 break-words">{existing?.name} · {syncService.destinationLabel(id)}</p>
+			<p>
+				Replacing overwrites this project and its history in the current location.
+				{#if location}Changes can reach everyone with access on the next sync. {syncStatusLabel(
+						syncService.projectStatus(id, networkStatus.online)
+					)}.{/if}
+			</p>
+			{#if location?.kind === 'team'}
+				<label class="my-2 flex items-center gap-2"
+					><input
+						type="checkbox"
+						class="checkbox"
+						checked={replaceApprovedFor === location.id}
+						onchange={event =>
+							(replaceApprovedFor = event.currentTarget.checked ? location.id : null)}
+					/> Replace the shared project for everyone</label
+				>
+			{/if}
 			<div class="mt-1">Local updated: {formatDate(result.collision.localUpdatedAt)}</div>
 			<div>Imported updated: {formatDate(result.collision.importedUpdatedAt)}</div>
 			<div class="mt-3 grid gap-2 sm:grid-cols-2">
 				<button
 					class="btn btn-error btn-sm"
 					type="button"
-					disabled={importing || disabled}
+					disabled={importing ||
+						disabled ||
+						(location?.kind === 'team' && replaceApprovedFor !== location.id)}
 					onclick={() => runImport('replace')}
 				>
 					Replace local project
@@ -87,7 +140,7 @@
 				<button
 					class="btn btn-outline btn-sm"
 					type="button"
-					disabled={importing || disabled}
+					disabled={!canImport}
 					onclick={() => runImport('copy')}
 				>
 					Import as copy
@@ -95,7 +148,7 @@
 			</div>
 		</div>
 	{:else if result?.ok}
-		<div class="alert alert-success mt-3 py-2 text-xs">
+		<div class="alert alert-success mt-3 py-2 text-sm" role="status">
 			Imported {result.mode === 'copied' ? 'a project copy' : 'the project'} successfully.
 		</div>
 	{:else if result && result.quarantinedFiles.length > 0}

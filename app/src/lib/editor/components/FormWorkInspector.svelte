@@ -122,21 +122,21 @@
 		</div>
 
 		<div class="grid gap-2 md:grid-cols-2">
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Category</span>
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Category</span>
 				<select
 					bind:value={categoryValue}
 					onchange={e => applyCategory((e.currentTarget as HTMLSelectElement).value)}
-					class="select select-bordered select-sm"
+					class="select select-sm"
 				>
 					{#each MARGINALIA_CATEGORIES as category}
 						<option value={category}>{category}</option>
 					{/each}
 				</select>
 			</label>
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Placement</span>
-				<select bind:value={placementValue} class="select select-bordered select-sm">
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Placement</span>
+				<select bind:value={placementValue} class="select select-sm">
 					{#each MARGINALIA_PLACEMENTS[categoryValue] as placement}
 						<option value={placement.value}>{placement.label}</option>
 					{/each}
@@ -145,26 +145,22 @@
 		</div>
 	{:else}
 		<div class="grid gap-2 md:grid-cols-2">
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Content Type</span>
-				<input
-					bind:value={typeValue}
-					class="input input-bordered input-sm"
-					list="fw-content-types"
-				/>
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Content Type</span>
+				<input bind:value={typeValue} class="input input-sm" list="fw-content-types" />
 				<datalist id="fw-content-types">
 					{#each contentTypeOptions as opt}
 						<option value={opt}></option>
 					{/each}
 				</datalist>
 			</label>
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Position</span>
-				<input bind:value={placeValue} class="input input-bordered input-sm" />
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Position</span>
+				<input bind:value={placeValue} class="input input-sm" />
 			</label>
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Appearance</span>
-				<input bind:value={rendValue} class="input input-bordered input-sm" />
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Appearance</span>
+				<input bind:value={rendValue} class="input input-sm" />
 			</label>
 		</div>
 	{/if}

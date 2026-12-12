@@ -51,10 +51,10 @@
 
 <div class="space-y-3">
 	{#if isForeign}
-		<label class="form-control">
-			<span class="label-text text-xs font-semibold">Language</span>
+		<label class="grid gap-1">
+			<span class="text-muted text-xs font-semibold">Language</span>
 			<input
-				class="input input-bordered input-sm"
+				class="input input-sm"
 				bind:value={languageValue}
 				placeholder="e.g. la, grc, he"
 			/>
@@ -63,12 +63,11 @@
 
 	{#if textLeafDrafts.length > 0}
 		<div class="space-y-2">
-			<div class="text-xs font-semibold text-base-content/60">Text Content</div>
+			<div class="text-xs font-semibold text-muted">Text Content</div>
 			{#each textLeafDrafts as draft}
-				<label class="form-control">
-					<span class="label-text text-xs">{draft.label}</span>
-					<textarea class="textarea textarea-bordered min-h-20" bind:value={draft.text}
-					></textarea>
+				<label class="grid gap-1">
+					<span class="text-muted text-xs">{draft.label}</span>
+					<textarea class="textarea min-h-20" bind:value={draft.text}></textarea>
 				</label>
 			{/each}
 		</div>

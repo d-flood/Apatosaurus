@@ -10,6 +10,7 @@ export async function createCurrentIndexSchema(db: SchemaDatabase): Promise<void
 	await db.exec('BEGIN');
 	try {
 		await timeSchemaStep('current schema create', () => db.exec(currentSchemaSql));
+		await db.exec('PRAGMA user_version = 1');
 		await db.exec('COMMIT');
 		console.debug('[local-db] current index schema created', { elapsedMs: elapsed(startedAt) });
 	} catch (error) {

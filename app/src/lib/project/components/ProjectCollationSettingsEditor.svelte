@@ -78,7 +78,7 @@
 
 	<div class="mb-3 space-y-3 rounded-box border border-base-300/50 bg-base-200/40 p-3">
 		<div>
-			<div class="mb-2 text-xs font-medium uppercase tracking-wider text-base-content/55">
+			<div class="mb-2 text-xs font-medium uppercase tracking-wider text-muted">
 				Transcription preprocessing
 			</div>
 			<label
@@ -102,7 +102,7 @@
 		</div>
 
 		<div>
-			<div class="mb-2 text-xs font-medium uppercase tracking-wider text-base-content/55">
+			<div class="mb-2 text-xs font-medium uppercase tracking-wider text-muted">
 				Alignment settings
 			</div>
 			<label
@@ -158,7 +158,7 @@
 					Supplied text in alignment
 				</div>
 				<select
-					class="select select-bordered select-sm w-full"
+					class="select select-sm w-full"
 					value={suppliedTextMode}
 					onchange={event =>
 						onSetSuppliedTextMode(
@@ -173,36 +173,36 @@
 	</div>
 
 	<div class="space-y-2 rounded-box border border-base-300/50 bg-base-200/40 p-3">
-		<label class="form-control w-full">
-			<div class="label py-0.5"><span class="label-text text-xs">Pattern (regex)</span></div>
+		<label class="grid gap-1 w-full">
+			<div class="label py-0.5"><span class="text-muted text-xs">Pattern (regex)</span></div>
 			<input
 				type="text"
-				class="input input-bordered input-sm w-full font-mono"
+				class="input input-sm w-full font-mono"
 				placeholder="e.g. θς"
 				bind:value={newPattern}
 			/>
 		</label>
-		<label class="form-control w-full">
-			<div class="label py-0.5"><span class="label-text text-xs">Replacement</span></div>
+		<label class="grid gap-1 w-full">
+			<div class="label py-0.5"><span class="text-muted text-xs">Replacement</span></div>
 			<input
 				type="text"
-				class="input input-bordered input-sm w-full font-mono"
+				class="input input-sm w-full font-mono"
 				placeholder="e.g. θεος"
 				bind:value={newReplacement}
 			/>
 		</label>
-		<label class="form-control w-full">
-			<div class="label py-0.5"><span class="label-text text-xs">Type</span></div>
-			<select class="select select-bordered select-sm w-full" bind:value={newType}>
+		<label class="grid gap-1 w-full">
+			<div class="label py-0.5"><span class="text-muted text-xs">Type</span></div>
+			<select class="select select-sm w-full" bind:value={newType}>
 				<option value="none">None</option>
 				<option value="ns">Nomen sacrum</option>
 			</select>
 		</label>
-		<label class="form-control w-full">
-			<div class="label py-0.5"><span class="label-text text-xs">Description</span></div>
+		<label class="grid gap-1 w-full">
+			<div class="label py-0.5"><span class="text-muted text-xs">Description</span></div>
 			<input
 				type="text"
-				class="input input-bordered input-sm w-full"
+				class="input input-sm w-full"
 				placeholder="Optional note"
 				bind:value={newDescription}
 			/>
@@ -219,7 +219,7 @@
 	</div>
 
 	{#if projectRules.length === 0}
-		<div class="py-4 text-center text-sm text-base-content/40">No project rules yet.</div>
+		<div class="py-4 text-center text-sm text-muted">No project rules yet.</div>
 	{:else}
 		<div class="mt-3 space-y-2">
 			{#each projectRules as rule (rule.id)}
@@ -236,7 +236,7 @@
 						{#if rule.enabled}
 							<ToggleRight size={18} class="text-success" />
 						{:else}
-							<ToggleLeft size={18} class="text-base-content/40" />
+							<ToggleLeft size={18} class="text-muted" />
 						{/if}
 					</button>
 					<div class="min-w-0 flex-1">
@@ -245,11 +245,11 @@
 							<span class="mx-1 text-base-content/30">&rarr;</span>
 							<span class="text-success/80">{rule.replacement || '(delete)'}</span>
 						</div>
-						<div class="mt-0.5 text-xs text-base-content/50">{rule.description}</div>
+						<div class="mt-0.5 text-xs text-muted">{rule.description}</div>
 						<div class="mt-1 flex items-center gap-2">
 							<span class="badge badge-primary badge-xs">project</span>
 							<select
-								class="select select-bordered select-xs max-w-[8rem]"
+								class="select select-xs max-w-[8rem]"
 								value={rule.type}
 								onchange={event =>
 									onSetRuleType(

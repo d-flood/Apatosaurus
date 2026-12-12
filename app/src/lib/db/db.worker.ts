@@ -112,12 +112,17 @@ async function handleRequest(
 }
 
 function apiContext(runExclusive: DbApiContext['exclusive']): DbApiContext {
+	let scope: Parameters<NonNullable<DbApiContext['scope']>>[0] = {};
 	return {
+		scope: details => {
+			scope = details;
+		},
 		db: getKyselyDb(),
 		exclusive: runExclusive,
 		defer: (label, work) => exclusive(() => work(getKyselyDb()), label, 'background'),
 		invalidate: (...domains: DbInvalidationDomain[]) => {
-			for (const domain of domains) postMessage({ type: 'db:invalidate', domain });
+			for (const domain of domains)
+				postMessage({ type: 'db:invalidate', domain, origin: 'local', ...scope });
 		},
 		warn: (warnings: PersistenceWarning[]) => {
 			if (warnings.length) postMessage({ type: 'db:warnings', warnings });
@@ -137,7 +142,8 @@ async function init(verifyIntegrity = true): Promise<void> {
 	}
 	kyselyDb = timeWorkerStepSync('kysely init', () => createWorkerKysely(db));
 	const upgradedAlpha = await upgradeAlphaProjects();
-	if (openResult.created || upgradedAlpha) {
+	const incomplete = (await db.query('PRAGMA user_version'))[0]?.user_version === 1;
+	if (openResult.created || upgradedAlpha || incomplete) {
 		const report = await rebuildIndex();
 		if (upgradedAlpha) await markAlphaUpgradesIndexed();
 		console.info('[local-db] index rebuilt from document store', report);

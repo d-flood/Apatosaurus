@@ -49,3 +49,15 @@ it('surfaces unreadable metadata without presenting cached index content as an a
 	await expect.element(page.getByText('Global stemma ready')).not.toBeInTheDocument();
 	await expect.element(page.getByRole('button', { name: 'Compute again' })).toBeDisabled();
 });
+
+it('guides projects without collations to prepare inputs before analysis', async () => {
+	render(CbgmPage, {
+		data: { project: { id: 'project', collationSettings: '{}' } as ProjectRecord },
+	});
+	await expect
+		.element(page.getByRole('link', { name: 'Open collations' }))
+		.toHaveAttribute('href', '/projects/project/collations');
+	await expect
+		.element(page.getByRole('button', { name: 'Start analysis' }))
+		.not.toBeInTheDocument();
+});

@@ -1,3 +1,4 @@
+import { deleteTranscriptionWithFiles } from './entity-deletion';
 import { verseMilestones } from './verse-milestones.spec-support';
 import {
 	createCollationWithFiles,
@@ -5,7 +6,7 @@ import {
 	createLocalDbTestHarness,
 	type LocalDbTestHarness,
 } from '$lib/testing/local-db-harness';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { StoredTranscriptionDocument } from '$lib/transcription/content';
 import {
@@ -23,6 +24,7 @@ import { teiContentHash } from '$lib/storage/tei-content';
 import {
 	StoreMoveUnavailableError,
 	readTextFile,
+	writeTextFileAtomic,
 	type StoreBackend,
 	type StoreBackendDirectoryEntry,
 } from '$lib/storage/opfs-store';
@@ -64,7 +66,7 @@ import {
 	AddFromProjectSameProjectError,
 	refreshProjectTranscription,
 	RefreshDirtyProjectTranscriptionError,
-	syncProjectTranscriptionIds as syncProjectTranscriptionIdsRepository,
+	addProjectTranscriptions as addProjectTranscriptionsRepository,
 	updateProjectMetadata,
 } from './projects';
 import {
@@ -74,6 +76,7 @@ import {
 } from './revisions';
 import {
 	createCommittedTranscriptionCheckpointWithFiles,
+	createTranscriptionsWithFilesResult,
 	saveWorkingTranscriptionContent,
 } from './transcription-files';
 import { rebuildIndexFromStore } from './index-rebuild';
@@ -124,15 +127,15 @@ async function createTranscription(
 	return id;
 }
 
-function syncProjectTranscriptionIds(
-	db: Parameters<typeof syncProjectTranscriptionIdsRepository>[0],
-	projectId: Parameters<typeof syncProjectTranscriptionIdsRepository>[1],
-	nextIds: Parameters<typeof syncProjectTranscriptionIdsRepository>[2],
-	storeOptions: Parameters<typeof syncProjectTranscriptionIdsRepository>[3] = {
+function addProjectTranscriptions(
+	db: Parameters<typeof addProjectTranscriptionsRepository>[0],
+	projectId: Parameters<typeof addProjectTranscriptionsRepository>[1],
+	nextIds: Parameters<typeof addProjectTranscriptionsRepository>[2],
+	storeOptions: Parameters<typeof addProjectTranscriptionsRepository>[3] = {
 		backend: projectBackend,
 	}
 ) {
-	return syncProjectTranscriptionIdsRepository(db, projectId, nextIds, storeOptions);
+	return addProjectTranscriptionsRepository(db, projectId, nextIds, storeOptions);
 }
 
 async function createCommittedSourceProject(
@@ -324,7 +327,7 @@ describe('projects repository', () => {
 		});
 
 		await expect(
-			syncProjectTranscriptionIds(harness.db, 'target-project', ['tx-1'], storeOptions)
+			addProjectTranscriptions(harness.db, 'target-project', ['tx-1'], storeOptions)
 		).rejects.toThrow(
 			'Canonical transcription file for project transcription source-pt was not found.'
 		);
@@ -355,7 +358,7 @@ describe('projects repository', () => {
 			storeOptions
 		);
 
-		const [copiedId] = await syncProjectTranscriptionIds(
+		const [copiedId] = await addProjectTranscriptions(
 			harness.db,
 			'target-project',
 			['tx-1', 'tx-1'],
@@ -434,9 +437,9 @@ describe('projects repository', () => {
 		});
 		expect(await getProjectTranscriptionIds(harness.db, 'target-project')).toEqual([copiedId]);
 
-		await expect(
-			syncProjectTranscriptionIds(harness.db, 'target-project', [], storeOptions)
-		).resolves.toEqual([]);
+		await addProjectTranscriptions(harness.db, 'target-project', [], storeOptions);
+		expect(await getProjectTranscriptionIds(harness.db, 'target-project')).toEqual([copiedId]);
+		await deleteTranscriptionWithFiles(harness.db, copiedId, {}, storeOptions);
 		const tombstone = await readCanonicalDocument<TombstonePayload>(
 			TOMBSTONE_FORMAT,
 			await readTextFile(
@@ -500,7 +503,7 @@ describe('projects repository', () => {
 		);
 		await createProject(harness.db, { id: 'project-1', name: 'Project' });
 
-		const [snapshotId] = await syncProjectTranscriptionIds(harness.db, 'project-1', ['tx-1']);
+		const [snapshotId] = await addProjectTranscriptions(harness.db, 'project-1', ['tx-1']);
 
 		const snapshot = await harness.db
 			.selectFrom('transcriptions')
@@ -568,7 +571,7 @@ describe('projects repository', () => {
 	it('edits project snapshots without mutating the canonical transcription', async () => {
 		await createCommittedSourceProject();
 		await createProject(harness.db, { id: 'project-1', name: 'Project' });
-		const [snapshotId] = await syncProjectTranscriptionIds(harness.db, 'project-1', ['tx-1']);
+		const [snapshotId] = await addProjectTranscriptions(harness.db, 'project-1', ['tx-1']);
 
 		await updateTranscriptionContent(harness.db, {
 			id: snapshotId,
@@ -719,7 +722,7 @@ describe('projects repository', () => {
 			.where('id', '=', 'tx-1')
 			.executeTakeFirstOrThrow();
 		await createProject(harness.db, { id: 'project-1', name: 'Project' });
-		const [snapshotId] = await syncProjectTranscriptionIds(harness.db, 'project-1', ['tx-1']);
+		const [snapshotId] = await addProjectTranscriptions(harness.db, 'project-1', ['tx-1']);
 		const projectTranscriptionId = await getProjectTranscriptionLinkId(snapshotId);
 
 		const upToDateStatus = await getProjectTranscriptionStatus(
@@ -775,7 +778,7 @@ describe('projects repository', () => {
 
 		const snapshotAId = 'tx-1';
 		const projectTranscriptionAId = 'pt-a';
-		const [snapshotBId] = await syncProjectTranscriptionIds(
+		const [snapshotBId] = await addProjectTranscriptions(
 			harness.db,
 			'project-b',
 			['tx-1'],
@@ -901,7 +904,7 @@ describe('projects repository', () => {
 
 		const snapshotAId = 'tx-1';
 		const projectTranscriptionAId = 'pt-a';
-		const [snapshotBId] = await syncProjectTranscriptionIds(
+		const [snapshotBId] = await addProjectTranscriptions(
 			harness.db,
 			'project-b',
 			['tx-1'],
@@ -996,7 +999,7 @@ describe('projects repository', () => {
 			const storeOptions = { backend: projectBackend };
 			await createCommittedSourceProject(storeOptions);
 			await createProject(harness.db, { id: 'project-b', name: 'Project B' });
-			const [targetId] = await syncProjectTranscriptionIds(
+			const [targetId] = await addProjectTranscriptions(
 				harness.db,
 				'project-b',
 				['tx-1'],
@@ -1053,6 +1056,77 @@ describe('projects repository', () => {
 		await expect(getProjectTranscriptionIds(harness.db, 'project-b')).resolves.toEqual([]);
 	});
 
+	it('keeps an unreadable TEI head when renaming a rebuilt project', async () => {
+		const options = { backend: projectBackend };
+		await createCommittedSourceProject(options);
+		const file = transcriptionTeiFile('project-a', 'pt-a');
+		const initial = await readTextFile(file, options);
+		await writeTextFileAtomic(file, 'broken', options);
+		expect((await rebuildIndexFromStore(harness.db, options)).transcriptionsRestored).toBe(0);
+		await updateProjectMetadata(
+			harness.db,
+			{ projectId: 'project-a', name: 'Renamed' },
+			options
+		);
+		await writeTextFileAtomic(file, initial, options);
+		expect((await rebuildIndexFromStore(harness.db, options)).transcriptionsRestored).toBe(1);
+	});
+
+	it('does not publish an earlier item when the second transcription in a batch fails', async () => {
+		const options = { backend: projectBackend };
+		await createCommittedSourceProject(options);
+		const path = projectManifestFile('project-a');
+		const original = await readTextFile(path, options);
+		projectBackend.failWritePathParts = ['pt-3.tei.xml.tmp-'];
+		const inputs = [2, 3].map(i => ({
+			...baseTranscription(`tx-${i}`, `0${i}`),
+			projectId: 'project-a',
+			projectTranscriptionId: `pt-${i}`,
+			document: documentWithVerses(['Romans 1:1']),
+		}));
+		await expect(
+			createTranscriptionsWithFilesResult(harness.db, inputs, options)
+		).rejects.toThrow('simulated write failure');
+		expect(await readTextFile(path, options)).toBe(original);
+		expect((await rebuildIndexFromStore(harness.db, options)).transcriptionsRestored).toBe(1);
+	});
+
+	it('writes one manifest for a batch of transcriptions', async () => {
+		await createProject(harness.db, { id: 'project-a', name: 'Project A' });
+		const writes = vi.spyOn(projectBackend, 'writeTextFile');
+		const inputs = Array.from({ length: 10 }, (_, i) => ({
+			...baseTranscription(`tx-${i}`, `0${i}`),
+			projectId: 'project-a',
+			projectTranscriptionId: `pt-${i}`,
+			document: documentWithVerses(['Romans 1:1']),
+		}));
+		await createTranscriptionsWithFilesResult(harness.db, inputs, { backend: projectBackend });
+		expect(
+			writes.mock.calls.filter(([path]) => path.includes('/project.json.tmp-'))
+		).toHaveLength(1);
+		expect(
+			(await rebuildIndexFromStore(harness.db, { backend: projectBackend }))
+				.transcriptionsRestored
+		).toBe(10);
+	});
+
+	it('restores earlier project manifests if a later publication fails', async () => {
+		for (const id of ['project-a', 'project-b'])
+			await createProject(harness.db, { id, name: id, storageSlug: id });
+		const before = new Map(projectBackend.files);
+		projectBackend.failWritePathParts = ['project-b/project.json.tmp-'];
+		const inputs = ['project-a', 'project-b'].map((projectId, i) => ({
+			...baseTranscription(`tx-${i}`, `0${i}`),
+			projectId,
+			projectTranscriptionId: `pt-${i}`,
+			document: documentWithVerses(['Romans 1:1']),
+		}));
+		await expect(
+			createTranscriptionsWithFilesResult(harness.db, inputs, { backend: projectBackend })
+		).rejects.toThrow('simulated write failure');
+		expect(projectBackend.files).toEqual(before);
+	});
+
 	it('does not publish a fork project when canonical entity creation fails', async () => {
 		const storeOptions = { backend: projectBackend };
 		await createCommittedSourceProject(storeOptions);
@@ -1066,6 +1140,8 @@ describe('projects repository', () => {
 			)
 		).rejects.toThrow('simulated write failure');
 		expect((await listProjects(harness.db)).map(project => project.id)).toEqual(['project-a']);
+		await rebuildIndexFromStore(harness.db, storeOptions);
+		expect((await listProjects(harness.db)).map(project => project.id)).toEqual(['project-a']);
 	});
 
 	it('blocks refresh when the target project transcription is dirty without confirmation', async () => {
@@ -1075,7 +1151,7 @@ describe('projects repository', () => {
 
 		const snapshotAId = 'tx-1';
 		const projectTranscriptionAId = 'pt-a';
-		const [snapshotBId] = await syncProjectTranscriptionIds(
+		const [snapshotBId] = await addProjectTranscriptions(
 			harness.db,
 			'project-b',
 			['tx-1'],
@@ -1147,7 +1223,7 @@ describe('projects repository', () => {
 
 		const snapshotAId = 'tx-1';
 		const projectTranscriptionAId = 'pt-a';
-		const [snapshotBId] = await syncProjectTranscriptionIds(
+		const [snapshotBId] = await addProjectTranscriptions(
 			harness.db,
 			'project-b',
 			['tx-1'],
@@ -1810,7 +1886,7 @@ describe('projects repository', () => {
 		const snapshotAId = 'tx-1';
 		const projectTranscriptionAId = 'pt-a';
 
-		const [snapshotBId] = await syncProjectTranscriptionIds(
+		const [snapshotBId] = await addProjectTranscriptions(
 			harness.db,
 			'project-b',
 			['tx-1'],

@@ -84,7 +84,6 @@ it('places on a transcription toggle and keeps the alignment through a gather er
 		collationSettings: null,
 	} as Awaited<ReturnType<typeof db.getProject>>);
 	vi.mocked(db.getProjectTranscriptionIds).mockResolvedValue(['A-tx', 'B-tx']);
-	vi.mocked(db.syncProjectTranscriptionIds).mockImplementation(async (_, ids) => ids);
 	collationState.reset();
 	await collationState.selectProject('project');
 	collationState.setSegmentMember('John 1:1');
@@ -197,7 +196,6 @@ it('refuses a transcription whose siglum is a manual witness until that witness 
 		collationSettings: null,
 	} as Awaited<ReturnType<typeof db.getProject>>);
 	vi.mocked(db.getProjectTranscriptionIds).mockResolvedValue(['A-tx', 'B-tx']);
-	vi.mocked(db.syncProjectTranscriptionIds).mockImplementation(async (_, ids) => ids);
 	collationState.reset();
 	await collationState.selectProject('project');
 	collationState.setSegmentMember('John 1:1');

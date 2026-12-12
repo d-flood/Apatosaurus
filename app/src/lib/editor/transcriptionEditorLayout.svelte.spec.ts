@@ -1,3 +1,4 @@
+import type { Editor } from '@tiptap/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -60,6 +61,49 @@ function zoneRow(harness: Harness, zone: string): number {
 }
 
 describe('page layout at a constrained pane width', () => {
+	it('keeps a short toolbar with named secondary tools and restores editor focus on dismissal', async () => {
+		const harness = await mountTranscriptionEditor({
+			document: transcriptionDocument({
+				pages: [transcriptionPlainPage({ texts: [['ἀρχὴ λόγος']] })],
+			}),
+			widthPx: 330,
+			id: 'narrow-toolbar',
+		});
+		try {
+			const { container } = harness;
+			await expect
+				.poll(() => container.querySelector('.compact-tools')?.clientWidth)
+				.toBeGreaterThan(0);
+			const tools = container.querySelector<HTMLElement>('.compact-tools')!;
+			await expect.poll(() => tools.scrollWidth).toBeLessThanOrEqual(330);
+			const editor = container.querySelector<HTMLElement & { editor: Editor }>(
+				'.ProseMirror'
+			)!.editor;
+			const text = container.querySelector('.line-content')!.firstChild!;
+			const from = editor.view.posAtDOM(text, 5);
+			editor
+				.chain()
+				.setTextSelection({ from, to: from + 5 })
+				.focus()
+				.run();
+			await expect.poll(() => window.getSelection()?.toString()).toBe('λόγος');
+			const more = tools.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
+			more.focus();
+			more.click();
+			const dialog = control(container, 'Transcription tools') as HTMLDialogElement;
+			await expect.poll(() => dialog.open).toBe(true);
+			expect(control(dialog, 'Mark line as untranscribed')).toBeVisible();
+			control(dialog, 'Dismiss tools').click();
+			await expect.poll(() => dialog.open).toBe(false);
+			await expect
+				.poll(() => document.activeElement)
+				.toBe(container.querySelector('.ProseMirror'));
+			await expect.poll(() => window.getSelection()?.toString()).toBe('λόγος');
+		} finally {
+			harness.dispose();
+		}
+	});
+
 	it('keeps blank framed pages inside the pane with and without the IIIF workspace', async () => {
 		for (const iiifWorkspaceOpen of [false, true]) {
 			const harness = await mountTranscriptionEditor({

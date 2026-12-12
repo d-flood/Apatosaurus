@@ -34,14 +34,12 @@ export function resolveLastOpenedProjectId(
 
 export function resolveCreationTargetProjectId(
 	queryProjectId: string | null | undefined,
-	projects: readonly ProjectRecency[],
-	defaultProjectId: string
-): string {
-	return (
-		queryProjectId ||
-		resolveLastOpenedProjectId(readLastOpenedProjectId(), projects) ||
-		defaultProjectId
-	);
+	projects: readonly ProjectRecency[]
+): string | null {
+	if (queryProjectId != null) {
+		return projects.some(project => project.id === queryProjectId) ? queryProjectId : null;
+	}
+	return resolveLastOpenedProjectId(readLastOpenedProjectId(), projects);
 }
 
 export function buildLastOpenedProjectSectionTarget(

@@ -1,31 +1,21 @@
-import { nanoid } from 'nanoid';
+import type { SaveCollationArtifactInput } from '$lib/db/repositories/collations';
+import type { UpdateTranscriptionContentInput } from '$lib/db/repositories/transcriptions';
+import { withNewProjectDocuments } from '$lib/db/repositories/project-files';
 import type { Kysely, Selectable } from 'kysely';
 
 import type {
-	CollationArtifacts,
-	CollationReadingWitnesses,
-	CollationReadings,
-	CollationTokens,
-	CollationVariationUnits,
-	CollationWitnesses,
 	Database,
 	IiifCanvasAnnotations,
 	IiifManifestSources,
 	ProjectTranscriptions,
 	TranscriptionPageCanvasLinks,
 	Transcriptions,
-	TranscriptionVerseIndex,
 } from '$lib/db/types.generated';
-import {
-	buildCollationHashPayload,
-	buildTranscriptionHashPayload,
-	hashCanonicalPayload,
-	loadProjectTranscriptionSnapshot,
-	loadSerializedCollation,
-} from '$lib/db/repositories/revisions';
-import { requireId } from '$lib/db/repositories/id';
+import { createId, requireId } from '$lib/db/repositories/id';
 import {
 	loadCollationVersionDocument,
+	createCommittedCollationCheckpointWithFiles,
+	loadCommittedCollationPayloadWithFiles,
 	saveWorkingCollationArtifact,
 } from '$lib/db/repositories/collation-files';
 import {
@@ -34,6 +24,7 @@ import {
 } from '$lib/db/repositories/entity-deletion';
 import {
 	loadTranscriptionContentWithFiles,
+	createCommittedTranscriptionCheckpointWithFiles,
 	saveWorkingTranscriptionContent,
 } from '$lib/db/repositories/transcription-files';
 import type { DbExecutor } from '$lib/db/worker-kysely';
@@ -53,6 +44,7 @@ export interface SyncEntityHead {
 export interface CreateProjectTranscriptionConflictCopyInput {
 	projectTranscriptionId: string;
 	conflictProjectTranscriptionId?: string;
+	edits?: UpdateTranscriptionContentInput;
 	conflictTranscriptionId?: string;
 	checkpointId?: string;
 	actorName?: string;
@@ -60,6 +52,7 @@ export interface CreateProjectTranscriptionConflictCopyInput {
 }
 
 export interface ProjectTranscriptionConflictCopyResult {
+	verseSetChanged: boolean;
 	projectTranscriptionId: string;
 	transcriptionId: string;
 	currentRevisionId: string;
@@ -71,12 +64,14 @@ export interface ProjectTranscriptionConflictCopyResult {
 export interface CreateCollationConflictCopyInput {
 	collationId: string;
 	conflictCollationId?: string;
+	edits?: SaveCollationArtifactInput;
 	checkpointId?: string;
 	actorName?: string;
 	now?: string;
 }
 
 export interface CollationConflictCopyResult {
+	artifactId: string;
 	collationId: string;
 	currentRevisionId: string;
 	currentContentHash: string;
@@ -85,9 +80,15 @@ export interface CollationConflictCopyResult {
 
 export async function createProjectTranscriptionConflictCopy(
 	db: Kysely<Database>,
-	input: CreateProjectTranscriptionConflictCopyInput
+	input: CreateProjectTranscriptionConflictCopyInput,
+	storeOptions: StoreOperationOptions = {}
 ): Promise<ProjectTranscriptionConflictCopyResult> {
-	return db.transaction().execute(async trx => {
+	const { project_id } = await db
+		.selectFrom('project_transcriptions')
+		.select('project_id')
+		.where('id', '=', input.projectTranscriptionId)
+		.executeTakeFirstOrThrow();
+	return withNewProjectDocuments(db, [project_id], storeOptions, async (trx, options) => {
 		const entity = await loadProjectTranscriptionEntity(trx, input.projectTranscriptionId);
 		if (!entity)
 			throw new Error(`Project transcription ${input.projectTranscriptionId} was not found.`);
@@ -131,23 +132,30 @@ export async function createProjectTranscriptionConflictCopy(
 				added_at: now,
 			})
 			.execute();
-		await copyTranscriptionChildRows(
+		await copyTranscriptionChildRows(trx, entity.transcription.id, conflictTranscriptionId);
+		const result = input.edits
+			? await saveWorkingTranscriptionContent(
+					trx,
+					{ ...input.edits, id: conflictTranscriptionId },
+					options
+				)
+			: null;
+		const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
 			trx,
-			entity.transcription.id,
-			conflictTranscriptionId,
-			now
-		);
-		const checkpoint = await createCommittedCheckpointForProjectTranscriptionCopy(
-			trx,
-			conflictProjectTranscriptionId,
-			input.checkpointId ?? createId(),
-			input.actorName ?? '',
-			now
+			{
+				projectTranscriptionId: conflictProjectTranscriptionId,
+				checkpointId: input.checkpointId,
+				authorName: input.actorName,
+				createdAt: now,
+				commitMessage: 'Conflicted copy',
+			},
+			options
 		);
 		return {
+			verseSetChanged: result?.verseSetChanged ?? false,
 			projectTranscriptionId: conflictProjectTranscriptionId,
 			transcriptionId: conflictTranscriptionId,
-			currentRevisionId: checkpoint.checkpointId,
+			currentRevisionId: checkpoint.id,
 			currentContentHash: checkpoint.contentHash,
 			title,
 			siglum,
@@ -157,9 +165,15 @@ export async function createProjectTranscriptionConflictCopy(
 
 export async function createCollationConflictCopy(
 	db: Kysely<Database>,
-	input: CreateCollationConflictCopyInput
+	input: CreateCollationConflictCopyInput,
+	storeOptions: StoreOperationOptions = {}
 ): Promise<CollationConflictCopyResult> {
-	return db.transaction().execute(async trx => {
+	const { project_id } = await db
+		.selectFrom('collations')
+		.select('project_id')
+		.where('id', '=', input.collationId)
+		.executeTakeFirstOrThrow();
+	return withNewProjectDocuments(db, [project_id], storeOptions, async (trx, options) => {
 		const source = await trx
 			.selectFrom('collations')
 			.selectAll()
@@ -169,7 +183,10 @@ export async function createCollationConflictCopy(
 
 		const now = input.now ?? new Date().toISOString();
 		const conflictCollationId = input.conflictCollationId ?? createId();
-		const title = appendConflictSuffix(source.title, conflictSuffix(input.actorName));
+		const title = appendConflictSuffix(
+			input.edits?.metadata?.title ?? source.title,
+			conflictSuffix(input.actorName)
+		);
 		await trx
 			.insertInto('collations')
 			.values({
@@ -183,22 +200,38 @@ export async function createCollationConflictCopy(
 				updated_at: now,
 			})
 			.execute();
-		await copyCollationChildRows(
+		const edits = input.edits ?? {
+			artifactType: COLLATION_DOCUMENT_ARTIFACT_TYPE,
+			payload: JSON.stringify(
+				(await loadCommittedCollationPayloadWithFiles(trx, input.collationId, options))
+					.document
+			),
+		};
+		const artifactId = await saveWorkingCollationArtifact(
 			trx,
-			requireId(source.id, 'collation'),
-			conflictCollationId,
-			now
+			{
+				...edits,
+				collationId: conflictCollationId,
+				now,
+				metadata: { ...input.edits?.metadata, title },
+			},
+			options
 		);
-		const checkpoint = await createCommittedCheckpointForCollationCopy(
+		const checkpoint = await createCommittedCollationCheckpointWithFiles(
 			trx,
-			conflictCollationId,
-			input.checkpointId ?? createId(),
-			input.actorName ?? '',
-			now
+			{
+				collationId: conflictCollationId,
+				checkpointId: input.checkpointId,
+				authorName: input.actorName,
+				createdAt: now,
+				commitMessage: 'Conflicted copy',
+			},
+			options
 		);
 		return {
+			artifactId,
 			collationId: conflictCollationId,
-			currentRevisionId: checkpoint.checkpointId,
+			currentRevisionId: checkpoint.id,
 			currentContentHash: checkpoint.contentHash,
 			title,
 		};
@@ -374,24 +407,8 @@ async function loadProjectTranscriptionEntity(
 async function copyTranscriptionChildRows(
 	db: DbExecutor,
 	sourceTranscriptionId: string,
-	targetTranscriptionId: string,
-	now: string
+	targetTranscriptionId: string
 ): Promise<void> {
-	const verseRows = await db
-		.selectFrom('transcription_verse_index')
-		.selectAll()
-		.where('transcription_id', '=', sourceTranscriptionId)
-		.execute();
-	if (verseRows.length > 0) {
-		const copiedRows: Selectable<TranscriptionVerseIndex>[] = verseRows.map(row => ({
-			...row,
-			id: createId(),
-			transcription_id: targetTranscriptionId,
-			last_indexed_at: now,
-		}));
-		await db.insertInto('transcription_verse_index').values(copiedRows).execute();
-	}
-
 	const manifestRows = await db
 		.selectFrom('iiif_manifest_sources')
 		.selectAll()
@@ -453,174 +470,6 @@ async function copyTranscriptionChildRows(
 		await db.insertInto('iiif_canvas_annotations').values(copiedAnnotationRows).execute();
 }
 
-async function copyCollationChildRows(
-	db: DbExecutor,
-	sourceCollationId: string,
-	targetCollationId: string,
-	now: string
-): Promise<void> {
-	const artifactRows = await db
-		.selectFrom('collation_artifacts')
-		.selectAll()
-		.where('collation_id', '=', sourceCollationId)
-		.execute();
-	if (artifactRows.length > 0) {
-		const copiedRows: Selectable<CollationArtifacts>[] = artifactRows.map(row => ({
-			...row,
-			id: createId(),
-			collation_id: targetCollationId,
-			created_at: now,
-		}));
-		await db.insertInto('collation_artifacts').values(copiedRows).execute();
-	}
-
-	const witnessRows = await db
-		.selectFrom('collation_witnesses')
-		.selectAll()
-		.where('collation_id', '=', sourceCollationId)
-		.execute();
-	if (witnessRows.length > 0) {
-		const copiedRows: Selectable<CollationWitnesses>[] = witnessRows.map(row => ({
-			...row,
-			id: createId(),
-			collation_id: targetCollationId,
-		}));
-		await db.insertInto('collation_witnesses').values(copiedRows).execute();
-	}
-
-	const tokenRows = await db
-		.selectFrom('collation_tokens')
-		.selectAll()
-		.where('collation_id', '=', sourceCollationId)
-		.execute();
-	if (tokenRows.length > 0) {
-		const copiedRows: Selectable<CollationTokens>[] = tokenRows.map(row => ({
-			...row,
-			id: createId(),
-			collation_id: targetCollationId,
-		}));
-		await db.insertInto('collation_tokens').values(copiedRows).execute();
-	}
-
-	const variationUnitRows = await db
-		.selectFrom('collation_variation_units')
-		.selectAll()
-		.where('collation_id', '=', sourceCollationId)
-		.execute();
-	const variationUnitIdMap = new Map<string, string>();
-	if (variationUnitRows.length > 0) {
-		const copiedRows: Selectable<CollationVariationUnits>[] = variationUnitRows.map(row => {
-			const nextId = createId();
-			variationUnitIdMap.set(requireId(row.id, 'variation unit'), nextId);
-			return { ...row, id: nextId, collation_id: targetCollationId };
-		});
-		await db.insertInto('collation_variation_units').values(copiedRows).execute();
-	}
-
-	const sourceVariationUnitIds = [...variationUnitIdMap.keys()];
-	if (sourceVariationUnitIds.length === 0) return;
-	const readingRows = await db
-		.selectFrom('collation_readings')
-		.selectAll()
-		.where('variation_unit_id', 'in', sourceVariationUnitIds)
-		.execute();
-	const readingIdMap = new Map<string, string>();
-	if (readingRows.length > 0) {
-		const copiedRows: Selectable<CollationReadings>[] = readingRows.flatMap(row => {
-			const variationUnitId = variationUnitIdMap.get(row.variation_unit_id);
-			if (!variationUnitId) return [];
-			const nextId = createId();
-			readingIdMap.set(requireId(row.id, 'reading'), nextId);
-			return [{ ...row, id: nextId, variation_unit_id: variationUnitId }];
-		});
-		if (copiedRows.length > 0)
-			await db.insertInto('collation_readings').values(copiedRows).execute();
-	}
-
-	const sourceReadingIds = [...readingIdMap.keys()];
-	if (sourceReadingIds.length === 0) return;
-	const readingWitnessRows = await db
-		.selectFrom('collation_reading_witnesses')
-		.selectAll()
-		.where('reading_id', 'in', sourceReadingIds)
-		.execute();
-	if (readingWitnessRows.length > 0) {
-		const copiedRows: Selectable<CollationReadingWitnesses>[] = readingWitnessRows.flatMap(
-			row => {
-				const readingId = readingIdMap.get(row.reading_id);
-				return readingId ? [{ ...row, id: createId(), reading_id: readingId }] : [];
-			}
-		);
-		if (copiedRows.length > 0)
-			await db.insertInto('collation_reading_witnesses').values(copiedRows).execute();
-	}
-}
-
-async function createCommittedCheckpointForProjectTranscriptionCopy(
-	db: DbExecutor,
-	projectTranscriptionId: string,
-	checkpointId: string,
-	authorName: string,
-	now: string
-): Promise<{ checkpointId: string; contentHash: string }> {
-	const snapshot = await loadProjectTranscriptionSnapshot(db, projectTranscriptionId);
-	const payload = buildTranscriptionHashPayload(snapshot);
-	const contentHash = await hashCanonicalPayload(payload);
-	await db
-		.insertInto('transcription_checkpoints')
-		.values({
-			id: checkpointId,
-			transcription_id: snapshot.id,
-			parent_checkpoint_id: null,
-			format: snapshot.format,
-			content_hash: contentHash,
-			is_committed: 1,
-			label: 'Version 1',
-			commit_message: 'Conflicted copy',
-			author_name: authorName,
-			created_at: now,
-		})
-		.execute();
-	await db
-		.updateTable('transcriptions')
-		.set({ current_revision_id: checkpointId, current_content_hash: contentHash })
-		.where('id', '=', snapshot.id)
-		.execute();
-	return { checkpointId, contentHash };
-}
-
-async function createCommittedCheckpointForCollationCopy(
-	db: DbExecutor,
-	collationId: string,
-	checkpointId: string,
-	authorName: string,
-	now: string
-): Promise<{ checkpointId: string; contentHash: string }> {
-	const collation = await loadSerializedCollation(db, collationId);
-	const payload = buildCollationHashPayload(collation);
-	const contentHash = await hashCanonicalPayload(payload);
-	await db
-		.insertInto('collation_checkpoints')
-		.values({
-			id: checkpointId,
-			collation_id: collation.id,
-			parent_checkpoint_id: null,
-			content_hash: contentHash,
-			is_committed: 1,
-			label: 'Version 1',
-			commit_message: 'Conflicted copy',
-			author_name: authorName,
-			created_at: now,
-		})
-		.execute();
-	await db
-		.updateTable('collations')
-		.set({ current_revision_id: checkpointId, current_content_hash: contentHash })
-		.where('id', '=', collation.id)
-		.execute();
-	return { checkpointId, contentHash };
-}
-
 function appendConflictSuffix(value: string, suffix: string): string {
 	return `${value.trim() || 'Untitled'} ${suffix}`;
 }
@@ -628,10 +477,4 @@ function appendConflictSuffix(value: string, suffix: string): string {
 function conflictSuffix(actorName: string | undefined): string {
 	const actor = actorName?.trim();
 	return actor ? `(Conflicted Copy from ${actor})` : '(Conflicted Copy)';
-}
-
-function createId(): string {
-	return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-		? crypto.randomUUID()
-		: nanoid();
 }

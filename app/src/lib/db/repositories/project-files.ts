@@ -1,3 +1,6 @@
+import type { Kysely, Transaction } from 'kysely';
+import type { Database } from '../types.generated';
+import { withProjectWriteLock } from './project-locks';
 import {
 	PROJECT_MANIFEST_FORMAT,
 	projectManifestSchemaVersion,
@@ -10,8 +13,11 @@ import {
 	type ProjectManifestTranscriptionHead,
 } from '$lib/storage/formats';
 import { projectManifestFile, tombstoneRelativeFile } from '$lib/storage/layout';
-import { documentCanonicalPath, documentStorageOfPath } from '$lib/storage/document-files';
+import { documentCanonicalPath } from '$lib/storage/document-files';
 import {
+	deleteFile,
+	moveFile,
+	isMissingStoreEntryError,
 	readTextFile,
 	writeTextFileAtomic,
 	type StoreOperationOptions,
@@ -60,33 +66,93 @@ export async function writeProjectManifestFile(
 			: (existing?.forked_from ?? null);
 	return writeProjectManifestFromRows(
 		project,
-		withUnconvertedHeads(
+		withUnindexedHeads(
 			transcriptions,
 			existing?.transcriptions ?? [],
-			head => head.project_transcription_id
+			head => head.project_transcription_id,
+			tombstones,
+			'project-transcription'
 		),
-		withUnconvertedHeads(collations, existing?.collations ?? [], head => head.collation_id),
+		withUnindexedHeads(
+			collations,
+			existing?.collations ?? [],
+			head => head.collation_id,
+			tombstones,
+			'collation'
+		),
 		tombstones,
 		forkedFrom,
 		storeOptions
 	);
 }
 
-// The index leaves out JSON heads until conversion to TEI, so they are kept from the file.
-function withUnconvertedHeads<THead extends { primary_path: string }>(
+// A failed parse can leave a live document out of the index.
+function withUnindexedHeads<THead>(
 	indexed: THead[],
 	existing: THead[],
-	idOf: (head: THead) => string
+	idOf: (head: THead) => string,
+	tombstones: ProjectManifestTombstoneHead[],
+	type: 'project-transcription' | 'collation'
 ): THead[] {
 	const ids = new Set(indexed.map(idOf));
-	const unconverted = existing.filter(
-		head => documentStorageOfPath(head.primary_path) === 'json' && !ids.has(idOf(head))
-	);
-	return unconverted.length
-		? [...indexed, ...unconverted].sort((left, right) =>
+	for (const entry of tombstones) if (entry.entity_type === type) ids.add(entry.entity_id);
+	const missing = existing.filter(head => !ids.has(idOf(head)));
+	return missing.length
+		? [...indexed, ...missing].sort((left, right) =>
 				idOf(left) < idOf(right) ? -1 : idOf(left) > idOf(right) ? 1 : 0
 			)
 		: indexed;
+}
+
+export function withNewProjectDocuments<T>(
+	db: Kysely<Database>,
+	projects: string[],
+	storeOptions: StoreOperationOptions,
+	write: (trx: Transaction<Database>, options: StoreOperationOptions) => Promise<T>,
+	overrides: ProjectManifestHeadOverrides = {}
+): Promise<T> {
+	const projectIds = [...new Set(projects)].sort();
+	const run = async (index: number): Promise<T> => {
+		const id = projectIds[index];
+		if (id) return withProjectWriteLock(id, () => run(index + 1), storeOptions);
+		return db.transaction().execute(async trx => {
+			const stagedTei = new Map<string, string>();
+			const moved: string[] = [];
+			const published = new Map<string, string>();
+			try {
+				const result = await write(trx, {
+					...storeOptions,
+					stagedTei,
+					projectLockId: projectIds[0],
+				});
+				for (const [target, source] of stagedTei) {
+					await moveFile(source, target, storeOptions);
+					moved.push(target);
+					stagedTei.delete(target);
+				}
+				for (const projectId of projectIds) {
+					let prior;
+					if (projectIds.length > 1) {
+						const project = await loadProjectManifestRecord(trx, projectId);
+						if (!project) throw new Error(`Project ${projectId} was not found.`);
+						const path = projectManifestFile(project.storageSlug);
+						prior = { path, text: await readTextFile(path, storeOptions) };
+					}
+					await writeProjectManifestFile(trx, projectId, overrides, storeOptions);
+					if (prior) published.set(prior.path, prior.text);
+				}
+				return result;
+			} catch (error) {
+				for (const [path, text] of published)
+					await writeTextFileAtomic(path, text, storeOptions);
+				await Promise.allSettled(
+					[...moved, ...stagedTei.values()].map(path => deleteFile(path, storeOptions))
+				);
+				throw error;
+			}
+		});
+	};
+	return run(0);
 }
 
 async function readExistingManifest(
@@ -98,9 +164,11 @@ async function readExistingManifest(
 			PROJECT_MANIFEST_FORMAT,
 			await readTextFile(projectManifestFile(storageSlug), storeOptions)
 		);
-		return read.ok ? read.payload : null;
-	} catch {
-		return null;
+		if (!read.ok) throw new Error(`Invalid project manifest for ${storageSlug}.`);
+		return read.payload;
+	} catch (error) {
+		if (isMissingStoreEntryError(error)) return null;
+		throw error;
 	}
 }
 

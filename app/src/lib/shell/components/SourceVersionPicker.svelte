@@ -12,12 +12,12 @@
 	let { currentEditedAt, versions, value = $bindable(), disabled = false }: Props = $props();
 </script>
 
-<label class="form-control w-full">
+<label class="grid gap-1 w-full">
 	<span class="label pb-1">
-		<span class="label-text text-xs">Source</span>
+		<span class="text-muted text-xs">Source</span>
 	</span>
 	<select
-		class="select select-bordered select-sm w-full"
+		class="select select-sm w-full"
 		aria-label="Source"
 		{disabled}
 		value={value ?? ''}

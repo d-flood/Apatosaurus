@@ -59,7 +59,7 @@
 <div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
 	<div class="mb-3">
 		<h2 class="font-serif text-lg font-semibold">Reading Types</h2>
-		<p class="text-xs text-base-content/50">
+		<p class="text-xs text-muted">
 			A reading type's one-letter suffix labels its subreadings, as in
 			<span class="font-mono">ao</span>
 			or <span class="font-mono">af1</span>. Bundled:
@@ -74,31 +74,31 @@
 
 	<div class="space-y-2 rounded-box border border-base-300/50 bg-base-200/40 p-3">
 		<div class="flex flex-wrap gap-2">
-			<label class="form-control min-w-40 flex-1">
-				<div class="label py-0.5"><span class="label-text text-xs">Type name</span></div>
+			<label class="grid gap-1 min-w-40 flex-1">
+				<div class="label py-0.5"><span class="text-muted text-xs">Type name</span></div>
 				<input
 					type="text"
-					class="input input-bordered input-sm w-full"
+					class="input input-sm w-full"
 					placeholder="e.g. Itacism"
 					bind:value={labelDraft}
 				/>
 			</label>
-			<label class="form-control w-20">
-				<div class="label py-0.5"><span class="label-text text-xs">Suffix</span></div>
+			<label class="grid gap-1 w-20">
+				<div class="label py-0.5"><span class="text-muted text-xs">Suffix</span></div>
 				<input
 					type="text"
-					class="input input-bordered input-sm w-full font-mono"
+					class="input input-sm w-full font-mono"
 					maxlength="1"
 					placeholder="i"
 					bind:value={suffixDraft}
 				/>
 			</label>
 		</div>
-		<label class="form-control w-full">
-			<div class="label py-0.5"><span class="label-text text-xs">Description</span></div>
+		<label class="grid gap-1 w-full">
+			<div class="label py-0.5"><span class="text-muted text-xs">Description</span></div>
 			<input
 				type="text"
-				class="input input-bordered input-sm w-full"
+				class="input input-sm w-full"
 				placeholder="Optional note"
 				bind:value={descriptionDraft}
 			/>
@@ -121,9 +121,7 @@
 	</div>
 
 	{#if readingTypes.length === 0}
-		<div class="py-4 text-center text-sm text-base-content/40">
-			No project reading types yet.
-		</div>
+		<div class="py-4 text-center text-sm text-muted">No project reading types yet.</div>
 	{:else}
 		<ul class="mt-3 space-y-2">
 			{#each readingTypes as type (type.id)}
@@ -134,7 +132,7 @@
 					<div class="min-w-0 flex-1">
 						<div class="text-sm font-medium">{type.label}</div>
 						{#if type.description}
-							<div class="mt-0.5 text-xs text-base-content/50">
+							<div class="mt-0.5 text-xs text-muted">
 								{type.description}
 							</div>
 						{/if}

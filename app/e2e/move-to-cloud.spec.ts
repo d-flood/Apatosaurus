@@ -9,7 +9,7 @@ function storageBanner(page: Page) {
 }
 
 function moveDialog(page: Page) {
-	return page.getByRole('dialog', { name: 'Back up projects' });
+	return page.getByRole('dialog', { name: 'Move projects' });
 }
 
 async function createProject(page: Page, name: string): Promise<string> {
@@ -74,13 +74,17 @@ test('signing in from the banner offers to move the project, and Move puts it in
 	const projectPath = `/projects/${projectId}/transcriptions`;
 	await page.goto(projectPath);
 
-	await storageBanner(page).getByRole('button', { name: 'Sign in with Google Drive' }).click();
+	await storageBanner(page).getByRole('link', { name: 'Storage options' }).click();
+	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
 
 	const dialog = moveDialog(page);
 	await expect(dialog).toBeVisible({ timeout: 30_000 });
-	await expect(page).toHaveURL(new RegExp(`${projectPath}$`));
-	await expect(dialog.getByRole('checkbox', { name: 'Move Romans' })).toBeChecked();
-	await expect(dialog).toContainText('Moves to Google Drive/Apatosaurus');
+	await expect(page).toHaveURL('/data');
+	const choice = dialog.getByRole('checkbox', { name: 'Move Romans' });
+	await expect(choice).not.toBeChecked();
+	await expect(dialog.getByRole('button', { name: 'Move', exact: true })).toBeDisabled();
+	await choice.check();
+	await expect(dialog).toContainText('Google Drive/Apatosaurus · scholar@example.com');
 	await dialog.getByRole('button', { name: 'Move', exact: true }).click();
 	await expect(dialog).toBeHidden({ timeout: 60_000 });
 
@@ -99,7 +103,7 @@ test('signing in from the banner offers to move the project, and Move puts it in
 	);
 });
 
-test('Not now leaves the project not backed up behind a banner that reopens the move', async ({
+test('Not now leaves the project in this browser behind a banner that reopens the move', async ({
 	page,
 }) => {
 	const harness = new FakeGoogleSignIn();
@@ -107,22 +111,22 @@ test('Not now leaves the project not backed up behind a banner that reopens the 
 	const projectId = await createProject(page, 'Later Romans');
 	const projectPath = `/projects/${projectId}/transcriptions`;
 
-	await storageBanner(page).getByRole('button', { name: 'Sign in with Google Drive' }).click();
+	await storageBanner(page).getByRole('link', { name: 'Storage options' }).click();
+	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
 	const dialog = moveDialog(page);
 	await expect(dialog).toBeVisible({ timeout: 30_000 });
-	await expect(page).toHaveURL(new RegExp(`${projectPath}$`));
+	await expect(page).toHaveURL('/data');
 	await dialog.getByRole('button', { name: 'Not now' }).click();
 	await expect(dialog).toBeHidden();
 
+	await page.goto(projectPath);
 	const banner = storageBanner(page);
-	await expect(banner).toContainText(
-		'1 project not backed up · Move to Google Drive/Apatosaurus'
-	);
+	await expect(banner).toContainText('Later Romans · This browser only');
 	expect(await apatosaurusFilePaths(harness)).not.toContainEqual(
 		expect.stringMatching(/^later-romans-/)
 	);
 
-	await banner.getByRole('button', { name: 'Move', exact: true }).click();
+	await banner.getByRole('button', { name: 'Choose projects to move' }).click();
 	await expect(dialog).toBeVisible();
-	await expect(dialog.getByRole('checkbox', { name: 'Later Romans' })).toBeChecked();
+	await expect(dialog.getByRole('checkbox', { name: 'Later Romans' })).not.toBeChecked();
 });

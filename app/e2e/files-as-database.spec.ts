@@ -702,7 +702,9 @@ async function importProjectArchive(page: Page, archivePath: string): Promise<vo
 	const panel = page.locator('div.rounded-box', {
 		has: page.getByRole('heading', { name: 'Import Project Backup' }),
 	});
-	await panel.locator('input[type="file"]').setInputFiles(archivePath);
+	const picker = panel.locator('input[type="file"]');
+	await expect(picker).toBeEnabled();
+	await picker.setInputFiles(archivePath);
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/, { timeout: 30_000 });
 }
 
@@ -746,7 +748,11 @@ async function syncNow(page: Page): Promise<void> {
 	// Reloading restarts the sync service, which syncs every connected project at once.
 	await page.waitForURL(/\/location$/);
 	await page.reload();
-	await expect(page.getByText(/^(All changes synced|Conflict copy to review)$/)).toBeVisible({
+	await expect(
+		page
+			.getByText('All changes synced', { exact: true })
+			.or(page.getByText('Conflict copy to review', { exact: true }))
+	).toBeVisible({
 		timeout: 30_000,
 	});
 }

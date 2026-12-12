@@ -17,7 +17,12 @@ vi.mock('$lib/db/client', () => ({
 }));
 
 vi.mock('$lib/backup/sync-service.svelte', () => ({
-	syncService: { overallStatus: () => ({ state: 'synced' }) },
+	syncService: {
+		get projects() {
+			return mocks.listProjects();
+		},
+		overallStatus: () => ({ state: 'synced' }),
+	},
 }));
 
 import Navbar from './Navbar.svelte';
@@ -62,7 +67,7 @@ const desktopAndMobile = (target: string) => [target, target];
 describe('Navbar CBGM link', () => {
 	beforeEach(() => {
 		mocks.page.url = new URL('http://localhost/');
-		mocks.listProjects.mockResolvedValue(projects);
+		mocks.listProjects.mockReturnValue(projects);
 		localStorage.setItem('lastOpenedProjectId', 'project-a');
 	});
 
@@ -108,11 +113,11 @@ describe('Navbar CBGM link', () => {
 	it('targets the current project, falling back to the project list', async () => {
 		mocks.page.url = new URL('http://localhost/projects/project-b/collations');
 		const first = renderNavbar();
-		await expect.poll(first.targets).toEqual(desktopAndMobile('/projects/project-b/cbgm'));
+		await expect.poll(first.targets).toEqual(['/projects/project-b/cbgm']);
 		first.view.unmount();
 
 		mocks.page.url = new URL('http://localhost/');
-		mocks.listProjects.mockResolvedValue([]);
+		mocks.listProjects.mockReturnValue([]);
 		localStorage.removeItem('lastOpenedProjectId');
 		const { targets } = renderNavbar();
 		await expect.poll(targets).toEqual(desktopAndMobile('/projects'));

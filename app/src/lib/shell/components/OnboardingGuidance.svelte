@@ -19,11 +19,11 @@
 			<a href={resolve('/about')} class="link link-primary text-sm">About your data</a>
 		{/if}
 	</div>
-	<p class="mt-1 text-sm text-base-content/65">{ONBOARDING_GUIDANCE.intro}</p>
+	<p class="mt-1 text-sm text-base-content/80">{ONBOARDING_GUIDANCE.intro}</p>
 
-	<ol class="mt-3 grid gap-3">
+	<ol class="mt-3 grid gap-3 md:grid-cols-3">
 		{#each ONBOARDING_GUIDANCE.steps as step}
-			<li class="rounded-box border border-base-300/70 bg-base-100 p-3 font-semibold">
+			<li class="rounded-box border border-base-300/70 bg-base-100 p-3 text-sm">
 				{step}
 			</li>
 		{/each}

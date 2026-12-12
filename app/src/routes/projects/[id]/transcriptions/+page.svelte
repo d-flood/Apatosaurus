@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import DocumentActions from '$lib/project/components/DocumentActions.svelte';
+	import DocumentList from '$lib/project/components/DocumentList.svelte';
 
 	import {
 		deleteTranscription,
@@ -27,6 +28,7 @@
 
 	onMount(() =>
 		subscribeLocalDbInvalidations(event => {
+			if (event.projectId && event.projectId !== data.project.id) return;
 			if (
 				event.domain === 'projects' ||
 				event.domain === 'transcriptions' ||
@@ -68,13 +70,6 @@
 	}
 
 	async function handleDelete(row: ProjectTranscriptionStatus) {
-		if (
-			!confirm(
-				`Are you sure you want to delete "${row.title}"? This action cannot be undone.`
-			)
-		) {
-			return;
-		}
 		deletingId = row.projectOwnedTranscriptionId;
 		error = null;
 		try {
@@ -95,35 +90,16 @@
 <div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
 	<div class="mb-3">
 		<h2 class="font-serif text-lg font-semibold">Project Transcriptions</h2>
-		<p class="text-xs text-base-content/50">Transcriptions owned by {data.project.name}.</p>
+		<p class="text-xs text-muted">Transcriptions owned by {data.project.name}.</p>
 	</div>
 
-	{#if error}
-		<div class="alert alert-error mb-3 text-sm">{error}</div>
-	{/if}
-
-	{#if isLoading}
-		<div
-			class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/60"
-		>
-			<span class="loading loading-spinner loading-sm"></span>
-			Loading transcriptions...
-		</div>
-	{:else if rows.length === 0}
-		<div
-			class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-base-content/55"
-		>
-			No transcriptions in this project yet.
-		</div>
-	{:else}
+	<DocumentList kind="transcriptions" loading={isLoading} {error} empty={rows.length === 0}>
 		<ul class="list rounded-box bg-base-100" aria-label="Transcriptions">
 			{#each rows as row (row.projectTranscriptionId)}
 				<li class="list-row items-center gap-4">
 					<div class="min-w-0 flex-1">
 						<div class="font-serif font-medium">{row.title}</div>
-						<div
-							class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-base-content/50"
-						>
+						<div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
 							<span class="font-mono">{row.siglum}</span>
 							<span class="text-base-content/20">|</span>
 							<span>Updated {formatDate(row.updatedAt)}</span>
@@ -139,51 +115,17 @@
 							</p>
 						{/if}
 					</div>
-					{#if conflictCopyIds.has(row.projectOwnedTranscriptionId)}
-						<span class="badge badge-sm badge-warning">Conflict copy</span>
-						<a
-							href={resolve('/projects/[id]/conflicts/[copyId]', {
-								id: data.project.id,
-								copyId: row.projectOwnedTranscriptionId,
-							})}
-							class="btn btn-ghost btn-sm"
-						>
-							Reconcile
-						</a>
-					{:else}
-						<a
-							href={resolve('/transcription/[id]', {
-								id: row.projectOwnedTranscriptionId,
-							})}
-							class="btn btn-ghost btn-sm"
-						>
-							Open
-						</a>
-					{/if}
-					<details class="dropdown dropdown-end">
-						<summary
-							class="btn btn-ghost btn-sm btn-circle list-none text-lg"
-							aria-label={`More actions for ${row.title}`}
-						>
-							...
-						</summary>
-						<div
-							class="dropdown-content z-20 mt-1 w-36 rounded-box bg-base-100 p-2 shadow-lg"
-						>
-							<button
-								type="button"
-								class="btn btn-ghost btn-sm w-full justify-start text-error"
-								disabled={deletingId === row.projectOwnedTranscriptionId}
-								onclick={() => handleDelete(row)}
-							>
-								{deletingId === row.projectOwnedTranscriptionId
-									? 'Deleting...'
-									: 'Delete'}
-							</button>
-						</div>
-					</details>
+					<DocumentActions
+						project={data.project}
+						kind="transcription"
+						id={row.projectOwnedTranscriptionId}
+						title={row.title}
+						conflict={conflictCopyIds.has(row.projectOwnedTranscriptionId)}
+						deleting={deletingId === row.projectOwnedTranscriptionId}
+						remove={() => handleDelete(row)}
+					/>
 				</li>
 			{/each}
 		</ul>
-	{/if}
+	</DocumentList>
 </div>

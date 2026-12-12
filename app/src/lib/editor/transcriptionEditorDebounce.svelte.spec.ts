@@ -26,6 +26,7 @@ vi.mock('$lib/db/client', () => ({
 	createTranscriptions: vi.fn(),
 	ensureDefaultProject: vi.fn(),
 	exportTranscriptionTei: vi.fn(),
+	getProject: vi.fn(),
 	getTranscription: vi.fn(),
 	listProjects: vi.fn(),
 	updateTranscriptionMetadata: vi.fn(),

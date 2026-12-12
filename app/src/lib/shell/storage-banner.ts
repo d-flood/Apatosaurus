@@ -1,4 +1,4 @@
-import { isNotBackedUp } from '$lib/backup/sync-status';
+import { isBrowserOnly } from '$lib/backup/sync-status';
 import { resolveDefaultLocationId } from '$lib/shell/last-used-location';
 import {
 	isPlacedProject,
@@ -24,9 +24,10 @@ export function deriveStorageBanner(input: {
 	reconnectAccountIds: ReadonlySet<string>;
 	lastUsedLocationId: string | null;
 	dismissed: boolean;
+	unavailableIds?: ReadonlySet<string>;
 }): StorageBanner {
-	const placementFor = (projectId: string) =>
-		input.placements.find(placement => placement.projectId === projectId);
+	const placements = new Map(input.placements.map(placement => [placement.projectId, placement]));
+	const placementFor = (projectId: string) => placements.get(projectId);
 	const accountIdsWithProjects = new Set(
 		input.projectIds.flatMap(projectId => {
 			const placement = placementFor(projectId);
@@ -49,13 +50,25 @@ export function deriveStorageBanner(input: {
 	if (reconnect) return { kind: 'reconnect', account: reconnect };
 
 	const count = input.projectIds.filter(projectId =>
-		isNotBackedUp(placementFor(projectId))
+		isBrowserOnly(placementFor(projectId))
 	).length;
 	if (count === 0 || input.dismissed) return null;
-	if (!input.accounts.some(account => account.signedIn)) return { kind: 'sign-in', count };
-	const destinationId = resolveDefaultLocationId(input.lastUsedLocationId, input.locations);
-	const destination = input.locations.find(location => location.id === destinationId);
-	return destination ? { kind: 'move', count, destination } : null;
+	const eligible = input.locations.filter(
+		location =>
+			!input.unavailableIds?.has(location.id) &&
+			(location.kind === 'device' ||
+				input.accounts.some(
+					account =>
+						account.id === location.accountId &&
+						account.signedIn &&
+						!input.reconnectAccountIds.has(account.id)
+				))
+	);
+	const destinationId = resolveDefaultLocationId(input.lastUsedLocationId || null, eligible);
+	const destination =
+		eligible.find(location => location.id === destinationId) ??
+		eligible.find(location => location.kind !== 'team');
+	return destination ? { kind: 'move', count, destination } : { kind: 'sign-in', count };
 }
 
 export function readStorageBannerDismissed(): boolean {

@@ -1,25 +1,22 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import ProjectStorageStatus from '$lib/backup/components/ProjectStorageStatus.svelte';
+	import ProjectDestination from './ProjectDestination.svelte';
+	import ProjectMetadataConflict from './ProjectMetadataConflict.svelte';
+	import { beginSignIn } from '$lib/backup/storage-account-auth';
+	import { resolveDefaultLocationId } from '$lib/shell/last-used-location';
 	import FolderOpen from 'phosphor-svelte/lib/FolderOpen';
 	import WarningCircle from 'phosphor-svelte/lib/WarningCircle';
-	import { exportProjectZip, forkProject, subscribeLocalDbInvalidations } from '$lib/db/client';
+	import { exportProjectZip, forkProject } from '$lib/db/client';
 	import { resolve } from '$app/paths';
 	import {
 		dismissPlacementNotice,
+		reconnectDeviceLocation,
 		removeProjectFromDevice,
 	} from '$lib/backup/location-connections';
-	import {
-		listProjectLocations,
-		listProjectPlacements,
-		listStorageAccounts,
-		type ProjectLocation,
-		type ProjectPlacement,
-		type StorageAccount,
-	} from '$lib/storage/project-locations';
 	import { downloadZipArchive } from '$lib/shell/download-blob';
 	import { getProjectBackupMetadata, recordProjectZipExport } from '$lib/storage/backup-metadata';
 	import { syncService } from '$lib/backup/sync-service.svelte';
-	import { isNotBackedUp, syncStatusLabel, syncStatusReason } from '$lib/backup/sync-status';
+	import { isBrowserOnly, syncStatusReason } from '$lib/backup/sync-status';
 	import StorageSignInButtons from '$lib/backup/components/StorageSignInButtons.svelte';
 	import { networkStatus } from '$lib/shell/network-status.svelte';
 
@@ -31,12 +28,37 @@
 
 	let { projectId, onForked, onRemoved }: Props = $props();
 
-	let placement = $state.raw<ProjectPlacement | null>(null);
-	let locations = $state.raw<ProjectLocation[]>([]);
-	let accounts = $state.raw<StorageAccount[]>([]);
-	let loaded = $state(false);
-	let chosenLocationId = $state('');
-	let isLoading = $state(false);
+	const placement = $derived(syncService.storage.byProject.get(projectId));
+	const location = $derived(syncService.projectLocation(projectId));
+	const account = $derived(
+		location?.accountId ? syncService.storage.byAccount.get(location.accountId) : undefined
+	);
+	const syncStatus = $derived(syncService.projectStatus(projectId, networkStatus.online));
+	const result = $derived(syncService.projectResults[projectId]);
+	const lastSync = $derived(syncService.projectSyncedAt[projectId]);
+	const destinations = $derived(
+		syncService.destinations.filter(item => item.id !== location?.id)
+	);
+	let chosen = $state<string | null>(null);
+	const chosenLocationId = $derived(
+		chosen ??
+			resolveDefaultLocationId(
+				null,
+				destinations.filter(item => !item.issue)
+			) ??
+			''
+	);
+	const destination = $derived(destinations.find(item => item.id === chosenLocationId));
+	let approved = $state(false);
+	const canMove = $derived(
+		destination &&
+			!destination.issue &&
+			(destination.kind !== 'team' || approved) &&
+			(!location || syncService.canUseDestination(location.id)) &&
+			!placement?.moved &&
+			!placement?.deleted
+	);
+	let retrying = $state(false);
 	let isMoving = $state(false);
 	let isExporting = $state(false);
 	let isForking = $state(false);
@@ -47,63 +69,42 @@
 	let error = $state<string | null>(null);
 	let loadRunId = 0;
 
-	let location = $derived(
-		locations.find(candidate => candidate.id === placement?.locationId) ?? null
-	);
-	let syncStatus = $derived(syncService.projectStatus(projectId, networkStatus.online));
-	let destinations = $derived(locations.filter(candidate => candidate.id !== location?.id));
-	let signedIn = $derived(accounts.some(account => account.signedIn));
-	let notBackedUp = $derived(loaded && isNotBackedUp(placement ?? undefined));
-
-	onMount(() =>
-		subscribeLocalDbInvalidations(event => {
-			if (
-				['projects', 'transcriptions', 'collations', 'sync-targets', 'all'].includes(
-					event.domain
-				)
-			)
-				void loadLocation(projectId);
-		})
-	);
-
 	$effect(() => {
-		if (projectId) void loadLocation(projectId);
+		const id = projectId;
+		const run = ++loadRunId;
+		lastExportedAt = null;
+		void getProjectBackupMetadata(id)
+			.then(metadata => {
+				if (run === loadRunId) lastExportedAt = metadata.lastExportedAt;
+			})
+			.catch(() => {
+				if (run === loadRunId) error = 'Could not read export history.';
+			});
 	});
 
-	async function loadLocation(nextProjectId: string) {
-		const runId = ++loadRunId;
-		isLoading = true;
+	async function retry() {
+		retrying = true;
+		error = null;
 		try {
-			const [placements, nextLocations, nextAccounts, metadata] = await Promise.all([
-				listProjectPlacements(),
-				listProjectLocations(),
-				listStorageAccounts(),
-				getProjectBackupMetadata(nextProjectId),
-			]);
-			if (runId !== loadRunId) return;
-			placement = placements.find(candidate => candidate.projectId === nextProjectId) ?? null;
-			locations = nextLocations;
-			accounts = nextAccounts;
-			if (!destinations.some(candidate => candidate.id === chosenLocationId)) {
-				chosenLocationId = destinations[0]?.id ?? '';
+			if (location?.kind === 'device' && syncService.reconnectLocationIds.has(location.id)) {
+				await reconnectDeviceLocation(location.id);
+				await syncService.refreshStorage();
 			}
-			lastExportedAt = metadata.lastExportedAt;
-			loaded = true;
-		} catch (err) {
-			if (runId !== loadRunId) return;
-			error = err instanceof Error ? err.message : 'Failed to load the project location.';
+			await syncService.retryProject(projectId);
+		} catch (cause) {
+			if (!(cause instanceof DOMException && cause.name === 'AbortError'))
+				error = cause instanceof Error ? cause.message : 'Could not reconnect.';
 		} finally {
-			if (runId === loadRunId) isLoading = false;
+			retrying = false;
 		}
 	}
 
 	async function moveProject() {
-		const destination = destinations.find(candidate => candidate.id === chosenLocationId);
-		if (!destination || isMoving) return;
+		if (!destination || !canMove || isMoving) return;
 		if (
 			location &&
 			!confirm(
-				`Move this project and all its versions to ${destination.displayPath}? Its folder in ${location.displayPath} is replaced with a notice that it moved, and anyone still using it there stops syncing.`
+				`Move this project and all its versions to ${destination.label}? Its folder in ${location.displayPath} is replaced with a notice that it moved, and anyone still using it there stops syncing.`
 			)
 		)
 			return;
@@ -111,7 +112,8 @@
 		error = null;
 		try {
 			await syncService.moveProject(projectId, destination.id);
-			await loadLocation(projectId);
+			chosen = null;
+			approved = false;
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Failed to move the project.';
 		} finally {
@@ -121,7 +123,7 @@
 
 	async function dismissMoved() {
 		await dismissPlacementNotice(projectId);
-		await loadLocation(projectId);
+		await syncService.refreshStorage();
 	}
 
 	async function runForkProject() {
@@ -142,7 +144,7 @@
 		if (!projectId || isRemoving) return;
 		if (
 			!confirm(
-				`Remove this project from this device? It stays in ${location?.displayPath} and downloads again the next time you sign in.`
+				`Remove this project from this device? The synced copy stays in ${location?.displayPath}. ${location?.kind === 'device' ? 'Add the same folder again in Data & Storage to restore its projects.' : 'Sign in again to restore this project.'}`
 			)
 		)
 			return;
@@ -209,171 +211,232 @@
 	<div class="mb-3 flex items-center justify-between gap-3">
 		<div>
 			<h2 class="font-serif text-lg font-semibold">Location</h2>
-			<p class="text-sm text-base-content/50">Where this project lives.</p>
+			<p class="text-sm text-base-content/80">The working copy lives in this browser.</p>
 		</div>
-		{#if isLoading || isMoving}
+		{#if !syncService.storageReady || isMoving}
 			<span class="loading loading-spinner loading-sm text-base-content/40"></span>
 		{:else}
 			<FolderOpen size={22} class="text-base-content/40" />
 		{/if}
 	</div>
 
-	{#if error}
-		<div class="alert alert-error mb-3 text-sm">{error}</div>
-	{/if}
-
-	{#if placement?.moved}
-		<div class="alert alert-warning mb-3 text-sm" data-testid="project-moved-notice">
-			<WarningCircle size={18} />
-			<div>
-				<div class="font-medium">
-					Moved by {placement.moved.movedBy} on {formatDate(placement.moved.movedAt)}
-				</div>
-				<div class="text-xs opacity-80">
-					Now in {placement.moved.destinationLabel}. This copy no longer syncs.
-				</div>
-			</div>
-			<button type="button" class="btn btn-ghost btn-sm" onclick={dismissMoved}>
-				Dismiss
-			</button>
+	{#if error || syncService.loadError}
+		<div class="alert alert-error mb-3 text-sm" role="alert">
+			{error || syncService.loadError}
 		</div>
 	{/if}
-
-	{#if placement?.deleted}
-		<div class="alert alert-warning mb-3 text-sm" data-testid="project-deleted-notice">
-			<WarningCircle size={18} />
-			<div>
-				<div class="font-medium">
-					Deleted by {placement.deleted.deletedBy} on {formatDate(
-						placement.deleted.deletedAt
-					)}
+	{#if syncService.storageReady && !syncService.loadError}
+		{#if placement?.moved}
+			<div class="alert alert-warning mb-3 text-sm" data-testid="project-moved-notice">
+				<WarningCircle size={18} />
+				<div>
+					<div class="font-medium">
+						Moved by {placement.moved.movedBy} on {formatDate(placement.moved.movedAt)}
+					</div>
+					<div class="text-xs opacity-80">
+						Now in {placement.moved.destinationLabel}. This copy no longer syncs.
+					</div>
 				</div>
-				<div class="text-xs opacity-80">This copy no longer syncs.</div>
+				<button type="button" class="btn btn-ghost btn-sm" onclick={dismissMoved}>
+					Dismiss
+				</button>
 			</div>
-			<button type="button" class="btn btn-ghost btn-sm" onclick={dismissMoved}>
-				Dismiss
-			</button>
-		</div>
-	{/if}
+		{/if}
 
-	<div class="grid gap-3 sm:grid-cols-2">
-		<div class="rounded-box bg-base-200/60 p-3">
-			<div class="text-xs uppercase tracking-wide text-base-content/40">Lives in</div>
-			<div class="mt-1 text-sm font-medium" data-testid="project-location">
-				{location?.displayPath ?? 'This browser only'}
-			</div>
-		</div>
-		<div class="rounded-box bg-base-200/60 p-3">
-			<div class="text-xs uppercase tracking-wide text-base-content/40">Status</div>
-			<div class="mt-1 text-sm font-medium">{syncStatusLabel(syncStatus)}</div>
-			<div class="text-xs text-base-content/60">{syncStatusReason(syncStatus)}</div>
-		</div>
-	</div>
-
-	{#if notBackedUp}
-		<div class="alert alert-warning alert-vertical mt-3 text-sm sm:alert-horizontal">
-			<WarningCircle size={18} />
-			<div>
-				<div class="font-medium">Not backed up</div>
-				<div class="text-xs opacity-80">
-					{!signedIn
-						? 'Sign in to back it up as you work, or export a zip now.'
-						: destinations.length > 0
-							? 'Move it to a location for continuous sync, or export a zip now.'
-							: 'Add a location for continuous sync, or export a zip now.'}
+		{#if placement?.deleted}
+			<div class="alert alert-warning mb-3 text-sm" data-testid="project-deleted-notice">
+				<WarningCircle size={18} />
+				<div>
+					<div class="font-medium">
+						Deleted by {placement.deleted.deletedBy} on {formatDate(
+							placement.deleted.deletedAt
+						)}
+					</div>
+					<div class="text-xs opacity-80">This copy no longer syncs.</div>
 				</div>
+				<button type="button" class="btn btn-ghost btn-sm" onclick={dismissMoved}>
+					Dismiss
+				</button>
 			</div>
-			{#if !signedIn}
-				<div><StorageSignInButtons /></div>
-			{:else if destinations.length === 0}
-				<a href={resolve('/data')} class="btn btn-warning btn-sm">Add a location</a>
-			{/if}
-		</div>
-	{/if}
+		{/if}
 
-	{#if destinations.length > 0}
-		<div class="mt-4 rounded-box border border-base-300/60 bg-base-200/40 p-3">
-			<div class="text-sm font-medium">Move</div>
-			<div class="text-xs text-base-content/60">Moves the project and all its versions.</div>
-			<div class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-				<select
-					class="select select-bordered select-sm w-full sm:w-auto"
-					aria-label="Move to"
-					bind:value={chosenLocationId}
-					disabled={isMoving}
+		<div class="grid gap-3 sm:grid-cols-2">
+			<div class="min-w-0 rounded-box bg-base-200 p-3">
+				<h3 class="text-sm">Sync folder</h3>
+				<div class="mt-1 break-words font-medium" data-testid="project-location">
+					{location?.displayPath ??
+						(placement?.locationId ? 'Unknown folder' : 'This browser only')}
+				</div>
+				{#if account}<p class="break-all text-sm">
+						{account.email} · {location?.kind === 'team' ? 'Shared' : 'Personal'}
+					</p>
+				{:else if location?.kind === 'device'}<p class="text-sm">
+						Folder on this computer
+					</p>{/if}
+			</div>
+			<div class="min-w-0 rounded-box bg-base-200 p-3 space-y-1">
+				<h3 class="text-sm">Status</h3>
+				<ProjectStorageStatus {projectId} linked={false} showDestination={false} />
+				{#if syncStatus.state === 'synced'}<p class="text-sm">
+						{syncStatusReason(syncStatus)}
+					</p>
+				{:else if lastSync}<p class="text-sm">Last verified {formatDate(lastSync)}</p>{/if}
+				{#if account && (!account.signedIn || (location && syncService.reconnectLocationIds.has(location.id)))}
+					<p class="text-sm">Changes stay here until you reconnect.</p>
+					<button
+						class="btn btn-sm"
+						disabled={!networkStatus.online}
+						onclick={() =>
+							account && beginSignIn(account.provider, { loginHint: account.email })}
+						>Sign in again</button
+					>
+				{:else if location && syncStatus.state !== 'synced' && (location.kind === 'device' || networkStatus.online)}
+					<button class="btn btn-sm" disabled={retrying} onclick={retry}
+						>{syncService.reconnectLocationIds.has(location.id)
+							? 'Reconnect folder'
+							: 'Retry sync'}</button
+					>
+				{/if}
+			</div>
+		</div>
+		{#if result?.providerMessage || result?.quarantines.length}
+			<div role="alert" class="alert alert-warning mt-3 block break-words text-sm">
+				{#if result.providerMessage}<p>{result.providerMessage}</p>{/if}
+				{#each result.quarantines as issue}
+					<p>{issue.path} · {issue.message}</p>
+					{#if issue.path === 'project.json' && !result.metadataConflict}<a
+							class="link"
+							href={resolve('/projects/[id]/settings', { id: projectId })}
+							>Review project settings</a
+						>{/if}
+				{/each}
+			</div>
+		{/if}
+		{#if result?.metadataConflict}
+			{#key result.metadataConflict.token}
+				<ProjectMetadataConflict
+					{projectId}
+					conflict={result.metadataConflict}
+					disabled={retrying ||
+						isMoving ||
+						isDeleting ||
+						isRemoving ||
+						!location ||
+						!syncService.canUseDestination(location.id)}
+				/>
+			{/key}
+		{/if}
+		{#if syncStatus.state === 'needs-attention' && syncStatus.reason === 'conflict-copy'}
+			<p class="mt-3 text-sm">
+				Review conflict copies in <a
+					class="link"
+					href={resolve('/projects/[id]/transcriptions', { id: projectId })}
+					>Transcriptions</a
 				>
-					{#each destinations as candidate (candidate.id)}
-						<option value={candidate.id}>{candidate.displayPath}</option>
-					{/each}
-				</select>
+				or
+				<a class="link" href={resolve('/projects/[id]/collations', { id: projectId })}
+					>Collations</a
+				>.
+			</p>
+		{/if}
+
+		{#if isBrowserOnly(placement)}
+			<p class="mt-4 text-sm">
+				Clearing site data deletes this working copy. Export a ZIP for recovery or choose a
+				folder for sync.
+			</p>
+			{#if !syncService.storage.accounts.some(account => account.signedIn)}
+				<div class="mt-3 max-w-xl"><StorageSignInButtons /></div>
+			{/if}
+		{/if}
+
+		{#if destinations.length && !placement?.moved && !placement?.deleted}
+			<div class="mt-4 rounded-box border border-base-300 p-3 space-y-3">
+				<ProjectDestination
+					move
+					label="Move to"
+					excludeId={location?.id}
+					bind:value={() => chosenLocationId, v => (chosen = v)}
+					bind:approved
+					disabled={isMoving}
+				/>
+				<p class="text-sm">Moves all versions. Edits and deletions sync both ways.</p>
 				<button
 					type="button"
-					class="btn btn-primary btn-sm"
-					disabled={!chosenLocationId || isMoving}
+					class="btn btn-primary"
+					disabled={!canMove || isMoving}
 					onclick={moveProject}
 				>
-					{#if isMoving}<span class="loading loading-spinner loading-xs"></span>{/if}
-					Move
+					{#if isMoving}<span class="loading loading-spinner loading-xs"></span>{/if} Move
+				</button>
+			</div>
+		{/if}
+		<a href={resolve('/data')} class="link mt-3 inline-block text-sm"
+			>Manage folders and accounts</a
+		>
+
+		<div class="mt-4 rounded-box border border-base-300/60 bg-base-200/40 p-3">
+			<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<div class="text-sm font-medium">ZIP snapshot</div>
+					<p class="text-sm">
+						This snapshot excludes drafts and later edits. Keep it separately.
+						<a class="link" href={resolve('/projects#restore')}>Restore a ZIP</a>. Named
+						versions remain inside the project.
+					</p>
+					<div class="text-sm text-base-content/80">
+						Last exported {formatDate(lastExportedAt)}
+					</div>
+				</div>
+				<button
+					type="button"
+					class="btn btn-outline btn-sm"
+					disabled={isExporting}
+					onclick={runZipExport}
+				>
+					{#if isExporting}<span class="loading loading-spinner loading-xs"></span>{/if}
+					Export project zip
 				</button>
 			</div>
 		</div>
-	{/if}
 
-	<div class="mt-4 rounded-box border border-base-300/60 bg-base-200/40 p-3">
-		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-			<div>
-				<div class="text-sm font-medium">Zip export</div>
-				<div class="text-xs text-base-content/60">
-					Last exported: {formatDate(lastExportedAt)}
-				</div>
-			</div>
+		<p class="mt-4 text-sm">Fork creates an independent project in this browser.</p>
+		<div class="mt-2 flex flex-wrap gap-2 sm:items-center">
 			<button
 				type="button"
 				class="btn btn-outline btn-sm"
-				disabled={isExporting}
-				onclick={runZipExport}
+				disabled={isForking}
+				onclick={runForkProject}
 			>
-				{#if isExporting}<span class="loading loading-spinner loading-xs"></span>{/if}
-				Export project zip
+				{#if isForking}<span class="loading loading-spinner loading-xs"></span>{/if}
+				Fork project
 			</button>
-		</div>
-	</div>
-
-	<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-		<button
-			type="button"
-			class="btn btn-outline btn-sm"
-			disabled={isForking}
-			onclick={runForkProject}
-		>
-			{#if isForking}<span class="loading loading-spinner loading-xs"></span>{/if}
-			Fork project
-		</button>
-		{#if location}
+			{#if location}
+				<button
+					type="button"
+					class="btn btn-ghost btn-sm"
+					disabled={isRemoving}
+					onclick={removeFromDevice}
+				>
+					{#if isRemoving}<span class="loading loading-spinner loading-xs"></span>{/if}
+					Remove from this device
+				</button>
+			{/if}
 			<button
 				type="button"
-				class="btn btn-ghost btn-sm"
-				disabled={isRemoving}
-				onclick={removeFromDevice}
+				class="btn btn-ghost btn-sm text-error sm:ml-auto"
+				disabled={isDeleting}
+				onclick={() => deleteDialog?.showModal()}
 			>
-				{#if isRemoving}<span class="loading loading-spinner loading-xs"></span>{/if}
-				Remove from this device
+				Delete project
 			</button>
-		{/if}
-		<button
-			type="button"
-			class="btn btn-ghost btn-sm text-error sm:ml-auto"
-			disabled={isDeleting}
-			onclick={() => deleteDialog?.showModal()}
-		>
-			Delete project
-		</button>
-	</div>
+		</div>
+	{/if}
 </section>
 
 <dialog
 	bind:this={deleteDialog}
-	class="modal"
+	class="modal modal-bottom sm:modal-middle"
 	aria-label="Delete project"
 	oncancel={event => isDeleting && event.preventDefault()}
 >

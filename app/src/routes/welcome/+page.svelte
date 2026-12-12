@@ -1,35 +1,34 @@
 <script lang="ts">
 	import { asset, resolve } from '$app/paths';
-	import StorageSignInButtons from '$lib/backup/components/StorageSignInButtons.svelte';
 	import { recordWelcomeSkipped } from '$lib/shell/welcome-gate';
 </script>
 
 <svelte:head><title>Welcome to Apatosaurus</title></svelte:head>
 
-<main class="mx-auto flex min-h-screen max-w-2xl items-center px-4 py-12">
-	<section class="w-full rounded-box border border-base-300/60 bg-base-100 p-6 shadow-md sm:p-12">
+<main class="mx-auto flex min-h-dvh max-w-xl items-center px-4 py-8">
+	<section class="w-full rounded-box border border-base-300 bg-base-100 p-6 shadow-md sm:p-10">
 		<img src={asset('/icons/icon-96x96.png')} alt="" class="h-14 w-14" />
-		<p class="mt-4 text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-			Welcome to Apatosaurus
+		<h1 class="mt-5 font-serif text-3xl font-bold sm:text-4xl">Welcome to Apatosaurus</h1>
+		<p class="mt-4 leading-relaxed">
+			A project holds your transcriptions, collations and analyses. Start in this browser,
+			even offline, or connect a folder to sync your work.
 		</p>
-		<h1 class="mt-3 font-serif text-4xl font-bold tracking-tight sm:text-5xl">
-			Keep your work safe on every device
-		</h1>
-		<p class="mt-4 leading-relaxed text-base-content/65">
-			Sign in to save your projects to Google Drive or Dropbox. They back up as you work and
-			open on any computer you sign in from.
-		</p>
-		<div class="mt-7">
-			<StorageSignInButtons returnTo="/projects" />
+		<div class="mt-7 grid gap-3">
+			<a href={resolve('/projects')} class="btn btn-primary" onclick={recordWelcomeSkipped}
+				>Create a project</a
+			>
+			<a href={resolve('/data')} class="btn btn-outline" onclick={recordWelcomeSkipped}
+				>Open from a folder or account</a
+			>
+			<a
+				href={resolve('/projects#restore')}
+				class="btn btn-outline"
+				onclick={recordWelcomeSkipped}>Restore a ZIP</a
+			>
 		</div>
-		<p class="mt-4 text-sm leading-relaxed text-base-content/55">
-			Your projects are saved in an Apatosaurus folder in your account, as standard files you
-			can open without the app.
+		<p class="mt-5 text-sm">
+			Clearing site data removes the browser copy. Keep a ZIP outside this browser for
+			recovery.
 		</p>
-		<a
-			href={resolve('/projects')}
-			class="link link-hover mt-8 inline-block text-sm text-base-content/55"
-			onclick={recordWelcomeSkipped}>Continue without signing in</a
-		>
 	</section>
 </main>

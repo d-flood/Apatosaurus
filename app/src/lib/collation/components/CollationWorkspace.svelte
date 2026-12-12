@@ -150,7 +150,13 @@
 		if (!collationState.collationId) return;
 		bulkRefreshError = null;
 		return subscribeLocalDbInvalidations(event => {
-			if (event.domain === 'collations') collationState.handleCollationsInvalidated();
+			if (event.projectId && event.projectId !== collationState.projectId) return;
+			if (event.entityId && event.entityId !== collationState.collationId) return;
+			if (event.domain === 'collations' || event.domain === 'all')
+				collationState.handleCollationsInvalidated(
+					event.external || event.origin === 'sync',
+					event.workingHash
+				);
 			if (event.domain === 'projects' || event.domain === 'all') {
 				collationState.invalidateProjectCache();
 			}
@@ -196,11 +202,27 @@
 			redo();
 		}
 	}
+	import { showDocumentOwner } from '$lib/shell/document-owner.svelte';
+	$effect(() => showDocumentOwner(collationState.projectId));
 </script>
 
 <svelte:window onkeydown={handleHistoryKeydown} />
 
-<div class="flex flex-col h-[calc(100vh-4rem)]">
+<div class="flex flex-col h-[calc(100dvh-4rem)]">
+	{#if collationState.settingsError}<div role="alert" class="alert alert-error">
+			Project settings were not saved. {collationState.settingsError}
+		</div>{/if}
+	{#if collationState.conflictCopyId}<div class="alert alert-warning" role="status">
+			Another editor changed the original. Your edits are saving to a conflict copy.
+			<a
+				class="link"
+				data-sveltekit-reload
+				href={resolve('/collation/[id]/[phase]', {
+					id: collationState.conflictCopyId,
+					phase: collationState.phase,
+				})}>Open conflict copy</a
+			>
+		</div>{/if}
 	<div class="shrink-0 bg-base-200/60 border-b border-base-300/50 px-4 py-3">
 		<div class="flex max-lg:flex-wrap items-center justify-between gap-4 max-w-7xl mx-auto">
 			<div class="flex items-center gap-3">
@@ -231,10 +253,10 @@
 					<div
 						class="dropdown-content z-30 mt-1 w-[min(24rem,calc(100vw-2rem))] rounded-box border border-base-300/60 bg-base-100 p-3 shadow-lg"
 					>
-						<label class="block text-xs text-base-content/50">
+						<label class="block text-xs text-muted">
 							<span>Verse note</span>
 							<textarea
-								class="textarea textarea-bordered mt-1 h-40 w-full text-sm"
+								class="textarea mt-1 h-40 w-full text-sm"
 								aria-label="Verse note text"
 								value={collationState.notes}
 								onblur={event => collationState.setNotes(event.currentTarget.value)}
@@ -270,7 +292,7 @@
 				<div class="border-l border-base-300 pl-3">
 					<AutoSaveIndicator />
 				</div>
-				{#if collationVersionStatus && collationState.collationId}
+				{#if collationVersionStatus && collationState.collationId && !collationState.conflictCopyId}
 					<div
 						class="border-l border-base-300 pl-3 flex max-lg:flex-wrap items-center gap-2"
 					>
@@ -298,7 +320,7 @@
 						class="border-l border-base-300 pl-3 max-w-sm"
 						title={witnessSourceSummaryText}
 					>
-						<span class="text-[11px] text-base-content/55 line-clamp-2">
+						<span class="text-[11px] text-muted line-clamp-2">
 							{witnessSourceSummaryText}
 						</span>
 						{#if staleWitnessCount > 0}

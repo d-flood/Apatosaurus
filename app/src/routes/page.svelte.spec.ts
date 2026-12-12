@@ -1,5 +1,5 @@
 import { page } from '@vitest/browser/context';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 
 const mocks = vi.hoisted(() => ({
@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
 	listTranscriptionSummaries: vi.fn(),
 	listCollationsWithProjectNames: vi.fn(),
 	listConflictCopies: vi.fn(async () => [] as unknown[]),
-	listProjectPlacements: vi.fn(async () => [] as unknown[]),
+	listProjectPlacements: vi.fn(() => [] as Array<{ projectId: string; [key: string]: unknown }>),
 	dismissPlacementNotice: vi.fn(),
 	shouldShowDurabilityWarning: vi.fn(() => false),
 	getStorageEstimate: vi.fn(async () => ({
@@ -52,6 +52,20 @@ vi.mock('$lib/storage/project-locations', () => ({
 	listStorageAccounts: vi.fn(async () => []),
 }));
 
+vi.mock('$lib/backup/sync-service.svelte', () => ({
+	syncService: {
+		get storage() {
+			return {
+				byProject: new Map(
+					mocks
+						.listProjectPlacements()
+						.map((p: { projectId: string }) => [p.projectId, p])
+				),
+			};
+		},
+		projectStatus: () => ({ state: 'synced' }),
+	},
+}));
 vi.mock('$lib/backup/location-connections', () => ({
 	completeAccountSignIn: vi.fn(),
 	dismissPlacementNotice: mocks.dismissPlacementNotice,
@@ -67,7 +81,12 @@ vi.mock('$lib/shell/sw-registration', () => ({
 import Page from './+page.svelte';
 
 describe('/+page.svelte dashboard', () => {
+	beforeEach(() => {
+		localStorage.setItem('welcomeSkipped', 'true');
+	});
+
 	afterEach(() => {
+		localStorage.removeItem('welcomeSkipped');
 		mocks.shouldShowDurabilityWarning.mockReset();
 		mocks.getStorageEstimate.mockReset();
 	});
@@ -95,7 +114,6 @@ describe('/+page.svelte dashboard', () => {
 	});
 
 	it('warns about device quota even without projects', async () => {
-		localStorage.setItem('welcomeSkipped', 'true');
 		mocks.listProjects.mockResolvedValue([]);
 		mocks.listTranscriptionSummaries.mockResolvedValue([]);
 		mocks.listCollationsWithProjectNames.mockResolvedValue([]);
@@ -113,7 +131,6 @@ describe('/+page.svelte dashboard', () => {
 		await expect
 			.element(page.getByRole('link', { name: 'Review storage usage' }))
 			.toHaveAttribute('href', '/data#advanced');
-		localStorage.removeItem('welcomeSkipped');
 	});
 
 	it('raises offline attention only for failure or quota exhaustion', async () => {
@@ -220,7 +237,7 @@ describe('/+page.svelte dashboard', () => {
 		mocks.listTranscriptionSummaries.mockResolvedValue([]);
 		mocks.listCollationsWithProjectNames.mockResolvedValue([]);
 		mocks.listConflictCopies.mockResolvedValue([]);
-		mocks.listProjectPlacements.mockResolvedValue([
+		mocks.listProjectPlacements.mockReturnValue([
 			{
 				projectId: 'project-1',
 				locationId: null,
@@ -255,7 +272,7 @@ describe('/+page.svelte dashboard', () => {
 		mocks.listTranscriptionSummaries.mockResolvedValue([]);
 		mocks.listCollationsWithProjectNames.mockResolvedValue([]);
 		mocks.listConflictCopies.mockResolvedValue([]);
-		mocks.listProjectPlacements.mockResolvedValue([
+		mocks.listProjectPlacements.mockReturnValue([
 			{
 				projectId: 'project-1',
 				locationId: null,
@@ -299,7 +316,7 @@ describe('/+page.svelte dashboard', () => {
 		mocks.listTranscriptionSummaries.mockResolvedValue([]);
 		mocks.listCollationsWithProjectNames.mockResolvedValue([]);
 		mocks.listConflictCopies.mockResolvedValue([]);
-		mocks.listProjectPlacements.mockResolvedValue([
+		mocks.listProjectPlacements.mockReturnValue([
 			{
 				projectId: 'project-1',
 				locationId: 'location-1',
@@ -321,7 +338,7 @@ describe('/+page.svelte dashboard', () => {
 			.not.toBeInTheDocument();
 
 		view.unmount();
-		mocks.listProjectPlacements.mockResolvedValue([]);
+		mocks.listProjectPlacements.mockReturnValue([]);
 		render(Page);
 
 		await expect

@@ -1,41 +1,51 @@
 <script lang="ts">
 	import { syncService } from '$lib/backup/sync-service.svelte';
 	import { recordLastUsedLocation } from '$lib/shell/last-used-location';
-	import type { ProjectLocation } from '$lib/storage/project-locations';
+	import ProjectDestination from '$lib/project/components/ProjectDestination.svelte';
 
 	interface Props {
 		projects: { id: string; name: string }[];
-		locations: ProjectLocation[];
 		destinationId: string;
 		onclose: () => void;
 	}
 
-	let { projects, locations, destinationId = $bindable(), onclose }: Props = $props();
+	let { projects, destinationId = $bindable(), onclose }: Props = $props();
 
 	let dialog = $state<HTMLDialogElement>();
-	let unchecked = $state.raw(new Set<string>());
+	let selected = $state.raw(new Set<string>());
+	let approved = $state(false);
 	let failures = $state.raw<{ name: string; message: string }[]>([]);
 	let isMoving = $state(false);
 
-	const destination = $derived(locations.find(location => location.id === destinationId));
-	const checked = $derived(projects.filter(project => !unchecked.has(project.id)));
+	const destination = $derived(
+		syncService.destinations.find(location => location.id === destinationId)
+	);
+	const checked = $derived(projects.filter(project => selected.has(project.id)));
 
 	function toggle(projectId: string, include: boolean) {
-		const next = new Set(unchecked);
-		if (include) next.delete(projectId);
-		else next.add(projectId);
-		unchecked = next;
+		const next = new Set(selected);
+		if (include) next.add(projectId);
+		else next.delete(projectId);
+		selected = next;
 	}
 
 	async function move(event: SubmitEvent) {
 		event.preventDefault();
-		if (!destination || isMoving) return;
+		if (
+			!destination ||
+			destination.issue ||
+			isMoving ||
+			!checked.length ||
+			(destination.kind === 'team' && !approved)
+		)
+			return;
+		const locationId = destination.id;
 		isMoving = true;
 		const nextFailures: { name: string; message: string }[] = [];
 		let moved = 0;
 		for (const project of checked) {
 			try {
-				await syncService.moveProject(project.id, destination.id);
+				await syncService.moveProject(project.id, locationId);
 				moved += 1;
 			} catch (cause) {
 				nextFailures.push({
@@ -44,7 +54,7 @@
 				});
 			}
 		}
-		if (moved > 0) recordLastUsedLocation(destination.id);
+		if (moved > 0) recordLastUsedLocation(locationId);
 		failures = nextFailures;
 		isMoving = false;
 		if (nextFailures.length === 0) dialog?.close();
@@ -55,14 +65,15 @@
 	bind:this={dialog}
 	{@attach node => node.showModal()}
 	class="modal modal-bottom sm:modal-middle"
-	aria-label="Back up projects"
+	aria-label="Move projects"
 	{onclose}
 	oncancel={event => isMoving && event.preventDefault()}
 >
 	<form class="modal-box w-full space-y-3 sm:max-w-md" onsubmit={move}>
-		<h2 class="font-serif text-lg font-bold">Back up projects</h2>
+		<h2 class="font-serif text-lg font-bold">Move projects</h2>
 		<p class="text-sm text-base-content/70">
-			These projects are saved only in this browser. Move them to back them up as you work.
+			Choose the browser-only projects to sync with this folder. Unselected projects stay
+			here.
 		</p>
 		<ul class="max-h-64 space-y-2 overflow-y-auto">
 			{#each projects as project (project.id)}
@@ -71,7 +82,7 @@
 						<input
 							type="checkbox"
 							class="checkbox checkbox-sm"
-							checked={!unchecked.has(project.id)}
+							checked={selected.has(project.id)}
 							disabled={isMoving}
 							onchange={event => toggle(project.id, event.currentTarget.checked)}
 						/>
@@ -80,23 +91,13 @@
 				</li>
 			{/each}
 		</ul>
-		{#if locations.length > 1}
-			<label class="block text-sm font-medium" for="move-projects-destination">Move to</label>
-			<select
-				id="move-projects-destination"
-				class="select select-bordered select-sm w-full"
-				bind:value={destinationId}
-				disabled={isMoving}
-			>
-				{#each locations as location (location.id)}
-					<option value={location.id}>{location.displayPath}</option>
-				{/each}
-			</select>
-		{:else if destination}
-			<p class="text-sm">
-				Moves to <span class="font-medium">{destination.displayPath}</span>
-			</p>
-		{/if}
+		<ProjectDestination
+			move
+			label="Move to"
+			bind:value={destinationId}
+			bind:approved
+			disabled={isMoving}
+		/>
 		{#if failures.length > 0}
 			<ul class="space-y-1 text-sm text-error" role="alert">
 				{#each failures as failure, index (index)}
@@ -116,7 +117,11 @@
 			<button
 				type="submit"
 				class="btn btn-sm btn-primary"
-				disabled={isMoving || checked.length === 0 || !destination}
+				disabled={isMoving ||
+					checked.length === 0 ||
+					!destination ||
+					!!destination.issue ||
+					(destination.kind === 'team' && !approved)}
 			>
 				{#if isMoving}<span class="loading loading-spinner loading-xs"></span>{/if}
 				Move

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import DocumentActions from '$lib/project/components/DocumentActions.svelte';
+	import DocumentList from '$lib/project/components/DocumentList.svelte';
 	import { resolve } from '$app/paths';
 	import { groupProjectCollations } from '$lib/collation/collation-groups';
 	import ClassicCollationImportDialog from '$lib/collation/components/ClassicCollationImportDialog.svelte';
@@ -32,6 +34,7 @@
 
 	onMount(() =>
 		subscribeLocalDbInvalidations(event => {
+			if (event.projectId && event.projectId !== data.project.id) return;
 			if (
 				event.domain === 'projects' ||
 				event.domain === 'collations' ||
@@ -66,7 +69,6 @@
 	}
 
 	async function handleDelete(status: CollationVersionStatus) {
-		if (!confirm(`Delete "${status.title}"?`)) return;
 		deletingId = status.collationId;
 		error = null;
 		try {
@@ -84,10 +86,13 @@
 	<li class="list-row gap-4 items-center">
 		<div class="flex-1 min-w-0">
 			<div class="font-serif font-medium">{status.title}</div>
-			<div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/50">
+			<div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
 				<span class="font-mono">{status.verseIdentifier}</span>
 				{#if status.witnessCount !== undefined && status.witnessCount > 0}
-					<span>· {status.witnessCount} {status.witnessCount === 1 ? 'witness' : 'witnesses'}</span>
+					<span
+						>· {status.witnessCount}
+						{status.witnessCount === 1 ? 'witness' : 'witnesses'}</span
+					>
 				{/if}
 				{#if status.variantUnitCount !== undefined && status.witnessCount && status.witnessCount > 0}
 					<span>
@@ -102,43 +107,15 @@
 				{status.unconfirmedUnitCount} unconfirmed
 			</span>
 		{/if}
-		{#if conflictCopyIds.has(status.collationId)}
-			<span class="badge badge-sm badge-warning">Conflict copy</span>
-			<a
-				href={resolve('/projects/[id]/conflicts/[copyId]', {
-					id: data.project.id,
-					copyId: status.collationId,
-				})}
-				class="btn btn-ghost btn-sm"
-			>
-				Reconcile
-			</a>
-		{:else}
-			<a
-				href={resolve('/collation/[id]', { id: status.collationId })}
-				class="btn btn-ghost btn-sm"
-			>
-				Open
-			</a>
-		{/if}
-		<details class="dropdown dropdown-end">
-			<summary
-				class="btn btn-ghost btn-sm btn-circle list-none text-lg"
-				aria-label={`More actions for ${status.title}`}
-			>
-				...
-			</summary>
-			<div class="dropdown-content z-20 mt-1 w-36 rounded-box bg-base-100 p-2 shadow-lg">
-				<button
-					type="button"
-					class="btn btn-ghost btn-sm w-full justify-start text-error"
-					disabled={deletingId === status.collationId}
-					onclick={() => handleDelete(status)}
-				>
-					{deletingId === status.collationId ? 'Deleting...' : 'Delete'}
-				</button>
-			</div>
-		</details>
+		<DocumentActions
+			project={data.project}
+			kind="collation"
+			id={status.collationId}
+			title={status.title}
+			conflict={conflictCopyIds.has(status.collationId)}
+			deleting={deletingId === status.collationId}
+			remove={() => handleDelete(status)}
+		/>
 	</li>
 {/snippet}
 
@@ -146,7 +123,7 @@
 	<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
 		<div>
 			<h2 class="font-serif text-lg font-semibold">Project Collations</h2>
-			<p class="text-xs text-base-content/50">Collations owned by {data.project.name}.</p>
+			<p class="text-xs text-muted">Collations owned by {data.project.name}.</p>
 		</div>
 		<div class="flex flex-wrap gap-2">
 			<button type="button" class="btn btn-outline btn-sm" onclick={() => (preparing = true)}>
@@ -164,24 +141,12 @@
 		</div>
 	</div>
 
-	{#if error}
-		<div class="alert alert-error mb-3 text-sm">{error}</div>
-	{/if}
-
-	{#if isLoadingCollations}
-		<div
-			class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/60"
-		>
-			<span class="loading loading-spinner loading-sm"></span>
-			Loading collations...
-		</div>
-	{:else if projectCollationStatuses.length === 0}
-		<div
-			class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-base-content/55"
-		>
-			No collations in this project yet.
-		</div>
-	{:else}
+	<DocumentList
+		kind="collations"
+		loading={isLoadingCollations}
+		{error}
+		empty={projectCollationStatuses.length === 0}
+	>
 		{#each groups as group (group.path)}
 			{#if group.path}
 				{@const unconfirmedVerses = group.items.filter(
@@ -190,9 +155,7 @@
 				<details open class="mt-2">
 					<summary class="cursor-pointer py-1 font-serif text-sm font-semibold">
 						{group.path}
-						<span class="text-xs font-normal text-base-content/50"
-							>· {group.items.length}</span
-						>
+						<span class="text-xs font-normal text-muted">· {group.items.length}</span>
 						{#if unconfirmedVerses > 0}
 							<span class="ml-1 badge badge-xs badge-warning badge-soft font-normal">
 								{unconfirmedVerses} to review
@@ -213,7 +176,7 @@
 				</ul>
 			{/if}
 		{/each}
-	{/if}
+	</DocumentList>
 </div>
 
 {#if importing}

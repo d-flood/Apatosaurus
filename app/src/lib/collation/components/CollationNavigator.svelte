@@ -205,7 +205,7 @@
 						{currentLabel || 'Collation'}
 					</span>
 					{#if neighbors.index >= 0}
-						<span class="hidden sm:inline text-[11px] tabular-nums text-base-content/45">
+						<span class="hidden sm:inline text-[11px] tabular-nums text-muted">
 							{neighbors.index + 1}/{ordered.length}
 						</span>
 					{/if}
@@ -214,7 +214,7 @@
 							Unconfirmed
 						</span>
 					{/if}
-					<CaretDown size={12} class="shrink-0 text-base-content/50" />
+					<CaretDown size={12} class="shrink-0 text-muted" />
 				</summary>
 
 				<div
@@ -223,7 +223,9 @@
 					<div
 						class="mb-2 flex items-center justify-between gap-2 border-b border-base-200 px-1 pb-2"
 					>
-						<label class="flex cursor-pointer items-center gap-2 text-xs text-base-content/75">
+						<label
+							class="flex cursor-pointer items-center gap-2 text-xs text-base-content/75"
+						>
 							<input
 								type="checkbox"
 								class="checkbox checkbox-xs"
@@ -238,7 +240,7 @@
 						<div class="mb-2 px-1">
 							<input
 								type="search"
-								class="input input-bordered input-xs w-full"
+								class="input input-xs w-full"
 								placeholder="Filter collations..."
 								aria-label="Filter collations"
 								bind:value={filterQuery}
@@ -248,7 +250,7 @@
 
 					<div class="max-h-[min(24rem,65vh)] overflow-y-auto space-y-2">
 						{#if filteredGroups.length === 0}
-							<p class="px-2 py-3 text-center text-xs text-base-content/50">
+							<p class="px-2 py-3 text-center text-xs text-muted">
 								No matching collations.
 							</p>
 						{:else}
@@ -256,7 +258,7 @@
 								<div>
 									{#if group.path}
 										<div
-											class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-base-content/50 flex items-center justify-between"
+											class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted flex items-center justify-between"
 										>
 											<span class="truncate">{group.path}</span>
 											<span class="tabular-nums font-normal">
@@ -266,7 +268,8 @@
 									{/if}
 									<ul class="space-y-0.5">
 										{#each group.items as item (item.id)}
-											{@const isCurrent = item.id === collationState.collationId}
+											{@const isCurrent =
+												item.id === collationState.collationId}
 											{@const itemUnconfirmed = isCurrent
 												? unconfirmedInCurrent
 												: item.unconfirmedUnitCount}
@@ -282,8 +285,12 @@
 													aria-current={isCurrent ? 'page' : undefined}
 													onclick={closeMenu}
 												>
-													<span class="truncate font-serif">{item.title}</span>
-													<span class="flex shrink-0 items-center gap-1.5">
+													<span class="truncate font-serif"
+														>{item.title}</span
+													>
+													<span
+														class="flex shrink-0 items-center gap-1.5"
+													>
 														{#if itemUnconfirmed > 0}
 															<span
 																class="badge badge-xs badge-warning badge-soft tabular-nums"
@@ -293,7 +300,9 @@
 															</span>
 														{/if}
 														{#if item.verseIdentifier && item.verseIdentifier !== item.title}
-															<span class="font-mono text-[11px] text-base-content/45">
+															<span
+																class="font-mono text-[11px] text-muted"
+															>
 																{item.verseIdentifier}
 															</span>
 														{/if}
@@ -325,7 +334,7 @@
 			</button>
 		</nav>
 	{:else if collationState.segment}
-		<span class="text-sm text-base-content/50 font-mono">
+		<span class="text-sm text-muted font-mono">
 			{collationState.segment.name}
 		</span>
 	{/if}

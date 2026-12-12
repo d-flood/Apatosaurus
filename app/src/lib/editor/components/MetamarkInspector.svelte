@@ -40,21 +40,17 @@
 
 <div class="space-y-3">
 	<div class="grid gap-3 md:grid-cols-2">
-		<label class="form-control">
-			<span class="label-text text-xs font-semibold">Mark Meaning</span>
-			<select
-				class="select select-bordered select-sm"
-				bind:value={functionValue}
-				aria-label="Function"
-			>
+		<label class="grid gap-1">
+			<span class="text-muted text-xs font-semibold">Mark Meaning</span>
+			<select class="select select-sm" bind:value={functionValue} aria-label="Function">
 				<option value="">Select metamark meaning</option>
 				{#each METAMARK_FUNCTION_OPTIONS as option}
 					<option value={option.value}>{option.label}</option>
 				{/each}
 			</select>
 		</label>
-		<div class="form-control">
-			<span class="label-text text-xs font-semibold">Applies To</span>
+		<div class="grid gap-1">
+			<span class="text-muted text-xs font-semibold">Applies To</span>
 			<div
 				class="rounded border border-base-300 bg-base-200 px-3 py-2 text-sm"
 				aria-label="Linked Target"

@@ -202,6 +202,7 @@ export async function rebuildIndexFromStore(
 	await db.transaction().execute(async trx => {
 		await clearIndexTables(trx);
 		await insertIndexRows(trx, rows, progress);
+		await sql`PRAGMA user_version = 0`.execute(trx);
 	});
 	progress.finish();
 
@@ -219,19 +220,18 @@ export async function restoreOrphanPrimaryToProject(
 	path: string,
 	storeOptions: StoreOperationOptions = {}
 ): Promise<IndexRebuildReport> {
-	await addOrphanPrimaryToManifest(path, storeOptions);
+	await addOrphanPrimariesToManifest([path], storeOptions);
 	return rebuildIndexFromStore(db, storeOptions);
 }
 
-export async function addOrphanPrimaryToManifest(
-	path: string,
+export async function addOrphanPrimariesToManifest(
+	paths: string[],
 	storeOptions: StoreOperationOptions = {}
 ): Promise<void> {
-	const [, projectSlug = '', relativePath = ''] = /^projects\/([^/]+)\/(.+)$/.exec(path) ?? [];
-	const file = classifyDocumentPath(relativePath);
-	if (!file || !(await isTeiDocumentPrimary(projectSlug, relativePath, storeOptions)))
-		throw new Error('Only canonical orphan primary paths can be restored.');
-	const fileId = file.entityId;
+	if (!paths.length) return;
+	const projectSlug = /^projects\/([^/]+)\//.exec(paths[0])?.[1];
+	if (!projectSlug) throw new Error('Only canonical orphan primary paths can be restored.');
+	const root = `${projectFolder(projectSlug)}/`;
 	const manifestRead = await readCanonicalDocument<ProjectManifestPayload>(
 		PROJECT_MANIFEST_FORMAT,
 		await readTextFile(projectManifestFile(projectSlug), storeOptions)
@@ -239,18 +239,29 @@ export async function addOrphanPrimaryToManifest(
 	if (!manifestRead.ok)
 		throw new Error(`Project manifest is invalid: ${manifestRead.quarantine.message}`);
 	const manifest = manifestRead.payload;
+	const transcriptions = new Set(
+		manifest.transcriptions.map(head => head.project_transcription_id)
+	);
+	const collations = new Set(manifest.collations.map(head => head.collation_id));
+	for (const path of paths) {
+		const relativePath = path.startsWith(root) ? path.slice(root.length) : '';
+		const file = classifyDocumentPath(relativePath);
+		if (!file || !(await isTeiDocumentPrimary(projectSlug, relativePath, storeOptions)))
+			throw new Error('Only canonical orphan primary paths can be restored.');
+		const fileId = file.entityId;
 
-	if (file.kind === 'transcription') {
-		const payload = parseTranscriptionTei(await readTextFile(path, storeOptions));
-		if (payload.project_transcription_id !== fileId) {
-			throw new Error('Orphan transcription identity does not match its canonical path.');
-		}
-		if (manifest.transcriptions.some(head => head.project_transcription_id === fileId)) {
-			throw new Error(`Transcription ${fileId} is already present in the project manifest.`);
-		}
-		manifest.transcriptions = [
-			...manifest.transcriptions,
-			{
+		if (file.kind === 'transcription') {
+			const payload = parseTranscriptionTei(await readTextFile(path, storeOptions));
+			if (payload.project_transcription_id !== fileId) {
+				throw new Error('Orphan transcription identity does not match its canonical path.');
+			}
+			if (transcriptions.has(fileId)) {
+				throw new Error(
+					`Transcription ${fileId} is already present in the project manifest.`
+				);
+			}
+			transcriptions.add(fileId);
+			manifest.transcriptions.push({
 				project_transcription_id: payload.project_transcription_id,
 				transcription_id: payload.id,
 				current_revision: payload.based_on_checkpoint && {
@@ -260,23 +271,19 @@ export async function addOrphanPrimaryToManifest(
 				title: payload.title,
 				siglum: payload.siglum,
 				primary_path: documentCanonicalPath('transcription', fileId),
-			},
-		].sort((left, right) =>
-			left.project_transcription_id.localeCompare(right.project_transcription_id)
-		);
-	} else {
-		const payload = parseCollationPayloadTei(await readTextFile(path, storeOptions));
-		if (payload.id !== fileId || payload.project_id !== manifest.id) {
-			throw new Error(
-				'Orphan collation identity does not match its project and canonical path.'
-			);
-		}
-		if (manifest.collations.some(head => head.collation_id === fileId)) {
-			throw new Error(`Collation ${fileId} is already present in the project manifest.`);
-		}
-		manifest.collations = [
-			...manifest.collations,
-			{
+			});
+		} else {
+			const payload = parseCollationPayloadTei(await readTextFile(path, storeOptions));
+			if (payload.id !== fileId || payload.project_id !== manifest.id) {
+				throw new Error(
+					'Orphan collation identity does not match its project and canonical path.'
+				);
+			}
+			if (collations.has(fileId)) {
+				throw new Error(`Collation ${fileId} is already present in the project manifest.`);
+			}
+			collations.add(fileId);
+			manifest.collations.push({
 				collation_id: payload.id,
 				current_revision: payload.based_on_checkpoint && {
 					id: payload.based_on_checkpoint.id,
@@ -285,9 +292,13 @@ export async function addOrphanPrimaryToManifest(
 				title: payload.title,
 				verse_identifier: payload.verse_identifier,
 				primary_path: documentCanonicalPath('collation', fileId),
-			},
-		].sort((left, right) => left.collation_id.localeCompare(right.collation_id));
+			});
+		}
 	}
+	manifest.transcriptions.sort((left, right) =>
+		left.project_transcription_id.localeCompare(right.project_transcription_id)
+	);
+	manifest.collations.sort((left, right) => left.collation_id.localeCompare(right.collation_id));
 
 	await writeProjectManifestPayloadFile(projectSlug, manifest, storeOptions);
 }

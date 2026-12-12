@@ -165,79 +165,20 @@ describe('project-first navigation redirects', () => {
 		expect(requests).toEqual(['convert:project-a', 'refresh:project-a']);
 	});
 
-	it('redirects a missing project to the valid last-opened project in the same section', async () => {
-		vi.stubGlobal('localStorage', {
-			getItem: () => 'project-a',
-			setItem: vi.fn(),
-		});
-		vi.mocked(getProject).mockResolvedValue(null);
-		vi.mocked(listProjects).mockResolvedValue([
-			{
-				id: 'project-a',
-				storageSlug: 'project-a',
-				name: 'Project A',
-				description: '',
-				createdAt: '2026-01-01T00:00:00.000Z',
-				updatedAt: '2026-01-01T00:00:00.000Z',
-			},
-		]);
-
-		await expectRedirect(
-			loadProjectWorkspace as TestLoad,
-			'/projects/project-a/collations',
-			'/projects/deleted-project/collations',
-			{ id: 'deleted-project' }
-		);
-	});
-
-	it('redirects a missing project to the most recent project when stored state is stale', async () => {
-		vi.stubGlobal('localStorage', {
-			getItem: () => 'also-deleted',
-			setItem: vi.fn(),
-		});
-		vi.mocked(getProject).mockResolvedValue(null);
-		vi.mocked(listProjects).mockResolvedValue([
-			{
-				id: 'project-a',
-				storageSlug: 'project-a',
-				name: 'Project A',
-				description: '',
-				createdAt: '2026-01-01T00:00:00.000Z',
-				updatedAt: '2026-01-01T00:00:00.000Z',
-			},
-			{
-				id: 'project-b',
-				storageSlug: 'project-b',
-				name: 'Project B',
-				description: '',
-				createdAt: '2026-02-01T00:00:00.000Z',
-				updatedAt: '2026-02-01T00:00:00.000Z',
-			},
-		]);
-
-		await expectRedirect(
-			loadProjectWorkspace as TestLoad,
-			'/projects/project-b/location',
-			'/projects/deleted-project/location',
-			{ id: 'deleted-project' }
-		);
-	});
-
-	it('redirects a missing project to the picker when no projects exist', async () => {
-		vi.stubGlobal('localStorage', {
-			getItem: () => 'deleted-project',
-			setItem: vi.fn(),
-		});
-		vi.mocked(getProject).mockResolvedValue(null);
-		vi.mocked(listProjects).mockResolvedValue([]);
-
-		await expectRedirect(
-			loadProjectWorkspace as TestLoad,
-			'/projects',
-			'/projects/deleted-project/transcriptions',
-			{ id: 'deleted-project' }
-		);
-	});
+	it.each(['project-a', 'also-deleted', null])(
+		'shows the missing-project chooser with last opened %s',
+		async stored => {
+			vi.stubGlobal('localStorage', { getItem: () => stored, setItem: vi.fn() });
+			vi.mocked(getProject).mockResolvedValue(null);
+			await expectRedirect(
+				loadProjectWorkspace as TestLoad,
+				'/projects?missing=deleted-project',
+				'/projects/deleted-project/collations',
+				{ id: 'deleted-project' }
+			);
+			expect(localStorage.setItem).not.toHaveBeenCalled();
+		}
+	);
 });
 
 function stubLastOpenedProject(projectId: string): void {

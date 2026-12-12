@@ -13,8 +13,9 @@ test('signing in from Projects returns to Projects with the account connected', 
 	await page.goto(START_FROM_PROJECTS);
 
 	await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
-	await page.locator('.navbar-end .dropdown [role="button"]').click();
-	await expect(page.getByText('Google Drive connected', { exact: true })).toBeVisible();
+	await expect(
+		page.getByRole('combobox', { name: 'Location', exact: true }).locator('option:checked')
+	).toContainText('scholar@example.com');
 	await expect(page).toHaveURL(/\/projects$/);
 	expect(harness.drive.findByName('Apatosaurus')).toBeDefined();
 });
@@ -44,6 +45,10 @@ test('a sign-in error offers another sign-in on the landing page', async ({ page
 	await alert.getByRole('button', { name: 'Sign in with Google Drive' }).click();
 	await expect(alert).toBeHidden();
 	await expect(page).toHaveURL(/\/about$/);
-	await page.locator('.navbar-end .dropdown [role="button"]').click();
-	await expect(page.getByText('Google Drive connected', { exact: true })).toBeVisible();
+	await page
+		.getByRole('navigation', { name: 'Primary' })
+		.getByRole('link', { name: /Data & Storage/ })
+		.click();
+	await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+	await expect(page.getByText(/Google Drive · scholar@example.com/).first()).toBeVisible();
 });

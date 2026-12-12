@@ -4,8 +4,20 @@ import { render } from 'vitest-browser-svelte';
 
 const { importProjectZip } = vi.hoisted(() => ({ importProjectZip: vi.fn() }));
 
-vi.mock('$lib/db/client', () => ({ importProjectZip }));
+vi.mock('$lib/db/client', () => ({
+	backupProject: vi.fn(),
+	deleteProject: vi.fn(),
+	emitLocalDbInvalidation: vi.fn(),
+	moveProject: vi.fn(),
+	listProjects: vi.fn(),
+	subscribeLocalDbInvalidations: vi.fn(),
+	importProjectZip,
+}));
 
+vi.mock('$lib/backup/location-connections', () => ({
+	addDeviceLocation: vi.fn(),
+	placeDiscoveredProjects: vi.fn(),
+}));
 import ProjectZipImportPanel from './ProjectZipImportPanel.svelte';
 
 describe('ProjectZipImportPanel', () => {
@@ -101,6 +113,6 @@ describe('ProjectZipImportPanel', () => {
 		await expect
 			.element(page.getByText('Imported the project successfully.'))
 			.toBeInTheDocument();
-		expect(onImported).toHaveBeenCalledWith('project-imported', 'created');
+		expect(onImported).toHaveBeenCalledWith('project-imported', 'created', '');
 	});
 });

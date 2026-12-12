@@ -7,6 +7,7 @@ import {
 	buildProjectSwitcherTarget,
 	readLastOpenedProjectId,
 	recordLastOpenedProject,
+	resolveCreationTargetProjectId,
 	resolveLastOpenedProjectId,
 } from './last-opened-project';
 
@@ -20,6 +21,14 @@ afterEach(() => {
 });
 
 describe('last-opened project resolution', () => {
+	it('requires an explicit destination to exist and only defaults on bare routes', () => {
+		expect(resolveCreationTargetProjectId('project-a', projects)).toBe('project-a');
+		expect(resolveCreationTargetProjectId('missing', projects)).toBeNull();
+		expect(resolveCreationTargetProjectId('', projects)).toBeNull();
+		expect(resolveCreationTargetProjectId(null, projects)).toBe('project-b');
+		expect(resolveCreationTargetProjectId(undefined, [])).toBeNull();
+	});
+
 	it('uses a stored id that still names a project', () => {
 		expect(
 			resolveLastOpenedProjectId('project-a', [

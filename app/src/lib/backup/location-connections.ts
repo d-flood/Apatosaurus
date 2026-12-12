@@ -61,6 +61,7 @@ export async function addDeviceLocation(): Promise<ProjectLocation> {
 		rootFolderId: LOCAL_FOLDER_ROOT_FOLDER_ID,
 		displayPath: handle.name || 'Folder on this computer',
 	});
+	await clearRemovedProjects([location.id]);
 	await placeDiscoveredProjects(location.id);
 	emitLocalDbInvalidation('sync-targets');
 	notificationCenter.upsert({

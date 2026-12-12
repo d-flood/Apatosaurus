@@ -1,5 +1,5 @@
 import type { ProjectOption } from '$lib/db/repositories/projects';
-import { isNotBackedUp } from '$lib/backup/sync-status';
+import { isBrowserOnly } from '$lib/backup/sync-status';
 import {
 	isPlacedProject,
 	type ProjectLocation,
@@ -22,6 +22,7 @@ export function groupProjectsByLocation(
 	locations: readonly ProjectLocation[],
 	accounts: readonly StorageAccount[]
 ): ProjectLocationGroup[] {
+	const byProject = new Map(placements.map(placement => [placement.projectId, placement]));
 	const locationIdByProject = new Map(
 		placements
 			.filter(isPlacedProject)
@@ -30,7 +31,7 @@ export function groupProjectsByLocation(
 	const browserOnly: ProjectLocationGroup = {
 		id: 'browser-only',
 		location: null,
-		label: 'Not backed up',
+		label: 'This browser only',
 		owner: null,
 		signedOut: false,
 		projects: [],
@@ -61,8 +62,8 @@ export function groupProjectsByLocation(
 	);
 	for (const project of projects) {
 		const locationId = locationIdByProject.get(project.id);
-		const placement = placements.find(candidate => candidate.projectId === project.id);
-		const fallback = isNotBackedUp(placement) ? browserOnly : attention;
+		const placement = byProject.get(project.id);
+		const fallback = isBrowserOnly(placement) ? browserOnly : attention;
 		(groups.get(locationId ?? '') ?? fallback).projects.push(project);
 	}
 	return [browserOnly, attention, ...groups.values()].filter(group => group.projects.length > 0);

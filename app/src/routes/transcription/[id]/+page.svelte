@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
@@ -99,7 +100,12 @@
 	let unsubscribeInvalidations: (() => void) | null = null;
 	let nowMs = $state(Date.now());
 	let hasUnsavedChanges = $state(false);
+	let saveFailure = $state<string>();
+	let optionsOpen = $state(false);
 	let editorKey = $state(0);
+	let workingHash = $state<string>();
+	let copyId = $state<string>();
+	let loadToken = 0;
 	let iiifWorkspaceOpen = $state(false);
 	let iiifPopupOpen = $state(false);
 	let helpDrawerOpen = $state(false);
@@ -205,6 +211,7 @@
 	});
 
 	const versionDisabledReason = $derived.by(() => {
+		if (copyId) return 'Open the conflict copy to manage its versions.';
 		if (!transcriptionVersionStatus?.isProjectOwned) {
 			return 'Only project transcriptions have versions.';
 		}
@@ -273,10 +280,15 @@
 		};
 	}
 
-	async function loadTranscription(isCancelled: () => boolean = () => false) {
+	async function loadTranscription(isCancelled: () => boolean = () => false, external = false) {
+		const token = ++loadToken;
 		await ensureLocalDbRuntime();
 		const nextTranscription = await getTranscription(transcriptionId);
-		if (isCancelled()) return;
+		if (isCancelled() || token !== loadToken || (external && (hasUnsavedChanges || copyId)))
+			return;
+		if (external && transcription && workingHash !== nextTranscription?.workingHash)
+			editorKey++;
+		workingHash = nextTranscription?.workingHash;
 		const parsed = nextTranscription ? parseLocalTranscriptionRecord(nextTranscription) : null;
 		transcriptionDocument = parsed?.document ?? null;
 		transcription = parsed?.transcription ?? null;
@@ -287,17 +299,26 @@
 	let invalidationsDuringOwnSaves = 0;
 
 	// The worker posts a save's invalidation before its reply, so each successful own save accounts for one.
-	function handleContentSave(save: Promise<{ verseSetChanged: boolean }>, updatedAt: string) {
+	function handleContentSave(
+		save: Promise<{ verseSetChanged: boolean; workingHash?: string; savedId?: string }>,
+		updatedAt: string
+	) {
 		ownSavesInFlight += 1;
 		void save
 			.then(
-				({ verseSetChanged }) => {
+				({ verseSetChanged, workingHash: hash, savedId }) => {
+					loadToken++;
+					saveFailure = undefined;
+					workingHash = hash;
+					if (savedId && savedId !== transcriptionId) copyId = savedId;
 					invalidationsDuringOwnSaves -= 1;
 					if (transcription) transcription.updated_at = updatedAt;
 					void loadTranscriptionVersionStatus();
 					if (verseSetChanged) void loadVerseIndex();
 				},
-				() => {}
+				cause => {
+					saveFailure = cause instanceof Error ? cause.message : 'Local save failed.';
+				}
 			)
 			.finally(() => {
 				ownSavesInFlight -= 1;
@@ -310,7 +331,7 @@
 
 	function reloadAfterExternalChange(isCancelled: () => boolean = () => false) {
 		void loadTranscriptionVersionStatus(isCancelled);
-		void loadTranscription(isCancelled);
+		void loadTranscription(isCancelled, true);
 		void loadVerseIndex(isCancelled);
 	}
 
@@ -529,6 +550,10 @@
 		unsubscribeInvalidations?.();
 		unsubscribeInvalidations = null;
 		transcription = null;
+		hasUnsavedChanges = false;
+		saveFailure = undefined;
+		workingHash = undefined;
+		copyId = undefined;
 		transcriptionVersionStatus = null;
 		loadError = null;
 		versionStatusError = null;
@@ -541,8 +566,12 @@
 		void loadTranscriptionVersionStatus(() => cancelled);
 
 		unsubscribeInvalidations = subscribeLocalDbInvalidations(event => {
+			if (event.projectId && presenceProjectId && event.projectId !== presenceProjectId)
+				return;
+			if (event.entityId && event.entityId !== transcriptionId) return;
 			if (event.domain === 'projects') void loadTranscriptionVersionStatus(() => cancelled);
-			if (event.domain !== 'transcriptions') return;
+			if (event.domain !== 'transcriptions' && event.domain !== 'all') return;
+			if (event.external && event.workingHash && event.workingHash === workingHash) return;
 			if (ownSavesInFlight > 0) invalidationsDuringOwnSaves += 1;
 			else reloadAfterExternalChange(() => cancelled);
 		});
@@ -584,6 +613,8 @@
 			sendPopupRestoreState = false;
 		}
 	});
+	import { showDocumentOwner } from '$lib/shell/document-owner.svelte';
+	$effect(() => showDocumentOwner(presenceProjectId));
 </script>
 
 {#if loadError}
@@ -599,9 +630,21 @@
 		</div>
 	</div>
 {:else}
-	<div class="mx-auto max-w-450 px-4 pb-28">
+	<div class="mx-auto max-w-450 px-2 sm:px-4 pb-28">
+		{#if copyId}<div class="alert alert-warning" role="status">
+				Another editor changed the original. Your edits are saving to a conflict copy.
+				<a
+					class="link"
+					data-sveltekit-reload
+					href={resolve('/transcription/[id]', { id: copyId })}>Open conflict copy</a
+				>
+			</div>{/if}
 		<div class="my-4 text-center">
-			<h1 class="font-serif text-3xl">{transcription.title}</h1>
+			{#if presenceProjectId}<a
+					href={resolve('/projects/[id]/transcriptions', { id: presenceProjectId })}
+					class="link text-sm">Back to transcriptions</a
+				>{/if}
+			<h1 class="font-serif text-xl sm:text-3xl break-words">{transcription.title}</h1>
 			<div class="font-sans text-sm opacity-75 mt-1 inline-flex items-center gap-1">
 				<span
 					class="inline-flex h-4 w-4 items-center justify-center"
@@ -613,6 +656,17 @@
 				<span>{hasUnsavedChanges ? 'Unsaved local edits' : lastSavedText}</span>
 			</div>
 		</div>
+		{#if saveFailure}
+			<div class="alert alert-error" role="alert">
+				Local edits are still unsaved. {saveFailure}
+				<button
+					type="button"
+					class="btn btn-sm"
+					onclick={() => transcriptionEditorRef?.flushPendingAutosave()}
+					>Retry save</button
+				>
+			</div>
+		{/if}
 		<OfflineNotice />
 		{#if fileProblem}
 			<div class="alert alert-error mb-4 items-start text-sm" role="alert">
@@ -636,85 +690,106 @@
 		{/if}
 
 		<div class={['gap-4', iiifWorkspaceOpen ? 'flex items-start' : '']}>
-			<div class={['min-w-0', iiifWorkspaceOpen ? 'flex-1' : '']}>
-				<div
-					class="sticky top-0 z-20 mb-4 rounded-box border border-base-300 bg-base-100/95 p-3 shadow-sm backdrop-blur"
-				>
-					<div bind:this={toolbarHost}></div>
-					{#if transcriptionVersionStatus?.isProjectOwned}
-						<div class="mt-3 rounded-box border border-base-300/70 bg-base-200/50 p-3">
-							<div class="flex flex-wrap items-center justify-between gap-3">
-								<div class="space-y-2">
-									<EntityHeader
-										label="Transcription"
-										projectName={transcriptionVersionStatus.projectName}
-									/>
-									<TranscriptionLineage status={transcriptionVersionStatus} />
-								</div>
-								<VersionControls
-									actions={versionActions}
-									basedOnVersionId={transcriptionVersionStatus.currentCheckpoint
-										?.revisionId ?? null}
-									changedSinceBase={transcriptionVersionStatus.commitState !==
-										'clean'}
-									disabledReason={versionDisabledReason}
-								/>
-							</div>
-						</div>
-					{:else if versionStatusError}
-						<p class="mt-3 text-right text-xs text-warning" role="status">
-							Version status unavailable: {versionStatusError}
-						</p>
-					{/if}
-					<form
-						class="mt-3 flex flex-wrap items-end justify-end gap-2 border-t border-base-300/70 pt-3"
-						onsubmit={handleGoToVerse}
+			{#key editorKey}
+				<div class={['min-w-0', iiifWorkspaceOpen ? 'flex-1' : '']}>
+					<div
+						class="sticky top-0 z-20 mb-4 rounded-box border border-base-300 bg-base-100/95 p-1 sm:p-3 shadow-sm backdrop-blur"
 					>
-						<label class="form-control min-w-72 flex-1">
-							<span class="label pb-1">
-								<span
-									class="label-text text-xs uppercase tracking-[0.14em] opacity-70"
-									>Go To Verse</span
-								>
-							</span>
-							<input
-								bind:value={goToVerseIdentifier}
-								class="input input-sm w-full"
-								list="transcription-verse-index"
-								placeholder="Select or type a verse"
-							/>
-							<datalist id="transcription-verse-index">
-								{#each verseIndexOptions as row (row.id)}
-									<option value={row.verse_identifier}></option>
-								{/each}
-							</datalist>
-						</label>
-						<button
-							type="submit"
-							class="btn btn-sm btn-primary"
-							disabled={!normalizedVerseIndexLookup.has(
-								goToVerseIdentifier.trim().toLowerCase()
-							)}
-						>
-							Go To
-						</button>
+						<div bind:this={toolbarHost}></div>
 						<button
 							type="button"
-							class="btn btn-sm btn-outline gap-1.5"
-							onclick={() => (helpDrawerOpen = true)}
-							aria-label="Open Transcription Tutorials"
+							class="btn btn-ghost btn-sm sm:hidden"
+							aria-controls="editor-options"
+							aria-expanded={optionsOpen}
+							onclick={() => (optionsOpen = !optionsOpen)}
+							>Versions, verse and tutorials</button
 						>
-							<BookOpenText size={16} aria-hidden="true" />
-							<span>Tutorials</span>
-						</button>
-					</form>
-				</div>
-				<div data-transcription-scroll-container>
-					{#key editorKey}
+						<div
+							id="editor-options"
+							class={[
+								'max-sm:max-h-[36dvh] max-sm:overflow-y-auto',
+								!optionsOpen && 'max-sm:hidden',
+							]}
+						>
+							{#if transcriptionVersionStatus?.isProjectOwned}
+								<div
+									class="mt-3 rounded-box border border-base-300/70 bg-base-200/50 p-3"
+								>
+									<div class="flex flex-wrap items-center justify-between gap-3">
+										<div class="space-y-2">
+											<EntityHeader
+												label="Transcription"
+												projectName={transcriptionVersionStatus.projectName}
+											/>
+											<TranscriptionLineage
+												status={transcriptionVersionStatus}
+											/>
+										</div>
+										<VersionControls
+											actions={versionActions}
+											basedOnVersionId={transcriptionVersionStatus
+												.currentCheckpoint?.revisionId ?? null}
+											changedSinceBase={transcriptionVersionStatus.commitState !==
+												'clean'}
+											disabledReason={versionDisabledReason}
+										/>
+									</div>
+								</div>
+							{:else if versionStatusError}
+								<p class="mt-3 text-right text-xs text-warning" role="status">
+									Version status unavailable: {versionStatusError}
+								</p>
+							{/if}
+							<form
+								class="mt-3 flex flex-wrap items-end justify-end gap-2 border-t border-base-300/70 pt-3"
+								onsubmit={handleGoToVerse}
+							>
+								<label class="grid gap-1 min-w-0 sm:min-w-72 flex-1">
+									<span class="label pb-1">
+										<span
+											class="text-muted text-xs uppercase tracking-[0.14em] opacity-70"
+											>Go To Verse</span
+										>
+									</span>
+									<input
+										bind:value={goToVerseIdentifier}
+										class="input input-sm w-full"
+										list="transcription-verse-index"
+										placeholder="Select or type a verse"
+									/>
+									<datalist id="transcription-verse-index">
+										{#each verseIndexOptions as row (row.id)}
+											<option value={row.verse_identifier}></option>
+										{/each}
+									</datalist>
+								</label>
+								<button
+									type="submit"
+									class="btn btn-sm btn-primary"
+									disabled={!normalizedVerseIndexLookup.has(
+										goToVerseIdentifier.trim().toLowerCase()
+									)}
+								>
+									Go To
+								</button>
+								<button
+									type="button"
+									class="btn btn-sm btn-outline gap-1.5"
+									onclick={() => (helpDrawerOpen = true)}
+									aria-label="Open Transcription Tutorials"
+								>
+									<BookOpenText size={16} aria-hidden="true" />
+									<span>Tutorials</span>
+								</button>
+							</form>
+						</div>
+					</div>
+					<div data-transcription-scroll-container>
 						<TranscriptionEditor
 							bind:this={transcriptionEditorRef}
 							{transcription}
 							{transcriptionDocument}
+							{workingHash}
 							{data}
 							onSaveStateChange={handleSaveStateChange}
 							onContentSave={handleContentSave}
@@ -737,15 +812,14 @@
 							{scrollToVerseRequest}
 							readOnly={fileProblem !== null}
 						/>
-					{/key}
-				</div>
-				<div class="sticky bottom-0 z-30 pointer-events-none">
-					<div class="pointer-events-auto">
-						<div bind:this={statusBarHost}></div>
+					</div>
+					<div class="sticky bottom-0 z-30 pointer-events-none">
+						<div class="pointer-events-auto">
+							<div bind:this={statusBarHost}></div>
+						</div>
 					</div>
 				</div>
-			</div>
-
+			{/key}
 			{#if iiifWorkspaceOpen}
 				<div class="sticky top-16 h-[calc(100vh-5rem)] w-[46%] shrink-0">
 					<IiifWorkspace

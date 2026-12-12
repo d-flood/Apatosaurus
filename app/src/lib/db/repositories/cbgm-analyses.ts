@@ -440,6 +440,13 @@ async function publishMetadata(
 		await serializeCanonicalDocument(CBGM_ANALYSIS_FORMAT, metadata),
 		storeOptions
 	);
+	await upsertAnalysisIndexRow(db, metadata);
+}
+
+export async function upsertAnalysisIndexRow(
+	db: DbExecutor,
+	metadata: CbgmAnalysisMetadata
+): Promise<void> {
 	const row = cbgmAnalysisIndexRow(metadata);
 	await db
 		.insertInto('cbgm_analyses')

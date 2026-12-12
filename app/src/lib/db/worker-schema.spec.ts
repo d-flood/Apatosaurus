@@ -18,7 +18,7 @@ describe('createCurrentIndexSchema', () => {
 
 		const executedSql = db.statements.join('\n');
 		expect(db.statements).toContain('BEGIN');
-		expect(db.statements).toContain('COMMIT');
+		expect(db.statements.slice(-2)).toEqual(['PRAGMA user_version = 1', 'COMMIT']);
 		expect(executedSql).toContain('CREATE TABLE IF NOT EXISTS projects');
 		expect(executedSql).toContain('CREATE TABLE IF NOT EXISTS transcriptions');
 		expect(executedSql).not.toContain('schema_migrations');

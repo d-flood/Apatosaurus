@@ -57,19 +57,19 @@
 		<div class="text-xs text-base-content/70">{kindLabel}</div>
 
 		{#if isListTranspose}
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Transpose Items</span>
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Transpose Items</span>
 				<textarea
-					class="textarea textarea-bordered min-h-32 font-mono text-xs"
+					class="textarea min-h-32 font-mono text-xs"
 					bind:value={itemsDraft}
 					spellcheck="false"
 				></textarea>
 			</label>
 		{:else}
-			<label class="form-control">
-				<span class="label-text text-xs font-semibold">Targets</span>
+			<label class="grid gap-1">
+				<span class="text-muted text-xs font-semibold">Targets</span>
 				<input
-					class="input input-bordered input-sm font-mono"
+					class="input input-sm font-mono"
 					bind:value={targetsDraft}
 					placeholder="#id1 #id2"
 				/>

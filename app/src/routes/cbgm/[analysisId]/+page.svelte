@@ -103,6 +103,8 @@
 		if (destroyed || runId !== statusRunId) return;
 		collationStatus = { analysisId: target.id, status: next };
 	}
+	import { showDocumentOwner } from '$lib/shell/document-owner.svelte';
+	$effect(() => showDocumentOwner(analysis?.project_id));
 </script>
 
 <div class="container mx-auto max-w-6xl space-y-6 p-4">

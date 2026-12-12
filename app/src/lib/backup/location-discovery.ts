@@ -7,6 +7,7 @@ import { listProjectPlacements, listRemovedProjects } from '$lib/storage/project
 import { readLocationMarker } from './location-marker';
 import { isBinaryProjectFile, normalizeSlashes, shouldMirrorProjectFile } from './project-archive';
 import { importProjectFileTree } from './project-zip-import';
+import { rememberProjectMetadata } from './project-metadata-sync';
 import { mapConcurrently } from './map-concurrently';
 import type { CloudFileMetadata, CloudStorageProvider } from './providers/provider';
 
@@ -100,6 +101,17 @@ export async function discoverLocationProjects(
 				storeOptions: options.storeOptions,
 			});
 			if (!result.ok) failedImports.set(failureKey, manifestRevision);
+			else {
+				const text = await files
+					.find(file => file.path === projectManifestRelativeFile())
+					?.read();
+				if (typeof text === 'string')
+					await rememberProjectMetadata(
+						{ projectId, connectionId: marker.id },
+						text,
+						options.storeOptions ?? {}
+					);
+			}
 			return result.ok;
 		});
 		if (imported) {

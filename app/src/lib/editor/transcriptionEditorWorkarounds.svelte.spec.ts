@@ -1,6 +1,6 @@
 import { cdp, userEvent } from '@vitest/browser/context';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
 	editorColumn,
@@ -14,8 +14,15 @@ import {
 	createTestEditor,
 	lineElement,
 	mountTranscriptionEditor,
+	nextAnimationFrame,
 	tick,
 } from '$lib/testing/editorHarnesses.svelte';
+
+beforeAll(async () => {
+	const style = document.createElement('style');
+	style.textContent = (await import('../../app.css?inline')).default;
+	document.head.appendChild(style);
+});
 
 function editorFrom(container: ParentNode) {
 	const editorElement = container.querySelector<HTMLElement>('.ProseMirror');
@@ -54,27 +61,20 @@ function textPoint(element: HTMLElement, offset: number): { x: number; y: number
 	range.setStart(text, offset);
 	range.setEnd(text, offset);
 	const rect = range.getBoundingClientRect();
-	let x = rect.left;
-	let y = rect.top + rect.height / 2;
-	let currentWindow: Window = window;
-	while (currentWindow.frameElement) {
-		const frameRect = currentWindow.frameElement.getBoundingClientRect();
-		x += frameRect.left;
-		y += frameRect.top;
-		currentWindow = currentWindow.parent;
-	}
-	return { x, y };
+	return screenPoint(rect.left, rect.top + rect.height / 2);
 }
 
 function elementPoint(element: HTMLElement, xOffset: number, yOffset: number) {
 	const rect = element.getBoundingClientRect();
-	let x = rect.left + xOffset;
-	let y = rect.top + yOffset;
+	return screenPoint(rect.left + xOffset, rect.top + yOffset);
+}
+
+function screenPoint(x: number, y: number) {
 	let currentWindow: Window = window;
 	while (currentWindow.frameElement) {
-		const frameRect = currentWindow.frameElement.getBoundingClientRect();
-		x += frameRect.left;
-		y += frameRect.top;
+		const frame = currentWindow.frameElement.getBoundingClientRect();
+		x = frame.left + (x * frame.width) / currentWindow.innerWidth;
+		y = frame.top + (y * frame.height) / currentWindow.innerHeight;
 		currentWindow = currentWindow.parent;
 	}
 	return { x, y };
@@ -222,20 +222,25 @@ describe('native selection and drop behaviour', () => {
 			const second = contentOf(lineElement(harness.container, 0, 0, 1));
 			const editor = editorFrom(harness.container);
 
+			editor.view.focus();
+			await nextAnimationFrame();
+			await document.fonts.ready;
+			await nextAnimationFrame();
 			await dragPointer(textPoint(first, 1), textPoint(first, first.textContent!.length - 1));
-			await tick();
-			expect(selectedText(editor)).not.toBe('');
+			await expect.poll(() => selectedText(editor)).not.toBe('');
 
 			await dragPointer(textPoint(first, 0), textPoint(second, second.textContent!.length));
-			await tick();
-			expect(selectedText(editor)).toContain('alpha beta');
-			expect(selectedText(editor)).toContain('gamma delta');
+			await expect.poll(() => selectedText(editor)).toContain('alpha beta');
+			await expect.poll(() => selectedText(editor)).toContain('gamma delta');
 
-			const toolbar = harness.container.querySelector<HTMLElement>(
-				'[aria-label="Selection formatting"]'
-			);
-			expect(toolbar).not.toBeNull();
-			expect(toolbar!.getBoundingClientRect().width).toBeGreaterThan(0);
+			await expect
+				.poll(
+					() =>
+						harness.container
+							.querySelector('[aria-label="Selection formatting"]')
+							?.getBoundingClientRect().width
+				)
+				.toBeGreaterThan(0);
 		} finally {
 			harness.dispose();
 		}

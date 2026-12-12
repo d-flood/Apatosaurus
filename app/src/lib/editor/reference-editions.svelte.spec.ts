@@ -50,6 +50,7 @@ vi.mock('$lib/db/client', () => ({
 	createTranscriptions: vi.fn(),
 	ensureDefaultProject: vi.fn(),
 	exportTranscriptionTei: vi.fn(),
+	getProject: vi.fn(),
 	getTranscription: vi.fn(),
 	listProjects: vi.fn(),
 	updateTranscriptionMetadata: vi.fn(),
@@ -115,6 +116,9 @@ async function seedThroughProductionEditor(container: ParentNode) {
 	const lineContent = container.querySelector<HTMLElement>('.line-content');
 	if (!lineContent) throw new Error('Production editor line is missing.');
 	placeCaretAtEndOf(lineContent);
+	if (container.querySelector('.compact-tools')) {
+		await browserPage.getByRole('button', { name: 'More tools' }).click();
+	}
 	await browserPage.getByRole('button', { name: 'Seed', exact: true }).click();
 	await expect.element(browserPage.getByTestId('reference-edition-unit-0')).toBeVisible();
 	await browserPage.getByTestId('reference-edition-unit-0').click();

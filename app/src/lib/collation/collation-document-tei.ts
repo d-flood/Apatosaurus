@@ -324,6 +324,7 @@ function standOffXml(document: CollationDocument, record?: CollationTeiRecord): 
 			{
 				...meta,
 				segment: setup.segment,
+				excludedTranscriptionIds: setup.excludedTranscriptionIds,
 				manualWitnessOverrides: setup.manualWitnessOverrides,
 				importNotes: document.importNotes?.length === 0 ? [] : undefined,
 				emptyApparatus: apparatus?.units.length === 0 ? true : undefined,
@@ -700,6 +701,9 @@ function readDocument(root: XmlElement, standOff: XmlElement): CollationDocument
 		setup: {
 			segment: collation.segment as CollationDocument['setup']['segment'],
 			witnesses,
+			...(collation.excludedTranscriptionIds
+				? { excludedTranscriptionIds: collation.excludedTranscriptionIds as string[] }
+				: {}),
 			...(collation.manualWitnessOverrides
 				? {
 						manualWitnessOverrides:

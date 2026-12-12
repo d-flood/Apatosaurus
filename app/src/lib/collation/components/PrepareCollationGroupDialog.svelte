@@ -101,8 +101,7 @@
 
 			if (gathered.length > 0) {
 				selectedBook = gathered[0].book;
-				const firstChapter =
-					gathered.find(v => v.book === selectedBook)?.chapter ?? '';
+				const firstChapter = gathered.find(v => v.book === selectedBook)?.chapter ?? '';
 				selectedChapter = firstChapter;
 				syncSelectionForChapter(selectedBook, firstChapter);
 			}
@@ -202,12 +201,12 @@
 		<h2 id="prepare-group-title" class="font-serif text-xl font-semibold">
 			Prepare collation group
 		</h2>
-		<p class="mt-1 text-xs text-base-content/60">
+		<p class="mt-1 text-xs text-muted">
 			Create and align one collation per verse across a chapter or verse range.
 		</p>
 
 		{#if loading}
-			<div class="flex items-center gap-2 py-8 text-sm text-base-content/60">
+			<div class="flex items-center gap-2 py-8 text-sm text-muted">
 				<span class="loading loading-spinner loading-sm"></span>
 				Loading project verses...
 			</div>
@@ -219,7 +218,9 @@
 				>
 			</div>
 		{:else if verses.length === 0}
-			<div class="mt-4 rounded-box border border-dashed border-base-300 p-4 text-sm text-base-content/65">
+			<div
+				class="mt-4 rounded-box border border-dashed border-base-300 p-4 text-sm text-base-content/65"
+			>
 				No indexed verses found in this project's transcriptions yet.
 			</div>
 			<div class="modal-action">
@@ -289,9 +290,11 @@
 			<div class="mt-4 space-y-3">
 				<div class="flex items-center justify-between text-sm">
 					<span class="truncate font-mono text-xs text-base-content/75">
-						{progress.currentVerse ? `Aligning ${progress.currentVerse}...` : 'Preparing...'}
+						{progress.currentVerse
+							? `Aligning ${progress.currentVerse}...`
+							: 'Preparing...'}
 					</span>
-					<span class="tabular-nums text-xs text-base-content/60">
+					<span class="tabular-nums text-xs text-muted">
 						{progress.completed} / {progress.total}
 					</span>
 				</div>
@@ -300,7 +303,7 @@
 					value={progress.completed}
 					max={progress.total}
 				></progress>
-				<p class="text-xs text-base-content/55">
+				<p class="text-xs text-muted">
 					{progress.created} prepared · {progress.skipped} skipped
 					{#if progress.failed > 0}· {progress.failed} failed{/if}
 				</p>
@@ -318,10 +321,10 @@
 				{/if}
 
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<label class="form-control w-full">
-						<span class="label-text text-xs font-medium">Book</span>
+					<label class="grid gap-1 w-full">
+						<span class="text-muted text-xs font-medium">Book</span>
 						<select
-							class="select select-bordered select-sm mt-1 w-full"
+							class="select select-sm mt-1 w-full"
 							aria-label="Book"
 							value={selectedBook}
 							onchange={e => handleBookChange(e.currentTarget.value)}
@@ -332,10 +335,10 @@
 						</select>
 					</label>
 
-					<label class="form-control w-full">
-						<span class="label-text text-xs font-medium">Chapter</span>
+					<label class="grid gap-1 w-full">
+						<span class="text-muted text-xs font-medium">Chapter</span>
 						<select
-							class="select select-bordered select-sm mt-1 w-full"
+							class="select select-sm mt-1 w-full"
 							aria-label="Chapter"
 							value={selectedChapter}
 							onchange={e => handleChapterChange(e.currentTarget.value)}
@@ -348,11 +351,11 @@
 				</div>
 
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<label class="form-control w-full">
-						<span class="label-text text-xs font-medium">Collation group name</span>
+					<label class="grid gap-1 w-full">
+						<span class="text-muted text-xs font-medium">Collation group name</span>
 						<input
 							type="text"
-							class="input input-bordered input-sm mt-1 w-full"
+							class="input input-sm mt-1 w-full"
 							aria-label="Collation group name"
 							required
 							value={groupName}
@@ -363,10 +366,10 @@
 						/>
 					</label>
 
-					<label class="form-control w-full">
-						<span class="label-text text-xs font-medium">Base text (optional)</span>
+					<label class="grid gap-1 w-full">
+						<span class="text-muted text-xs font-medium">Base text (optional)</span>
 						<select
-							class="select select-bordered select-sm mt-1 w-full"
+							class="select select-sm mt-1 w-full"
 							aria-label="Base text"
 							bind:value={preferredBaseTranscriptionId}
 						>
@@ -400,7 +403,7 @@
 							</span>
 						</label>
 						{#if chapterVerses.length > selectableVerses.length}
-							<span class="text-base-content/55">
+							<span class="text-muted">
 								{chapterVerses.length - selectableVerses.length} already collated
 							</span>
 						{/if}
@@ -423,7 +426,8 @@
 									{verse.identifier}
 								</span>
 								<span class="badge badge-ghost badge-xs shrink-0 tabular-nums">
-									{verse.count} {verse.count === 1 ? 'witness' : 'witnesses'}
+									{verse.count}
+									{verse.count === 1 ? 'witness' : 'witnesses'}
 								</span>
 								{#if exists}
 									<span class="badge badge-neutral badge-xs ml-auto">
@@ -432,12 +436,15 @@
 								{:else}
 									<input
 										type="text"
-										class="input input-bordered input-xs min-w-[8rem] flex-1 font-mono"
+										class="input input-xs min-w-[8rem] flex-1 font-mono"
 										aria-label={`Segment name for ${verse.identifier}`}
 										disabled={!checked}
 										value={segmentNames[verse.identifier] ?? verse.identifier}
 										oninput={e =>
-											updateSegmentName(verse.identifier, e.currentTarget.value)}
+											updateSegmentName(
+												verse.identifier,
+												e.currentTarget.value
+											)}
 									/>
 								{/if}
 							</li>

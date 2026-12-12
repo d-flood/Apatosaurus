@@ -687,3 +687,16 @@ export function buildVariationUnitSpans(
 		)
 		.sort((a, b) => a.startIndex - b.startIndex || b.endIndex - a.endIndex);
 }
+
+export function declarationBounds(
+	columns: readonly { id: string }[],
+	ids: readonly string[]
+): DeclaredUnit | null {
+	const selected = new Set(ids);
+	if (!ids.length || selected.size !== ids.length) return null;
+	const first = columns.findIndex(column => selected.has(column.id));
+	if (first < 0 || first + ids.length > columns.length) return null;
+	const last = first + ids.length - 1;
+	for (let i = first; i <= last; i++) if (!selected.has(columns[i].id)) return null;
+	return { firstColumnId: columns[first].id, lastColumnId: columns[last].id };
+}

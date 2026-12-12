@@ -9,6 +9,7 @@ on:
       - "collatex"
       - "collatex/collatex-tsport/**"
       - "packages/tei-transcription/**"
+      - "packages/open-cbgm-wasm/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"

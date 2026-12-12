@@ -69,12 +69,12 @@
 		derived: {
 			label: 'Derived',
 			classes: 'border-base-content/40 bg-base-content/10 text-base-content',
-			stroke: 'text-base-content/50',
+			stroke: 'text-muted',
 		},
 		root: {
 			label: 'Root',
 			classes: 'border-base-content/40 bg-base-content/10 text-base-content',
-			stroke: 'text-base-content/50',
+			stroke: 'text-muted',
 		},
 		unclear: {
 			label: 'Unclear',
@@ -83,7 +83,7 @@
 		},
 		undecided: {
 			label: 'Undecided',
-			classes: 'border-dashed border-base-content/30 bg-base-100 text-base-content/50',
+			classes: 'border-dashed border-base-content/30 bg-base-100 text-muted',
 			stroke: 'text-base-content/30',
 		},
 		violation: {
@@ -531,7 +531,7 @@
 		</div>
 
 		<div
-			class="mb-3 inline-flex items-center gap-2 rounded-full border border-base-300/60 bg-base-200/60 px-3 py-1 text-xs text-base-content/60"
+			class="mb-3 inline-flex items-center gap-2 rounded-full border border-base-300/60 bg-base-200/60 px-3 py-1 text-xs text-muted"
 		>
 			<span class="font-semibold uppercase tracking-[0.18em]">Stemma View</span>
 			<span>Each reading takes one source.</span>
@@ -544,7 +544,7 @@
 			aria-label="Connectivity for this variation unit"
 		>
 			<legend class="sr-only">Connectivity</legend>
-			<span class="text-xs font-semibold uppercase tracking-[0.18em] text-base-content/60"
+			<span class="text-xs font-semibold uppercase tracking-[0.18em] text-muted"
 				>Connectivity</span
 			>
 			<div class="join" aria-label="Common connectivity values">
@@ -573,10 +573,10 @@
 					</button>
 				{/each}
 			</div>
-			<label class="flex items-center gap-1 text-xs text-base-content/60">
+			<label class="flex items-center gap-1 text-xs text-muted">
 				<span>Custom</span>
 				<input
-					class="input input-bordered input-xs w-18 font-mono"
+					class="input input-xs w-18 font-mono"
 					aria-label="Custom connectivity"
 					type="number"
 					min="1"
@@ -586,10 +586,7 @@
 					onchange={event => setCustomConnectivity(event.currentTarget)}
 				/>
 			</label>
-			<output
-				data-testid="connectivity-state"
-				class="text-xs text-base-content/60"
-				aria-live="polite"
+			<output data-testid="connectivity-state" class="text-xs text-muted" aria-live="polite"
 				>Connectivity: {connectivity === 'absolute' ? 'Absolute' : connectivity}</output
 			>
 			{#if connectivityRefusal && connectivityRefusal.unitId === collationState.selectedUnitId}
@@ -608,7 +605,7 @@
 						aria-current={isSelected ? 'true' : undefined}
 						class="shrink-0 border-r border-base-300/40 px-3 py-2 text-center text-xs font-mono transition-all duration-100 min-w-22 {isSelected
 							? 'bg-primary text-primary-content font-bold underline underline-offset-4'
-							: 'bg-base-200 text-base-content/60'}"
+							: 'bg-base-200 text-muted'}"
 						onclick={() => (collationState.selectedUnitId = span.unitId)}
 					>
 						<div class="font-semibold">VU {getSpanLabel(span.unitId)}</div>
@@ -623,14 +620,12 @@
 
 	<div class="flex-1 flex gap-4 min-h-0">
 		<div class="w-96 shrink-0 overflow-y-auto">
-			<h3 class="text-sm font-bold uppercase tracking-wider text-base-content/50 mb-3">
+			<h3 class="text-sm font-bold uppercase tracking-wider text-muted mb-3">
 				Sources{selectedUnitLabel === null ? '' : ` — Unit ${selectedUnitLabel}`}
 			</h3>
 
 			{#if stemma.nodes.length === 0}
-				<div class="text-sm text-base-content/40 text-center py-8">
-					No readings for this unit.
-				</div>
+				<div class="text-sm text-muted text-center py-8">No readings for this unit.</div>
 			{:else}
 				<ul class="space-y-2">
 					{#each stemma.nodes as node (node.readingId)}
@@ -644,7 +639,7 @@
 								>
 								<span class="font-greek text-sm font-medium">
 									{#if node.isOmission}
-										<span class="italic text-base-content/40">[omission]</span>
+										<span class="italic text-muted">[omission]</span>
 									{:else}
 										{node.text}
 									{/if}
@@ -653,7 +648,7 @@
 									<span class="badge badge-primary badge-sm">lemma</span>
 								{/if}
 							</div>
-							<div class="text-[11px] font-mono text-base-content/50">
+							<div class="text-[11px] font-mono text-muted">
 								{node.witnessIds.map(collationState.getWitnessSiglum).join(', ')}
 							</div>
 
@@ -666,13 +661,11 @@
 							{/if}
 
 							<label class="block">
-								<span
-									class="text-[11px] uppercase tracking-wider text-base-content/50"
-								>
+								<span class="text-[11px] uppercase tracking-wider text-muted">
 									Source of reading {node.label}
 								</span>
 								<select
-									class="select select-sm select-bordered w-full mt-1 font-mono"
+									class="select select-sm w-full mt-1 font-mono"
 									value={selectValueOf(node)}
 									onchange={e => chooseSource(node, e.currentTarget)}
 								>
@@ -725,9 +718,7 @@
 
 		<div class="flex-1 min-w-0 flex flex-col">
 			<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-				<h3 class="text-sm font-bold uppercase tracking-wider text-base-content/50">
-					Local Stemma
-				</h3>
+				<h3 class="text-sm font-bold uppercase tracking-wider text-muted">Local Stemma</h3>
 				{#if stemma.violations.length > 0}
 					<span class="text-xs text-error"
 						>{stemma.violations.length} stemma warning(s)</span
@@ -784,7 +775,7 @@
 									refY="3.5"
 									orient="auto"
 									fill="currentColor"
-									class="text-base-content/40"
+									class="text-muted"
 								>
 									<polygon points="0 0, 10 3.5, 0 7" />
 								</marker>
@@ -831,9 +822,7 @@
 									ondrop={event => handleDropOnNode(event, node)}
 									ondragend={handleDragEnd}
 								>
-									<span
-										class="block truncate font-mono text-[10px] text-base-content/60"
-									>
+									<span class="block truncate font-mono text-[10px] text-muted">
 										{node.label}
 										{state === 'undecided'
 											? ' · ?'
@@ -850,9 +839,7 @@
 									>
 										{node.isOmission ? 'om.' : truncate(node.text ?? '', 14)}
 									</span>
-									<span
-										class="block truncate font-mono text-[9px] text-base-content/50"
-									>
+									<span class="block truncate font-mono text-[9px] text-muted">
 										{truncate(
 											node.witnessIds
 												.map(collationState.getWitnessSiglum)
@@ -891,7 +878,7 @@
 				{/key}
 			{/if}
 
-			<div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-base-content/50">
+			<div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted">
 				<span class="inline-flex items-center gap-1">
 					<span
 						class="inline-block h-3 w-3 rounded border border-dashed border-base-content/40"
