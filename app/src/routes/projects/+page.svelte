@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -30,6 +31,8 @@
 			(!signInCompletion.lastCompleted ||
 				storage.byLocation.has(signInCompletion.lastCompleted.location.id))
 	);
+	const draftKey = 'newProjectDraft';
+	const restoring = $derived(page.url.hash === '#restore');
 	let createName = $state('');
 	let chosen = $state<string | null>(null);
 	let approved = $state(false);
@@ -56,6 +59,27 @@
 					(approved || storage.byLocation.get(destination)?.kind !== 'team')))
 	);
 
+	onMount(() => {
+		try {
+			const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null');
+			if (typeof draft?.name === 'string') {
+				createName = draft.name;
+				if (typeof draft.location === 'string') chosen = draft.location;
+			}
+		} catch {
+			return;
+		}
+	});
+
+	function saveDraft(name: string) {
+		try {
+			if (name) sessionStorage.setItem(draftKey, JSON.stringify({ name, location: chosen }));
+			else sessionStorage.removeItem(draftKey);
+		} catch {
+			return;
+		}
+	}
+
 	async function createProject(event: SubmitEvent) {
 		event.preventDefault();
 		if (!canCreate) return;
@@ -65,6 +89,7 @@
 		try {
 			const projectId = await createProjectRecord({ name: createName.trim() });
 			createName = '';
+			saveDraft('');
 			await openNewProject(projectId, locationId);
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : 'Failed to create project';
@@ -100,10 +125,8 @@
 	<main class="container mx-auto max-w-5xl p-4">
 		<header class="mb-6 flex flex-wrap items-center justify-between gap-4">
 			<h1 class="font-serif text-3xl font-bold tracking-tight">Projects</h1>
-			<nav class="flex flex-wrap gap-3 text-sm" aria-label="Project actions">
-				<a href="#create" class="link">New project</a>
-				<a href="#restore" class="link">Restore a ZIP</a>
-				<a href={resolve('/data')} class="link">Folders and accounts</a>
+			<nav aria-label="Storage">
+				<a href={resolve('/data')} class="link text-sm">Folders and accounts</a>
 			</nav>
 		</header>
 		{#if page.url.searchParams.has('missing')}
@@ -121,127 +144,161 @@
 			</div>
 		{:else if !syncService.projectsReady || !syncService.storageReady}
 			<p class="mb-4" role="status">Checking projects and storage…</p>
-		{:else if !projects.length}
-			<p class="mb-4">A project holds your transcriptions, collations and analyses.</p>
-		{:else}
-			<section class="mb-6 space-y-4" aria-label="Project Library">
-				{#each groups as group (group.id)}
-					<section aria-label={group.label}>
-						<div class="flex flex-wrap items-center gap-2">
-							<h2 class="font-medium break-all">{group.label}</h2>
-							{#if group.owner}<span class="text-sm break-all">{group.owner}</span
-								>{/if}
-							{#if group.location?.kind === 'team'}<span class="badge badge-warning"
-									>Shared</span
-								>{/if}
-						</div>
-						<div class="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-							{#each group.projects as project (project.id)}
-								<article
-									class="min-w-0 rounded-box border border-base-300 bg-base-100 p-4"
-								>
-									<h3 class="font-serif text-lg font-semibold break-words">
-										{project.name}
-									</h3>
-									{#if project.description}<p
-											class="mt-1 break-words text-sm text-base-content/80"
-										>
-											{project.description}
-										</p>{/if}
-									<div
-										class="mt-4 flex flex-wrap items-center justify-between gap-3"
-									>
-										<ProjectStorageStatus
-											projectId={project.id}
-											showDestination={false}
-										/>
+		{/if}
+		<div
+			class={projects.length
+				? 'grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_22rem]'
+				: 'mx-auto max-w-md'}
+		>
+			{#if projects.length}
+				<section class="space-y-6 max-md:order-last" aria-label="Project Library">
+					{#each groups as group (group.id)}
+						<section aria-label={group.label}>
+							<div class="flex flex-wrap items-center gap-2">
+								<h2 class="font-medium break-all">{group.label}</h2>
+								{#if group.owner}<span class="text-sm break-all">{group.owner}</span
+									>{/if}
+								{#if group.location?.kind === 'team'}<span
+										class="badge badge-warning">Shared</span
+									>{/if}
+							</div>
+							<div
+								class="mt-2 divide-y divide-base-300 rounded-box border border-base-300 bg-base-100"
+							>
+								{#each group.projects as project (project.id)}
+									<article class="flex items-center gap-3 p-4">
+										<div class="min-w-0 flex-1 wrap-anywhere">
+											<h3
+												class="font-serif text-lg font-semibold break-words"
+											>
+												{project.name}
+											</h3>
+											{#if project.description}<p
+													class="mt-1 break-words text-sm text-base-content/80"
+												>
+													{project.description}
+												</p>{/if}
+											<div class="mt-1 text-sm">
+												<ProjectStorageStatus
+													projectId={project.id}
+													browserOnly="manage"
+													showDestination={false}
+												/>
+											</div>
+										</div>
 										<a
 											href={resolve('/projects/[id]/transcriptions', {
 												id: project.id,
 											})}
-											class="btn btn-primary btn-sm">Open</a
+											class="btn btn-sm">Open</a
 										>
-									</div>
-								</article>
-							{/each}
-						</div>
-					</section>
-				{/each}
-			</section>
-		{/if}
-		{#if error}
-			<div class="alert alert-warning my-4" role="alert">
-				{error}
-				{#if failedMove}
-					{@const target = failedMove}
-					<button
-						class="btn"
-						disabled={working}
-						onclick={() => openNewProject(target.projectId, target.locationId)}
-						>Retry connection</button
+									</article>
+								{/each}
+							</div>
+						</section>
+					{/each}
+				</section>
+			{/if}
+			<section class="min-w-0 space-y-3" aria-label="Project actions">
+				<nav class="tabs tabs-box grid grid-cols-2" aria-label="Project actions">
+					<a
+						href="#create"
+						class="tab text-base-content/85"
+						class:tab-active={!restoring}
+						aria-current={!restoring ? 'page' : undefined}>New project</a
 					>
 					<a
-						class="link"
-						href={resolve('/projects/[id]/location', { id: target.projectId })}
-						>Review project storage</a
+						href="#restore"
+						class="tab text-base-content/85"
+						class:tab-active={restoring}
+						aria-current={restoring ? 'page' : undefined}>Restore a ZIP</a
 					>
-					<button
-						class="btn"
-						disabled={working}
-						onclick={() => {
-							failedMove = null;
-							error = '';
-						}}>Keep in browser</button
+				</nav>
+				{#if error}
+					<div class="alert alert-warning my-4" role="alert">
+						{error}
+						{#if failedMove}
+							{@const target = failedMove}
+							<button
+								class="btn"
+								disabled={working}
+								onclick={() => openNewProject(target.projectId, target.locationId)}
+								>Retry connection</button
+							>
+							<a
+								class="link"
+								href={resolve('/projects/[id]/location', { id: target.projectId })}
+								>Review project storage</a
+							>
+							<button
+								class="btn"
+								disabled={working}
+								onclick={() => {
+									failedMove = null;
+									error = '';
+								}}>Keep in browser</button
+							>
+						{/if}
+					</div>
+				{/if}
+				<div hidden={restoring}>
+					<form
+						class="min-w-0 rounded-box border border-base-300 bg-base-100 p-5 space-y-3"
+						onsubmit={createProject}
 					>
-				{/if}
-			</div>
-		{/if}
-		<div class="grid gap-4 md:grid-cols-2">
-			<form
-				class="min-w-0 rounded-box border border-base-300 bg-base-100 p-5 space-y-3"
-				id="create"
-				onsubmit={createProject}
-			>
-				<h2 class="font-serif text-xl font-semibold">Create a project</h2>
-				<label class="grid gap-1 text-sm font-medium"
-					>Project name
-					<input
-						type="text"
-						class="input w-full"
-						placeholder="New project name"
-						bind:value={createName}
-						oninput={() => {
-							if (ready && chosen === null) chosen = destination;
-						}}
-						disabled={working ||
-							!syncService.projectsReady ||
-							!syncService.storageReady}
-					/>
-				</label>
-				{#if ready}
-					<ProjectDestination
-						bind:value={() => destination, v => (chosen = v)}
-						bind:approved
-						bind:busy={choosing}
-						disabled={working}
-					/>
-				{:else}
-					<p class="text-sm">Checking locations…</p>
-				{/if}
-				<button type="submit" class="btn btn-primary" disabled={!canCreate}>Create</button>
-			</form>
-			<section id="restore" class="min-w-0">
-				{#if syncService.projectsReady && syncService.storageReady}
-					<ProjectZipImportPanel
-						onImported={(id, mode, locationId) =>
-							mode === 'replaced'
-								? goto(resolve('/projects/[id]/transcriptions', { id }))
-								: openNewProject(id, locationId)}
-						disabled={!ready || working || !!failedMove}
-					/>
-				{:else}
-					<p role="status">Checking restore locations…</p>
-				{/if}
+						<h2 class="font-serif text-xl font-semibold">Create a project</h2>
+						{#if !projects.length}<p class="text-sm text-muted">
+								Keep related transcriptions, collations and analyses together.
+							</p>{/if}
+						<label class="grid gap-1 text-sm font-medium"
+							>Project name
+							<input
+								type="text"
+								class="input w-full"
+								placeholder="New project name"
+								bind:value={createName}
+								oninput={event => {
+									saveDraft(event.currentTarget.value);
+								}}
+								disabled={working ||
+									!syncService.projectsReady ||
+									!syncService.storageReady}
+							/>
+						</label>
+						{#if ready}
+							<ProjectDestination
+								bind:value={
+									() => destination,
+									v => {
+										chosen = v;
+										saveDraft(createName);
+									}
+								}
+								bind:approved
+								bind:busy={choosing}
+								disabled={working}
+							/>
+						{:else}
+							<p class="text-sm">Checking locations…</p>
+						{/if}
+						<button type="submit" class="btn btn-primary" disabled={!canCreate}
+							>Create</button
+						>
+					</form>
+				</div>
+				<section hidden={!restoring}>
+					{#if syncService.projectsReady && syncService.storageReady}
+						<ProjectZipImportPanel
+							onImported={(id, mode, locationId) =>
+								mode === 'replaced'
+									? goto(resolve('/projects/[id]/transcriptions', { id }))
+									: openNewProject(id, locationId)}
+							disabled={!ready || working || !!failedMove}
+						/>
+					{:else}
+						<p role="status">Checking restore locations…</p>
+					{/if}
+				</section>
 			</section>
 		</div>
 	</main>

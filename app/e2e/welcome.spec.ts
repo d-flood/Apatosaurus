@@ -63,7 +63,10 @@ test('opening a storage account lets the scholar choose an identified Drive fold
 	await expect(
 		page.getByRole('combobox', { name: 'Location', exact: true }).locator('option:checked')
 	).toContainText('scholar@example.com');
+	await page.getByRole('link', { name: 'Restore a ZIP', exact: true }).click();
+	await expect(page.getByPlaceholder('New project name')).toBeHidden();
 	await expect(page.getByRole('combobox', { name: 'Import location' })).toHaveValue('');
+	await page.getByRole('link', { name: 'New project', exact: true }).click();
 	await page.getByPlaceholder('New project name').fill('Welcome Romans');
 	await page.getByRole('button', { name: 'Create', exact: true }).click();
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
@@ -151,4 +154,30 @@ test('on a phone all three starting actions fit the viewport and ZIP restore ope
 	await page.getByRole('link', { name: 'Restore a ZIP' }).click();
 	await expect(page).toHaveURL(/\/projects#restore$/);
 	await expect(page.getByRole('heading', { name: 'Import Project Backup' })).toBeVisible();
+	await expect(page.getByPlaceholder('New project name')).toBeHidden();
+});
+
+test('a phone retains the project name across sign-in and keeps the account in bounds', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	const harness = new FakeGoogleSignIn();
+	await harness.install(page);
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Create a project' }).click();
+	const name = page.getByPlaceholder('New project name');
+	await name.fill('Draft Romans');
+	await page.getByRole('link', { name: 'Connect an account' }).click();
+	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
+	await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+	await page.getByRole('link', { name: 'Open projects', exact: true }).click();
+	await expect(name).toHaveValue('Draft Romans');
+	await expect(
+		page.getByRole('combobox', { name: 'Location', exact: true }).locator('option:checked')
+	).toContainText('scholar@example.com');
+	await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+	await page.getByRole('button', { name: 'Create', exact: true }).click();
+	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
+	await page.goto('/projects');
+	await expect(name).toHaveValue('');
 });

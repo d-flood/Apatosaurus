@@ -19,6 +19,7 @@ test('alpha upgrade opens existing OPFS collation edits and preserves them after
 			).catch(() => '')
 		)
 		.toContain('Unsaved alpha work');
+	await expect(page.getByRole('listitem').filter({ hasText: alpha.title })).toBeVisible();
 	await page.goto(`/collation/${alpha.id}/stemma`);
 	await expect(page.getByRole('combobox', { name: /Source of reading/ })).toHaveCount(2);
 	await expect(
@@ -58,7 +59,7 @@ test('alpha upgrade opens existing OPFS collation edits and preserves them after
 	).toContain('Unsaved alpha work');
 });
 
-test('an alpha project that synced to a folder asks once where it lives, and Move clears it', async ({
+test('an alpha project that synced to a folder asks once where it lives, and syncing clears it', async ({
 	page,
 }) => {
 	const sharedFolder = new SharedFolderServer();
@@ -110,9 +111,9 @@ test('an alpha project that synced to a folder asks once where it lives, and Mov
 		page.getByRole('listitem').filter({ hasText: 'E2E Shared Committee Folder' })
 	).toBeVisible({ timeout: 30_000 });
 	await page.goto('/');
-	await banner.getByRole('link', { name: 'Move Alpha project' }).click();
+	await banner.getByRole('link', { name: 'Sync Alpha project' }).click();
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/location$/);
-	await page.getByRole('button', { name: 'Move', exact: true }).click();
+	await page.getByRole('button', { name: 'Start syncing', exact: true }).click();
 	await expect(page.getByTestId('project-location')).toHaveText('E2E Shared Committee Folder', {
 		timeout: 30_000,
 	});

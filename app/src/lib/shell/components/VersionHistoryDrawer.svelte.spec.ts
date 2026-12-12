@@ -29,6 +29,7 @@ const versions: VersionSummary[] = [
 ];
 
 function renderDrawer() {
+	const onClose = vi.fn();
 	const undo = vi.fn(async () => {});
 	const onRestore = vi.fn(async () => undo);
 	const onEditNote = vi.fn(async () => {});
@@ -47,16 +48,22 @@ function renderDrawer() {
 		versions,
 		basedOnVersionId: 'v2',
 		changedSinceBase: true,
-		onClose: () => {},
+		onClose,
 		onRestore,
 		onEditNote,
 		onCompare,
 		formatPart: (value: unknown) => String(value),
 	});
-	return { undo, onRestore, onEditNote, onCompare };
+	return { onClose, undo, onRestore, onEditNote, onCompare };
 }
 
 describe('VersionHistoryDrawer', () => {
+	it('dismisses history with Escape', async () => {
+		const { onClose } = renderDrawer();
+		await expect.element(page.getByRole('button', { name: 'Close history' })).toHaveFocus();
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+		expect(onClose).toHaveBeenCalledOnce();
+	});
 	it('lists versions newest first with label, note, author and change state', async () => {
 		renderDrawer();
 

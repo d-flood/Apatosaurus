@@ -217,8 +217,8 @@
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
 	<h2 class="font-serif text-xl font-semibold">Storage accounts</h2>
 	<p class="mt-1 text-sm text-base-content/80">
-		Signing in opens projects from connected folders. Existing browser projects stay here until
-		you choose to move them.
+		Signing in opens projects from connected folders. Browser-only projects stay here until you
+		start syncing them.
 	</p>
 	{#if signInCompletion.completing}
 		<div class="mt-4 flex items-center gap-2 text-sm text-base-content/80">

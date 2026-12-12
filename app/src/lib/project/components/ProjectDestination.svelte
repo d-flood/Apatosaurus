@@ -43,10 +43,10 @@
 </script>
 
 <div class="min-w-0 space-y-2 text-sm">
-	<label class="grid min-w-0 gap-1">
+	<label class="grid grid-cols-1 min-w-0 gap-1">
 		<span class="font-medium">{label}</span>
 		<select
-			class="select w-full"
+			class="select w-full min-w-0 max-w-full h-auto! min-h-9 py-1.5! pr-8! whitespace-normal! wrap-anywhere leading-normal!"
 			aria-label={label}
 			bind:value
 			onchange={() => (approved = false)}
@@ -56,7 +56,11 @@
 				>{move ? 'Choose a folder' : 'This browser only'}</option
 			>
 			{#each options as option (option.id)}
-				<option value={option.id} disabled={!!option.issue}>
+				<option
+					class="whitespace-normal! wrap-anywhere"
+					value={option.id}
+					disabled={!!option.issue}
+				>
 					{option.label}{option.issue ? ' · ' + option.issue : ''}
 				</option>
 			{/each}
@@ -70,7 +74,9 @@
 			<a href={resolve('/data')} class="link">Data &amp; Storage</a>.
 		</p>
 	{:else if selected}
-		<p class="break-words">{selected.label}</p>
+		<p class="wrap-anywhere text-muted supports-[appearance:base-select]:hidden">
+			{selected.label}
+		</p>
 		{#if selected.kind === 'team'}
 			<p class="alert alert-warning text-sm">
 				People with access to this shared folder can see the entire project and its

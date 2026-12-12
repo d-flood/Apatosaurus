@@ -3,7 +3,7 @@ export const ONBOARDING_GUIDANCE = {
 	intro: 'Every project has a working copy in this browser. Clearing site data removes it.',
 	steps: [
 		'Connect a folder on this computer, Google Drive or Dropbox to open the projects already there.',
-		'Choose which projects to move. Signing in alone leaves browser-only projects here. Changes and deletions sync both ways.',
+		'Choose which projects to sync. Edits and deletions sync both ways.',
 		'Export a ZIP for a separate snapshot. Named versions stay inside the project.',
 	],
 	dataOwnership: [

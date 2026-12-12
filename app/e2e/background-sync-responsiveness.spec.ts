@@ -21,10 +21,10 @@ async function createProjectInSlowDrive(page: Page): Promise<string> {
 		.getByRole('link', { name: 'Storage options' })
 		.click();
 	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
-	const dialog = page.getByRole('dialog', { name: 'Move projects' });
+	const dialog = page.getByRole('dialog', { name: 'Sync projects' });
 	await expect(dialog).toBeVisible({ timeout: 30_000 });
 	await dialog.getByRole('checkbox', { name: 'Latency Romans' }).check();
-	await dialog.getByRole('button', { name: 'Move', exact: true }).click();
+	await dialog.getByRole('button', { name: 'Start syncing', exact: true }).click();
 	await expect(dialog).toBeHidden({ timeout: 60_000 });
 	return projectId;
 }

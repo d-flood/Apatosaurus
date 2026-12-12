@@ -21,9 +21,9 @@
 	</div>
 	<p class="mt-1 text-sm text-base-content/80">{ONBOARDING_GUIDANCE.intro}</p>
 
-	<ol class="mt-3 grid gap-3 md:grid-cols-3">
+	<ol class="mt-3 grid gap-2 md:grid-cols-3">
 		{#each ONBOARDING_GUIDANCE.steps as step}
-			<li class="rounded-box border border-base-300/70 bg-base-100 p-3 text-sm">
+			<li class="text-sm border-l-2 border-primary/30 pl-3">
 				{step}
 			</li>
 		{/each}

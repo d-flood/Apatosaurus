@@ -207,9 +207,9 @@
 				items.push({
 					id: `needs-location-choice:${project.id}`,
 					title: 'Choose where this project lives',
-					description: `${project.name} used a sync folder before this update. Move it to keep syncing.`,
+					description: `${project.name} used a sync folder before this update. Choose a folder to resume syncing.`,
 					href: `/projects/${project.id}/location`,
-					linkLabel: `Move ${project.name}`,
+					linkLabel: `Sync ${project.name}`,
 					dismissLabel: 'Keep in this browser',
 					onDismiss: () => void dismissPlacementNotice(project.id),
 				});

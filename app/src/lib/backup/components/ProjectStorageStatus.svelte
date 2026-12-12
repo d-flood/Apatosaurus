@@ -8,10 +8,12 @@
 		projectId,
 		showDestination = true,
 		linked = true,
+		browserOnly = 'badge',
 	}: {
 		projectId: string;
 		showDestination?: boolean;
 		linked?: boolean;
+		browserOnly?: 'badge' | 'hidden' | 'manage';
 	} = $props();
 	const status = $derived(syncService.projectStatus(projectId, networkStatus.online));
 	const syncedAt = $derived(syncService.projectSyncedAt[projectId]);
@@ -36,7 +38,12 @@
 	</span>
 {/snippet}
 
-{#if linked}
+{#if status.state === 'saved-on-device' && status.reason === 'browser-only' && browserOnly !== 'badge'}
+	{#if browserOnly === 'manage'}<a
+			href={resolve('/projects/[id]/location', { id: projectId })}
+			class="link text-muted">Manage storage</a
+		>{/if}
+{:else if linked}
 	<a
 		class="inline-flex max-w-full flex-wrap items-center gap-1.5 text-sm hover:underline"
 		href={resolve('/projects/[id]/location', { id: projectId })}

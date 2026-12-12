@@ -699,6 +699,7 @@ async function wipeSiteData(context: BrowserContext, page: Page): Promise<void> 
 }
 
 async function importProjectArchive(page: Page, archivePath: string): Promise<void> {
+	await page.getByRole('link', { name: 'Restore a ZIP', exact: true }).click();
 	const panel = page.locator('div.rounded-box', {
 		has: page.getByRole('heading', { name: 'Import Project Backup' }),
 	});
@@ -738,7 +739,7 @@ async function placeProject(page: Page, projectName: string): Promise<void> {
 	await page.goto('/projects');
 	await selectProject(page, projectName);
 	await page.getByRole('link', { name: 'Location', exact: true }).click();
-	await page.getByRole('button', { name: 'Move', exact: true }).click();
+	await page.getByRole('button', { name: 'Start syncing', exact: true }).click();
 	await expect(page.getByTestId('project-location')).toHaveText('E2E Shared Committee Folder', {
 		timeout: 30_000,
 	});

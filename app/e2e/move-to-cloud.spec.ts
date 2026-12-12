@@ -9,7 +9,7 @@ function storageBanner(page: Page) {
 }
 
 function moveDialog(page: Page) {
-	return page.getByRole('dialog', { name: 'Move projects' });
+	return page.getByRole('dialog', { name: 'Sync projects' });
 }
 
 async function createProject(page: Page, name: string): Promise<string> {
@@ -64,9 +64,7 @@ async function apatosaurusFilePaths(harness: FakeGoogleSignIn): Promise<string[]
 	return list(root.id, '');
 }
 
-test('signing in from the banner offers to move the project, and Move puts it in Drive', async ({
-	page,
-}) => {
+test('signing in from the banner lets the user sync a project with Drive', async ({ page }) => {
 	const harness = new FakeGoogleSignIn();
 	await harness.install(page);
 	const projectId = await createProject(page, 'Move Romans');
@@ -82,10 +80,10 @@ test('signing in from the banner offers to move the project, and Move puts it in
 	await expect(page).toHaveURL('/data');
 	const choice = dialog.getByRole('checkbox', { name: 'Move Romans' });
 	await expect(choice).not.toBeChecked();
-	await expect(dialog.getByRole('button', { name: 'Move', exact: true })).toBeDisabled();
+	await expect(dialog.getByRole('button', { name: 'Start syncing', exact: true })).toBeDisabled();
 	await choice.check();
 	await expect(dialog).toContainText('Google Drive/Apatosaurus · scholar@example.com');
-	await dialog.getByRole('button', { name: 'Move', exact: true }).click();
+	await dialog.getByRole('button', { name: 'Start syncing', exact: true }).click();
 	await expect(dialog).toBeHidden({ timeout: 60_000 });
 
 	const paths = await apatosaurusFilePaths(harness);
@@ -103,7 +101,7 @@ test('signing in from the banner offers to move the project, and Move puts it in
 	);
 });
 
-test('Not now leaves the project in this browser behind a banner that reopens the move', async ({
+test('Not now leaves the project in this browser behind a banner that reopens sync setup', async ({
 	page,
 }) => {
 	const harness = new FakeGoogleSignIn();
@@ -126,7 +124,7 @@ test('Not now leaves the project in this browser behind a banner that reopens th
 		expect.stringMatching(/^later-romans-/)
 	);
 
-	await banner.getByRole('button', { name: 'Choose projects to move' }).click();
+	await banner.getByRole('button', { name: 'Choose projects to sync' }).click();
 	await expect(dialog).toBeVisible();
 	await expect(dialog.getByRole('checkbox', { name: 'Later Romans' })).not.toBeChecked();
 });

@@ -510,7 +510,12 @@
 	}
 
 	function selectSegmentMembers(members: string[]): AggregatedVerse | null {
+		const previous = collationState.segment;
+		const useDefaultName =
+			!collationState.collationId &&
+			(!previous || previous.name === previous.members.join(', '));
 		collationState.setSegmentMembers(members);
+		if (useDefaultName) collationState.setSegmentName(members.join(', '));
 		const primaryVerse = verses.find(verse => members.includes(verse.identifier)) ?? null;
 		if (primaryVerse) {
 			collationState.selectedBook = primaryVerse.book;
@@ -764,11 +769,9 @@
 			</div>
 		{/if}
 
-		<div class="grid gap-5 xl:grid-cols-[0.95fr_1.35fr]">
-			<section
-				class="rounded-3xl border border-base-300/50 bg-base-100 p-4 shadow-md shadow-base-300/10"
-			>
-				<div class="mb-3 flex items-center justify-between">
+		<div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.35fr)]">
+			<section class="min-w-0 rounded-box border border-base-300 bg-base-100 p-3 sm:p-4">
+				<div class="mb-3 flex flex-wrap gap-2 items-center justify-between">
 					<h3 class="font-serif text-lg font-semibold text-base-content/85">
 						Verse Selector
 					</h3>
@@ -851,9 +854,6 @@
 										? ''
 										: 'es'}</span
 								>
-								{#if matchingVerse}
-									<span class="font-mono">{matchingVerse.identifier}</span>
-								{/if}
 							</div>
 							{#if selectedMemberIdentifiers.length > 0}
 								<div
@@ -925,17 +925,6 @@
 							</div>
 						</div>
 
-						{#if matchingVerse}
-							<div class="rounded-box bg-base-200/70 p-3 text-sm">
-								<div class="font-serif font-bold">{matchingVerse.identifier}</div>
-								<div class="text-muted">
-									{matchingVerse.count} witness source{matchingVerse.count === 1
-										? ''
-										: 's'} in project scope
-								</div>
-							</div>
-						{/if}
-
 						<label class="grid gap-1 mt-4 w-full">
 							<div class="label">
 								<span class="text-muted font-medium">Segment name*</span>
@@ -959,10 +948,8 @@
 				{/if}
 			</section>
 
-			<section
-				class="rounded-3xl border border-base-300/50 bg-base-100 p-4 shadow-md shadow-base-300/10"
-			>
-				<div class="mb-3 flex items-center justify-between">
+			<section class="min-w-0 rounded-box border border-base-300 bg-base-100 p-3 sm:p-4">
+				<div class="mb-3 flex flex-wrap gap-2 items-center justify-between">
 					<h3 class="font-serif text-lg font-semibold text-base-content/85">Witnesses</h3>
 					{#if matchingVerse}
 						<span class="text-xs font-mono text-muted">{matchingVerse.identifier}</span>
@@ -989,9 +976,9 @@
 						No witnesses found for this verse within the project scope.
 					</div>
 				{:else}
-					<div class="overflow-y-auto max-h-[58vh]">
-						<table class="table table-sm w-full">
-							<thead>
+					<div class="@container overflow-y-auto max-h-[58vh]">
+						<table class="table table-sm w-full @max-xl:block">
+							<thead class="@max-xl:sr-only">
 								<tr class="text-xs uppercase tracking-wider text-muted">
 									<th class="w-10"></th>
 									<th>Siglum</th>
@@ -1001,12 +988,12 @@
 									<th class="w-16 text-center">Base</th>
 								</tr>
 							</thead>
-							<tbody>
+							<tbody class="@max-xl:block">
 								{#each collationState.witnesses as witness (witness.witnessId)}
 									{@const witnessStatus = witnessStatusFor(witness.witnessId)}
 									<tr
 										class:opacity-40={witness.isExcluded}
-										class="transition-opacity duration-200"
+										class="transition-opacity duration-200 @max-xl:grid @max-xl:grid-cols-[2rem_minmax(0,1fr)_auto] @max-xl:items-center @max-xl:py-2 @max-xl:wrap-anywhere"
 									>
 										<td>
 											<button
@@ -1041,14 +1028,18 @@
 												</span>
 											</div>
 										</td>
-										<td>
+										<td class="@max-xl:col-span-full">
 											<span
 												class="line-clamp-1 font-greek text-sm text-base-content/70"
 											>
 												{witness.content}
 											</span>
 										</td>
-										<td>
+										<td
+											class={isCorrectorWitness(witness)
+												? '@max-xl:col-span-full'
+												: '@max-xl:hidden'}
+										>
 											{#if isCorrectorWitness(witness)}
 												<button
 													type="button"
@@ -1078,8 +1069,10 @@
 												>
 											{/if}
 										</td>
-										<td>
-											<div class="flex flex-col items-start gap-1">
+										<td class="@max-xl:col-span-full">
+											<div
+												class="flex flex-wrap items-start gap-1 @xl:flex-col"
+											>
 												<button
 													type="button"
 													class="link link-hover text-left text-xs text-base-content/70"
@@ -1119,16 +1112,24 @@
 												{/if}
 											</div>
 										</td>
-										<td class="text-center">
-											<input
-												type="radio"
-												name="baseText"
-												class="radio radio-primary radio-xs"
-												checked={witness.isBaseText}
-												disabled={witness.isExcluded}
-												onchange={() =>
-													collationState.setBaseText(witness.witnessId)}
-											/>
+										<td
+											class="text-center @max-xl:col-start-3 @max-xl:row-start-1"
+											><label
+												class="inline-flex cursor-pointer items-center gap-2"
+												><span class="@xl:hidden">Base</span>
+												<input
+													type="radio"
+													name="baseText"
+													aria-label={'Base text for ' + witness.siglum}
+													class="radio radio-primary radio-sm"
+													checked={witness.isBaseText}
+													disabled={witness.isExcluded}
+													onchange={() =>
+														collationState.setBaseText(
+															witness.witnessId
+														)}
+												/>
+											</label>
 										</td>
 									</tr>
 								{/each}
@@ -1147,7 +1148,7 @@
 					{/if}
 					<button
 						type="button"
-						class="btn btn-primary gap-2"
+						class="btn btn-primary gap-2 max-sm:w-full"
 						disabled={!collationState.canAdvance() || isCollating || cannotAlign}
 						onclick={async () => {
 							collateError = null;

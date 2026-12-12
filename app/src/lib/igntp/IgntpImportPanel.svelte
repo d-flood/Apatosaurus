@@ -17,6 +17,7 @@
 		onImport,
 	}: Props = $props();
 	let query = $state('');
+	let reviewing = $state(false);
 	let selectedPaths = $state<string[]>([]);
 
 	const importedKeySet = $derived(new Set(importedKeys));
@@ -38,7 +39,9 @@
 		catalog.groups
 			.map(group => ({
 				...group,
-				entries: group.entries.filter(entry => matchesQuery(entry, query)),
+				entries: group.entries.filter(entry =>
+					reviewing ? selectedPathSet.has(entry.path) : matchesQuery(entry, query)
+				),
 			}))
 			.filter(group => group.entries.length > 0)
 	);
@@ -92,45 +95,29 @@
 	async function handleImport() {
 		if (disabled || isImporting || importablePaths.length === 0) return;
 		await onImport(importablePaths);
+		reviewing = false;
 	}
 </script>
 
 <section
-	class="rounded-box flex flex-col lg:h-full min-h-0 border border-base-300 bg-linear-to-br from-base-100 via-base-100 to-base-200/70 p-3 sm:p-5 shadow-sm space-y-3 lg:space-y-5 lg:overflow-hidden"
+	class="rounded-box flex flex-col lg:h-full min-h-0 border border-base-300 bg-base-100 p-3 sm:p-5 shadow-sm space-y-3 lg:space-y-5 lg:overflow-hidden"
 >
 	<div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between shrink-0">
-		<div class="space-y-2">
-			<div
-				class="inline-flex items-center gap-2 rounded-full border border-base-300 bg-base-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-base-content/70"
-			>
-				<span class="h-2 w-2 rounded-full bg-success"></span>
-				Provided IGNTP TEI
-			</div>
-			<div>
-				<h2 class="font-serif text-2xl font-semibold">Import Provided Transcriptions</h2>
-				<p class="max-w-3xl text-sm text-base-content/70">Select witnesses to import.</p>
-			</div>
+		<div>
+			<h2 class="font-serif text-xl sm:text-2xl font-semibold">
+				Import Provided Transcriptions
+			</h2>
+			<p class="text-sm text-base-content/75">
+				Choose IGNTP witnesses to add to this project.
+			</p>
 		</div>
-		<div class="grid grid-cols-4 gap-1 text-center text-xs md:text-sm">
-			<div class="rounded-box border border-base-300 bg-base-100 py-1 md:px-3 md:py-2">
-				<div class="text-lg font-semibold">{totalEntryCount}</div>
-				<div class="text-base-content/75">Provided</div>
-			</div>
-			<div class="rounded-box border border-base-300 bg-base-100 py-1 md:px-3 md:py-2">
-				<div class="text-lg font-semibold">{duplicateEntryCount}</div>
-				<div class="text-base-content/75">Already Imported</div>
-			</div>
-			<div class="rounded-box border border-base-300 bg-base-100 py-1 md:px-3 md:py-2">
-				<div class="text-lg font-semibold">{unsupportedEntryCount}</div>
-				<div class="text-base-content/75">Unsupported</div>
-			</div>
-			<div class="rounded-box border border-base-300 bg-base-100 py-1 md:px-3 md:py-2">
-				<div class="text-lg font-semibold">{importablePaths.length}</div>
-				<div class="text-base-content/75">Selected</div>
-			</div>
+		<div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+			<span>{totalEntryCount} provided</span>
+			{#if duplicateEntryCount}<span>{duplicateEntryCount} already imported</span>{/if}
+			{#if unsupportedEntryCount}<span>{unsupportedEntryCount} unsupported</span>{/if}
+			<span class="font-medium">{importablePaths.length} selected</span>
 		</div>
 	</div>
-
 	<label class="input w-full rounded-2xl border-base-300 bg-base-100 shrink-0">
 		<span class="label font-semibold">Search</span>
 		<input
@@ -139,18 +126,28 @@
 			placeholder="Filter by file name, siglum, or title"
 			aria-label="Search provided transcriptions"
 			bind:value={query}
+			disabled={reviewing}
 		/>
 	</label>
 
-	<div
-		class="flex flex-col gap-3 border-b border-base-300/80 pb-4 md:flex-row md:items-center md:justify-between shrink-0"
-	>
-		<p class="text-sm text-base-content/65">
-			Imported and unsupported witnesses can't be selected.
-		</p>
+	<div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+		{#if reviewing || importablePaths.length}
+			<button
+				type="button"
+				class="btn btn-sm btn-ghost"
+				aria-pressed={reviewing}
+				onclick={() => (reviewing = !reviewing)}
+			>
+				{reviewing ? 'Back to results' : 'Show selected'}
+			</button>
+		{:else}
+			<p class="text-sm text-base-content/65">
+				Imported and unsupported witnesses can't be selected.
+			</p>
+		{/if}
 		<button
 			type="button"
-			class="btn btn-primary rounded-full px-6"
+			class="btn btn-primary max-sm:btn-sm"
 			disabled={disabled || isImporting || importablePaths.length === 0}
 			onclick={handleImport}
 		>
@@ -162,22 +159,21 @@
 		<div
 			class="rounded-2xl border border-dashed border-base-300 bg-base-100 px-4 py-8 text-center text-sm text-base-content/75 flex-1 min-h-0"
 		>
-			No provided transcriptions match this filter.
+			{reviewing ? 'No witnesses selected.' : 'No provided transcriptions match this filter.'}
 		</div>
 	{:else}
 		<div class="space-y-4 overflow-y-auto flex-1 min-h-0 pr-2">
 			{#each filteredGroups as group (group.name)}
-				<section class="rounded-3xl border border-base-300 bg-base-100/90 p-4 space-y-3">
+				<section class="space-y-3">
 					<div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 						<div>
-							<div
-								class="text-xs font-semibold uppercase tracking-[0.22em] text-base-content/75"
-							>
-								Directory
-							</div>
-							<h3 class="font-serif text-xl font-semibold break-all">{group.name}</h3>
+							<h3 class="font-serif text-lg font-semibold wrap-anywhere">
+								{group.name}
+							</h3>
 							<p class="text-sm text-base-content/75">
-								{group.entries.length} visible TEI file(s)
+								{group.entries.length} visible TEI {group.entries.length === 1
+									? 'file'
+									: 'files'}
 							</p>
 						</div>
 						<div class="flex flex-wrap gap-2">
@@ -250,11 +246,6 @@
 												>Unsupported</span
 											>
 										{/if}
-									</div>
-									<div
-										class="truncate text-xs uppercase tracking-[0.18em] text-base-content/75"
-									>
-										/{entry.directory}
 									</div>
 									{#if !entry.isSupported && entry.unsupportedReason}
 										<div class="text-xs text-base-content/65 line-clamp-2">

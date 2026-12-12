@@ -93,7 +93,11 @@ vi.mock('$lib/backup/location-connections', () => ({
 	placeProjectInLocation: mocks.placeProjectInLocation,
 }));
 
-vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/projects') } }));
+vi.mock('$app/state', async () => {
+	const { SvelteURL } = await import('svelte/reactivity');
+	return { page: { url: new SvelteURL('http://localhost/projects') } };
+});
+import { page as route } from '$app/state';
 vi.mock('$lib/backup/local-folder-handles', () => ({
 	deleteLocalFolderHandle: vi.fn(),
 
@@ -190,6 +194,8 @@ describe('/projects destination', () => {
 		mocks.placeProjectInLocation.mockClear();
 		mocks.createProjectRecord.mockClear();
 		localStorage.clear();
+		sessionStorage.clear();
+		route.url.hash = '';
 		signInCompletion.lastCompleted = null;
 	});
 
@@ -209,6 +215,7 @@ describe('/projects destination', () => {
 		await expect
 			.element(page.getByRole('combobox', { name: 'Location', exact: true }))
 			.toHaveValue('');
+		route.url.hash = '#restore';
 		await expect
 			.element(page.getByRole('combobox', { name: 'Import location' }))
 			.toHaveValue('');
@@ -220,6 +227,7 @@ describe('/projects destination', () => {
 		vi.mocked(listStorageAccounts).mockResolvedValueOnce([{ ...account, signedIn: false }]);
 		await renderPage();
 		for (const label of ['Location', 'Import location']) {
+			if (label === 'Import location') route.url.hash = '#restore';
 			const picker = page.getByRole('combobox', { name: label, exact: true });
 			await expect.element(picker).toHaveValue('');
 			const option = picker
@@ -261,9 +269,11 @@ describe('/projects destination', () => {
 		await expect
 			.element(page.getByRole('combobox', { name: 'Location', exact: true }))
 			.toHaveValue('drive');
+		route.url.hash = '#restore';
 		await expect
 			.element(page.getByRole('combobox', { name: 'Import location' }))
 			.toHaveValue('');
+		route.url.hash = '#create';
 
 		await page.getByPlaceholder('New project name').fill('Philemon');
 		await page.getByRole('button', { name: 'Create', exact: true }).click();
@@ -271,6 +281,8 @@ describe('/projects destination', () => {
 			expect(mocks.placeProjectInLocation).toHaveBeenCalledWith('created', 'drive')
 		);
 
+		route.url.hash = '#restore';
+		await expect.element(page.getByRole('combobox', { name: 'Import location' })).toBeVisible();
 		chooseZip();
 		await vi.waitFor(() => expect(localStorage.getItem('lastUsedLocationId')).toBe(''));
 		expect(mocks.placeProjectInLocation).toHaveBeenCalledOnce();
@@ -317,6 +329,8 @@ describe('/projects destination', () => {
 		await expect
 			.element(page.getByRole('combobox', { name: 'Location', exact: true }))
 			.toHaveValue('');
+		route.url.hash = '#restore';
+		await expect.element(page.getByRole('combobox', { name: 'Import location' })).toBeVisible();
 		chooseZip();
 		await expect.element(page.getByText(/Romans · Desk · This computer/)).toBeInTheDocument();
 		await page.getByRole('button', { name: 'Replace local project' }).click();

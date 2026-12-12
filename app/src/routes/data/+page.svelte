@@ -21,8 +21,9 @@
 <svelte:window onhashchange={openAdvancedFromHash} />
 
 <main class="container mx-auto max-w-5xl p-4">
-	<header class="mb-6">
+	<header class="mb-6 flex flex-wrap gap-2 items-center justify-between">
 		<h1 class="font-serif text-3xl font-bold tracking-tight">Data & Storage</h1>
+		<a class="link text-sm" href={resolve('/projects')}>Open projects</a>
 	</header>
 
 	{#if syncService.loadError}
@@ -40,7 +41,7 @@
 				<p class="mt-1 text-sm text-base-content/80">
 					Select a project to change its location.
 				</p>
-				<a class="link text-sm" href={resolve('/projects')}>Open projects</a>
+
 				{#if isLoading}
 					<div class="mt-4 flex items-center gap-2 text-sm text-base-content/80">
 						<span class="loading loading-spinner loading-sm"></span>Loading status...

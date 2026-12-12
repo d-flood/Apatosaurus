@@ -25,7 +25,12 @@
 	</div>
 {:else if empty && !error}
 	<div class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-muted">
-		No {kind} in this project yet.
+		<p class="font-medium text-base-content">No {kind} in this project yet.</p>
+		<p class="mt-1">
+			{kind === 'transcriptions'
+				? 'Start a transcription from scratch or import witnesses from IGNTP or a TEI folder.'
+				: 'Compare readings across witnesses by choosing a passage and a base text.'}
+		</p>
 	</div>
 {:else}
 	{@render children()}

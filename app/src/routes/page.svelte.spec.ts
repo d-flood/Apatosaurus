@@ -252,7 +252,7 @@ describe('/+page.svelte dashboard', () => {
 			.element(page.getByRole('heading', { name: 'Choose where this project lives' }))
 			.toBeInTheDocument();
 		await expect
-			.element(page.getByRole('link', { name: 'Move Romans' }))
+			.element(page.getByRole('link', { name: 'Sync Romans' }))
 			.toHaveAttribute('href', '/projects/project-1/location');
 		await page.getByRole('button', { name: 'Keep in this browser' }).click();
 		expect(mocks.dismissPlacementNotice).toHaveBeenCalledWith('project-1');

@@ -185,7 +185,7 @@ describe('ProjectLocationPanel', () => {
 
 		await expect.element(page.getByTestId('project-location')).toBeInTheDocument();
 		await expect.element(page.getByText(/Clearing site data/).first()).toBeInTheDocument();
-		await page.getByRole('button', { name: 'Move', exact: true }).click();
+		await page.getByRole('button', { name: 'Start syncing', exact: true }).click();
 
 		expect(mocks.moveProject).toHaveBeenCalledWith('project-1', 'location-1');
 	});
@@ -219,7 +219,7 @@ describe('ProjectLocationPanel', () => {
 		await renderLocation({ projectId: 'project-1' });
 
 		await expect
-			.element(page.getByRole('combobox', { name: 'Move to' }))
+			.element(page.getByRole('combobox', { name: 'Sync folder' }))
 			.toHaveTextContent('Shared Folder');
 		await expect.element(page.getByText(/Clearing site data/).first()).toBeInTheDocument();
 		expect(page.getByRole('button', { name: /^Sign in with/ }).elements()).toHaveLength(0);

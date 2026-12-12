@@ -13,9 +13,7 @@ describe('OnboardingGuidance', () => {
 			.element(page.getByRole('heading', { name: 'Where your work lives' }))
 			.toBeInTheDocument();
 		const steps = guidance.getByRole('listitem');
-		await expect
-			.element(guidance)
-			.toHaveTextContent('Signing in alone leaves browser-only projects here');
+		await expect.element(guidance).toHaveTextContent('Choose which projects to sync');
 		expect(steps.elements()).toHaveLength(3);
 		await expect.element(guidance).toHaveTextContent('folder on this computer');
 		await expect.element(guidance).not.toHaveTextContent('Install the app');

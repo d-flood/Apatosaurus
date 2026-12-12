@@ -154,11 +154,19 @@
 	let goToVerseIdentifier = $derived(currentVerseIdentifier);
 
 	const normalizedVerseIndexLookup = $derived.by(() => {
-		const entries = verseIndexOptions.map(
-			row => [row.verse_identifier.trim().toLowerCase(), row] as const
-		);
-		return new Map(entries);
+		const lookup = new Map<string, VerseIndexRow | null>();
+		for (const row of verseIndexOptions) {
+			const short = (row.chapter + ':' + row.verse).toLowerCase();
+			if (row.chapter) lookup.set(short, lookup.has(short) ? null : row);
+		}
+		for (const row of verseIndexOptions)
+			lookup.set(row.verse_identifier.trim().toLowerCase(), row);
+		return lookup;
 	});
+	const selectedVerse = $derived(
+		normalizedVerseIndexLookup.get(goToVerseIdentifier.trim().toLowerCase())
+	);
+	let optionsToggle = $state<HTMLButtonElement>();
 
 	function cloneForMessage<T>(value: T): T {
 		return JSON.parse(JSON.stringify(value)) as T;
@@ -384,11 +392,12 @@
 	async function handleGoToVerse(event: SubmitEvent) {
 		event.preventDefault();
 
-		const selectedVerse = normalizedVerseIndexLookup.get(
-			goToVerseIdentifier.trim().toLowerCase()
-		);
 		if (!selectedVerse) return;
 
+		if (optionsOpen) {
+			optionsOpen = false;
+			optionsToggle?.focus({ preventScroll: true });
+		}
 		const { book, chapter, verse } = selectedVerse;
 		goToVerseIdentifier = selectedVerse.verse_identifier;
 
@@ -698,11 +707,16 @@
 						<div bind:this={toolbarHost}></div>
 						<button
 							type="button"
-							class="btn btn-ghost btn-sm sm:hidden"
+							bind:this={optionsToggle}
+							class="btn btn-ghost btn-sm w-full justify-between sm:hidden"
 							aria-controls="editor-options"
 							aria-expanded={optionsOpen}
 							onclick={() => (optionsOpen = !optionsOpen)}
-							>Versions, verse and tutorials</button
+							>Versions, verse and tutorials<span
+								aria-hidden="true"
+								class="size-2 rotate-45 border-r-2 border-b-2 mr-1"
+								class:rotate-225={optionsOpen}
+							></span></button
 						>
 						<div
 							id="editor-options"
@@ -712,9 +726,7 @@
 							]}
 						>
 							{#if transcriptionVersionStatus?.isProjectOwned}
-								<div
-									class="mt-3 rounded-box border border-base-300/70 bg-base-200/50 p-3"
-								>
+								<div class="mt-2 border-t border-base-300 pt-2">
 									<div class="flex flex-wrap items-center justify-between gap-3">
 										<div class="space-y-2">
 											<EntityHeader
@@ -741,18 +753,19 @@
 								</p>
 							{/if}
 							<form
-								class="mt-3 flex flex-wrap items-end justify-end gap-2 border-t border-base-300/70 pt-3"
+								class="mt-2 flex flex-wrap items-center justify-end gap-2"
 								onsubmit={handleGoToVerse}
 							>
-								<label class="grid gap-1 min-w-0 sm:min-w-72 flex-1">
-									<span class="label pb-1">
-										<span
-											class="text-muted text-xs uppercase tracking-[0.14em] opacity-70"
-											>Go To Verse</span
-										>
+								<label class="flex items-center gap-2 min-w-0 sm:min-w-72 flex-1">
+									<span class="label max-sm:sr-only">
+										<span class="text-muted text-sm">Go To Verse</span>
 									</span>
 									<input
 										bind:value={goToVerseIdentifier}
+										aria-describedby={goToVerseIdentifier.trim() &&
+										!selectedVerse
+											? 'verse-hint'
+											: undefined}
 										class="input input-sm w-full"
 										list="transcription-verse-index"
 										placeholder="Select or type a verse"
@@ -766,9 +779,7 @@
 								<button
 									type="submit"
 									class="btn btn-sm btn-primary"
-									disabled={!normalizedVerseIndexLookup.has(
-										goToVerseIdentifier.trim().toLowerCase()
-									)}
+									disabled={!selectedVerse}
 								>
 									Go To
 								</button>
@@ -782,6 +793,13 @@
 									<span>Tutorials</span>
 								</button>
 							</form>
+							{#if goToVerseIdentifier.trim() && !selectedVerse}
+								<p id="verse-hint" class="mt-1 text-sm text-muted" role="status">
+									{selectedVerse === null
+										? 'More than one book matches. Include the book name.'
+										: 'No matching verse. Choose a reference from the list.'}
+								</p>
+							{/if}
 						</div>
 					</div>
 					<div data-transcription-scroll-container>

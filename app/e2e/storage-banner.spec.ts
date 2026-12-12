@@ -44,7 +44,10 @@ test('signing out while keeping projects shows a persistent signed-out banner wi
 	const disabledAccount = picker.locator('option').filter({ hasText: 'Google Drive' });
 	await expect(disabledAccount).toContainText('Signed out');
 	await expect(disabledAccount).toHaveJSProperty('disabled', true);
+	await page.getByRole('link', { name: 'Restore a ZIP', exact: true }).click();
+	await expect(page.getByPlaceholder('New project name')).toBeHidden();
 	await expect(page.getByRole('combobox', { name: 'Import location' })).toHaveValue('');
+	await page.getByRole('link', { name: 'New project', exact: true }).click();
 	await expect(banner.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
 
 	await banner.getByRole('button', { name: 'Sign in', exact: true }).click();

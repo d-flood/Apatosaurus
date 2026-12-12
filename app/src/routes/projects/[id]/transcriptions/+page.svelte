@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import DocumentActions from '$lib/project/components/DocumentActions.svelte';
 	import DocumentList from '$lib/project/components/DocumentList.svelte';
 
@@ -85,18 +86,45 @@
 	function formatDate(iso: string): string {
 		return iso ? new Date(iso).toLocaleDateString() : 'Unknown';
 	}
+	const projectActionQuery = $derived(`?projectId=${encodeURIComponent(data.project.id)}`);
 </script>
 
-<div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
-	<div class="mb-3">
+<div class="rounded-box border border-base-300 bg-base-100 p-4 sm:p-5">
+	<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
 		<h2 class="font-serif text-lg font-semibold">Project Transcriptions</h2>
-		<p class="text-xs text-muted">Transcriptions owned by {data.project.name}.</p>
+		<div class="grid grid-cols-2 gap-2 max-sm:w-full sm:flex sm:flex-wrap">
+			<a
+				href={resolve(`/transcription/new${projectActionQuery}`)}
+				class="btn btn-primary btn-sm"
+				class:col-span-2={!rows.length}
+			>
+				New Transcription
+			</a>
+			<a
+				href={resolve(`/transcription/igntp${projectActionQuery}`)}
+				class="btn btn-ghost btn-sm px-2"
+			>
+				Import IGNTP
+			</a>
+			<a
+				href={resolve(`/transcription/import${projectActionQuery}`)}
+				class="btn btn-ghost btn-sm px-2"
+			>
+				Import TEI Folder
+			</a>
+			{#if rows.length}<a
+					href={resolve(`/collation/new${projectActionQuery}`)}
+					class="btn btn-ghost btn-sm px-2"
+				>
+					New Collation
+				</a>{/if}
+		</div>
 	</div>
 
 	<DocumentList kind="transcriptions" loading={isLoading} {error} empty={rows.length === 0}>
 		<ul class="list rounded-box bg-base-100" aria-label="Transcriptions">
 			{#each rows as row (row.projectTranscriptionId)}
-				<li class="list-row items-center gap-4">
+				<li class="list-row flex! items-center gap-2! px-0! sm:px-3! wrap-anywhere">
 					<div class="min-w-0 flex-1">
 						<div class="font-serif font-medium">{row.title}</div>
 						<div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">

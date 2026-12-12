@@ -277,3 +277,43 @@ it('excludes a full manual witness and makes it fragmentary at phone width', asy
 		await page.viewport(original.width, original.height);
 	}
 });
+
+it('names a passage and keeps witness controls within the phone viewport', async () => {
+	const original = { width: window.innerWidth, height: window.innerHeight };
+	await page.viewport(390, 844);
+	try {
+		vi.mocked(db.getProject).mockResolvedValue({
+			id: 'project',
+			name: 'Project',
+			collationSettings: null,
+		} as Awaited<ReturnType<typeof db.getProject>>);
+		vi.mocked(db.getProjectTranscriptionIds).mockResolvedValue(['A-tx', 'B-tx']);
+		collationState.reset();
+		await collationState.selectProject('project');
+
+		mocks.gather.mockResolvedValue(gathered({ A: 'first text', B: 'second text' }));
+		render(SetupPhase);
+		await page.getByRole('button', { name: /John 1:1/ }).click();
+		const name = page.getByPlaceholder('Name this passage');
+		await expect.element(name).toHaveValue('John 1:1');
+		const base = page.getByRole('radio', { name: 'Base text for B' });
+		await base.click();
+		await expect.element(base).toBeChecked();
+		const proceed = page.getByRole('button', { name: 'Proceed to Alignment' });
+		await expect.element(proceed).toBeEnabled();
+		await expect
+			.poll(() =>
+				[base, proceed].every(item => {
+					const box = item.element().getBoundingClientRect();
+					return box.left >= 0 && box.right <= window.innerWidth;
+				})
+			)
+			.toBe(true);
+		await name.fill('Prologue');
+		await page.getByRole('button', { name: /John 1:2/ }).click();
+		await expect.element(name).toHaveValue('Prologue');
+	} finally {
+		collationState.reset();
+		await page.viewport(original.width, original.height);
+	}
+});

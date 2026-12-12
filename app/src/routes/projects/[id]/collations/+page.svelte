@@ -83,7 +83,7 @@
 </script>
 
 {#snippet collationRow(status: CollationVersionStatus)}
-	<li class="list-row gap-4 items-center">
+	<li class="list-row flex! items-center gap-2! px-0! sm:px-3! wrap-anywhere">
 		<div class="flex-1 min-w-0">
 			<div class="font-serif font-medium">{status.title}</div>
 			<div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
@@ -101,12 +101,12 @@
 					</span>
 				{/if}
 			</div>
+			{#if status.unconfirmedUnitCount && status.unconfirmedUnitCount > 0}
+				<span class="badge badge-sm badge-warning badge-soft shrink-0">
+					{status.unconfirmedUnitCount} unconfirmed
+				</span>
+			{/if}
 		</div>
-		{#if status.unconfirmedUnitCount && status.unconfirmedUnitCount > 0}
-			<span class="badge badge-sm badge-warning badge-soft shrink-0">
-				{status.unconfirmedUnitCount} unconfirmed
-			</span>
-		{/if}
 		<DocumentActions
 			project={data.project}
 			kind="collation"
@@ -119,17 +119,16 @@
 	</li>
 {/snippet}
 
-<div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
+<div class="rounded-box border border-base-300 bg-base-100 p-4 sm:p-5">
 	<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
 		<div>
 			<h2 class="font-serif text-lg font-semibold">Project Collations</h2>
-			<p class="text-xs text-muted">Collations owned by {data.project.name}.</p>
 		</div>
 		<div class="flex flex-wrap gap-2">
-			<button type="button" class="btn btn-outline btn-sm" onclick={() => (preparing = true)}>
+			<button type="button" class="btn btn-ghost btn-sm" onclick={() => (preparing = true)}>
 				Prepare verses
 			</button>
-			<button type="button" class="btn btn-outline btn-sm" onclick={() => (importing = true)}
+			<button type="button" class="btn btn-ghost btn-sm" onclick={() => (importing = true)}
 				>Import classic collation</button
 			>
 			<a

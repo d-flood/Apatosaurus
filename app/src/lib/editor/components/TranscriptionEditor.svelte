@@ -29,10 +29,8 @@
 		editorTooltips,
 		findVerseContentAnchor,
 		getVerticalScrollHost,
-		isNodeNearViewportTarget,
+		jumpToNode,
 		portal,
-		scrollNodeWithinHost,
-		smoothScrollNodeWithinHost,
 	} from '../editor-dom';
 	import { onMount } from 'svelte';
 	import AbbreviationPanel from './AbbreviationPanel.svelte';
@@ -180,7 +178,7 @@
 	let pages = $state<PageEditorMetadata[]>([]);
 	let pagesNeedUpdate = $state(false);
 	let lastScrollToPageToken: number | null = null;
-	let pageJumpScroll: AbortController | null = null;
+	let jumpScroll: AbortController | null = null;
 	let lastScrollToVerseToken: string | null = null;
 
 	let cursorPosition = $state<CursorPosition>({});
@@ -1134,8 +1132,9 @@
 			);
 			if (!target) return;
 
-			pageJumpScroll?.abort();
-			pageJumpScroll = smoothScrollNodeWithinHost(target, getVerticalScrollHost(target), {
+			jumpScroll?.abort();
+			jumpScroll = jumpToNode(target, getVerticalScrollHost(target), {
+				behavior: 'smooth',
 				block: 'center',
 				offset: 24,
 			});
@@ -1152,56 +1151,48 @@
 			return;
 		}
 
+		const request = scrollToVerseRequest;
 		requestAnimationFrame(() => {
+			if (request !== scrollToVerseRequest) return;
 			const verseNodes =
 				transcriptionElement?.querySelectorAll<HTMLElement>('[data-verse]') || [];
 			const milestoneTarget = Array.from(verseNodes).find(
 				node =>
-					node.dataset.book === scrollToVerseRequest.book &&
-					node.dataset.chapter === scrollToVerseRequest.chapter &&
-					node.dataset.verse === scrollToVerseRequest.verse
+					node.dataset.book === request.book &&
+					node.dataset.chapter === request.chapter &&
+					node.dataset.verse === request.verse
 			);
 			if (!milestoneTarget) return;
 
-			const target = findVerseContentAnchor(transcriptionElement, milestoneTarget);
-
-			const targetPage = target.closest<HTMLElement>('[data-page-id]');
-			const scrollHost = getVerticalScrollHost(targetPage ?? target);
-			if (targetPage) {
-				scrollNodeWithinHost(targetPage, scrollHost, {
-					behavior: 'auto',
+			const target =
+				milestoneTarget.closest<HTMLElement>('.line, .marginalia-line') ??
+				findVerseContentAnchor(transcriptionElement, milestoneTarget);
+			lastScrollToVerseToken = request.token;
+			jumpScroll?.abort();
+			jumpScroll = jumpToNode(
+				target,
+				getVerticalScrollHost(target.closest<HTMLElement>('[data-page-id]') ?? target),
+				{
+					behavior: 'instant',
 					block: 'start',
-					offset: 96,
-				});
+					offset:
+						(toolbarTarget?.parentElement?.getBoundingClientRect().height ?? 96) + 24,
+				}
+			);
+			if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				target.animate(
+					[
+						{
+							backgroundColor:
+								'color-mix(in oklab, var(--color-primary) 22%, transparent)',
+						},
+						{ backgroundColor: 'transparent' },
+					],
+					{ duration: 1800, easing: 'ease-out' }
+				);
 			}
-
-			requestAnimationFrame(() => {
-				requestAnimationFrame(() => {
-					lastScrollToVerseToken = scrollToVerseRequest.token;
-					scrollNodeWithinHost(target, scrollHost, {
-						behavior: 'auto',
-						block: 'start',
-						offset: 120,
-					});
-					window.setTimeout(() => {
-						if (scrollToVerseRequest.token !== lastScrollToVerseToken) return;
-						if (
-							!isNodeNearViewportTarget(target, scrollHost, {
-								block: 'start',
-								offset: 120,
-								tolerance: 64,
-							})
-						) {
-							scrollNodeWithinHost(target, scrollHost, {
-								behavior: 'auto',
-								block: 'start',
-								offset: 120,
-							});
-						}
-					}, 150);
-				});
-			});
 		});
+		return () => jumpScroll?.abort();
 	});
 </script>
 

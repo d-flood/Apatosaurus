@@ -49,6 +49,23 @@
 		return versions.length ? 'Not based on a version' : 'No versions yet';
 	});
 
+	function showHistory(element: HTMLElement) {
+		const previous = document.activeElement;
+		element.showPopover();
+		element.querySelector('button')?.focus({ preventScroll: true });
+		const closeOnEscape = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape' || busy || compareDialog?.open || event.defaultPrevented)
+				return;
+			event.preventDefault();
+			onClose();
+		};
+		window.addEventListener('keydown', closeOnEscape);
+		return () => {
+			window.removeEventListener('keydown', closeOnEscape);
+			if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
+		};
+	}
+
 	function showPopover(element: HTMLElement) {
 		element.showPopover();
 	}
@@ -130,7 +147,7 @@
 {#if open}
 	<aside
 		popover="manual"
-		{@attach showPopover}
+		{@attach showHistory}
 		class="fixed inset-y-0 right-0 left-auto m-0 flex h-full max-h-none w-full flex-col border-0 border-l border-base-300 bg-base-100 p-0 text-base-content shadow-xl sm:w-96"
 		aria-label="History"
 		data-testid="version-history"

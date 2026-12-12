@@ -1,4 +1,5 @@
 <script lang="ts">
+	import X from 'phosphor-svelte/lib/X';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import MoveProjectsDialog from '$lib/backup/components/MoveProjectsDialog.svelte';
@@ -68,9 +69,9 @@
 {#if syncService.storageReady && !syncService.loadError && banner && affected.length && page.url.pathname !== '/data' && !page.url.pathname.endsWith('/location')}
 	<section aria-label="Storage" class="border-b border-base-300 bg-base-200">
 		<div
-			class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 text-sm"
+			class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:px-4 text-sm"
 		>
-			<p class="min-w-0 flex-1 basis-48 break-words">
+			<p class="min-w-0 flex-1 basis-32 wrap-anywhere">
 				{#if affected.length === 1}
 					<a
 						class="link font-medium"
@@ -104,17 +105,20 @@
 					<button
 						class="btn btn-sm btn-outline"
 						onclick={() => (moveDestinationId = destination.id)}
-						>Choose projects to move</button
+						>Choose projects to sync</button
 					>
 				{:else}
 					<a class="btn btn-sm btn-outline" href={resolve('/data')}>Storage options</a>
 				{/if}
 				<button
-					class="btn btn-sm btn-ghost"
+					class="btn btn-sm btn-ghost max-sm:btn-square"
+					aria-label="Dismiss"
 					onclick={() => {
 						recordStorageBannerDismissed();
 						dismissed = true;
-					}}>Dismiss</button
+					}}
+					><X size={16} class="sm:hidden" /><span class="max-sm:hidden">Dismiss</span
+					></button
 				>
 			{/if}
 		</div>

@@ -160,12 +160,11 @@ export function scrollNodeWithinHost(
 	host.scrollTo({ top: Math.max(0, top), behavior: options.behavior });
 }
 
-// Off-screen pages keep a placeholder height until rendered, so a long smooth scroll can land
-// short; correct once it ends, unless the user takes over first.
-export function smoothScrollNodeWithinHost(
+// Off-screen pages change height as they render. Stop correcting when the reader takes over.
+export function jumpToNode(
 	node: HTMLElement,
 	host: HTMLElement | Window,
-	options: { block: 'start' | 'center'; offset?: number }
+	options: { block: 'start' | 'center'; offset: number; behavior: 'smooth' | 'instant' }
 ): AbortController {
 	const controller = new AbortController();
 	const { signal } = controller;
@@ -175,39 +174,25 @@ export function smoothScrollNodeWithinHost(
 			capture: true,
 			passive: true,
 		});
-	const correct = (attempts: number) =>
-		requestAnimationFrame(() =>
-			requestAnimationFrame(() => {
-				if (signal.aborted) return;
-				const top = node.getBoundingClientRect().top;
-				scrollNodeWithinHost(node, host, { ...options, behavior: 'auto' });
-				if (attempts > 1 && node.getBoundingClientRect().top !== top) correct(attempts - 1);
-				else controller.abort();
-			})
-		);
-	host.addEventListener('scrollend', () => correct(5), { once: true, signal });
-	scrollNodeWithinHost(node, host, { ...options, behavior: 'smooth' });
-	return controller;
-}
 
-export function isNodeNearViewportTarget(
-	node: HTMLElement,
-	host: HTMLElement | Window,
-	options: { block: 'start' | 'center'; offset?: number; tolerance?: number }
-): boolean {
-	const tolerance = options.tolerance ?? 96;
-	const offset = options.offset ?? 0;
-	const rect = node.getBoundingClientRect();
-	const hostTop = isWindowScrollHost(host) ? 0 : host.getBoundingClientRect().top;
-	const hostHeight = isWindowScrollHost(host) ? window.innerHeight : host.clientHeight;
-	if (options.block === 'start') {
-		const targetTop = rect.top - hostTop;
-		return Math.abs(targetTop - offset) <= tolerance;
+	let attempts = 0;
+	let settled = 0;
+	function correct() {
+		if (signal.aborted) return;
+		if (!node.isConnected) return controller.abort();
+		const top = node.getBoundingClientRect().top;
+		scrollNodeWithinHost(node, host, { ...options, behavior: 'instant' });
+		settled = Math.abs(node.getBoundingClientRect().top - top) < 1 ? settled + 1 : 0;
+		if (++attempts >= 12 || settled === 3) controller.abort();
+		else requestAnimationFrame(correct);
 	}
-
-	const targetCenter = rect.top - hostTop + rect.height / 2;
-	const viewportCenter = hostHeight / 2;
-	return Math.abs(targetCenter - viewportCenter) <= tolerance;
+	if (options.behavior === 'smooth') {
+		host.addEventListener('scrollend', correct, { once: true, signal });
+	} else {
+		requestAnimationFrame(correct);
+	}
+	scrollNodeWithinHost(node, host, options);
+	return controller;
 }
 
 export function findVerseContentAnchor(

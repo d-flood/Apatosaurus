@@ -50,7 +50,7 @@
 			} catch (cause) {
 				nextFailures.push({
 					name: project.name,
-					message: cause instanceof Error ? cause.message : 'The move did not complete.',
+					message: cause instanceof Error ? cause.message : 'Could not start syncing.',
 				});
 			}
 		}
@@ -65,15 +65,15 @@
 	bind:this={dialog}
 	{@attach node => node.showModal()}
 	class="modal modal-bottom sm:modal-middle"
-	aria-label="Move projects"
+	aria-label="Sync projects"
 	{onclose}
 	oncancel={event => isMoving && event.preventDefault()}
 >
 	<form class="modal-box w-full space-y-3 sm:max-w-md" onsubmit={move}>
-		<h2 class="font-serif text-lg font-bold">Move projects</h2>
+		<h2 class="font-serif text-lg font-bold">Sync projects</h2>
 		<p class="text-sm text-base-content/70">
-			Choose the browser-only projects to sync with this folder. Unselected projects stay
-			here.
+			Select projects to sync with this folder. Your browser keeps a working copy. Edits and
+			deletions sync both ways.
 		</p>
 		<ul class="max-h-64 space-y-2 overflow-y-auto">
 			{#each projects as project (project.id)}
@@ -93,7 +93,7 @@
 		</ul>
 		<ProjectDestination
 			move
-			label="Move to"
+			label="Sync folder"
 			bind:value={destinationId}
 			bind:approved
 			disabled={isMoving}
@@ -124,7 +124,7 @@
 					(destination.kind === 'team' && !approved)}
 			>
 				{#if isMoving}<span class="loading loading-spinner loading-xs"></span>{/if}
-				Move
+				Start syncing
 			</button>
 		</div>
 	</form>

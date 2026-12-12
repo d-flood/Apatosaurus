@@ -79,6 +79,15 @@ describe('IgntpImportPanel', () => {
 
 		await browserPage.getByLabelText('Search provided transcriptions').fill('02');
 		await browserPage.getByRole('button', { name: 'Select Visible' }).click();
+		const search = browserPage.getByLabelText('Search provided transcriptions');
+		await search.fill('01');
+		await browserPage.getByRole('button', { name: 'Show selected' }).click();
+		await expect.element(browserPage.getByLabelText('NT_GRC_02_Rom.xml')).toBeChecked();
+		await expect
+			.element(browserPage.getByLabelText('NT_GRC_01_Rom.xml'))
+			.not.toBeInTheDocument();
+		await browserPage.getByRole('button', { name: 'Back to results' }).click();
+		await expect.element(search).toHaveValue('01');
 		await browserPage.getByRole('button', { name: 'Import Selected (1)' }).click();
 
 		expect(onImport).toHaveBeenCalledOnce();

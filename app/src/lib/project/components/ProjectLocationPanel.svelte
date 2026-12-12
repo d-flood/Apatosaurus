@@ -211,7 +211,9 @@
 	<div class="mb-3 flex items-center justify-between gap-3">
 		<div>
 			<h2 class="font-serif text-lg font-semibold">Location</h2>
-			<p class="text-sm text-base-content/80">The working copy lives in this browser.</p>
+			{#if !isBrowserOnly(placement)}<p class="text-sm text-base-content/80">
+					The working copy lives in this browser.
+				</p>{/if}
 		</div>
 		{#if !syncService.storageReady || isMoving}
 			<span class="loading loading-spinner loading-sm text-base-content/40"></span>
@@ -260,45 +262,61 @@
 			</div>
 		{/if}
 
-		<div class="grid gap-3 sm:grid-cols-2">
-			<div class="min-w-0 rounded-box bg-base-200 p-3">
-				<h3 class="text-sm">Sync folder</h3>
-				<div class="mt-1 break-words font-medium" data-testid="project-location">
-					{location?.displayPath ??
-						(placement?.locationId ? 'Unknown folder' : 'This browser only')}
+		{#if isBrowserOnly(placement)}
+			<div data-testid="project-location" class="font-medium">This browser only</div>
+			{#if syncStatus.state === 'needs-attention'}<ProjectStorageStatus
+					{projectId}
+					linked={false}
+					showDestination={false}
+				/>{/if}
+			<p class="text-sm">
+				Clearing site data deletes this working copy. Export a ZIP for recovery or choose a
+				folder for sync.
+			</p>
+		{:else}
+			<div class="grid gap-3 sm:grid-cols-2">
+				<div class="min-w-0 rounded-box bg-base-200 p-3">
+					<h3 class="text-sm">Sync folder</h3>
+					<div class="mt-1 break-words font-medium" data-testid="project-location">
+						{location?.displayPath ??
+							(placement?.locationId ? 'Unknown folder' : 'This browser only')}
+					</div>
+					{#if account}<p class="break-all text-sm">
+							{account.email} · {location?.kind === 'team' ? 'Shared' : 'Personal'}
+						</p>
+					{:else if location?.kind === 'device'}<p class="text-sm">
+							Folder on this computer
+						</p>{/if}
 				</div>
-				{#if account}<p class="break-all text-sm">
-						{account.email} · {location?.kind === 'team' ? 'Shared' : 'Personal'}
-					</p>
-				{:else if location?.kind === 'device'}<p class="text-sm">
-						Folder on this computer
-					</p>{/if}
+				<div class="min-w-0 rounded-box bg-base-200 p-3 space-y-1">
+					<h3 class="text-sm">Status</h3>
+					<ProjectStorageStatus {projectId} linked={false} showDestination={false} />
+					{#if syncStatus.state === 'synced'}<p class="text-sm">
+							{syncStatusReason(syncStatus)}
+						</p>
+					{:else if lastSync}<p class="text-sm">
+							Last verified {formatDate(lastSync)}
+						</p>{/if}
+					{#if account && (!account.signedIn || (location && syncService.reconnectLocationIds.has(location.id)))}
+						<p class="text-sm">Changes stay here until you reconnect.</p>
+						<button
+							class="btn btn-sm"
+							disabled={!networkStatus.online}
+							onclick={() =>
+								account &&
+								beginSignIn(account.provider, { loginHint: account.email })}
+							>Sign in again</button
+						>
+					{:else if location && syncStatus.state !== 'synced' && (location.kind === 'device' || networkStatus.online)}
+						<button class="btn btn-sm" disabled={retrying} onclick={retry}
+							>{syncService.reconnectLocationIds.has(location.id)
+								? 'Reconnect folder'
+								: 'Retry sync'}</button
+						>
+					{/if}
+				</div>
 			</div>
-			<div class="min-w-0 rounded-box bg-base-200 p-3 space-y-1">
-				<h3 class="text-sm">Status</h3>
-				<ProjectStorageStatus {projectId} linked={false} showDestination={false} />
-				{#if syncStatus.state === 'synced'}<p class="text-sm">
-						{syncStatusReason(syncStatus)}
-					</p>
-				{:else if lastSync}<p class="text-sm">Last verified {formatDate(lastSync)}</p>{/if}
-				{#if account && (!account.signedIn || (location && syncService.reconnectLocationIds.has(location.id)))}
-					<p class="text-sm">Changes stay here until you reconnect.</p>
-					<button
-						class="btn btn-sm"
-						disabled={!networkStatus.online}
-						onclick={() =>
-							account && beginSignIn(account.provider, { loginHint: account.email })}
-						>Sign in again</button
-					>
-				{:else if location && syncStatus.state !== 'synced' && (location.kind === 'device' || networkStatus.online)}
-					<button class="btn btn-sm" disabled={retrying} onclick={retry}
-						>{syncService.reconnectLocationIds.has(location.id)
-							? 'Reconnect folder'
-							: 'Retry sync'}</button
-					>
-				{/if}
-			</div>
-		</div>
+		{/if}
 		{#if result?.providerMessage || result?.quarantines.length}
 			<div role="alert" class="alert alert-warning mt-3 block break-words text-sm">
 				{#if result.providerMessage}<p>{result.providerMessage}</p>{/if}
@@ -341,10 +359,6 @@
 		{/if}
 
 		{#if isBrowserOnly(placement)}
-			<p class="mt-4 text-sm">
-				Clearing site data deletes this working copy. Export a ZIP for recovery or choose a
-				folder for sync.
-			</p>
 			{#if !syncService.storage.accounts.some(account => account.signedIn)}
 				<div class="mt-3 max-w-xl"><StorageSignInButtons /></div>
 			{/if}
@@ -354,20 +368,25 @@
 			<div class="mt-4 rounded-box border border-base-300 p-3 space-y-3">
 				<ProjectDestination
 					move
-					label="Move to"
+					label={isBrowserOnly(placement) ? 'Sync folder' : 'Move to'}
 					excludeId={location?.id}
 					bind:value={() => chosenLocationId, v => (chosen = v)}
 					bind:approved
 					disabled={isMoving}
 				/>
-				<p class="text-sm">Moves all versions. Edits and deletions sync both ways.</p>
+				<p class="text-sm">
+					{isBrowserOnly(placement)
+						? 'Your browser keeps a working copy. All versions sync.'
+						: 'Moves all versions.'} Edits and deletions sync both ways.
+				</p>
 				<button
 					type="button"
 					class="btn btn-primary"
 					disabled={!canMove || isMoving}
 					onclick={moveProject}
 				>
-					{#if isMoving}<span class="loading loading-spinner loading-xs"></span>{/if} Move
+					{#if isMoving}<span class="loading loading-spinner loading-xs"></span>{/if}
+					{isBrowserOnly(placement) ? 'Start syncing' : 'Move'}
 				</button>
 			</div>
 		{/if}
