@@ -6,9 +6,6 @@
 		type AnnotationEditorExtension,
 	} from '@triiiceratops/plugin-annotation-editor';
 	import ArrowsOutSimple from 'phosphor-svelte/lib/ArrowsOutSimple';
-	import CaretLeft from 'phosphor-svelte/lib/CaretLeft';
-	import CaretRight from 'phosphor-svelte/lib/CaretRight';
-	import DotsThreeVertical from 'phosphor-svelte/lib/DotsThreeVertical';
 	import Image from 'phosphor-svelte/lib/Image';
 	import LinkBreak from 'phosphor-svelte/lib/LinkBreak';
 	import LinkSimple from 'phosphor-svelte/lib/LinkSimple';
@@ -27,8 +24,9 @@
 		subscribeLocalDbInvalidations,
 	} from '$lib/db/client';
 	import { AppAnnotationAdapter } from '$lib/iiif/AppAnnotationAdapter';
-	import { listManifestCanvases } from '$lib/iiif/canvases';
+	import { labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
 	import { fetchManifest, loadImageSource } from '$lib/iiif/image-sources';
+	import { createImageOptionsPlugin, type ImageAction } from '$lib/iiif/imageOptionsPlugin';
 	import {
 		matchPagesToImages,
 		newPageIndex,
@@ -51,7 +49,6 @@
 	} from '$lib/iiif/types';
 	import { getPageLabelCandidates, type PageEditorMetadata } from '../pageFormwork';
 	import AddImages from './AddImages.svelte';
-	import ImageFilmstrip from './ImageFilmstrip.svelte';
 
 	type SourceRef = Pick<ManifestSourceSummary, 'id' | 'manifestUrl'>;
 
@@ -110,7 +107,6 @@
 			canvases[0] ??
 			null
 	);
-	const position = $derived(canvas ? canvases.indexOf(canvas) : -1);
 	const linkedPages = $derived(
 		pages.filter(page =>
 			sourceLinks.some(
@@ -132,6 +128,12 @@
 		}
 		return names;
 	});
+	// A new manifest object makes the viewer reload and undo a move in progress, so compare by value.
+	const pageNamesKey = $derived(JSON.stringify([...pageNamesByCanvas]));
+	const labelledManifest = $derived(
+		source?.manifestJson &&
+			labelPairedCanvases(source.manifestJson, new Map(JSON.parse(pageNamesKey)))
+	);
 	const pairableAfter = $derived.by((): PageImagePair[] => {
 		const last = linkedPages.at(-1);
 		if (!last || !canvas) return [];
@@ -179,6 +181,14 @@
 		untrack(() => {
 			const target = canvasOfPage(pageId);
 			if (target && target.canvasId !== canvas?.canvasId) show(target.canvasId);
+		});
+	});
+
+	$effect(() => {
+		const shown = viewerState?.canvasId;
+		untrack(() => {
+			if (shown && shown !== canvas?.canvasId && canvases.some(c => c.canvasId === shown))
+				goTo(shown);
 		});
 	});
 
@@ -353,7 +363,46 @@
 		};
 	});
 
+	const sourceActions: ImageAction[] = [
+		{ icon: Image, label: 'Add more images…', run: () => (adding = true) },
+		{ icon: Trash, label: 'Remove these images…', run: removeSource },
+	];
+	const imageActions = $derived.by((): ImageAction[] => {
+		const actions: ImageAction[] = [];
+		if (canvas && focusedPage && !linkedPages.includes(focusedPage))
+			actions.push({
+				icon: LinkSimple,
+				label: `Use this image for ${nameOf(focusedPage)}`,
+				run: () => useForPage(focusedPage),
+			});
+		if (linkedPages.length)
+			actions.push({
+				icon: Plus,
+				label: 'Start another page from this image',
+				run: () => {
+					reveal = true;
+					wantsAnotherPage = true;
+				},
+			});
+		for (const page of linkedPages)
+			actions.push({
+				icon: LinkBreak,
+				label: `Unpair from ${nameOf(page)}`,
+				run: () => {
+					if (source && canvas) void attempt(() => unpair(source, [{ page, canvas }]));
+				},
+			});
+		if (onPopOut)
+			actions.push({
+				icon: ArrowsOutSimple,
+				label: 'Open in a second window',
+				run: onPopOut,
+			});
+		return [...actions, ...sourceActions];
+	});
+
 	const plugins = [
+		createImageOptionsPlugin(() => imageActions),
 		createAnnotationEditorPlugin({
 			adapter: new AppAnnotationAdapter(
 				() => transcriptionId,
@@ -377,18 +426,23 @@
 	];
 
 	const viewerConfig = {
-		showCanvasNav: false,
+		messages: {
+			en: {
+				previous_canvas: 'Previous image',
+				next_canvas: 'Next image',
+				go_to_canvas: 'Go to image',
+			},
+		},
 		toolbarOpen: true,
 		showToggle: false,
 		toolbar: {
 			side: 'left',
 			anchor: 'top',
 			showSearch: false,
-			showGallery: false,
 			showViewingMode: false,
 			showStructures: false,
 		},
-		gallery: { open: false },
+		gallery: { open: window.matchMedia('(min-width: 40rem)').matches },
 		annotations: { open: false, visible: true, position: 'right', width: '20rem' },
 		information: { position: 'right' },
 		plugins: { 'annotation-editor': { visible: true, open: false, position: 'right' } },
@@ -418,21 +472,7 @@
 			'--tri-content': 'var(--color-base-content)',
 		},
 	};
-
-	const menuId = $props.id();
 </script>
-
-{#snippet menuItem(Icon: typeof Image, label: string, run: () => void)}
-	<li>
-		<button
-			type="button"
-			onclick={() => {
-				document.getElementById(menuId)?.hidePopover();
-				run();
-			}}><Icon size={16} aria-hidden="true" />{label}</button
-		>
-	</li>
-{/snippet}
 
 <section
 	aria-label="Manuscript images"
@@ -448,10 +488,12 @@
 			onCancel={source ? () => (adding = false) : onClose}
 		/>
 	{:else}
-		<div class="flex flex-wrap items-center gap-1 border-b border-base-300 p-1.5">
+		<div
+			class="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-300 px-3 py-1.5 text-sm"
+		>
 			{#if sources.length > 1}
 				<select
-					class="select select-sm w-auto max-w-40 min-w-0 flex-1"
+					class="select select-sm w-auto max-w-40 min-w-0"
 					aria-label="Image set"
 					value={source.id}
 					onchange={event => {
@@ -463,79 +505,7 @@
 					{/each}
 				</select>
 			{/if}
-			<button
-				type="button"
-				class="btn btn-ghost btn-sm btn-square"
-				aria-label="Previous image"
-				title="Previous image"
-				disabled={position <= 0}
-				onclick={() => goTo(canvases[position - 1].canvasId)}
-				><CaretLeft size={18} aria-hidden="true" /></button
-			>
-			<select
-				class="select select-sm w-auto min-w-0 flex-1"
-				aria-label="Image"
-				value={canvas?.canvasId}
-				onchange={event => goTo(event.currentTarget.value)}
-			>
-				{#each canvases as option, index (option.canvasId)}
-					<option value={option.canvasId}
-						>{option.canvasLabel} · {index + 1} of {canvases.length}</option
-					>
-				{/each}
-			</select>
-			<button
-				type="button"
-				class="btn btn-ghost btn-sm btn-square"
-				aria-label="Next image"
-				title="Next image"
-				disabled={position >= canvases.length - 1}
-				onclick={() => goTo(canvases[position + 1].canvasId)}
-				><CaretRight size={18} aria-hidden="true" /></button
-			>
-			<button
-				type="button"
-				class="btn btn-ghost btn-sm btn-square"
-				aria-label="Image options"
-				title="Image options"
-				popovertarget={menuId}
-				style={`anchor-name: --${menuId}`}
-				><DotsThreeVertical size={18} weight="bold" aria-hidden="true" /></button
-			>
-			<ul
-				id={menuId}
-				popover
-				class="dropdown dropdown-end menu w-72 rounded-box border border-base-300 bg-base-100 shadow-lg"
-				style={`position-anchor: --${menuId}`}
-			>
-				{#if canvas && focusedPage && !linkedPages.includes(focusedPage)}
-					{@render menuItem(LinkSimple, `Use this image for ${nameOf(focusedPage)}`, () =>
-						useForPage(focusedPage)
-					)}
-				{/if}
-				{#if linkedPages.length}
-					{@render menuItem(Plus, 'Start another page from this image', () => {
-						reveal = true;
-						wantsAnotherPage = true;
-					})}
-				{/if}
-				{#each linkedPages as page (page.pageId)}
-					{@render menuItem(LinkBreak, `Unpair from ${nameOf(page)}`, () => {
-						if (canvas) void attempt(() => unpair(source, [{ page, canvas }]));
-					})}
-				{/each}
-				{@render menuItem(Image, 'Add more images…', () => (adding = true))}
-				{#if onPopOut}
-					{@render menuItem(ArrowsOutSimple, 'Open in a second window', onPopOut)}
-				{/if}
-				{@render menuItem(Trash, 'Remove these images…', removeSource)}
-			</ul>
-		</div>
-
-		{#if canvas}
-			<div
-				class="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-300 px-3 py-1.5 text-sm"
-			>
+			{#if canvas}
 				{#if linkedPages.length}
 					<p>
 						{linkedPages.length > 1 ? 'Pages' : 'Page'}
@@ -563,8 +533,14 @@
 						>
 					{/if}
 				{/if}
-			</div>
-		{/if}
+			{:else}
+				{#each sourceActions as action (action.label)}
+					<button type="button" class="btn btn-soft btn-xs" onclick={action.run}
+						>{action.label}</button
+					>
+				{/each}
+			{/if}
+		</div>
 
 		{#if notice}
 			<div
@@ -590,10 +566,10 @@
 		{/if}
 
 		<div class="min-h-0 flex-1">
-			{#if source.manifestJson && canvas}
+			{#if labelledManifest && canvas}
 				<TriiiceratopsViewer
 					manifestId={source.id}
-					manifestJson={source.manifestJson}
+					manifestJson={labelledManifest}
 					canvasId={canvas.canvasId}
 					config={viewerConfig}
 					themeConfig={viewerTheme}
@@ -606,14 +582,5 @@
 				<p class="text-muted p-6 text-center text-sm" role="status">Loading images…</p>
 			{/if}
 		</div>
-
-		{#if canvases.length > 1 && canvas}
-			<ImageFilmstrip
-				{canvases}
-				currentCanvasId={canvas.canvasId}
-				{pageNamesByCanvas}
-				onSelect={goTo}
-			/>
-		{/if}
 	{/if}
 </section>

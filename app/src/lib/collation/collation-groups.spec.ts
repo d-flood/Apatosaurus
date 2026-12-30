@@ -8,11 +8,29 @@ import {
 describe('collation-groups', () => {
 	it('places ungrouped collations first, then groups by lowest sortKey, keeping stable within-group order', () => {
 		const groups = groupProjectCollations([
-			{ id: 'c', title: 'Rom 2:1', groupPath: 'Chapter 2', sortKey: 4, createdAt: '2026-01-04' },
+			{
+				id: 'c',
+				title: 'Rom 2:1',
+				groupPath: 'Chapter 2',
+				sortKey: 4,
+				createdAt: '2026-01-04',
+			},
 			{ id: 'a', title: 'Loose 1', groupPath: '', sortKey: 0, createdAt: '2026-01-01' },
-			{ id: 'e', title: 'Rom 1:2', groupPath: 'Chapter 1', sortKey: 2, createdAt: '2026-01-03' },
+			{
+				id: 'e',
+				title: 'Rom 1:2',
+				groupPath: 'Chapter 1',
+				sortKey: 2,
+				createdAt: '2026-01-03',
+			},
 			{ id: 'b', title: 'Loose 2', groupPath: '', sortKey: 1, createdAt: '2026-01-02' },
-			{ id: 'd', title: 'Rom 1:1', groupPath: 'Chapter 1', sortKey: 1, createdAt: '2026-01-02' },
+			{
+				id: 'd',
+				title: 'Rom 1:1',
+				groupPath: 'Chapter 1',
+				sortKey: 1,
+				createdAt: '2026-01-02',
+			},
 		]);
 
 		expect(groups.map(g => g.path)).toEqual(['', 'Chapter 1', 'Chapter 2']);
@@ -65,12 +83,12 @@ describe('collation-groups', () => {
 			{ id: 'v4', unconfirmed: 0 },
 			{ id: 'v5', unconfirmed: 3 },
 		];
-		expect(
-			adjacentCollations(ordered, 'v3', { skip: item => item.unconfirmed === 0 })
-		).toEqual({
-			index: 2,
-			prev: { id: 'v1', unconfirmed: 2 },
-			next: { id: 'v5', unconfirmed: 3 },
-		});
+		expect(adjacentCollations(ordered, 'v3', { skip: item => item.unconfirmed === 0 })).toEqual(
+			{
+				index: 2,
+				prev: { id: 'v1', unconfirmed: 2 },
+				next: { id: 'v5', unconfirmed: 3 },
+			}
+		);
 	});
 });

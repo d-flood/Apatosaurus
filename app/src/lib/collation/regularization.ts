@@ -8,7 +8,7 @@ import type {
 	WitnessSourceToken,
 } from './collation-types';
 import type { CollationTokenInput, CollationWitnessInput } from './collation-worker-types';
-import { isPunctuationToken, joinTokenTexts } from './token-text';
+import { isPunctuationToken, joinTokenTexts, stripBreakMarkers } from './token-text';
 
 export interface CollationInputSettings {
 	lowercase: boolean;
@@ -219,7 +219,7 @@ function deriveToken(
 	}
 
 	if (settings.ignoreTokenWhitespace) {
-		structuralText = structuralText.replace(/\\[ncp]/g, '');
+		structuralText = stripBreakMarkers(structuralText);
 		structuralText = structuralText.replace(/\s+/g, '');
 	}
 

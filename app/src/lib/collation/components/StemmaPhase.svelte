@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { collationState } from '$lib/collation/collation-state.svelte';
+	import { stripBreakMarkers } from '$lib/collation/token-text';
 	import { layoutLocalStemma } from '$lib/collation/collation-stemma-layout';
 	import type { SourceDecision, StemmaTreeNode } from '$lib/collation/collation-stemma';
 	import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft';
@@ -193,7 +194,7 @@
 
 	function readingSummary(node: StemmaTreeNode): string {
 		if (node.isOmission) return 'om.';
-		return node.text ?? '';
+		return stripBreakMarkers(node.text ?? '');
 	}
 
 	function truncate(value: string, max: number): string {
@@ -633,7 +634,7 @@
 									{#if node.isOmission}
 										<span class="italic text-muted">[omission]</span>
 									{:else}
-										{node.text}
+										{readingSummary(node)}
 									{/if}
 								</span>
 								{#if node.isLemma}
@@ -833,7 +834,7 @@
 									<span
 										class="block truncate font-greek text-xs text-base-content"
 									>
-										{node.isOmission ? 'om.' : truncate(node.text ?? '', 14)}
+										{truncate(readingSummary(node), 14)}
 									</span>
 									<span class="block truncate font-mono text-2xs text-muted">
 										{truncate(

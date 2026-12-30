@@ -1185,6 +1185,27 @@ describe('ReadingsPhase overlapping units', () => {
 	});
 });
 
+describe('ReadingsPhase break markers', () => {
+	afterEach(() => collationState.reset());
+
+	it('shows words broken across lines, columns, and pages without their markers', async () => {
+		collationState.reset();
+		const base = makeWitness('A', 'πτωχους λογος αγιων', true);
+		base.tokens[0].original = 'πτω\\nχους';
+		base.tokens[1].original = 'λο\\cγος';
+		base.tokens[2].original = 'αγι\\pων';
+		collate([base, makeWitness('B', 'πτωχους θεος αγιων')]);
+		render(ReadingsPhase);
+
+		await expect.element(page.getByText('πτωχους', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('αγιων', { exact: true })).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('region', { name: /Apparatus notation/ }))
+			.toHaveTextContent('⸂ λογος ]');
+		expect(document.body.textContent).not.toMatch(/\\[ncp]/);
+	});
+});
+
 describe('ReadingsPhase reading notes', () => {
 	beforeEach(() => {
 		collationState.reset();

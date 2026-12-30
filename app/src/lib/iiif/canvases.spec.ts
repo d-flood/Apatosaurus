@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { listManifestCanvases } from './canvases';
+import { labelPairedCanvases, listManifestCanvases } from './canvases';
 
 describe('listManifestCanvases', () => {
 	it('reads Presentation 3 canvases', () => {
@@ -78,5 +78,37 @@ describe('listManifestCanvases', () => {
 
 	it('returns nothing without a manifest', () => {
 		expect(listManifestCanvases(null)).toEqual([]);
+	});
+});
+
+describe('labelPairedCanvases', () => {
+	const pageNames = new Map([
+		['c1', '1r'],
+		['c2', '12v'],
+	]);
+
+	it('marks paired Presentation 3 canvases and names a page that differs from its image', () => {
+		const manifest = {
+			id: 'm3',
+			items: [
+				{ id: 'c1', label: { en: ['1r'] } },
+				{ id: 'c2' },
+				{ id: 'c3', label: { en: ['2r'] } },
+			],
+		};
+		const labelled = labelPairedCanvases(manifest, pageNames);
+		expect(labelled.items).toEqual([
+			{ id: 'c1', label: { none: ['✓ 1r'] } },
+			{ id: 'c2', label: { none: ['✓ Image 2 · 12v'] } },
+			manifest.items[2],
+		]);
+	});
+
+	it('marks paired Presentation 2 canvases', () => {
+		const labelled = labelPairedCanvases(
+			{ '@id': 'm2', sequences: [{ canvases: [{ '@id': 'c1', label: '1r' }] }] },
+			pageNames
+		);
+		expect(labelled.sequences[0].canvases).toEqual([{ '@id': 'c1', label: '✓ 1r' }]);
 	});
 });

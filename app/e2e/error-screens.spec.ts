@@ -19,8 +19,10 @@ test('a failed load shows its cause and recovers on reload', async ({ page }) =>
 	await blockDatabase(page);
 	await page.goto('/cbgm/unknown');
 	await expect(page.getByRole('heading', { name: "This page didn't load" })).toBeVisible();
-	await page.getByText('Technical details').click();
-	await expect(page.getByText('Local database worker failed to start.')).toBeVisible();
+	await page.getByText('Technical details', { exact: true }).click();
+	await expect(
+		page.getByRole('main').getByText('Local database worker failed to start.')
+	).toBeVisible();
 
 	await page.unroute(/db\.worker/);
 	await page.getByRole('button', { name: 'Reload page' }).click();

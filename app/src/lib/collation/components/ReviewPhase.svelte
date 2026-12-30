@@ -8,6 +8,7 @@
 		type ApparatusTeiExportInput,
 		type ApparatusTeiUnit,
 	} from '$lib/collation/collation-tei';
+	import { stripBreakMarkers } from '$lib/collation/token-text';
 	import { renderApparatusUnit } from '$lib/collation/collation-apparatus';
 	import { collationState } from '$lib/collation/collation-state.svelte';
 	import { layoutLocalStemma } from '$lib/collation/collation-stemma-layout';
@@ -383,7 +384,9 @@
 				>
 					{#each segments as segment (segment.kind === 'unit' ? segment.span.unitId : segment.columnIds.join('+'))}
 						{#if segment.kind === 'agreed'}
-							<span class="select-text text-muted">{segment.text}</span>
+							<span class="select-text text-muted"
+								>{stripBreakMarkers(segment.text)}</span
+							>
 						{:else}
 							{@const notation = renderApparatusUnit(
 								collationState.peekUnitView(segment.span.unitId),
@@ -437,7 +440,9 @@
 									{@const entry = item.stemma.nodes.find(
 										candidate => candidate.readingId === node.id
 									)}
-									{@const text = entry?.isOmission ? 'om.' : (entry?.text ?? '')}
+									{@const text = entry?.isOmission
+										? 'om.'
+										: stripBreakMarkers(entry?.text ?? '')}
 									<rect
 										x={node.x}
 										y={node.y}

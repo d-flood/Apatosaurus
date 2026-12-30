@@ -5,7 +5,7 @@
 
 	let {
 		title,
-		message = 'Reload the page to try again.',
+		message = 'Try reloading. If it keeps happening, the technical details below say what went wrong.',
 		detail,
 		actions,
 	}: {

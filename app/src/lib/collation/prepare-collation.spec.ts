@@ -19,9 +19,7 @@ function makePreparedWitness(
 		.map(token => ({
 			kind: 'text' as const,
 			original: token,
-			segments: [
-				{ text: token, hasUnclear: false, isPunctuation: false, isSupplied: false },
-			],
+			segments: [{ text: token, hasUnclear: false, isPunctuation: false, isSupplied: false }],
 			gap: null,
 		}));
 	return {

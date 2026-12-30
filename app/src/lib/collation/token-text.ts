@@ -61,6 +61,10 @@ export function joinTokenTexts(
 	return result;
 }
 
+export function stripBreakMarkers(text: string): string {
+	return text.replace(/\\[ncp]/g, '');
+}
+
 export function tokenizeDisplayText(text: string): string[] {
 	return text.match(TOKEN_PATTERN) ?? [];
 }

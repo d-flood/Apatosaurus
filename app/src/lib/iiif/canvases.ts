@@ -18,7 +18,7 @@ export function listManifestCanvases(manifestJson: Json | null | undefined): Can
 			{
 				manifestId,
 				canvasId,
-				canvasLabel: languageText(canvas.label) || `Image ${index + 1}`,
+				canvasLabel: canvasLabel(canvas, index),
 				canvasOrder: index + 1,
 				imageServiceUrl,
 				thumbnailUrl:
@@ -31,8 +31,36 @@ export function listManifestCanvases(manifestJson: Json | null | undefined): Can
 	});
 }
 
+/** Marks each image that has a page, so the viewer's own lists show it. */
+export function labelPairedCanvases(
+	manifestJson: Json,
+	pageNamesByCanvas: Map<string, string>
+): Json {
+	const labelPaired = (canvas: Json, index: number): Json => {
+		const pageName = pageNamesByCanvas.get(idOf(canvas) ?? '');
+		if (pageName === undefined) return canvas;
+		const label = canvasLabel(canvas, index);
+		const text = pageName === label ? `✓ ${label}` : `✓ ${label} · ${pageName}`;
+		return { ...canvas, label: manifestJson.items ? { none: [text] } : text };
+	};
+	if (manifestJson.items) return { ...manifestJson, items: manifestJson.items.map(labelPaired) };
+	const [sequence, ...otherSequences] = manifestJson.sequences ?? [];
+	if (!sequence?.canvases) return manifestJson;
+	return {
+		...manifestJson,
+		sequences: [
+			{ ...sequence, canvases: sequence.canvases.map(labelPaired) },
+			...otherSequences,
+		],
+	};
+}
+
 export function manifestLabel(manifestJson: Json): string {
 	return languageText(manifestJson.label);
+}
+
+function canvasLabel(canvas: Json, index: number): string {
+	return languageText(canvas.label) || `Image ${index + 1}`;
 }
 
 function paintingResource(canvas: Json): Json | null {

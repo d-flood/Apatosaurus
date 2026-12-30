@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { computeWordDiff, type DiffSegment } from '$lib/collation/alignment-diff';
+	import { stripBreakMarkers } from '$lib/collation/token-text';
 	import { REALIGN_WARNING } from '$lib/collation/alignment-recognition';
 	import type { AlignmentCell, AlignmentColumn } from '$lib/collation/alignment-snapshot';
 	import { collationState } from '$lib/collation/collation-state.svelte';
@@ -417,7 +418,7 @@
 	}
 
 	function getCellDisplayText(cell: AlignmentCell): string {
-		return (getCellVisibleText(cell) ?? '').replaceAll(' ', '\u00a0');
+		return stripBreakMarkers(getCellVisibleText(cell) ?? '').replaceAll(' ', '\u00a0');
 	}
 
 	function getCellDisplaySegments(
@@ -445,7 +446,7 @@
 		}
 		if (!cell.isRegularized || !cell.text || !cell.regularizedText) return undefined;
 		if (collationState.alignmentDisplayMode === 'regularized') {
-			return `${siglum}: original ${cell.text}`;
+			return `${siglum}: original ${stripBreakMarkers(cell.text)}`;
 		}
 		return `${siglum}: regularized ${cell.regularizedText}`;
 	}

@@ -68,10 +68,10 @@ test('an image starts its own page, and images and text follow each other in bot
 	await page.getByLabel('Where are the images?').fill(`${origin}/__iiif/a.json`);
 	await page.getByRole('button', { name: 'Add images', exact: true }).click();
 
-	const image = page.getByLabel('Image', { exact: true });
-	await expect(image).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+	const image = page.getByRole('button', { name: /^Go to image/ });
+	await expect(image).toHaveText('1 / 2');
 	await page.getByRole('button', { name: 'Use for Harness Page 1', exact: true }).click();
-	await expect(page.getByRole('button', { name: /page Harness Page 1$/ })).toBeVisible();
+	await expect(page.getByText('✓ Canvas A1 · Harness Page 1')).toBeVisible();
 
 	await page.getByRole('button', { name: 'Next image', exact: true }).click();
 	const pages = page.locator('.ProseMirror .page');
@@ -80,20 +80,30 @@ test('an image starts its own page, and images and text follow each other in bot
 	await page.keyboard.type('λογος');
 	await expect(pages).toHaveCount(3);
 	await expect(pages.nth(1)).toContainText('λογος');
-	await expect(page.getByRole('button', { name: /^Image Canvas A2, page/ })).toBeVisible();
+	await expect(page.getByText(/✓ Canvas A2/)).toBeVisible();
 	await page.keyboard.type(' ην');
 	await expect(page.getByText(/^Saved locally/)).toBeVisible();
 	await expect(page.getByText('Open conflict copy')).toHaveCount(0);
 
 	await placeCaretAtLineEnd(firstLine);
-	await expect(image).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+	await expect(image).toHaveText('1 / 2');
+
+	await image.click();
+	await page.getByRole('menuitem', { name: /Canvas A2/ }).click();
+	await expect
+		.poll(() =>
+			pages.nth(1).evaluate(element => element.contains(getSelection()?.anchorNode ?? null))
+		)
+		.toBe(true);
+	await placeCaretAtLineEnd(firstLine);
+	await expect(image).toHaveText('1 / 2');
 
 	const popupPromise = page.waitForEvent('popup');
 	await page.getByRole('button', { name: 'Image options', exact: true }).click();
 	await page.getByRole('button', { name: 'Open in a second window', exact: true }).click();
 	const popup = await popupPromise;
-	const popupImage = popup.getByLabel('Image', { exact: true });
-	await expect(popupImage).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+	const popupImage = popup.getByRole('button', { name: /^Go to image/ });
+	await expect(popupImage).toHaveText('1 / 2');
 	await popup.getByRole('button', { name: 'Next image', exact: true }).click();
 	await expect
 		.poll(() =>
@@ -101,7 +111,7 @@ test('an image starts its own page, and images and text follow each other in bot
 		)
 		.toBe(true);
 	await placeCaretAtLineEnd(firstLine);
-	await expect(popupImage).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+	await expect(popupImage).toHaveText('1 / 2');
 	await popup.close();
-	await expect(image).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+	await expect(image).toHaveText('1 / 2');
 });

@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { REALIGN_WARNING } from '$lib/collation/alignment-recognition';
+	import { stripBreakMarkers } from '$lib/collation/token-text';
 	import { gatherWitnessesForSegment } from '$lib/collation/collation-runner';
 	import { buildWitnessSourceKey } from '$lib/collation/witness-config';
 	import {
@@ -664,7 +665,9 @@
 									{/if}
 								</td>
 								<td class="@max-xl:col-span-full">
-									<span class="line-clamp-2 font-greek">{witness.content}</span>
+									<span class="line-clamp-2 font-greek"
+										>{stripBreakMarkers(witness.content)}</span
+									>
 								</td>
 								<td class="@max-xl:col-span-full">
 									<div class="flex flex-wrap items-center gap-2">

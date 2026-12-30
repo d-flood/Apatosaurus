@@ -4,6 +4,7 @@
 		NON_ATTESTATION_LABEL,
 		type Segment,
 	} from '$lib/collation/collation-apparatus';
+	import { stripBreakMarkers } from '$lib/collation/token-text';
 	import { collationState } from '$lib/collation/collation-state.svelte';
 	import type { ClassifiedReading } from '$lib/collation/collation-types';
 	import { findReadingTypeDefinition } from '$lib/collation/reading-types';
@@ -35,7 +36,7 @@
 				? {
 						key: segment.columnIds.join('+'),
 						label: segment.label,
-						words: segment.text.split(/\s+/).filter(Boolean),
+						words: stripBreakMarkers(segment.text).split(/\s+/).filter(Boolean),
 					}
 				: {
 						key: segment.span.unitId,
@@ -48,7 +49,7 @@
 	function readingText(reading: ClassifiedReading): string {
 		if (reading.isOmission) return 'om.';
 		if (reading.isLacuna) return 'lac.';
-		const text = reading.text?.trim();
+		const text = stripBreakMarkers(reading.text ?? '').trim();
 		if (text) return text;
 		if (reading.readingType === null) return '—';
 		return `[${findReadingTypeDefinition(vocabulary, reading.readingType)?.label ?? reading.readingType}]`;

@@ -380,7 +380,8 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 			{
 				label: 'Previous image and Next image',
 				location: 'Images',
-				purpose: 'Move through the manuscript. A tick marks each image that has a page.',
+				purpose:
+					'Move through the manuscript. Click the image number for a list. A tick marks each image that has a page.',
 			},
 			{
 				label: 'Image options',

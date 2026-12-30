@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { collationState, type ReorderResult } from '$lib/collation/collation-state.svelte';
+	import { stripBreakMarkers } from '$lib/collation/token-text';
 	import { renderApparatusUnit } from '$lib/collation/collation-apparatus';
 	import type { ClassifiedReading } from '$lib/collation/collation-types';
 	import {
@@ -601,7 +602,7 @@
 	}
 
 	function getBaseTextForSpan(span: VariationUnitSpan): string {
-		return collationState.getBaseTextForVariationUnit(span.unitId) || 'om.';
+		return stripBreakMarkers(collationState.getBaseTextForVariationUnit(span.unitId)) || 'om.';
 	}
 
 	/** Unselectable recorded types stay visible so the control never misstates them. */
@@ -664,12 +665,12 @@
 			if (displayValue && reading.normalizedText === displayValue.sourceNormalizedText) {
 				return displayValue.regularizedDisplayText;
 			}
-			return reading.normalizedText ?? reading.text ?? '';
+			return stripBreakMarkers(reading.normalizedText ?? reading.text ?? '');
 		}
 		if (displayValue && reading.text === displayValue.sourceOriginalText) {
 			return displayValue.originalDisplayText;
 		}
-		return reading.text ?? '';
+		return stripBreakMarkers(reading.text ?? '');
 	}
 
 	function commitReadingText(reading: ClassifiedReading, value: string) {
@@ -816,7 +817,9 @@
 								<span class="text-xs font-medium text-muted">
 									{segment.label}
 								</span>
-								<span class="font-greek text-base">{segment.text}</span>
+								<span class="font-greek text-base"
+									>{stripBreakMarkers(segment.text)}</span
+								>
 							</span>
 						{/if}
 					{:else}

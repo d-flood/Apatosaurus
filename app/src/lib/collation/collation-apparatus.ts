@@ -4,7 +4,12 @@ import type { NonAttestation } from './collation-reading-proposal';
 import type { ClassifiedReading } from './collation-types';
 import type { ReadingTypeId } from './reading-types';
 import { classifyWitnessAttestation, type VariationUnitSpan } from './collation-variation-units';
-import { isPunctuationToken, joinTokenTexts, tokenizeDisplayText } from './token-text';
+import {
+	isPunctuationToken,
+	joinTokenTexts,
+	stripBreakMarkers,
+	tokenizeDisplayText,
+} from './token-text';
 
 export interface DisplayedColumnSlot {
 	columnId: string;
@@ -213,7 +218,7 @@ export interface ApparatusRenderOptions {
 
 function readingText(reading: ClassifiedReading): string {
 	if (reading.isOmission) return 'om.';
-	const text = reading.text?.trim() ?? '';
+	const text = stripBreakMarkers(reading.text ?? '').trim();
 	return text.length > 0 ? text : '—';
 }
 

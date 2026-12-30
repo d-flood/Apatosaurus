@@ -332,7 +332,7 @@
 			</button>
 		</nav>
 	{:else if collationState.segment}
-		<span class="text-sm text-muted font-mono">
+		<span class="text-sm text-muted font-mono whitespace-nowrap">
 			{collationState.segment.name}
 		</span>
 	{/if}
