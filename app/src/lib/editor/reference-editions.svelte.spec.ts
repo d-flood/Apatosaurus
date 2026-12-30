@@ -47,6 +47,7 @@ const {
 
 vi.mock('$lib/db/client', () => ({
 	ensureManifestSource: vi.fn(),
+	savePageCanvasLinks: vi.fn(),
 	createTranscription: vi.fn(),
 	createTranscriptions: vi.fn(),
 	ensureDefaultProject: vi.fn(),

@@ -44,6 +44,8 @@ export interface ImageSourceInput {
 	manifestJson: Record<string, any>;
 	/** What was left out, for the scholar to read. */
 	notice: string | null;
+	/** Links only this reader may use, by the placeholder saved in the manifest. */
+	unlockedImages?: Record<string, string>;
 }
 
 export interface ImageView {

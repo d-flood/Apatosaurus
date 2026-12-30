@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import exampleIntf from './example_intf.json';
 import { loadImageSource } from './image-sources';
 import { listManifestCanvases } from './canvases';
-import { parseGaNumber, parseIntfManuscript } from './intf';
+import { parseGaNumber, parseIntfManuscript, restrictedImageDocId } from './intf';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -28,6 +28,7 @@ const intfResponse = (pages: object[], extra: object = {}) =>
 		},
 	});
 const intfPage = (folio: string, sortOrder: string, ...images: object[]) => ({
+	pageID: Number(sortOrder),
 	folio,
 	sortOrder,
 	images: { image: images.length === 1 ? images[0] : images },
@@ -36,7 +37,11 @@ const open = (name: string) => ({
 	webFriendlyURL: `https://ntmss.info/images/webfriendly/${name}.jpg`,
 	thumbURL: `https://ntmss.info/images/thumbs/${name}.jpg`,
 });
-const locked = { webFriendlyURL: 'https://ntvmr.uni-muenster.de/images/protected1.png' };
+const locked = {
+	accessLevel: 1,
+	webFriendlyURL: 'https://ntvmr.uni-muenster.de/images/protected1.png',
+};
+const unlocked = (name: string) => ({ ...open(name), accessLevel: 1 });
 
 function stubImages(...broken: string[]) {
 	vi.stubGlobal(
@@ -81,13 +86,13 @@ describe('INTF manuscripts', () => {
 		expect(manuscript.images.map(image => image.label)).toEqual(['1r', '2r']);
 	});
 
-	it('uses one open image per page and reports pages without one', async () => {
+	it('uses one open image per page and reports pages without any', async () => {
 		vi.stubGlobal('fetch', async () => ({
 			ok: true,
 			text: async () =>
 				intfResponse([
 					intfPage('1r', '1', locked, { uri: 'https://lib.test/1r.jpg' }, open('1r')),
-					intfPage('1v', '2', locked),
+					intfPage('1v', '2'),
 				]),
 		}));
 		const source = await loadImageSource('01');
@@ -97,10 +102,27 @@ describe('INTF manuscripts', () => {
 		expect(source.notice).toContain('1 of 2 pages');
 	});
 
-	it('explains when every image needs a signed-in user', async () => {
-		await expect(loadImageSource(intfResponse([intfPage('1r', '1', locked)]))).rejects.toThrow(
-			'only open to signed-in users'
+	it('saves the same images whether or not the reader may open the restricted ones', () => {
+		const publicly = parseIntfManuscript(
+			intfResponse([intfPage('1r', '1', open('1r')), intfPage('1v', '2', locked)])
 		);
+		const asExpert = parseIntfManuscript(
+			intfResponse([intfPage('1r', '1', open('1r')), intfPage('1v', '2', unlocked('1v'))])
+		);
+		const saved = asExpert.images.map(image => image.image_url);
+		expect(saved).toEqual(publicly.images.map(image => image.image_url));
+		expect(asExpert.manifestUrl).toBe(publicly.manifestUrl);
+		expect(saved.map(restrictedImageDocId)).toEqual([null, '20001']);
+		expect(publicly.unlockedImages).toEqual({});
+		expect(asExpert.unlockedImages).toEqual({ [saved[1]]: open('1v').webFriendlyURL });
+	});
+
+	it('prefers an open image to a restricted one of the same page', () => {
+		const manuscript = parseIntfManuscript(
+			intfResponse([intfPage('1r', '1', unlocked('better'), open('1r'))])
+		);
+		expect(manuscript.images[0].image_url).toBe(open('1r').webFriendlyURL);
+		expect(manuscript.unlockedImages).toEqual({});
 	});
 
 	it('names an unknown GA number', async () => {

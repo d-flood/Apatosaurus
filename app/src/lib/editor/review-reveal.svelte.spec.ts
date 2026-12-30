@@ -16,6 +16,7 @@ vi.mock('$lib/db/client', async () => {
 		await import('$lib/testing/transcriptionTeiExport');
 	return {
 		ensureManifestSource: vi.fn(),
+		savePageCanvasLinks: vi.fn(),
 		createTranscription: vi.fn(),
 		createTranscriptions: vi.fn(),
 		ensureDefaultProject: vi.fn(),

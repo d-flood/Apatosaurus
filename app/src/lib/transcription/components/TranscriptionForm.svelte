@@ -5,15 +5,19 @@
 	import {
 		ensureManifestSource,
 		getTranscription,
+		savePageCanvasLinks,
 		updateTranscriptionMetadata,
 	} from '$lib/db/client';
 	import { checkpointLocalDb, ensureLocalDbRuntime } from '$lib/db/runtime';
 	import {
 		fetchIntfManuscript,
+		fetchIntfTranscription,
 		intfImageSource,
 		parseGaNumber,
 		type IntfManuscript,
 	} from '$lib/iiif/intf';
+	import { listManifestCanvases } from '$lib/iiif/canvases';
+	import { matchPagesToImages, pageCanvasLinkInput } from '$lib/iiif/linking';
 	import { openDestination, type Destination } from '$lib/project/destination';
 	import { createTranscriptionRecord } from '$lib/transcription/create-transcription';
 	import {
@@ -21,6 +25,8 @@
 		parseTranscriptionTags,
 		type TranscriptionRecord,
 	} from '$lib/transcription/model';
+	import type { StoredTranscriptionDocument } from '$lib/transcription/content';
+	import { prepareTeiImport } from '$lib/transcription/tei-import';
 
 	interface Props {
 		data?: { projectId?: string };
@@ -58,6 +64,7 @@
 		| null
 	>(null);
 	let useImages = $state(true);
+	let useTranscription = $state(false);
 	const found = $derived(lookup?.state === 'found' ? lookup.manuscript : null);
 
 	$effect(() => {
@@ -121,8 +128,15 @@
 
 	async function create(): Promise<string | undefined> {
 		if (!destination) return;
-		const project = await openDestination(destination);
 		const manuscript = found;
+		const imported =
+			manuscript?.transcribedPageCount && useTranscription
+				? prepareTeiImport(await fetchIntfTranscription(manuscript.docId), {
+						title: manuscript.gaNumber,
+						siglum: manuscript.gaNumber,
+					})
+				: null;
+		const project = await openDestination(destination);
 		const id = await createTranscriptionRecord({
 			projectId: project.id,
 			...fields,
@@ -131,13 +145,44 @@
 			repository: fields.repository || manuscript?.repository,
 			settlement: fields.settlement || manuscript?.settlement,
 			language: fields.language || manuscript?.language,
+			transcriber: fields.transcriber || imported?.metadata.transcriber,
+			document: imported?.document,
 		});
 		if (manuscript?.images.length && useImages) {
-			const { manifestUrl, label, manifestJson } = intfImageSource(manuscript);
-			await ensureManifestSource({ transcriptionId: id, manifestUrl, label, manifestJson });
+			await addIntfImages(id, manuscript, imported?.document);
 		}
 		await checkpointLocalDb().catch(() => {});
 		return id;
+	}
+
+	async function addIntfImages(
+		transcriptionId: string,
+		manuscript: IntfManuscript,
+		document?: StoredTranscriptionDocument
+	) {
+		const { manifestUrl, label, manifestJson, unlockedImages } = intfImageSource(manuscript);
+		const source = await ensureManifestSource({
+			transcriptionId,
+			manifestUrl,
+			label,
+			manifestJson,
+			metadata: unlockedImages && { unlockedImages },
+		});
+		const pages = (document?.pages ?? []).flatMap((page, index) =>
+			page.pageId
+				? {
+						pageId: page.pageId,
+						pageName: page.id,
+						pageOrder: index + 1,
+						labels: [page.id],
+					}
+				: []
+		);
+		const pairs = matchPagesToImages(pages, listManifestCanvases(manifestJson));
+		if (pairs.length)
+			await savePageCanvasLinks(
+				pairs.map(pair => pageCanvasLinkInput(transcriptionId, source, pair))
+			);
 	}
 </script>
 
@@ -231,9 +276,20 @@
 						</label>
 					{:else}
 						<p class="mt-3">
-							INTF does not share images of this manuscript publicly. You can add
-							images from elsewhere on the next screen.
+							INTF has no images of this manuscript. You can add images from elsewhere
+							on the next screen.
 						</p>
+					{/if}
+					{#if manuscript.transcribedPageCount}
+						<label class="mt-3 flex items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-sm"
+								bind:checked={useTranscription}
+							/>
+							Start from INTF’s transcription of {manuscript.transcribedPageCount}
+							{manuscript.transcribedPageCount === 1 ? 'page' : 'pages'}
+						</label>
 					{/if}
 				{/if}
 			</div>

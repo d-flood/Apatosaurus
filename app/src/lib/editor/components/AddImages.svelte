@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { intfManuscriptUrl, parseGaNumber } from '$lib/iiif/intf';
 	import Image from 'phosphor-svelte/lib/Image';
 
 	let {
@@ -16,19 +15,16 @@
 
 	let text = $state('');
 	let busy = $state(false);
-	let failure = $state<{ message: string; gaNumber: string | null } | null>(null);
+	let failure = $state('');
 
 	async function add(source: string) {
 		if (!source.trim() || busy) return;
 		busy = true;
-		failure = null;
+		failure = '';
 		try {
 			await onAdd(source);
 		} catch (cause) {
-			failure = {
-				message: cause instanceof Error ? cause.message : 'These images did not load.',
-				gaNumber: parseGaNumber(source),
-			};
+			failure = cause instanceof Error ? cause.message : 'These images did not load.';
 		} finally {
 			busy = false;
 		}
@@ -84,26 +80,13 @@
 			></textarea>
 		</label>
 		<ul id="add-images-help" class="text-muted list-disc space-y-0.5 pl-5 text-sm">
-			<li>A GA number, such as P46 or 1739, for the images INTF shares</li>
+			<li>A GA number, such as P46 or 1739, for its images at INTF</li>
 			<li>A IIIF manifest link from a library</li>
 			<li>Links to image files, one on each line</li>
 		</ul>
 
 		{#if failure}
-			<div class="alert alert-error block text-sm" role="alert">
-				<p>{failure.message}</p>
-				{#if failure.gaNumber}
-					<p class="mt-2">
-						If you have an INTF account, sign in there, open
-						<a
-							class="link"
-							href={intfManuscriptUrl(failure.gaNumber)}
-							target="_blank"
-							rel="noreferrer">the INTF record for {failure.gaNumber}</a
-						>, copy the whole page and paste it above.
-					</p>
-				{/if}
-			</div>
+			<div class="alert alert-error text-sm" role="alert">{failure}</div>
 		{/if}
 
 		<div class="flex justify-end gap-2">

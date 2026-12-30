@@ -10,6 +10,8 @@
 	import LinkBreak from 'phosphor-svelte/lib/LinkBreak';
 	import LinkSimple from 'phosphor-svelte/lib/LinkSimple';
 	import Plus from 'phosphor-svelte/lib/Plus';
+	import SignIn from 'phosphor-svelte/lib/SignIn';
+	import SignOut from 'phosphor-svelte/lib/SignOut';
 	import Trash from 'phosphor-svelte/lib/Trash';
 	import X from 'phosphor-svelte/lib/X';
 
@@ -25,8 +27,12 @@
 	} from '$lib/db/client';
 	import { AppAnnotationAdapter } from '$lib/iiif/AppAnnotationAdapter';
 	import { labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
+	import IntfSignInForm from '$lib/iiif/components/IntfSignInForm.svelte';
+	import RestrictedImagePrompt from '$lib/iiif/components/RestrictedImagePrompt.svelte';
 	import { fetchManifest, loadImageSource } from '$lib/iiif/image-sources';
 	import { createImageOptionsPlugin, type ImageAction } from '$lib/iiif/imageOptionsPlugin';
+	import { restrictedImageDocId } from '$lib/iiif/intf';
+	import { intfSession, signOutOfIntf } from '$lib/iiif/intf-session.svelte';
 	import {
 		matchPagesToImages,
 		newPageIndex,
@@ -36,6 +42,7 @@
 		type PageImagePair,
 	} from '$lib/iiif/linking';
 	import { restoreCachedManifest } from '$lib/iiif/manifestCache';
+	import { replaceCanvasImages } from '$lib/iiif/syntheticManifest';
 	import { createTranscriptionAnnotationExtension } from '$lib/iiif/transcriptionAnnotationExtension';
 	import type {
 		CanvasRef,
@@ -47,6 +54,7 @@
 		PageRef,
 		TranscriptionSelectionQuote,
 	} from '$lib/iiif/types';
+	import SourceDialog from '$lib/shell/components/SourceDialog.svelte';
 	import { getPageLabelCandidates, type PageEditorMetadata } from '../pageFormwork';
 	import AddImages from './AddImages.svelte';
 
@@ -84,6 +92,8 @@
 	let view = $state.raw(untrack(() => initialView));
 	let reveal = $state(false);
 	let adding = $state(false);
+	let signingIn = $state(false);
+	let signInBusy = $state(false);
 	let wantsAnotherPage = $state(false);
 	let notice = $state.raw<{ text: string; tone: 'info' | 'error'; undo?: () => void } | null>(
 		null
@@ -130,10 +140,23 @@
 	});
 	// A new manifest object makes the viewer reload and undo a move in progress, so compare by value.
 	const pageNamesKey = $derived(JSON.stringify([...pageNamesByCanvas]));
-	const labelledManifest = $derived(
-		source?.manifestJson &&
-			labelPairedCanvases(source.manifestJson, new Map(JSON.parse(pageNamesKey)))
+	const unlockedImages = $derived(
+		source?.metadata.unlockedImages as Record<string, string> | undefined
 	);
+	const labelledManifest = $derived.by(() => {
+		if (!source?.manifestJson) return null;
+		const labelled = labelPairedCanvases(
+			source.manifestJson,
+			new Map(JSON.parse(pageNamesKey))
+		);
+		return unlockedImages ? replaceCanvasImages(labelled, unlockedImages) : labelled;
+	});
+	const restrictedDocId = $derived.by(() => {
+		const url = source?.syntheticCanvases.find(
+			candidate => candidate.canvas_id === canvas?.canvasId
+		)?.image_url;
+		return url && !unlockedImages?.[url] ? restrictedImageDocId(url) : null;
+	});
 	const pairableAfter = $derived.by((): PageImagePair[] => {
 		const last = linkedPages.at(-1);
 		if (!last || !canvas) return [];
@@ -262,6 +285,7 @@
 			manifestUrl: input.manifestUrl,
 			label: input.label,
 			manifestJson: input.manifestJson,
+			metadata: input.unlockedImages && { unlockedImages: input.unlockedImages },
 		});
 		const unpaired = pages.filter(
 			page =>
@@ -282,6 +306,15 @@
 			pairs.length && `${pairs.length} of ${pages.length} pages matched to their images.`,
 		].filter(Boolean);
 		notice = news.length ? { tone: 'info', text: news.join(' ') } : null;
+	}
+
+	async function saveUnlockedImages(images: Record<string, string>) {
+		if (!source) return;
+		await cacheManifest({
+			manifestUrl: source.manifestUrl,
+			metadata: { unlockedImages: images },
+		});
+		await refresh();
 	}
 
 	async function pairWith(target: SourceRef, pairs: PageImagePair[]) {
@@ -343,6 +376,14 @@
 		});
 	}
 
+	function signOut() {
+		void signOutOfIntf();
+		notice = {
+			tone: 'info',
+			text: 'Signed out of INTF. Images already opened stay available on this device.',
+		};
+	}
+
 	const annotationContext = $derived.by(() => {
 		const page =
 			linkedPages.find(item => item.pageId === focusedPage?.pageId) ?? linkedPages[0];
@@ -398,7 +439,13 @@
 				label: 'Open in a second window',
 				run: onPopOut,
 			});
-		return [...actions, ...sourceActions];
+		return [
+			...actions,
+			...sourceActions,
+			intfSession.hash
+				? { icon: SignOut, label: 'Sign out of INTF', run: signOut }
+				: { icon: SignIn, label: 'Sign in to INTF…', run: () => (signingIn = true) },
+		];
 	});
 
 	const plugins = [
@@ -565,6 +612,16 @@
 			</div>
 		{/if}
 
+		{#if restrictedDocId}
+			{#key source.id}
+				<RestrictedImagePrompt
+					docId={restrictedDocId}
+					refused={!!unlockedImages}
+					onUnlocked={saveUnlockedImages}
+				/>
+			{/key}
+		{/if}
+
 		<div class="min-h-0 flex-1">
 			{#if labelledManifest && canvas}
 				<TriiiceratopsViewer
@@ -584,3 +641,14 @@
 		</div>
 	{/if}
 </section>
+
+{#if signingIn}
+	<SourceDialog label="Sign in to INTF" busy={signInBusy} close={() => (signingIn = false)}>
+		<h2 class="heading-section mb-3">Sign in to INTF</h2>
+		<IntfSignInForm
+			bind:busy={signInBusy}
+			onSignedIn={() => (signingIn = false)}
+			onCancel={() => (signingIn = false)}
+		/>
+	</SourceDialog>
+{/if}

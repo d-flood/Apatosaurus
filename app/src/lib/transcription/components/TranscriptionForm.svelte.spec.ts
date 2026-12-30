@@ -4,17 +4,23 @@ import { render } from 'vitest-browser-svelte';
 import type { TranscriptionRecord } from '$lib/transcription/model';
 import { buildHarnessTranscriptionCreatePayload } from '$lib/testing/transcriptionEditorHarness';
 
-const mocks = vi.hoisted(() => ({ create: vi.fn(async () => 'new-id'), goto: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+	create: vi.fn(async (_record: { contentJson: string }) => 'new-id'),
+	ensureSource: vi.fn(async (input: object) => ({ id: 'source', ...input })),
+	goto: vi.fn(),
+	pair: vi.fn(),
+}));
 
 vi.mock('$app/navigation', () => ({ goto: mocks.goto }));
 vi.mock('$lib/db/client', () => ({
 	createTranscription: mocks.create,
 	createTranscriptions: vi.fn(),
 	ensureDefaultProject: vi.fn(async () => 'default'),
-	ensureManifestSource: vi.fn(),
+	ensureManifestSource: mocks.ensureSource,
 	getProject: vi.fn(),
 	getTranscription: vi.fn(),
 	listProjects: vi.fn(async () => []),
+	savePageCanvasLinks: mocks.pair,
 	updateTranscriptionMetadata: vi.fn(),
 }));
 vi.mock('$lib/db/runtime', () => ({
@@ -91,4 +97,42 @@ it('fills in details from INTF for a GA number', async () => {
 			})
 		)
 	);
+});
+
+it('starts from the INTF transcription with its pages paired to their images', async () => {
+	mocks.create.mockClear();
+	const pageWith = (pageID: number, folio: string) => ({
+		pageID,
+		folio,
+		sortOrder: pageID,
+		transcriptions: { transcription: { uri: 'x' } },
+		images: { image: { webFriendlyURL: `https://ntmss.info/${folio}.jpg` } },
+	});
+	const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async input =>
+		String(input).includes('transcript/get')
+			? new Response(
+					'<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader/><text><body><pb n="008r" type="folio"/><cb n="1"/><lb n="1"/><ab><w>λογοσ</w></ab></body></text></TEI>'
+				)
+			: new Response(
+					JSON.stringify({
+						data: {
+							manuscript: {
+								docID: 10046,
+								primaryName: 'P46',
+								pages: { page: [pageWith(10, '8r'), pageWith(20, '8v')] },
+							},
+						},
+					})
+				)
+	);
+	render(TranscriptionForm, { data: {} });
+	await page.getByRole('textbox', { name: /^Manuscript/ }).fill('P46');
+	await page.getByRole('checkbox', { name: /INTF’s transcription of 2 pages/ }).click();
+	await page.getByRole('button', { name: 'Start transcribing' }).click();
+	await vi.waitFor(() => expect(mocks.pair).toHaveBeenCalled());
+	expect(String(fetched.mock.lastCall?.[0])).toContain('docID=10046&pageID=ALL&format=teiraw');
+	expect(mocks.create.mock.lastCall?.[0].contentJson).toContain('λογοσ');
+	expect(mocks.pair).toHaveBeenCalledWith([
+		expect.objectContaining({ pageNameSnapshot: '008r', canvasLabel: '8r' }),
+	]);
 });

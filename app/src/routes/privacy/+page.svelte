@@ -90,6 +90,11 @@
 				request data such as IP addresses under their own privacy policies. IIIF images you
 				view are loaded directly from the institutions that host them.
 			</p>
+			<p class="mt-3">
+				If you sign in to INTF to open restricted images, your browser sends your username
+				and password directly to INTF. We never receive them. Your browser keeps the INTF
+				session until it ends or you sign out, and keeps links to the images it opened.
+			</p>
 		</section>
 
 		<section>

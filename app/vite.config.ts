@@ -185,6 +185,8 @@ export default defineConfig({
 			'phosphor-svelte/lib/Rows',
 			'phosphor-svelte/lib/Scroll',
 			'phosphor-svelte/lib/Sidebar',
+			'phosphor-svelte/lib/SignIn',
+			'phosphor-svelte/lib/SignOut',
 			'phosphor-svelte/lib/Stack',
 			'phosphor-svelte/lib/Sun',
 			'phosphor-svelte/lib/TextColumns',
