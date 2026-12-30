@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { startTranscribing } from './editor-helpers';
 
 test.beforeEach(async ({ page }) => {
 	await page.addInitScript(() => {
@@ -90,17 +91,8 @@ test('edits a transcription offline with a notice that clears online', async ({
 	await page.getByPlaceholder('New project name').press('Enter');
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
 	await expect(page.getByRole('heading', { name: 'Offline Project' })).toBeVisible();
-	await page.getByRole('link', { name: 'New Transcription' }).click();
-	await page.locator('input[name="title"]').fill('Offline Witness');
-	await page.locator('input[name="siglum"]').fill('OW');
-	await page.locator('input[name="transcriber"]').fill('E2E Editor');
-	await page.locator('input[name="repository"]').fill('E2E Library');
-	await page.locator('input[name="settlement"]').fill('Test City');
-	await page.locator('input[name="language"]').fill('Greek');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: 'Offline Witness' })).toBeVisible({
-		timeout: 30_000,
-	});
+	await page.getByRole('link', { name: 'New transcription' }).click();
+	await startTranscribing(page, 'Offline Witness', 'OW');
 	await expect(offlineNotice).toBeHidden();
 	await page.goto('/');
 	await waitForOfflineCache(page);

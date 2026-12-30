@@ -70,6 +70,7 @@ import {
 	deleteCollationWithFiles,
 	deleteTranscriptionWithFiles,
 } from './repositories/entity-deletion';
+import { applySiglumUpdates, listSiglumUpdates } from './repositories/siglum-updates';
 import * as cbgmAnalyses from './repositories/cbgm-analyses';
 import * as iiif from './repositories/iiif';
 import * as iiifFiles from './repositories/iiif-files';
@@ -233,6 +234,16 @@ export const dbApi = defineApi({
 		await saveWorkingTranscriptionMetadata(context.db, input);
 		context.invalidate('transcriptions');
 		checkTranscriptionRowsLater(context, input.id);
+	},
+	listSiglumUpdates: ({ db }, projectId: string) => listSiglumUpdates(db, projectId),
+	async applySiglumUpdates(
+		{ db, scope, invalidate },
+		projectId: string,
+		transcriptionIds: string[]
+	) {
+		scope?.({ projectId });
+		await applySiglumUpdates(db, projectId, transcriptionIds);
+		invalidate('transcriptions', 'collations');
 	},
 	async reimportTranscriptionContent(context, id: string, contentJson: string) {
 		await scopeDocument(context, 'transcriptions', id);

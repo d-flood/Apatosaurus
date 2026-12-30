@@ -75,10 +75,10 @@
 	{/if}
 	{#if contents}
 		<div class="mb-3">
-			<h2 class="font-serif text-lg font-semibold">
+			<h2 class="heading-section">
 				{formatConflictCopyTitle(contents.copy)}
 			</h2>
-			<p class="text-xs text-base-content/50">
+			<p class="text-xs text-muted">
 				Keep yours or theirs for each {contents.copy.kind === 'transcription'
 					? 'verse'
 					: 'variation unit'}, then apply.
@@ -97,9 +97,7 @@
 			/>
 		</fieldset>
 	{:else if !error}
-		<div
-			class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/60"
-		>
+		<div class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-muted">
 			<span class="loading loading-spinner loading-sm"></span>
 			Loading conflict copy...
 		</div>

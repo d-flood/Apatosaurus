@@ -34,6 +34,8 @@
 
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import ErrorScreen from './ErrorScreen.svelte';
+	import StartChoices from './StartChoices.svelte';
 
 	let {
 		projects,
@@ -46,103 +48,68 @@
 	}: DashboardProps = $props();
 </script>
 
-<svelte:head><title>Apatosaurus Dashboard</title></svelte:head>
+<svelte:head><title>Apatosaurus</title></svelte:head>
 
 {#if isLoading}
 	<main class="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center p-4">
 		<div class="flex items-center gap-3 text-sm text-muted">
 			<span class="loading loading-spinner loading-md"></span>
-			Loading your workspace...
+			Loading your work…
 		</div>
 	</main>
-{:else if projects.length === 0}
-	<main
-		class="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center gap-8 px-4 py-12"
-	>
-		<section
-			class="w-full rounded-box border border-base-300/60 bg-base-100 p-8 shadow-md sm:p-12"
-		>
-			<p class="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-				Welcome to Apatosaurus
-			</p>
-			<h1 class="mt-3 max-w-xl font-serif text-4xl font-bold tracking-tight sm:text-5xl">
-				Begin with a project
-			</h1>
-			<p class="mt-4 max-w-2xl leading-relaxed text-base-content/65">
-				A project holds your transcriptions and collations.
-			</p>
-			<a href={resolve('/projects')} class="btn btn-primary mt-7">Create your first project</a
-			>
-		</section>
-		{@render needsAttention()}
-	</main>
+{:else if error && projects.length === 0}
+	<ErrorScreen title="Your work didn't load" detail={error} />
 {:else}
-	<main class="container mx-auto max-w-6xl px-4 py-8">
-		<header class="mb-8 border-b border-base-300/60 pb-6">
-			<p class="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-				Workspace overview
-			</p>
-			<h1 class="mt-1 font-serif text-4xl font-bold tracking-tight">Dashboard</h1>
-		</header>
-
+	<main class="container mx-auto max-w-5xl space-y-10 px-4 py-8 sm:py-12">
 		{#if error}
-			<div class="alert alert-error mb-6 text-sm">{error}</div>
+			<div class="alert alert-error" role="alert">{error}</div>
 		{/if}
 
 		{#if recentDocuments.length > 0}
-			<section class="mb-8" data-testid="dashboard-continue">
-				<div class="mb-3 flex items-end justify-between gap-4">
-					<div>
-						<p class="text-xs font-semibold uppercase tracking-wide text-muted">
-							Recent work
-						</p>
-						<h2 class="font-serif text-2xl font-semibold">
-							Continue where you left off
-						</h2>
-					</div>
-					<span class="text-xs text-muted">Most recently changed</span>
-				</div>
+			<section data-testid="dashboard-continue">
+				<h1 class="heading-page">Continue where you left off</h1>
 				<ul
-					class="overflow-hidden rounded-box border border-base-300/60 bg-base-100 shadow-sm"
+					class="mt-4 divide-y divide-base-300 rounded-box border border-base-300 bg-base-100"
 					aria-label="Recent documents"
 				>
 					{#each recentDocuments as document (document.type + document.id)}
-						<li
-							class="grid gap-3 border-b border-base-300/50 p-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center"
-						>
-							<div class="min-w-0">
-								<div class="flex flex-wrap items-center gap-2">
-									<span class="badge badge-outline badge-sm">{document.type}</span
-									>
-									<h3 class="truncate font-serif font-semibold">
-										{document.title}
-									</h3>
-								</div>
-								<p class="mt-1 text-xs text-muted">
-									{document.projectName} · Touched {formatRelativeTime(
-										document.updatedAt
-									)}
+						<li class="flex items-center gap-4 p-4">
+							<div class="min-w-0 flex-1">
+								<h2 class="heading-panel wrap-anywhere">
+									{document.title}
+								</h2>
+								<p class="text-sm text-muted">
+									{document.type}{projects.length > 1
+										? ` in ${document.projectName}`
+										: ''}, changed {formatRelativeTime(document.updatedAt)}
 								</p>
 							</div>
-							<a href={document.href} class="btn btn-ghost btn-sm">Open</a>
+							<a href={document.href} class="btn btn-sm">Open</a>
 						</li>
 					{/each}
 				</ul>
 			</section>
 		{/if}
 
-		{#if recentDocuments.length === 0}
-			{@render startSomething()}
-		{/if}
+		<section data-testid="dashboard-start">
+			{#if recentDocuments.length > 0}
+				<h2 class="heading-section">Start something new</h2>
+			{:else}
+				<h1 class="heading-page">What would you like to do?</h1>
+				<p class="mt-2">Your work is saved in this browser as you go. No account needed.</p>
+			{/if}
+			<div class="mt-5"><StartChoices projectId={lastOpenedProject?.id} /></div>
+			<p class="mt-5">
+				Have work elsewhere?
+				<a class="link" href={resolve('/data')}>Open it from a folder or account</a> or
+				<a class="link" href={resolve('/projects#restore')}>restore a ZIP</a>.
+			</p>
+		</section>
 
 		{@render needsAttention()}
 
-		{#if recentDocuments.length > 0}
-			{@render startSomething()}
-		{/if}
-
 		<footer
-			class="mt-10 flex items-center justify-between border-t border-base-300/60 py-5 text-xs text-muted"
+			class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 pt-5 text-sm text-muted"
 		>
 			<span class="flex gap-4">
 				<a href={resolve('/about')} class="link link-hover">About Apatosaurus</a>
@@ -153,71 +120,19 @@
 	</main>
 {/if}
 
-{#snippet startSomething()}
-	<section class="mb-8 rounded-box bg-base-200/55 p-5" data-testid="dashboard-start">
-		<p class="text-xs font-semibold uppercase tracking-wide text-muted">Create</p>
-		<h2 class="font-serif text-2xl font-semibold">
-			Start something{#if lastOpenedProject}
-				in {lastOpenedProject.name}{/if}
-		</h2>
-		<a class="link text-sm" href={resolve('/projects')}>All projects</a>
-		{#if lastOpenedProject}
-			<div class="mt-4 flex flex-wrap gap-2">
-				<a
-					href={resolve(
-						`/transcription/new?projectId=${encodeURIComponent(lastOpenedProject.id)}`
-					)}
-					class="btn btn-primary btn-sm"
-				>
-					New Transcription in {lastOpenedProject.name}
-				</a>
-				<a
-					href={resolve(
-						`/transcription/igntp?projectId=${encodeURIComponent(lastOpenedProject.id)}`
-					)}
-					class="btn btn-outline btn-sm"
-				>
-					Import IGNTP in {lastOpenedProject.name}
-				</a>
-				<a
-					href={resolve(
-						`/transcription/import?projectId=${encodeURIComponent(lastOpenedProject.id)}`
-					)}
-					class="btn btn-outline btn-sm"
-				>
-					Import TEI Folder in {lastOpenedProject.name}
-				</a>
-				<a
-					href={resolve(
-						`/collation/new?projectId=${encodeURIComponent(lastOpenedProject.id)}`
-					)}
-					class="btn btn-outline btn-sm"
-				>
-					New Collation in {lastOpenedProject.name}
-				</a>
-			</div>
-		{:else}
-			<a href={resolve('/projects')} class="btn btn-primary btn-sm mt-4">Choose a project</a>
-		{/if}
-	</section>
-{/snippet}
-
 {#snippet needsAttention()}
 	{#if attentionItems.length > 0}
-		<section class="mb-8" data-testid="dashboard-attention">
-			<p class="text-xs font-semibold uppercase tracking-wide text-warning">
-				Action recommended
-			</p>
-			<h2 class="font-serif text-2xl font-semibold">Needs attention</h2>
+		<section data-testid="dashboard-attention">
+			<h2 class="heading-section">Needs attention</h2>
 			<div class="mt-3 grid gap-3 md:grid-cols-2">
 				{#each attentionItems as item (item.id)}
 					<article class="rounded-box border border-warning/30 bg-warning/8 p-4">
-						<h3 class="font-semibold">{item.title}</h3>
-						<p class="mt-1 text-sm leading-relaxed text-base-content/65">
+						<h3 class="heading-panel">{item.title}</h3>
+						<p class="mt-1 text-sm leading-relaxed text-muted">
 							{item.description}
 						</p>
 						<div class="mt-2 -ml-3 flex flex-wrap gap-1">
-							<a href={item.href} class="btn btn-ghost btn-sm text-warning-content">
+							<a href={item.href} class="btn btn-ghost btn-sm">
 								{item.linkLabel}
 							</a>
 							{#if item.onDismiss}

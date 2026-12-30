@@ -228,29 +228,26 @@
 	{@const showInline = witnessCount <= INLINE_SIGLA_THRESHOLD}
 	<div
 		class={[
-			'flex flex-wrap items-baseline gap-x-1 text-[0.82rem] leading-snug py-px',
+			'flex flex-wrap items-baseline gap-x-1 text-xs leading-snug py-px',
 			reading.isBase && !child && 'pb-1 mb-0.5 border-b border-base-content/15',
-			child && 'text-[0.78rem]',
 			alignmentDisplayMode === 'original' && reading.hasRegularization && 'opacity-60',
 		]}
 	>
 		<span
 			class={[
 				'font-sans font-semibold text-xs shrink-0',
-				child ? 'text-base-content/45' : 'text-base-content/55',
+				child ? 'text-muted' : 'text-muted',
 			]}>{reading.label}</span
 		>
-		<span
-			class="font-greek text-[0.88rem] font-normal text-base-content wrap-break-word show-unclear"
-		>
+		<span class="font-greek text-sm font-normal text-base-content wrap-break-word show-unclear">
 			{#each reading.segments as segment, segIdx (`${reading.id}-${segIdx}`)}
 				<span class:unclear={segment.hasUnclear}>{segment.text}</span>
 			{/each}
 		</span>
-		<span class="font-sans font-light text-base-content/30 shrink-0">]</span>
+		<span class="font-sans font-light text-muted shrink-0">]</span>
 		{#if showInline}
 			<span
-				class="tooltip tooltip-bottom font-sans text-[0.72rem] font-medium text-base-content/55 tracking-tight"
+				class="tooltip tooltip-bottom font-sans text-xs font-medium text-muted tracking-tight"
 				data-tip={reading.tooltip}
 			>
 				{#each reading.witnessIds as id, idx (id)}
@@ -279,7 +276,7 @@
 				<button
 					type="button"
 					class={[
-						'font-sans text-[0.65rem] font-semibold tracking-wide text-base-content/50 bg-base-300/50 border-none rounded-full px-1.5 py-px cursor-pointer transition-[opacity,background-color] duration-75',
+						'font-sans text-xs font-semibold tracking-wide text-muted bg-base-300/50 border-none rounded-full px-1.5 py-px cursor-pointer transition-[opacity,background-color] duration-75',
 						isExpanded
 							? 'opacity-80 bg-base-300/80'
 							: 'hover:opacity-80 hover:bg-base-300/80',
@@ -296,7 +293,7 @@
 	</div>
 	{#if !showInline && isExpanded}
 		<div
-			class="font-sans text-[0.68rem] font-normal text-base-content/50 leading-relaxed pl-4.5 wrap-break-word max-w-56"
+			class="font-sans text-2xs font-normal text-muted leading-relaxed pl-4.5 wrap-break-word max-w-56"
 		>
 			{#each reading.witnessIds as id, idx (id)}
 				{@const witnessHref = getWitnessHref(id)}
@@ -323,7 +320,7 @@
 {/snippet}
 
 {#if alignmentColumns.length === 0}
-	<div class="flex items-center justify-center h-full text-base-content/40">
+	<div class="flex items-center justify-center h-full text-muted">
 		Run collation to review collapsed readings.
 	</div>
 {:else}
@@ -399,13 +396,12 @@
 							class={[
 								'font-greek text-base-content',
 								unit.isVariation ? 'font-semibold' : 'font-normal',
-								'text-[1.05rem] leading-snug show-unclear',
+								'text-base leading-snug show-unclear',
 							]}>{unit.heading}</span
 						>
 						<sup
-							class="font-sans text-[0.6rem] font-semibold text-base-content/40 ml-px align-super leading-none"
-							>{unit.label}{#if unit.isMerged}<span
-									class="text-[0.55rem] text-info ml-px">m</span
+							class="font-sans text-2xs font-semibold text-muted ml-px align-super leading-none"
+							>{unit.label}{#if unit.isMerged}<span class="text-info ml-px">m</span
 								>{/if}</sup
 						>
 						{#if collationState.peekUnitView(variationUnitId(unit.id)).unconfirmedWitnessIds.length > 0}
@@ -430,16 +426,12 @@
 					</span>
 
 					{#if unit.isVariation}
-						<div
-							class=" rounded-bl-box pl-1.5 pb-0.5 mt-0.5 border-l-2 border-b-2 border-warning/45"
-						>
+						<div class="mt-1 rounded-box bg-warning/10 px-2 py-1">
 							{#each unit.readingGroups as group, groupIdx (group.id)}
 								<div class={groupIdx > 0 ? 'mt-0.5' : ''}>
 									{@render readingRow(group.parent)}
 									{#if group.children.length > 0}
-										<div
-											class="ml-3 pl-2 border-l border-base-content/15 space-y-0.5"
-										>
+										<div class="ml-5 space-y-0.5">
 											{#each group.children as child (child.id)}
 												{@render readingRow(child, true)}
 											{/each}

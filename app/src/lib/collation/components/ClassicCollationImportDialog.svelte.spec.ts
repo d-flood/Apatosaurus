@@ -32,8 +32,6 @@ describe('classic import base siglum', () => {
 		const select = page.getByLabelText('Base text siglum').element() as HTMLSelectElement;
 		expect(Array.from(select.options).map(option => option.value)).toEqual(['w:A', 'new']);
 		expect(select.value).toBe('w:A');
-		for (const field of ['transcriber', 'repository', 'settlement', 'language'])
-			await page.getByLabelText(field, { exact: true }).fill(field);
 		await page.getByRole('button', { name: 'Import collation', exact: true }).click();
 		await expect.poll(() => importClassicCollationProject.mock.calls.length).toBe(1);
 		expect(importClassicCollationProject).toHaveBeenCalledWith(
@@ -55,8 +53,6 @@ describe('classic import base siglum', () => {
 			'new'
 		);
 		await page.getByLabelText('New base siglum').fill('Edition');
-		for (const field of ['transcriber', 'repository', 'settlement', 'language'])
-			await page.getByLabelText(field, { exact: true }).fill(field);
 		await expect
 			.poll(() => {
 				const box = document.querySelector('.modal-box')!.getBoundingClientRect();
@@ -86,8 +82,6 @@ describe('classic import base siglum', () => {
 			'new'
 		);
 		await expect.element(page.getByLabelText('New base siglum')).toHaveValue('RP');
-		for (const field of ['transcriber', 'repository', 'settlement', 'language'])
-			await page.getByLabelText(field, { exact: true }).fill(field);
 		await page.getByRole('checkbox', { name: /non-attestation/ }).click();
 		await page.getByRole('button', { name: 'Import collation', exact: true }).click();
 		await expect.poll(() => importClassicCollationProject.mock.calls.length).toBe(1);

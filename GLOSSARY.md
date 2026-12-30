@@ -20,7 +20,7 @@ A page about a project (its document lists, settings, location). Its URL carries
 An editor page addressed by document id alone. Its project is derived from document ownership, never from the URL or navigation history.
 
 **Dashboard**:
-The home page (`/`): recent documents to resume, attention items, and creation shortcuts. The app's re-entry point for returning scholars.
+The home page (`/`): recent documents to resume, the ways to start (transcribe, add transcriptions, collate), and attention items. A new scholar's first screen and a returning scholar's re-entry point.
 _Avoid_: Home page, landing page
 
 **Data & Storage page**:
@@ -152,7 +152,7 @@ Collating every witness of a collation afresh, keeping each variation unit whose
 _Avoid_: Recollation, reset
 
 **Preparation**:
-Creating and aligning one ordinary collation per verse across a range of verses, gathering every project transcription covering each verse and marking auto-assigned attestations as unconfirmed. Produces ordinary collations; no new kind of document exists.
+Creating and aligning one ordinary collation per verse across a range of verses, gathering the project transcriptions that cover each verse, except any the scholar leaves out, and marking auto-assigned attestations as unconfirmed. Produces ordinary collations; no new kind of document exists.
 _Avoid_: Batch collation, bulk collation, pre-collation
 
 **Unconfirmed attestation**:

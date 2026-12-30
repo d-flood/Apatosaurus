@@ -48,7 +48,7 @@ export function editorTooltips(node: HTMLElement) {
 	tooltip.role = 'tooltip';
 	tooltip.hidden = true;
 	tooltip.className =
-		'pointer-events-none fixed z-[100] max-w-xs rounded-sm bg-neutral px-2 py-1 text-xs font-medium text-neutral-content shadow-lg';
+		'pointer-events-none fixed z-[100] max-w-xs rounded-field bg-neutral px-2 py-1 text-xs font-medium text-neutral-content shadow-lg';
 	document.body.appendChild(tooltip);
 
 	let activeTrigger: HTMLElement | null = null;

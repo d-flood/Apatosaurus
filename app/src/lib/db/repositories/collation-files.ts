@@ -28,6 +28,7 @@ import {
 import { parseProjectCollationSettings } from '$lib/collation/project-settings';
 import type { ProjectCollationSettings } from '$lib/collation/collation-types';
 import { buildCollationProjectionFromDocument } from '$lib/collation/collation-projection';
+import { formatWitnessSiglum } from '$lib/transcription/display';
 import { deriveEntityCloudBackupState } from '$lib/backup/backup-status';
 
 import type { Database } from '../types.generated';
@@ -139,6 +140,58 @@ export async function saveWorkingCollationMetadata(
 				{
 					projection: false,
 				}
+			);
+		},
+		storeOptions
+	);
+}
+
+export interface WitnessRename {
+	siglum: string;
+	previousHash: string;
+	contentHash: string;
+}
+
+export async function renameCollationWitnesses(
+	db: Kysely<Database>,
+	collationId: string,
+	renames: Map<string, WitnessRename>,
+	storeOptions: StoreOperationOptions = {}
+): Promise<void> {
+	const { projectId } = await loadCollationFileContext(db, collationId);
+	return withProjectWriteLock(
+		projectId,
+		async () => {
+			const context = await loadCollationFileContext(db, collationId);
+			const source = await readCurrentPayload(db, context, storeOptions);
+			if (!source)
+				throw new Error(`Canonical collation file for ${collationId} was not found.`);
+			const document = structuredClone(source.document) as typeof source.document &
+				SemanticCollationDocument;
+			for (const witness of document.setup.witnesses) {
+				const rename = renames.get(witness.transcriptionId);
+				if (!rename) continue;
+				witness.siglum = formatWitnessSiglum(
+					rename.siglum,
+					witness.handId ?? '',
+					witness.kind ?? 'firsthand'
+				);
+				// The rename alone must not mark the witness's source as changed.
+				if (
+					witness.source?.kind === 'current' &&
+					witness.source.contentHash === rename.previousHash
+				)
+					witness.source.contentHash = rename.contentHash;
+			}
+			await writeTeiCurrent(
+				db,
+				context,
+				currentPayload(
+					context,
+					collationPayloadToContent({ ...source, document }),
+					new Date().toISOString()
+				),
+				storeOptions
 			);
 		},
 		storeOptions

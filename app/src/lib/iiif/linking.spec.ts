@@ -1,184 +1,94 @@
 import { describe, expect, it } from 'vitest';
 
-import { createIntfAutoLinkPlan, createSmartLinkPlan, normalizeFolioToken } from './linking';
+import {
+	matchPagesToImages,
+	newPageIndex,
+	normalizeFolio,
+	pairInOrder,
+	suggestPageName,
+} from './linking';
+import type { CanvasRef, PageCanvasLink } from './types';
 
-const pages = [
-	{ pageId: 'p1', pageName: '1r', pageOrder: 1 },
-	{ pageId: 'p2', pageName: '1v', pageOrder: 2 },
-	{ pageId: 'p3', pageName: '2r', pageOrder: 3 },
-];
+const canvas = (order: number, canvasLabel: string): CanvasRef => ({
+	manifestId: 'm',
+	canvasId: `c${order}`,
+	canvasLabel,
+	canvasOrder: order,
+	imageServiceUrl: null,
+	thumbnailUrl: null,
+});
+const page = (order: number, pageName: string) => ({
+	pageId: `p${order}`,
+	pageName,
+	pageOrder: order,
+	labels: [pageName],
+});
+const link = (pageId: string, canvasOrder: number) => ({ pageId, canvasOrder }) as PageCanvasLink;
 
-const canvases = [
-	{
-		manifestId: 'm1',
-		canvasId: 'c1',
-		canvasLabel: '1r',
-		canvasOrder: 1,
-		imageServiceUrl: null,
-		thumbnailUrl: null,
-	},
-	{
-		manifestId: 'm1',
-		canvasId: 'c2',
-		canvasLabel: '1v',
-		canvasOrder: 2,
-		imageServiceUrl: null,
-		thumbnailUrl: null,
-	},
-	{
-		manifestId: 'm1',
-		canvasId: 'c3',
-		canvasLabel: '2r',
-		canvasOrder: 3,
-		imageServiceUrl: null,
-		thumbnailUrl: null,
-	},
-];
+describe('normalizeFolio', () => {
+	it.each([
+		['f. 012 recto', '12r'],
+		['Folio 1v', '1v'],
+		['fol. 7', '7'],
+		['', null],
+	])('reads %s as %s', (value, expected) => expect(normalizeFolio(value)).toBe(expected));
+});
 
-describe('createSmartLinkPlan', () => {
-	it('builds a sequential assignment when the selected ranges match', () => {
-		const plan = createSmartLinkPlan({
-			pages,
-			canvases,
-			startPageId: 'p1',
-			endPageId: 'p3',
-			startCanvasId: 'c1',
-			endCanvasId: 'c3',
-		});
-
-		expect(plan.status).toBe('ready');
-		expect(plan.assignments).toHaveLength(3);
-		expect(plan.assignments[1]).toMatchObject({
-			page: { pageId: 'p2' },
-			canvas: { canvasId: 'c2' },
-		});
-	});
-
-	it('reports a mismatch when the selected ranges have different lengths', () => {
-		const plan = createSmartLinkPlan({
-			pages,
-			canvases,
-			startPageId: 'p1',
-			endPageId: 'p3',
-			startCanvasId: 'c1',
-			endCanvasId: 'c2',
-		});
-
-		expect(plan.status).toBe('mismatch');
-		expect(plan.assignments).toHaveLength(0);
-		expect(plan.pageCount).toBe(3);
-		expect(plan.canvasCount).toBe(2);
-	});
-
-	it('rejects reversed ranges', () => {
-		const plan = createSmartLinkPlan({
-			pages,
-			canvases,
-			startPageId: 'p3',
-			endPageId: 'p1',
-			startCanvasId: 'c3',
-			endCanvasId: 'c1',
-		});
-
-		expect(plan.status).toBe('invalid');
-		expect(plan.assignments).toHaveLength(0);
+describe('matchPagesToImages', () => {
+	it('pairs equal folios and leaves repeated ones alone', () => {
+		const pairs = matchPagesToImages(
+			[page(1, '1r'), page(2, '1v'), page(3, '2r')],
+			[canvas(1, 'f. 1r'), canvas(2, '1v'), canvas(3, '1v'), canvas(4, 'Folio 2 recto')]
+		);
+		expect(pairs.map(pair => [pair.page.pageId, pair.canvas.canvasId])).toEqual([
+			['p1', 'c1'],
+			['p3', 'c4'],
+		]);
 	});
 });
 
-describe('INTF auto-linking', () => {
-	it('normalizes common folio variants', () => {
-		expect(normalizeFolioToken(' Fol. 002r ')).toBe('2r');
-		expect(normalizeFolioToken('2 verso')).toBe('2v');
-		expect(normalizeFolioToken('2-r')).toBe('2r');
+describe('pairInOrder', () => {
+	it('pairs onward from the chosen page and image until either runs out', () => {
+		const pairs = pairInOrder(
+			[page(1, 'a'), page(2, 'b'), page(3, 'c'), page(4, 'd')],
+			[canvas(1, ''), canvas(2, ''), canvas(3, ''), canvas(4, '')],
+			'p2',
+			'c3'
+		);
+		expect(pairs.map(pair => [pair.page.pageId, pair.canvas.canvasId])).toEqual([
+			['p2', 'c3'],
+			['p3', 'c4'],
+		]);
+	});
+});
+
+describe('newPageIndex', () => {
+	const pages = [page(1, '1r'), page(2, '1v'), page(3, '3r')];
+
+	it('places a page after the nearest earlier image', () => {
+		const links = [link('p1', 1), link('p2', 1), link('p3', 5)];
+		expect(newPageIndex(pages, links, canvas(3, '2r'))).toBe(2);
+		expect(newPageIndex(pages, links, canvas(9, '4r'))).toBe(3);
 	});
 
-	it('matches pages to canvases by normalized folio labels', () => {
-		const plan = createIntfAutoLinkPlan({
-			pages: [
-				{ pageId: 'p1', pageName: 'custom', pageOrder: 1, matchCandidates: ['folio 001r'] },
-				{ pageId: 'p2', pageName: 'custom', pageOrder: 2, matchCandidates: ['002v'] },
-			],
-			canvases: [
-				{
-					canvasId: 'c1',
-					canvasLabel: '1r',
-					canvasOrder: 1,
-					imageServiceUrl: null,
-					thumbnailUrl: null,
-					folio: '1r',
-					shelfFolioNums: '',
-					sortOrder: 10,
-				},
-				{
-					canvasId: 'c2',
-					canvasLabel: '2v',
-					canvasOrder: 2,
-					imageServiceUrl: null,
-					thumbnailUrl: null,
-					folio: '2v',
-					shelfFolioNums: '002v',
-					sortOrder: 20,
-				},
-			],
-		});
+	it('places a page before the first later image, or last without links', () => {
+		expect(newPageIndex(pages, [link('p2', 4)], canvas(1, '1r'))).toBe(1);
+		expect(newPageIndex(pages, [], canvas(1, '1r'))).toBe(3);
+		expect(newPageIndex([], [], canvas(1, '1r'))).toBe(0);
+	});
+});
 
-		expect(plan.matchedCount).toBe(2);
-		expect(plan.assignments[0]).toMatchObject({
-			page: { pageId: 'p1' },
-			canvas: { canvasId: 'c1' },
-			score: 100,
-		});
+describe('suggestPageName', () => {
+	it('uses the folio in the image label', () => {
+		expect(suggestPageName('Folio 012 verso', '11v', [])).toBe('12v');
 	});
 
-	it('skips ambiguous duplicate folio matches', () => {
-		const plan = createIntfAutoLinkPlan({
-			pages: [{ pageId: 'p1', pageName: '2r', pageOrder: 1, matchCandidates: ['2r'] }],
-			canvases: [
-				{
-					canvasId: 'c1',
-					canvasLabel: '2r (surr 10)',
-					canvasOrder: 1,
-					imageServiceUrl: null,
-					thumbnailUrl: null,
-					folio: '2r',
-					shelfFolioNums: '002r',
-					sortOrder: 10,
-				},
-				{
-					canvasId: 'c2',
-					canvasLabel: '2r (surr 20)',
-					canvasOrder: 2,
-					imageServiceUrl: null,
-					thumbnailUrl: null,
-					folio: '2r',
-					shelfFolioNums: '002r',
-					sortOrder: 20,
-				},
-			],
-		});
-
-		expect(plan.matchedCount).toBe(0);
-		expect(plan.ambiguousCount).toBe(1);
+	it('continues from the previous page when the label is taken or has no folio', () => {
+		expect(suggestPageName('11v', '11v', ['11v'])).toBe('12r');
+		expect(suggestPageName('Image 7', '3r', ['3r'])).toBe('3v');
 	});
 
-	it('skips low-confidence numeric-only matches', () => {
-		const plan = createIntfAutoLinkPlan({
-			pages: [{ pageId: 'p1', pageName: '2', pageOrder: 1, matchCandidates: ['2'] }],
-			canvases: [
-				{
-					canvasId: 'c1',
-					canvasLabel: '2r',
-					canvasOrder: 1,
-					imageServiceUrl: null,
-					thumbnailUrl: null,
-					folio: '2r',
-					shelfFolioNums: '',
-					sortOrder: 10,
-				},
-			],
-		});
-
-		expect(plan.matchedCount).toBe(0);
-		expect(plan.skippedCount).toBe(1);
+	it('falls back to the image label', () => {
+		expect(suggestPageName('Image 7', null, [])).toBe('Image 7');
 	});
 });

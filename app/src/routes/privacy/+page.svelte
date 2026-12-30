@@ -3,13 +3,12 @@
 </svelte:head>
 
 <main class="mx-auto max-w-3xl px-4 py-8">
-	<p class="text-sm font-semibold uppercase tracking-wide text-primary">Privacy</p>
-	<h1 class="font-serif text-4xl font-bold">Privacy Policy</h1>
-	<p class="mt-2 text-sm text-base-content/55">Effective October 11, 2026</p>
+	<h1 class="heading-page">Privacy Policy</h1>
+	<p class="mt-2 text-sm text-muted">Effective October 11, 2026</p>
 
 	<div class="mt-6 space-y-8 leading-relaxed text-base-content/80">
 		<section>
-			<h2 class="font-serif text-2xl font-bold">Summary</h2>
+			<h2 class="heading-section">Summary</h2>
 			<p class="mt-3">
 				Apatosaurus has no user accounts, no analytics, no advertising, and no database of
 				its own. Your projects live in your browser and, if you choose, in your own Dropbox
@@ -19,7 +18,7 @@
 		</section>
 
 		<section>
-			<h2 class="font-serif text-2xl font-bold">Data on your device</h2>
+			<h2 class="heading-section">Data on your device</h2>
 			<p class="mt-3">
 				Transcriptions, collations, versions, and settings are stored in your browser's
 				private storage on your device. They are not sent to us. Clearing your browser's
@@ -28,7 +27,7 @@
 		</section>
 
 		<section>
-			<h2 class="font-serif text-2xl font-bold">Dropbox and Google Drive</h2>
+			<h2 class="heading-section">Dropbox and Google Drive</h2>
 			<p class="mt-3">
 				Connecting a storage account is optional. When you connect one, the app in your
 				browser talks directly to Dropbox or Google to list folders so you can pick a
@@ -59,7 +58,7 @@
 		</section>
 
 		<section>
-			<h2 class="font-serif text-2xl font-bold">Sign-in tokens</h2>
+			<h2 class="heading-section">Sign-in tokens</h2>
 			<p class="mt-3">
 				A small service at <code>/auth</code>, hosted on Cloudflare, completes the Dropbox
 				or Google sign-in. It encrypts the resulting refresh token into a secure, HttpOnly
@@ -70,7 +69,7 @@
 		</section>
 
 		<section>
-			<h2 class="font-serif text-2xl font-bold">Google user data</h2>
+			<h2 class="heading-section">Google user data</h2>
 			<p class="mt-3">
 				Apatosaurus's use and transfer to any other app of information received from Google
 				APIs will adhere to the
@@ -85,7 +84,7 @@
 		</section>
 
 		<section>
-			<h2 class="font-serif text-2xl font-bold">Hosting and third parties</h2>
+			<h2 class="heading-section">Hosting and third parties</h2>
 			<p class="mt-3">
 				The site is served by GitHub Pages through Cloudflare, which may log standard
 				request data such as IP addresses under their own privacy policies. IIIF images you
@@ -94,7 +93,7 @@
 		</section>
 
 		<section>
-			<h2 class="font-serif text-2xl font-bold">Your choices</h2>
+			<h2 class="heading-section">Your choices</h2>
 			<p class="mt-3">
 				Sign out of a storage account on the Data page to delete its cookie and ask the
 				provider to revoke access. You can also remove Apatosaurus in your
@@ -113,7 +112,7 @@
 		</section>
 
 		<section>
-			<h2 class="font-serif text-2xl font-bold">Changes and contact</h2>
+			<h2 class="heading-section">Changes and contact</h2>
 			<p class="mt-3">
 				We will update this page and its effective date if these practices change. Questions
 				are welcome on

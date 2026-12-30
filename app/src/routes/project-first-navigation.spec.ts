@@ -54,23 +54,12 @@ describe('project-first navigation redirects', () => {
 		);
 	});
 
-	it('redirects the legacy IGNTP import route without a project to the project transcriptions section', async () => {
-		stubLastOpenedProject('project-a');
-		vi.mocked(listProjects).mockResolvedValue([projectOption('project-a')]);
-
+	it('opens the IGNTP library inside the import page', async () => {
 		await expectRedirect(
 			loadTranscriptionIgntp as unknown as TestLoad,
-			'/projects/project-a/transcriptions',
-			'/transcription/igntp'
+			'/transcription/import?projectId=p1&source=igntp',
+			'/transcription/igntp?projectId=p1'
 		);
-	});
-
-	it('allows the IGNTP import route when a project is explicit', async () => {
-		expect(
-			(loadTranscriptionIgntp as unknown as TestLoad)({
-				url: new URL('https://apatosaurus.test/transcription/igntp?projectId=p1'),
-			})
-		).toEqual({ projectId: 'p1' });
 	});
 
 	it('redirects the legacy collation list to the project collations section', async () => {

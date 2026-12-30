@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { startTranscribing } from './editor-helpers';
 
 test.setTimeout(120_000);
 
@@ -38,10 +39,7 @@ test('navbar follows the last-opened project and the switcher preserves the work
 	await navbar.getByRole('link', { name: 'Transcriptions', exact: true }).click();
 	await expect(page).toHaveURL(`/projects/${betaId}/transcriptions`);
 
-	await page
-		.getByRole('navigation', { name: 'Project', exact: true })
-		.getByRole('link', { name: 'Collations', exact: true })
-		.click();
+	await navbar.getByRole('link', { name: 'Collations', exact: true }).click();
 	await expect(page).toHaveURL(`/projects/${betaId}/collations`);
 
 	await page.goto(`/projects/${alphaId}/collations`);
@@ -131,16 +129,6 @@ async function createProject(page: Page, name: string): Promise<string> {
 
 async function createTranscription(page: Page, projectId: string): Promise<string> {
 	await page.goto(`/transcription/new?projectId=${projectId}`);
-	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveValue(projectId);
-	await page.locator('input[name="title"]').fill('Navigation Witness');
-	await page.locator('input[name="siglum"]').fill('NAV');
-	await page.locator('input[name="transcriber"]').fill('E2E Editor');
-	await page.locator('input[name="repository"]').fill('E2E Library');
-	await page.locator('input[name="settlement"]').fill('Test City');
-	await page.locator('input[name="language"]').fill('Greek');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: 'Navigation Witness' })).toBeVisible({
-		timeout: 30_000,
-	});
+	await startTranscribing(page, 'Navigation Witness', 'NAV');
 	return new URL(page.url()).pathname;
 }

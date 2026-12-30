@@ -128,17 +128,13 @@
 	oncancel={event => inFlight && event.preventDefault()}
 >
 	<form class="modal-box w-full max-w-md space-y-3" onsubmit={nameVersion}>
-		<h3 class="font-serif text-lg font-bold">Name this version</h3>
+		<h3 class="heading-section">Name this version</h3>
 		<label class="fieldset p-0">
-			<span class="fieldset-legend text-xs uppercase tracking-[0.14em] opacity-70">
-				Label
-			</span>
+			<span class="fieldset-legend"> Label </span>
 			<input bind:value={label} class="input input-sm w-full" disabled={inFlight} />
 		</label>
 		<label class="fieldset p-0">
-			<span class="fieldset-legend text-xs uppercase tracking-[0.14em] opacity-70">
-				Note
-			</span>
+			<span class="fieldset-legend"> Note </span>
 			<textarea
 				bind:value={note}
 				class="textarea textarea-sm min-h-20 w-full"

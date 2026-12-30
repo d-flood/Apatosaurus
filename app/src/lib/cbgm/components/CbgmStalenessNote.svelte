@@ -23,7 +23,7 @@
 </script>
 
 {#if status.changed.length > 0 || status.deleted.length > 0}
-	<p class="flex items-start gap-1.5 text-xs text-base-content/70">
+	<p class="flex items-start gap-1.5 text-xs text-muted">
 		<Warning size={14} class="mt-px shrink-0 text-warning" />
 		<span class="min-w-0 break-words">
 			Out of date.
@@ -37,7 +37,7 @@
 	</p>
 {/if}
 {#if status.unavailable.length > 0}
-	<p class="flex items-start gap-1.5 text-xs text-base-content/70">
+	<p class="flex items-start gap-1.5 text-xs text-muted">
 		<Warning size={14} class="mt-px shrink-0 text-error" />
 		<span class="min-w-0 break-words">
 			Unavailable, so not checked: {names(status.unavailable)}.

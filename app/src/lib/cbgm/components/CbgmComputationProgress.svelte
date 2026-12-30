@@ -23,13 +23,13 @@
 				{computationStateLabel(computation.state)}
 			</span>
 			{#if computation.state === 'queued'}
-				<span class="text-base-content/60">Position {computation.position} in queue</span>
+				<span class="text-muted">Position {computation.position} in queue</span>
 			{:else if computation.total > 0}
-				<span class="text-base-content/60">
+				<span class="text-muted">
 					{computation.done} of {countLabel(computation.total, 'witness', 'witnesses')}
 				</span>
 			{:else if computation.done > 0}
-				<span class="text-base-content/60">
+				<span class="text-muted">
 					{countLabel(computation.done, 'witness', 'witnesses')} done
 				</span>
 			{/if}
@@ -44,14 +44,14 @@
 				></progress>
 			{/if}
 			{#if computation.currentWitnesses.length > 0}
-				<p class="break-words text-base-content/60">
+				<p class="break-words text-muted">
 					In progress: <span class="font-mono"
 						>{computation.currentWitnesses.join(', ')}</span
 					>
 				</p>
 			{/if}
 			{#if isComputing(computation)}
-				<p class="text-base-content/60">
+				<p class="text-muted">
 					Sleep or closing the laptop pauses this; it resumes when you return.
 				</p>
 			{/if}

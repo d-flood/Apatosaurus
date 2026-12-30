@@ -39,15 +39,17 @@ test('data and storage page exports, repairs, and links to project backups', asy
 	await expect(page.getByText('Repair complete')).toBeVisible({ timeout: 30_000 });
 });
 
-test('a Dashboard storage alert opens Advanced on Data & Storage', async ({ page }) => {
+test('a Dashboard storage alert opens Data & Storage', async ({ page }) => {
 	await createProject(page, 'Alert Project');
 	await page.goto('/');
 
-	await page.getByRole('link', { name: 'Review storage durability' }).click();
+	await page
+		.getByTestId('dashboard-attention')
+		.getByRole('link', { name: 'Keep a copy' })
+		.click();
 
-	await expect(page).toHaveURL('/data#advanced');
-	await expect(page.getByRole('heading', { name: 'Storage Durability' })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Repair database' })).toBeVisible();
+	await expect(page).toHaveURL('/data');
+	await expect(page.getByRole('button', { name: 'Sign in with Google Drive' })).toBeVisible();
 });
 
 async function createProject(page: Page, name: string): Promise<string> {

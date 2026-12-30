@@ -54,7 +54,7 @@
 				}}
 			>
 				<source src={asset(lesson.videoPath)} type="video/webm" />
-				<p class="p-4 text-sm text-base-content/75">
+				<p class="p-4 text-sm text-muted">
 					Your browser cannot play WebM video. Follow the written steps below.
 				</p>
 			</video>
@@ -62,7 +62,7 @@
 	</div>
 
 	<figcaption
-		class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300/60 px-4 py-2 text-xs text-base-content/60"
+		class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300/60 px-4 py-2 text-xs text-muted"
 	>
 		<span>Silent walkthrough · {lesson.durationSeconds} sec</span>
 

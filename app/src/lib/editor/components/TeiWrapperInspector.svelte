@@ -72,7 +72,7 @@
 			{/each}
 		</div>
 	{:else}
-		<div class="rounded bg-base-200 p-3 text-xs text-base-content/70">No editable text.</div>
+		<div class="rounded-box bg-base-200 p-3 text-xs text-muted">No editable text.</div>
 	{/if}
 
 	<div class="flex justify-end">

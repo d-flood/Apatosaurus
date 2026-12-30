@@ -52,9 +52,7 @@
 			<div class="rounded-box bg-secondary/10 p-2 text-secondary">
 				<ArrowsLeftRight size={20} />
 			</div>
-			<h2 class="font-serif text-lg font-semibold leading-tight">
-				Add transcription from another project
-			</h2>
+			<h2 class="heading-section">Add transcription from another project</h2>
 		</div>
 		<button
 			type="button"
@@ -79,16 +77,12 @@
 		</div>
 
 		{#if isLoadingCandidates}
-			<div
-				class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/60"
-			>
+			<div class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-muted">
 				<span class="loading loading-spinner loading-sm"></span>
 				Loading source candidates...
 			</div>
 		{:else if candidates.length === 0}
-			<div
-				class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-base-content/55"
-			>
+			<div class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-muted">
 				No project transcriptions from other projects yet.
 			</div>
 		{:else}
@@ -113,10 +107,8 @@
 									>{candidate.siglum || candidate.title}</span
 								>
 							</div>
-							<div class="mt-0.5 text-[11px] text-base-content/50">
-								From <span class="text-base-content/70"
-									>{candidate.projectName}</span
-								>
+							<div class="mt-0.5 text-xs text-muted">
+								From <span class="text-muted">{candidate.projectName}</span>
 								{#if candidate.title}
 									<span class="ml-1">· {candidate.title}</span>
 								{/if}

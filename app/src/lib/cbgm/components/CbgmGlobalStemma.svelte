@@ -111,7 +111,7 @@
 				)}
 			/>
 		{:else}
-			<p class="flex items-center gap-2 text-sm text-base-content/60">
+			<p class="flex items-center gap-2 text-sm text-muted">
 				<span class="loading loading-spinner loading-sm"></span>
 				Assembling the global stemma...
 			</p>
@@ -120,7 +120,7 @@
 		{#if imported?.error}
 			<div class="alert alert-error text-sm" role="alert">{imported.error}</div>
 		{:else if imported?.dot}
-			<p class="text-sm text-base-content/70">
+			<p class="text-sm text-muted">
 				Imported from native open-cbgm. It has no per-witness substemmata, so it can't be
 				resumed or redrawn with strengths or costs.
 			</p>
@@ -130,7 +130,7 @@
 				filenameBase={resultFileStem(analysis.name, 'global-stemma', 'imported')}
 			/>
 		{:else}
-			<p class="flex items-center gap-2 text-sm text-base-content/60">
+			<p class="flex items-center gap-2 text-sm text-muted">
 				<span class="loading loading-spinner loading-sm"></span>
 				Reading the imported global stemma...
 			</p>
@@ -151,7 +151,7 @@
 			</button>
 		{/if}
 	{:else}
-		<p class="text-sm text-base-content/70">
+		<p class="text-sm text-muted">
 			{#if analysis.global_stemma === 'computing' && analysis.computing_device}
 				{analysis.computing_device.author_name} started computing the global stemma. You can still
 				compute it on this device.

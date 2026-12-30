@@ -110,32 +110,54 @@ export async function saveWorkingTranscriptionMetadata(
 	input: UpdateTranscriptionMetadataInput,
 	storeOptions: StoreOperationOptions = {}
 ): Promise<void> {
-	const lock = await loadTranscriptionFileContext(db, input.id);
+	return saveWorkingSnapshot(
+		db,
+		input.id,
+		{
+			title: input.title.trim(),
+			siglum: input.siglum.trim(),
+			description: input.description.trim(),
+			tags: [...input.tags],
+			transcriber: input.transcriber.trim(),
+			repository: input.repository.trim(),
+			settlement: input.settlement.trim(),
+			language: input.language.trim(),
+		},
+		input.updatedAt,
+		storeOptions
+	);
+}
+
+export async function saveWorkingTranscriptionSiglum(
+	db: Kysely<Database>,
+	transcriptionId: string,
+	siglum: string,
+	storeOptions: StoreOperationOptions = {}
+): Promise<void> {
+	return saveWorkingSnapshot(db, transcriptionId, { siglum }, undefined, storeOptions);
+}
+
+async function saveWorkingSnapshot(
+	db: Kysely<Database>,
+	transcriptionId: string,
+	changes: Partial<ProjectTranscriptionSnapshot>,
+	updatedAt = new Date().toISOString(),
+	storeOptions: StoreOperationOptions = {}
+): Promise<void> {
+	const lock = await loadTranscriptionFileContext(db, transcriptionId);
 	return withProjectWriteLock(
 		lock.projectId,
 		async () => {
-			const updatedAt = input.updatedAt ?? new Date().toISOString();
-			const context = await loadTranscriptionFileContext(db, input.id);
+			const context = await loadTranscriptionFileContext(db, transcriptionId);
 			const snapshot = await loadProjectTranscriptionSnapshotWithFiles(
 				db,
 				context.projectTranscriptionId,
 				storeOptions
 			);
-			const next = {
-				...snapshot,
-				title: input.title.trim(),
-				siglum: input.siglum.trim(),
-				description: input.description.trim(),
-				tags: [...input.tags],
-				transcriber: input.transcriber.trim(),
-				repository: input.repository.trim(),
-				settlement: input.settlement.trim(),
-				language: input.language.trim(),
-			};
 			await writeTeiCurrent(
 				db,
 				context,
-				currentPayload(context, next, updatedAt),
+				currentPayload(context, { ...snapshot, ...changes }, updatedAt),
 				storeOptions
 			);
 		},
@@ -143,15 +165,20 @@ export async function saveWorkingTranscriptionMetadata(
 	);
 }
 
+/** Keeps the saved date: it is part of the content hash, so a new one makes open editors see a conflict. */
 export async function writeWorkingTranscriptionSnapshot(
 	db: DbExecutor,
 	transcriptionId: string,
-	updatedAt: string,
 	storeOptions: StoreOperationOptions = {}
 ): Promise<void> {
 	const context = await loadTranscriptionFileContext(db, transcriptionId);
 	const snapshot = await loadProjectTranscriptionSnapshot(db, context.projectTranscriptionId);
-	await writeTeiCurrent(db, context, currentPayload(context, snapshot, updatedAt), storeOptions);
+	await writeTeiCurrent(
+		db,
+		context,
+		currentPayload(context, snapshot, context.updatedAt),
+		storeOptions
+	);
 }
 
 function currentPayload(

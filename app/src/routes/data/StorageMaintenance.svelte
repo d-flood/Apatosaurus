@@ -307,7 +307,7 @@
 </script>
 
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">Offline Readiness</h2>
+	<h2 class="heading-section">Offline Readiness</h2>
 	<p class="mt-2 text-sm">
 		Cached pages and texts support offline reading. They do not preserve project files.
 	</p>
@@ -352,7 +352,7 @@
 	<div class="rounded-box bg-base-200/60 p-4 text-sm" aria-live="polite">
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<h3 class="font-semibold">Reference editions</h3>
+				<h3 class="heading-panel">Reference editions</h3>
 				<p class="mt-1 text-base-content/80">
 					IGNTP transcriptions and the Robinson–Pierpont edition. Approximately {corpusApproximateSizeLabel}.
 				</p>
@@ -410,7 +410,7 @@
 </section>
 
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">Storage Durability</h2>
+	<h2 class="heading-section">Storage Durability</h2>
 	{#if showDurabilityWarning}
 		<div class="alert alert-warning mt-4 items-start text-sm">
 			<div>
@@ -477,7 +477,7 @@
 </section>
 
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">Local Storage</h2>
+	<h2 class="heading-section">Local Storage</h2>
 	<div class="mt-4 grid grid-cols-2 gap-3 text-sm">
 		<div class="rounded-box bg-base-200/60 p-3">
 			<div class="text-2xl font-semibold">{projects.length}</div>
@@ -506,7 +506,7 @@
 </section>
 
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">This device</h2>
+	<h2 class="heading-section">This device</h2>
 	<form class="mt-3 space-y-2" onsubmit={submitDeviceName}>
 		<label class="block text-sm font-medium" for="device-name">Device name</label>
 		<p id="device-name-hint" class="text-sm">
@@ -529,7 +529,7 @@
 </section>
 
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">Your name</h2>
+	<h2 class="heading-section">Your name</h2>
 	<form class="mt-3 space-y-2" onsubmit={saveAuthorName}>
 		<label class="block text-sm font-medium" for="author-name">Name on versions</label>
 		<p id="author-name-hint" class="text-sm">
@@ -553,7 +553,7 @@
 </section>
 
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">Repair Database</h2>
+	<h2 class="heading-section">Repair Database</h2>
 	<p class="mt-1 text-sm text-base-content/80">
 		Rebuilds the app's index from your project files. Nothing is deleted.
 	</p>

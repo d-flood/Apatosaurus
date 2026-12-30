@@ -131,6 +131,16 @@ describe('gatherWitnessesForVerse', () => {
 														children: [
 															{
 																type: 'element',
+																tag: 'idno',
+																children: [
+																	{
+																		type: 'text',
+																		text: 'Gr. 1992',
+																	},
+																],
+															},
+															{
+																type: 'element',
 																tag: 'altIdentifier',
 																attrs: { type: 'Liste' },
 																children: [

@@ -197,8 +197,8 @@ describe('projects repository', () => {
 		expect(secondDefaultProjectId).toBe(defaultProjectId);
 		expect(defaultProject).toMatchObject({
 			id: defaultProjectId,
-			name: 'Default',
-			storageSlug: expect.stringMatching(/^default-[a-z0-9]{8}$/),
+			name: 'My work',
+			storageSlug: expect.stringMatching(/^my-work-[a-z0-9]{8}$/),
 		});
 		expect(renamedProject).toMatchObject({
 			id: 'project-1',

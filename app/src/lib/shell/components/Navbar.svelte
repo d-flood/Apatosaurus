@@ -29,11 +29,6 @@
 	const scopedDocument = $derived(
 		/^\/(?:transcription|collation|cbgm)\//.test(page.url.pathname)
 	);
-	const projectPage = $derived(
-		/^\/projects\/[^/]+\/(?:collations|transcriptions|settings|cbgm|location)$/.test(
-			page.url.pathname
-		)
-	);
 	const projects = $derived(syncService.projects);
 	const linkProjects = $derived(
 		scopedDocument && !projects.some(project => project.id === navigationProjectId())
@@ -60,6 +55,12 @@
 			: scheduler.progress?.state === 'paused'
 				? 'paused'
 				: null
+	);
+
+	const currentSection = $derived(
+		page.url.pathname.match(
+			/^\/(?:projects\/[^/]+\/)?(transcription|collation|cbgm|tutorials)s?(?:\/|$)/
+		)?.[1]
 	);
 
 	function toggleTheme() {
@@ -138,7 +139,24 @@
 	{/if}
 {/snippet}
 
-<nav class="navbar bg-base-200 font-serif shadow-sm" aria-label="Primary">
+{#snippet sectionLinks()}
+	{#each [{ section: 'transcription', label: 'Transcriptions', href: projectTargets.transcriptions }, { section: 'collation', label: 'Collations', href: projectTargets.collations }, { section: 'cbgm', label: 'CBGM', href: cbgmTarget }, { section: 'tutorials', label: 'Tutorials', href: resolve('/tutorials') }] as link (link.section)}
+		<li>
+			<a
+				href={link.href}
+				aria-current={currentSection === link.section ? 'page' : undefined}
+				class={currentSection === link.section
+					? 'font-semibold underline decoration-2 underline-offset-8'
+					: ''}
+			>
+				{link.label}
+				{#if link.section === 'cbgm'}{@render cbgmIndicator()}{/if}
+			</a>
+		</li>
+	{/each}
+{/snippet}
+
+<nav class="navbar bg-base-200 shadow-sm" aria-label="Primary">
 	<div class="navbar-start flex-1 gap-2 lg:gap-4">
 		<a href={resolve('/')} class="shrink-0 hover:brightness-90">
 			<span class="sr-only">Apatosaurus - Home</span>
@@ -149,7 +167,7 @@
 			<button
 				type="button"
 				tabindex="0"
-				class="btn btn-ghost max-w-56"
+				class="btn btn-ghost nav-label max-w-56"
 				aria-label={`Open project switcher: ${lastOpenedProjectName}`}
 			>
 				<span class="truncate">{lastOpenedProjectName}</span>
@@ -202,12 +220,9 @@
 			</button>
 			<ul
 				tabindex="-1"
-				class="menu menu-sm dropdown-content bg-base-100 rounded-box z-30 mt-3 w-64 p-2 shadow-lg"
+				class="menu dropdown-content bg-base-100 rounded-box z-30 mt-3 w-64 p-2 shadow-lg"
 			>
-				<li><a href={projectTargets.transcriptions}>Transcriptions</a></li>
-				<li><a href={projectTargets.collations}>Collations</a></li>
-				<li><a href={cbgmTarget}>CBGM {@render cbgmIndicator()}</a></li>
-				<li><a href={resolve('/tutorials')}>Tutorials</a></li>
+				{@render sectionLinks()}
 				<li class="menu-title">Switch project</li>
 				{#each projects as project (project.id)}
 					<li>
@@ -220,22 +235,12 @@
 			</ul>
 		</div>
 
-		<ul class="menu menu-horizontal hidden px-1 lg:flex">
-			{#if projectPage}
-				<li class="text-lg"><a href={resolve('/')}>Dashboard</a></li>
-				<li class="text-lg"><a href={resolve('/projects')}>Projects</a></li>
-			{:else}
-				<li class="text-lg"><a href={projectTargets.transcriptions}>Transcriptions</a></li>
-				<li class="text-lg"><a href={projectTargets.collations}>Collations</a></li>
-			{/if}
-			{#if !projectPage || runningAnalysisId}
-				<li class="text-lg"><a href={cbgmTarget}>CBGM {@render cbgmIndicator()}</a></li>
-			{/if}
-			<li class="text-lg"><a href={resolve('/tutorials')}>Tutorials</a></li>
+		<ul class="menu menu-horizontal nav-label hidden px-1 lg:flex">
+			{@render sectionLinks()}
 		</ul>
 	</div>
 	<div class="navbar-end w-auto gap-2">
-		<a href={resolve('/data')} class="rounded-field">
+		<a href={resolve('/data')} class="btn btn-ghost nav-label px-2">
 			<SyncStatusIndicator />
 		</a>
 		<div class="dropdown dropdown-end">
@@ -259,13 +264,13 @@
 			>
 				<div class="card-body p-3">
 					<div class="flex items-center justify-between">
-						<h3 class="font-semibold">Notifications</h3>
+						<h3 class="heading-panel">Notifications</h3>
 						{#if notificationCenter.count > 0}
 							<span class="badge badge-outline">{notificationCenter.count}</span>
 						{/if}
 					</div>
 					{#if notificationCenter.items.length === 0}
-						<p class="text-sm text-base-content/70">No notifications.</p>
+						<p class="text-sm text-muted">No notifications.</p>
 					{:else}
 						<div class="space-y-2 max-h-80 overflow-y-auto pr-1">
 							{#each notificationCenter.items as item (item.id)}
@@ -311,10 +316,10 @@
 				</div>
 			</div>
 		</div>
-		<label class="swap swap-rotate h-10 w-10" aria-label="Toggle Theme">
+		<label class="btn btn-ghost btn-circle swap swap-rotate" aria-label="Toggle Theme">
 			<input type="checkbox" onchange={toggleTheme} checked={theme === 'minuscule'} />
-			<Sun class="swap-on h-10 w-10 fill-current" />
-			<Moon class="swap-off h-10 w-10 fill-current" />
+			<Sun size={22} class="swap-on" />
+			<Moon size={22} class="swap-off" />
 		</label>
 	</div>
 </nav>

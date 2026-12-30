@@ -31,5 +31,5 @@
 	</button>
 </div>
 {#if !networkStatus.online}
-	<p class="mt-2 text-sm text-base-content/60">Connect to the internet to sign in</p>
+	<p class="mt-2 text-sm text-muted">Connect to the internet to sign in</p>
 {/if}

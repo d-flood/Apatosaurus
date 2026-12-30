@@ -234,9 +234,9 @@
 
 <div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
 	<div class="mb-3">
-		<h2 class="font-serif text-lg font-semibold">CBGM Analyses</h2>
+		<h2 class="heading-section">CBGM Analyses</h2>
 		{#if analyses}
-			<p class="text-xs text-base-content/50">
+			<p class="text-xs text-muted">
 				Saved with this project · {analyses.locationLabel}
 			</p>
 		{/if}
@@ -247,16 +247,12 @@
 	{/if}
 
 	{#if !analyses}
-		<div
-			class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/75"
-		>
+		<div class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-muted">
 			<span class="loading loading-spinner loading-sm"></span>
 			Loading analyses...
 		</div>
 	{:else if analyses.entries.length === 0}
-		<div
-			class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-base-content/75"
-		>
+		<div class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-muted">
 			No analyses in this project yet.
 		</div>
 	{:else}
@@ -271,12 +267,12 @@
 							{analysis?.name ?? 'Unavailable analysis'}
 						</a>
 						{#if analysis}
-							<div class="text-xs text-base-content/75">
+							<div class="text-xs text-muted">
 								Frozen {formatAnalysisTime(analysis.inputs_frozen_at)} · Completed {formatAnalysisTime(
 									analysis.completed_at
 								)}
 							</div>
-							<div class="text-xs text-base-content/75">
+							<div class="text-xs text-muted">
 								{inputCounts(analysis)}
 							</div>
 							<CbgmComputationProgress analysisId={row.id} />
@@ -298,7 +294,7 @@
 								>{globalStemmaLabel(analysis.global_stemma)}</span
 							>
 							{#if isComputing(analysis) && analysis.computing_device}
-								<span class="text-xs text-base-content/75">
+								<span class="text-xs text-muted">
 									by {analysis.computing_device.author_name}
 								</span>
 							{/if}
@@ -335,7 +331,7 @@
 	bind:this={formSection}
 	class="scroll-mt-4 rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md"
 >
-	<h2 class="mb-3 font-serif text-lg font-semibold">New Analysis</h2>
+	<h2 class="heading-section mb-3">New Analysis</h2>
 	{#if activeRecompute}
 		<div class="mb-3 space-y-1 rounded-box bg-base-200/70 p-3 text-sm">
 			<p>
@@ -345,7 +341,7 @@
 				</button>
 			</p>
 			{#each activeRecompute.removed as collation (collation.collation_id)}
-				<p class="text-base-content/70">
+				<p class="text-muted">
 					{collation.segment_name} was deleted since that analysis was frozen, so it is left
 					out.
 				</p>
@@ -356,9 +352,7 @@
 		{#if collationsErrorMessage}
 			<div class="alert alert-error text-sm">{collationsErrorMessage}</div>
 		{:else if !collations}
-			<div
-				class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-base-content/75"
-			>
+			<div class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-muted">
 				<span class="loading loading-spinner loading-sm"></span>
 				Loading collations...
 			</div>
@@ -391,9 +385,9 @@
 	oncancel={event => isDeleting && event.preventDefault()}
 >
 	<div class="modal-box w-full max-w-md space-y-3">
-		<h3 class="font-serif text-lg font-bold">Delete analysis</h3>
+		<h3 class="heading-section">Delete analysis</h3>
 		{#if deleting}
-			<p class="text-sm text-base-content/70">
+			<p class="text-sm text-muted">
 				This deletes <span class="font-medium">{deleting.name}</span> and its results from
 				this project. It can't be undone.
 				{#if isComputing(deleting)}

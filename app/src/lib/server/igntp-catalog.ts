@@ -4,10 +4,7 @@ import path from 'node:path';
 import { DOMParser } from '@xmldom/xmldom';
 import type { Document as XmlDocument, Element as XmlElement } from '@xmldom/xmldom';
 
-import {
-	buildTranscriptionDuplicateKey,
-	normalizeTranscriptionDuplicateValue,
-} from '../igntp/duplicate-key';
+import { buildTranscriptionMatchKeys } from '../igntp/duplicate-key';
 import type { IgntpCatalog, IgntpCatalogEntry, IgntpCatalogGroup } from '../igntp/types';
 import { importTEIDocument } from '../tei/tei-importer';
 
@@ -39,9 +36,6 @@ export async function buildIgntpCatalog(rootDir: string): Promise<IgntpCatalog> 
 			const metadata = extractCatalogMetadata(xml);
 			const title = metadata.title || stripExtension(file.name);
 			const siglum = metadata.siglum || '';
-			const duplicateKey =
-				buildTranscriptionDuplicateKey({ siglum, title }) ||
-				normalizeTranscriptionDuplicateValue(file.name);
 			const supportCheck = checkIgntpSupport(xml);
 
 			entries.push({
@@ -50,7 +44,7 @@ export async function buildIgntpCatalog(rootDir: string): Promise<IgntpCatalog> 
 				path: path.posix.join(directory.name, file.name),
 				title,
 				siglum,
-				duplicateKey,
+				matchKeys: buildTranscriptionMatchKeys({ ...metadata, title }),
 				isSupported: supportCheck.isSupported,
 				unsupportedReason: supportCheck.unsupportedReason,
 			});
@@ -70,7 +64,11 @@ export async function buildIgntpCatalog(rootDir: string): Promise<IgntpCatalog> 
 	};
 }
 
-function extractCatalogMetadata(xml: string): { title: string; siglum: string } {
+function extractCatalogMetadata(xml: string): {
+	title: string;
+	siglum: string;
+	shelfmark: string;
+} {
 	const parser = new DOMParser();
 	const document = parser.parseFromString(xml, 'application/xml');
 	const titleElements = getElements(document, 'title');
@@ -79,13 +77,14 @@ function extractCatalogMetadata(xml: string): { title: string; siglum: string } 
 		titleElements.find(element => element.getAttribute('type') === 'short') ||
 		titleElements[0];
 	const msIdentifier = getElements(document, 'msIdentifier')[0];
-	const siglum = msIdentifier
+	const shelfmark = msIdentifier
 		? getElements(msIdentifier, 'idno')[0]?.textContent?.trim() || ''
 		: '';
 
 	return {
 		title: preferredTitle?.textContent?.trim() || '',
-		siglum,
+		siglum: preferredTitle?.getAttribute('n')?.trim() || shelfmark,
+		shelfmark,
 	};
 }
 

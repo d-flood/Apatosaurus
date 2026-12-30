@@ -30,7 +30,7 @@
 	const NO_VALUE = '';
 
 	const META_CONTROL =
-		'rounded px-1.5 py-0.5 text-xs text-base-content/65 hover:bg-base-200 hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary';
+		'rounded px-1.5 py-0.5 text-xs text-muted hover:bg-base-200 hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary';
 
 	let liveMessage = $state('');
 	let authoredText = $state('');
@@ -51,8 +51,10 @@
 		if (result.ok) {
 			manualDrafts.delete(reading.id);
 			manualErrors.delete(reading.id);
-			witnessEditorFor = null;
-			void focusSlot(`witness-${reading.id}`);
+			if (witnessEditorFor === reading.id) {
+				witnessEditorFor = null;
+				void focusSlot(`witness-${reading.id}`);
+			}
 		} else manualErrors.set(reading.id, result.error);
 		liveMessage = result.ok ? 'Attached manual witness.' : result.error;
 	}
@@ -800,20 +802,18 @@
 </script>
 
 <div class="flex h-full flex-col gap-2">
-	<div class="rounded-xl bg-base-200/50 px-4 py-3">
+	<div class="rounded-box bg-base-200/50 px-4 py-3">
 		<div class="mb-2 flex items-center justify-between">
-			<h2 class="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
-				Readings Review
-			</h2>
-			<span class="text-xs text-base-content/30">Select a variation unit</span>
+			<h2 class="heading-section">Readings</h2>
+			<span class="text-xs text-muted">Select a variation unit</span>
 		</div>
 		<div class="pb-1">
 			<div class="flex flex-wrap items-baseline gap-1.5">
 				{#each segments as segment (segment.kind === 'unit' ? segment.span.unitId : segment.columnIds.join('+'))}
 					{#if segment.kind === 'agreed'}
 						{#if segment.text.length > 0}
-							<span class="inline-flex items-baseline gap-1 text-base-content/30">
-								<span class="text-[0.65rem] font-medium text-base-content/20">
+							<span class="inline-flex items-baseline gap-1 text-muted">
+								<span class="text-xs font-medium text-muted">
 									{segment.label}
 								</span>
 								<span class="font-greek text-base">{segment.text}</span>
@@ -825,10 +825,10 @@
 						<button
 							type="button"
 							class={[
-								'inline-flex items-baseline gap-1.5 rounded-md px-2.5 py-1 transition',
+								'inline-flex items-baseline gap-1.5 rounded-field px-2.5 py-1 transition',
 								isSelected
 									? 'bg-primary text-primary-content shadow-sm'
-									: 'bg-base-300/40 text-base-content/70 hover:bg-base-300/70',
+									: 'bg-base-300/40 text-muted hover:bg-base-300/70',
 							]}
 							data-unit-id={segment.span.unitId}
 							aria-pressed={isSelected}
@@ -839,8 +839,8 @@
 							>
 							<span
 								class={[
-									'font-sans text-[0.65rem] font-medium',
-									isSelected ? 'text-primary-content/60' : 'text-base-content/25',
+									'font-sans text-xs font-medium',
+									isSelected ? 'text-primary-content/60' : 'text-muted',
 								]}
 							>
 								{segment.label}
@@ -862,7 +862,7 @@
 		</div>
 		{#if apparatusNotation}
 			<section class="mt-1" aria-label="Apparatus notation for the selected variation unit">
-				<p class="select-text font-greek text-sm leading-relaxed text-base-content/70">
+				<p class="select-text font-greek text-sm leading-relaxed text-muted">
 					{apparatusNotation}
 				</p>
 			</section>
@@ -921,7 +921,7 @@
 
 	{#if unconfirmedWitnessIds.length > 0}
 		<section
-			class="flex flex-wrap items-center gap-2 rounded-xl bg-warning/10 px-3 py-2.5"
+			class="flex flex-wrap items-center gap-2 rounded-box bg-warning/10 px-3 py-2.5"
 			aria-label="Unconfirmed attestations"
 		>
 			<p class="min-w-0 flex-1 text-sm wrap-break-word">
@@ -935,10 +935,10 @@
 
 	{#if unitView.overlappedWitnessIds.length > 0}
 		<section
-			class="space-y-2 rounded-xl bg-base-200/50 px-3 py-2.5 text-sm"
+			class="space-y-2 rounded-box bg-base-200/50 px-3 py-2.5 text-sm"
 			aria-label="Overlapped witnesses"
 		>
-			<h3 class="font-semibold">Overlapped</h3>
+			<h3 class="heading-panel">Overlapped</h3>
 			{#each unitView.overlappedWitnessIds as witnessId (witnessId)}
 				<div class="flex flex-wrap items-center gap-2">
 					<span>{siglaOf([witnessId])}</span>
@@ -956,10 +956,10 @@
 	{/if}
 	{#if unitView.unresolvedOverlapWitnessIds.length > 0}
 		<section
-			class="space-y-3 rounded-xl bg-warning/10 px-3 py-2.5"
+			class="space-y-3 rounded-box bg-warning/10 px-3 py-2.5"
 			aria-label="Unresolved overlaps"
 		>
-			<h3 class="text-sm font-semibold">Resolve overlapping testimony</h3>
+			<h3 class="heading-panel">Resolve overlapping testimony</h3>
 			{#each unitView.unresolvedOverlapWitnessIds as witnessId (witnessId)}
 				<div class="min-w-0 space-y-2">
 					<p class="text-sm">
@@ -996,10 +996,10 @@
 
 	{#if unresolvedAttestations.length > 0}
 		<section
-			class="space-y-3 rounded-xl bg-warning/10 px-3 py-2.5"
+			class="space-y-3 rounded-box bg-warning/10 px-3 py-2.5"
 			aria-label="Unresolved attestations"
 		>
-			<h3 class="text-sm font-semibold">Resolve attestations</h3>
+			<h3 class="heading-panel">Resolve attestations</h3>
 			{#each unresolvedAttestations as attestation (attestation.witnessId)}
 				<div class="min-w-0 space-y-2">
 					<p class="text-sm">
@@ -1028,7 +1028,7 @@
 	{/if}
 
 	{#if needsLemmaDecision}
-		<div class="rounded-xl bg-warning/10 px-3 py-2.5 text-sm text-base-content/70">
+		<div class="rounded-box bg-warning/10 px-3 py-2.5 text-sm text-muted">
 			No lemma: the base text doesn't testify here. Choose the reading to establish as
 			<span class="font-mono">a</span>.
 		</div>
@@ -1037,7 +1037,7 @@
 	{#if selectionCount > 0}
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<section
-			class="flex flex-wrap items-center gap-2 rounded-xl bg-primary/10 px-3 py-2"
+			class="flex flex-wrap items-center gap-2 rounded-box bg-primary/10 px-3 py-2"
 			aria-label="Actions for the selected witnesses"
 			data-testid="selection-bar"
 			onkeydown={event => {
@@ -1048,7 +1048,7 @@
 				void focusAfterVerb(undefined);
 			}}
 		>
-			<span class="text-sm font-medium text-base-content/70" data-testid="selection-count">
+			<span class="text-sm font-medium text-muted" data-testid="selection-count">
 				{selectionCount}
 				{selectionCount === 1 ? 'witness' : 'witnesses'} selected
 				<span class="text-muted">({siglaOf(selectedWitnessIdsInOrder)})</span>
@@ -1183,9 +1183,9 @@
 		</section>
 	{/if}
 
-	<div class="min-h-0 flex-1 overflow-auto rounded-xl bg-base-100 p-1 sm:px-2">
+	<div class="min-h-0 flex-1 overflow-auto rounded-box bg-base-100 p-1 sm:px-2">
 		{#if !selectedSpan}
-			<div class="flex h-full items-center justify-center p-6 text-sm text-base-content/35">
+			<div class="flex h-full items-center justify-center p-6 text-sm text-muted">
 				No variation units. Adjust the alignment.
 			</div>
 		{:else}
@@ -1205,7 +1205,7 @@
 								<div
 									class={[
 										'group grid grid-cols-[2.75rem_minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-2 py-2.5 sm:grid-cols-[2.75rem_minmax(7rem,13rem)_minmax(0,1fr)_auto]',
-										isLemma && 'rounded-lg bg-base-200/70',
+										isLemma && 'rounded-box bg-base-200/70',
 									]}
 									role="group"
 									aria-label={`Reading ${reading.label}`}
@@ -1221,21 +1221,18 @@
 											class={[
 												'block font-semibold leading-tight',
 												isSub
-													? 'font-medium text-base-content/65'
+													? 'font-medium text-muted'
 													: isLemma
 														? 'text-primary'
 														: 'text-base-content',
 											]}>{reading.label}</span
 										>
 										{#if isLemma}
-											<span
-												class="block text-[0.65rem] font-medium text-primary"
+											<span class="block text-xs font-medium text-primary"
 												>lemma</span
 											>
 										{:else if baseTextWitnessId && reading.witnessIds.includes(baseTextWitnessId)}
-											<span class="block text-[0.65rem] text-muted"
-												>base text</span
-											>
+											<span class="block text-xs text-muted">base text</span>
 										{/if}
 									</div>
 
@@ -1263,7 +1260,7 @@
 										class="col-span-2 col-start-2 row-start-3 flex min-w-0 flex-wrap items-baseline gap-0.5 sm:col-span-1 sm:col-start-3 sm:row-start-1"
 									>
 										{#if getDisplayedWitnessIds(reading).length === 0}
-											<span class="px-1 text-sm italic text-base-content/30"
+											<span class="px-1 text-sm italic text-muted"
 												>no witnesses</span
 											>
 										{/if}
@@ -1372,7 +1369,7 @@
 									>
 										{#if canSpan}
 											<label
-												class="flex items-center gap-1.5 px-1.5 text-xs text-base-content/65"
+												class="flex items-center gap-1.5 px-1.5 text-xs text-muted"
 											>
 												<input
 													type="checkbox"
@@ -1706,7 +1703,7 @@
 												<Trash size={12} /> Delete reading
 											</button>
 											{#if attesting.length > 0}
-												<p class="text-[0.65rem] text-muted">
+												<p class="text-xs text-muted">
 													{attesting.length} witness(es) still attest this reading.
 													Move them first.
 												</p>
@@ -1738,7 +1735,7 @@
 
 				{#if outsideManualIds.length > 0 || hasNonAttestation || ambiguousAttestations.length > 0}
 					<div class="mx-2 mt-1 mb-3 space-y-1.5 border-t border-base-300 pt-3 text-sm">
-						<h3 class="font-serif text-sm font-semibold">Not in a reading</h3>
+						<h3 class="heading-panel">Not in a reading</h3>
 						{#if unitView.unrecordedManualWitnessIds.length > 0}
 							<section
 								class="flex flex-wrap items-baseline gap-x-4 gap-y-1"
@@ -1781,7 +1778,7 @@
 								<div class="min-w-0 flex-1 space-y-0.5">
 									<div class="flex flex-wrap items-baseline gap-0.5">
 										{#if transcribedNonAttesting.length > 0}
-											<span class="px-1 tabular-nums text-base-content/70">
+											<span class="px-1 tabular-nums text-muted">
 												{getSortedWitnesses(transcribedNonAttesting)
 													.map(witness => witness.siglum)
 													.join('. ')}
@@ -1820,7 +1817,7 @@
 												<span class="font-semibold"
 													>{attestation.label}</span
 												>
-												<span class="tabular-nums text-base-content/70">
+												<span class="tabular-nums text-muted">
 													{getSortedWitnesses(attestation.witnessIds)
 														.map(witness => witness.siglum)
 														.join(' ')}
@@ -1867,7 +1864,7 @@
 			isManualWitness(id) && 'italic',
 			isSelected
 				? 'bg-primary text-primary-content'
-				: 'text-base-content/70 hover:bg-base-200 hover:text-base-content',
+				: 'text-muted hover:bg-base-200 hover:text-base-content',
 		]}
 		onclick={event => handleChipClick(event, index)}
 		onkeydown={event => handleChipKeydown(event, index)}

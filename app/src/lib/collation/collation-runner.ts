@@ -1,7 +1,7 @@
 import { getCurrentVerseSources, refreshChangedDocumentFiles } from '$lib/db/client';
 import type { StoredTranscriptionDocument } from '$lib/transcription/content';
 import type { CorrectionReading, InlineItem, TextMark } from '@apatosaurus/tei-transcription';
-import { getPreferredTranscriptionLabel } from '$lib/transcription/display';
+import { formatWitnessSiglum, getPreferredTranscriptionLabel } from '$lib/transcription/display';
 import {
 	getVerseIndexRowsForVerse,
 	normalizeVerseIdentifier,
@@ -220,10 +220,6 @@ function cloneSourceToken(token: WitnessSourceToken): WitnessSourceToken {
 
 function cloneSourceTokens(tokens: WitnessSourceToken[]): WitnessSourceToken[] {
 	return tokens.map(cloneSourceToken);
-}
-
-function formatWitnessSiglum(baseSiglum: string, handId: string, kind: WitnessKind): string {
-	return kind === 'corrector' ? `${baseSiglum} ${handId}` : baseSiglum;
 }
 
 export function extractWitnessTokensForVerse(

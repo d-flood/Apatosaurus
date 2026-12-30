@@ -11,6 +11,7 @@
 		loadTranscriptionVersionContent,
 		replaceTranscriptionCurrent,
 		restoreTranscriptionVersion,
+		savePageCanvasLinks,
 		subscribeLocalDbInvalidations,
 		updateTranscriptionVersionNote,
 	} from '$lib/db/client';
@@ -26,7 +27,7 @@
 	} from '$lib/transcription/model';
 	import type { StoredTranscriptionDocument } from '$lib/transcription/content';
 	import IiifWorkspace from '$lib/editor/components/IiifWorkspace.svelte';
-	import EntityHeader from '$lib/shell/components/EntityHeader.svelte';
+	import ErrorScreen from '$lib/shell/components/ErrorScreen.svelte';
 	import OfflineNotice from '$lib/shell/components/OfflineNotice.svelte';
 	import EditingNotice from '$lib/shell/components/EditingNotice.svelte';
 	import {
@@ -38,7 +39,18 @@
 	} from '$lib/shell/components/VersionControls.svelte';
 	import { compareTranscriptions, formatTranscriptionPart } from '$lib/shell/version-compare';
 	import TranscriptionLineage from '$lib/transcription/components/TranscriptionLineage.svelte';
-	import type { TranscriptionSelectionQuote } from '$lib/iiif/types';
+	import { parseGaNumber } from '$lib/iiif/intf';
+	import { pageCanvasLinkInput } from '$lib/iiif/linking';
+	import { imagePopupChannel, type ImagePopupChannel } from '$lib/iiif/popup-sync';
+	import type {
+		ImageView,
+		PageDraft,
+		PageFocus,
+		PageImage,
+		PageRef,
+		TranscriptionSelectionQuote,
+	} from '$lib/iiif/types';
+	import { findGaNumber } from '$lib/tei/witness-names';
 	import type { PageEditorMetadata } from '$lib/editor/pageFormwork';
 	import TranscriptionEditor from '$lib/editor/components/TranscriptionEditor.svelte';
 	import TranscriptionHelpDrawer from '$lib/tutorials/components/TranscriptionHelpDrawer.svelte';
@@ -46,7 +58,7 @@
 	import CheckCircle from 'phosphor-svelte/lib/CheckCircle';
 	import Warning from 'phosphor-svelte/lib/Warning';
 	import type { DocumentFileProblemListing } from '$lib/db/repositories/document-refresh';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 
 	let { data } = $props();
 	const transcriptionIdValue = page.params.id;
@@ -56,31 +68,6 @@
 	}
 	const transcriptionId: string = transcriptionIdValue;
 
-	type IiifWorkspaceSelection = string | 'composite';
-	type IiifWorkspaceSyncState = {
-		selection: IiifWorkspaceSelection | null;
-		canvasId: string | null;
-		sidebarOpen: boolean;
-		activeTab: 'sources' | 'linking';
-	};
-	type IiifSyncMessage =
-		| {
-				type: 'main-state';
-				pages: PageEditorMetadata[];
-				activePageId: string | null;
-				selectionQuote: TranscriptionSelectionQuote | null;
-				viewerState: IiifWorkspaceSyncState | null;
-		  }
-		| { type: 'popup-ready' }
-		| { type: 'popup-viewer-state'; viewerState: IiifWorkspaceSyncState | null }
-		| { type: 'popup-page-jump'; pageId: string }
-		| { type: 'popup-closed' };
-	type IiifSyncEnvelope = {
-		source: 'apatopwa-iiif-sync';
-		transcriptionId: string;
-		sessionId: string;
-		message: IiifSyncMessage;
-	};
 	type ScrollToVerseRequest = {
 		book: string;
 		chapter: string;
@@ -95,6 +82,7 @@
 	let transcriptionDocument = $state.raw<StoredTranscriptionDocument | null>(null);
 	let transcriptionVersionStatus = $state<ProjectTranscriptionStatus | null>(null);
 	let loadError = $state<string | null>(null);
+	let missing = $state(false);
 	let versionStatusError = $state<string | null>(null);
 	let fileProblem = $state<DocumentFileProblemListing | null>(null);
 	let unsubscribeInvalidations: (() => void) | null = null;
@@ -107,23 +95,21 @@
 	let copyId = $state<string>();
 	let loadToken = 0;
 	let iiifWorkspaceOpen = $state(false);
-	let iiifPopupOpen = $state(false);
 	let helpDrawerOpen = $state(false);
 	let editorPages = $state<PageEditorMetadata[]>([]);
-	let activePageId = $state<string | null>(null);
+	let pageFocus = $state.raw<PageFocus | null>(null);
 	let selectedTranscriptionQuote = $state<TranscriptionSelectionQuote | null>(null);
-	let iiifWorkspaceLastState = $state<IiifWorkspaceSyncState | null>(null);
-	let iiifWorkspaceRestoreState = $state<IiifWorkspaceSyncState | null>(null);
+	let imageView = $state.raw<ImageView | null>(null);
+	let pageDraft = $state.raw<PageDraft | null>(null);
+	let pairingImage = $state.raw<PageImage | null>(null);
+	let pairingFailure = $state<string | null>(null);
 	let scrollToPageRequest = $state<{ pageId: string; token: number } | null>(null);
 	let toolbarHost = $state<HTMLElement | null>(null);
 	let statusBarHost = $state<HTMLElement | null>(null);
-	let iiifPopupWindow: Window | null = null;
+	let imagePopup = $state.raw<{ window: Window; channel: ImagePopupChannel } | null>(null);
 	let presence: EditingPresenceTracker | null = null;
 	const presenceProjectId = $derived(transcriptionVersionStatus?.projectId ?? null);
 	const presenceDocumentId = $derived(transcriptionVersionStatus?.projectTranscriptionId ?? null);
-	let iiifPopupSessionId = $state<string | null>(null);
-	let lastPostedIiifStateKey = $state('');
-	let sendPopupRestoreState = $state(false);
 	let verseIndexOptions = $state<VerseIndexRow[]>([]);
 	let forcedVerseKey = $state('');
 	let forcedVerseNonce = $state(0);
@@ -168,38 +154,14 @@
 	);
 	let optionsToggle = $state<HTMLButtonElement>();
 
-	function cloneForMessage<T>(value: T): T {
-		return JSON.parse(JSON.stringify(value)) as T;
-	}
-
-	function sanitizeInlineRestoreState(
-		nextState: IiifWorkspaceSyncState | null
-	): IiifWorkspaceSyncState | null {
-		if (!nextState) return null;
-		if (nextState.selection === 'composite') return nextState;
-		return {
-			...nextState,
-			selection: null,
-			canvasId: null,
-		};
-	}
-
-	function isIiifSyncEnvelope(value: unknown): value is IiifSyncEnvelope {
-		if (!value || typeof value !== 'object') return false;
-		const candidate = value as Record<string, unknown>;
-		return (
-			candidate.source === 'apatopwa-iiif-sync' &&
-			typeof candidate.transcriptionId === 'string' &&
-			typeof candidate.sessionId === 'string' &&
-			typeof candidate.message === 'object' &&
-			candidate.message !== null
-		);
-	}
-
 	const iiifLayoutStorageKey = `transcription:${transcriptionId}:iiif-layout`;
 
 	const transcriptionTitle = $derived(
 		typeof transcription?.title === 'string' ? transcription.title : 'Untitled transcription'
+	);
+
+	const gaNumber = $derived(
+		findGaNumber(transcriptionDocument?.teiHeader) ?? parseGaNumber(transcription?.siglum ?? '')
 	);
 
 	const lastSavedText = $derived.by(() => {
@@ -298,9 +260,12 @@
 			editorKey++;
 		workingHash = nextTranscription?.workingHash;
 		const parsed = nextTranscription ? parseLocalTranscriptionRecord(nextTranscription) : null;
+		if (!transcription && parsed?.document?.pages.length === 0)
+			iiifWorkspaceOpen ||= !window.localStorage.getItem(iiifLayoutStorageKey);
 		transcriptionDocument = parsed?.document ?? null;
 		transcription = parsed?.transcription ?? null;
-		loadError = nextTranscription ? null : 'Failed to load transcription';
+		loadError = null;
+		missing = !nextTranscription;
 	}
 
 	let ownSavesInFlight = 0;
@@ -412,113 +377,94 @@
 		});
 	}
 
-	function postMainIiifState(message: Extract<IiifSyncMessage, { type: 'main-state' }>) {
-		if (!iiifPopupOpen || !iiifPopupWindow || iiifPopupWindow.closed || !iiifPopupSessionId)
-			return;
-		const sessionId = iiifPopupSessionId;
-		const envelope: IiifSyncEnvelope = {
-			source: 'apatopwa-iiif-sync',
-			transcriptionId,
-			sessionId,
-			message: cloneForMessage(message),
-		};
-		iiifPopupWindow.postMessage(envelope, window.location.origin);
+	function isSameImage(a: PageImage | null | undefined, b: PageImage | null) {
+		return a?.source.id === b?.source.id && a?.canvas.canvasId === b?.canvas.canvasId;
+	}
+
+	const visibleDraft = $derived(
+		pairingImage && isSameImage(pageDraft?.image, pairingImage) ? null : pageDraft
+	);
+
+	function handleDraftChange(draft: PageDraft | null) {
+		if (!isSameImage(draft?.image, pairingImage)) pairingImage = null;
+		pageDraft = draft;
+	}
+
+	async function pairPage(page: PageRef, image: PageImage) {
+		pairingImage = image;
+		pairingFailure = null;
+		try {
+			await flushEditor();
+			await savePageCanvasLinks([
+				pageCanvasLinkInput(transcriptionId, image.source, { page, canvas: image.canvas }),
+			]);
+		} catch (cause) {
+			pairingImage = null;
+			const reason = cause instanceof Error ? cause.message : '';
+			pairingFailure = `${page.pageName || 'The page'} was not paired with its image. ${reason}`;
+		}
+	}
+
+	function handleActivePage(page: PageEditorMetadata | null, moved: boolean) {
+		if (!page) pageFocus = null;
+		else if (moved || page.pageId !== pageFocus?.pageId)
+			pageFocus = { pageId: page.pageId, token: (pageFocus?.token ?? 0) + 1 };
+	}
+
+	function setImagesOpen(open: boolean) {
+		iiifWorkspaceOpen = open;
+		window.localStorage.setItem(iiifLayoutStorageKey, JSON.stringify({ open }));
 	}
 
 	function handlePopupClosed() {
-		if (!iiifPopupOpen) return;
-		iiifPopupOpen = false;
-		iiifPopupWindow = null;
-		iiifPopupSessionId = null;
-		iiifWorkspaceRestoreState = sanitizeInlineRestoreState(iiifWorkspaceLastState);
-		iiifWorkspaceOpen = true;
+		if (!imagePopup) return;
+		imagePopup = null;
+		pageDraft = null;
+		setImagesOpen(true);
 	}
 
 	function toggleInlineIiifWorkspace() {
-		if (iiifPopupOpen) {
-			if (iiifPopupWindow && !iiifPopupWindow.closed) {
-				iiifPopupWindow.focus();
-				sendPopupRestoreState = true;
-				lastPostedIiifStateKey = '';
-				return;
-			}
-			handlePopupClosed();
-		}
-		if (!iiifWorkspaceOpen) {
-			iiifWorkspaceRestoreState = sanitizeInlineRestoreState(iiifWorkspaceLastState);
-		}
-		iiifWorkspaceOpen = !iiifWorkspaceOpen;
+		if (imagePopup && !imagePopup.window.closed) imagePopup.window.focus();
+		else setImagesOpen(!iiifWorkspaceOpen);
 	}
 
-	function handlePopOutViewer(manifestSourceId: string | null) {
-		if (iiifPopupWindow && !iiifPopupWindow.closed) {
-			iiifPopupOpen = true;
-			iiifPopupWindow.focus();
-			sendPopupRestoreState = true;
-			lastPostedIiifStateKey = '';
-			return;
-		}
-		const popupUrl = new URL(`/transcription/${transcriptionId}/iiif`, window.location.origin);
-		const popupSessionId = crypto.randomUUID();
-		if (manifestSourceId) {
-			popupUrl.searchParams.set('manifestSourceId', manifestSourceId);
-		}
-		popupUrl.searchParams.set('session', popupSessionId);
-		const popupWindow = window.open(
-			popupUrl.toString(),
-			'_blank',
-			'popup=yes,width=1440,height=960'
-		);
-		if (!popupWindow || popupWindow.closed) {
-			return;
-		}
-		iiifPopupWindow = popupWindow;
-		iiifPopupSessionId = popupSessionId;
-		iiifPopupOpen = true;
-		iiifWorkspaceOpen = false;
-		sendPopupRestoreState = true;
-		lastPostedIiifStateKey = '';
+	function handlePopOutViewer() {
+		const session = crypto.randomUUID();
+		const url = `${resolve('/transcription/[id]/iiif', { id: transcriptionId })}?session=${session}`;
+		const popup = window.open(url, '_blank', 'popup=yes,width=1440,height=960');
+		if (!popup) return;
+		imagePopup = { window: popup, channel: imagePopupChannel(transcriptionId, session) };
+		setImagesOpen(false);
+	}
+
+	function sendStateToPopup() {
+		if (!imagePopup) return;
+		imagePopup.channel.send(imagePopup.window, {
+			type: 'main-state',
+			pages: editorPages,
+			pageFocus,
+			selectionQuote: selectedTranscriptionQuote,
+			gaNumber,
+			title: transcriptionTitle,
+			view: untrack(() => imageView),
+		});
 	}
 
 	function handleWindowMessage(event: MessageEvent) {
-		if (event.origin !== window.location.origin) return;
-		if (!isIiifSyncEnvelope(event.data)) return;
-		if (event.data.transcriptionId !== transcriptionId) return;
-		if (event.data.sessionId !== iiifPopupSessionId) return;
-		if (iiifPopupWindow && event.source !== iiifPopupWindow) return;
-
-		const { message } = event.data;
-		if (message.type === 'popup-ready') {
-			if (event.source instanceof Window) {
-				iiifPopupWindow = event.source;
-			}
-			sendPopupRestoreState = true;
-			lastPostedIiifStateKey = '';
-			return;
-		}
-		if (message.type === 'popup-viewer-state') {
-			iiifWorkspaceLastState = message.viewerState;
-			return;
-		}
-		if (message.type === 'popup-page-jump') {
-			handleRequestPageJump(message.pageId);
-			return;
-		}
-		if (message.type === 'popup-closed') {
-			handlePopupClosed();
-		}
+		if (!imagePopup || event.source !== imagePopup.window) return;
+		const message = imagePopup.channel.read(event);
+		if (message?.type === 'popup-ready') sendStateToPopup();
+		else if (message?.type === 'popup-view') imageView = message.view;
+		else if (message?.type === 'popup-draft') handleDraftChange(message.draft);
+		else if (message?.type === 'popup-page-jump') handleRequestPageJump(message.pageId);
+		else if (message?.type === 'popup-closed') handlePopupClosed();
 	}
 
 	onMount(() => {
 		window.addEventListener('message', handleWindowMessage);
 
-		try {
-			const rawLayout = window.localStorage.getItem(iiifLayoutStorageKey);
-			if (rawLayout) {
-				const parsed = JSON.parse(rawLayout) as { open?: boolean };
-				iiifWorkspaceOpen = parsed.open ?? iiifWorkspaceOpen;
-			}
-		} catch {}
+		const layout = window.localStorage.getItem(iiifLayoutStorageKey);
+		if (layout) iiifWorkspaceOpen = JSON.parse(layout).open;
 
 		const timer = window.setInterval(() => {
 			nowMs = Date.now();
@@ -526,7 +472,6 @@
 
 		return () => {
 			window.removeEventListener('message', handleWindowMessage);
-			iiifPopupWindow = null;
 			window.clearInterval(timer);
 		};
 	});
@@ -542,11 +487,10 @@
 	});
 
 	$effect(() => {
-		if (!iiifPopupOpen) return;
+		if (!imagePopup) return;
+		const { window: popup } = imagePopup;
 		const interval = window.setInterval(() => {
-			if (iiifPopupWindow?.closed) {
-				handlePopupClosed();
-			}
+			if (popup.closed) handlePopupClosed();
 		}, 500);
 		return () => window.clearInterval(interval);
 	});
@@ -565,6 +509,7 @@
 		copyId = undefined;
 		transcriptionVersionStatus = null;
 		loadError = null;
+		missing = false;
 		versionStatusError = null;
 
 		void loadTranscription(() => cancelled).catch(err => {
@@ -597,41 +542,22 @@
 		};
 	});
 
-	$effect(() => {
-		if (typeof window === 'undefined') return;
-		window.localStorage.setItem(
-			iiifLayoutStorageKey,
-			JSON.stringify({ open: iiifWorkspaceOpen })
-		);
-	});
-
-	$effect(() => {
-		if (!iiifPopupOpen) return;
-		const message = {
-			type: 'main-state',
-			pages: editorPages,
-			activePageId,
-			selectionQuote: selectedTranscriptionQuote,
-			viewerState: sendPopupRestoreState ? iiifWorkspaceLastState : null,
-		} satisfies Extract<IiifSyncMessage, { type: 'main-state' }>;
-		const nextKey = JSON.stringify(message);
-		if (nextKey === lastPostedIiifStateKey) return;
-		lastPostedIiifStateKey = nextKey;
-		postMainIiifState(message);
-		if (sendPopupRestoreState) {
-			sendPopupRestoreState = false;
-		}
-	});
+	$effect(sendStateToPopup);
 	import { showDocumentOwner } from '$lib/shell/document-owner.svelte';
 	$effect(() => showDocumentOwner(presenceProjectId));
 </script>
 
-{#if loadError}
-	<div class="container mx-auto max-w-2xl p-4">
-		<div class="alert alert-error">
-			<span>Error loading transcription: {loadError}</span>
-		</div>
-	</div>
+{#if missing}
+	<ErrorScreen
+		title="Transcription not found"
+		message="It may have been deleted, or it isn't on this device."
+	>
+		{#snippet actions()}
+			<a href={resolve('/transcription')} class="btn btn-primary">Back to transcriptions</a>
+		{/snippet}
+	</ErrorScreen>
+{:else if loadError}
+	<ErrorScreen title="This transcription didn't load" detail={loadError} />
 {:else if !transcription}
 	<div class="container mx-auto max-w-2xl p-4">
 		<div class="alert alert-info">
@@ -639,68 +565,96 @@
 		</div>
 	</div>
 {:else}
-	<div class="mx-auto max-w-450 px-2 sm:px-4 pb-28">
-		{#if copyId}<div class="alert alert-warning" role="status">
-				Another editor changed the original. Your edits are saving to a conflict copy.
-				<a
-					class="link"
-					data-sveltekit-reload
-					href={resolve('/transcription/[id]', { id: copyId })}>Open conflict copy</a
-				>
-			</div>{/if}
-		<div class="my-4 text-center">
-			{#if presenceProjectId}<a
-					href={resolve('/projects/[id]/transcriptions', { id: presenceProjectId })}
-					class="link text-sm">Back to transcriptions</a
-				>{/if}
-			<h1 class="font-serif text-xl sm:text-3xl break-words">{transcription.title}</h1>
-			<div class="font-sans text-sm opacity-75 mt-1 inline-flex items-center gap-1">
-				<span
-					class="inline-flex h-4 w-4 items-center justify-center"
-					class:invisible={hasUnsavedChanges}
-					aria-hidden="true"
-				>
-					<CheckCircle size={16} weight="fill" />
-				</span>
-				<span>{hasUnsavedChanges ? 'Unsaved local edits' : lastSavedText}</span>
-			</div>
-		</div>
-		{#if saveFailure}
-			<div class="alert alert-error" role="alert">
-				Local edits are still unsaved. {saveFailure}
-				<button
-					type="button"
-					class="btn btn-sm"
-					onclick={() => transcriptionEditorRef?.flushPendingAutosave()}
-					>Retry save</button
-				>
+	<div
+		class={[
+			'mx-auto max-w-450 px-2 sm:px-4',
+			iiifWorkspaceOpen
+				? 'flex h-[calc(100dvh-5rem)] flex-col gap-3 py-2 lg:flex-row'
+				: 'pb-28',
+		]}
+	>
+		{#if iiifWorkspaceOpen}
+			<div class="h-[45%] shrink-0 lg:h-auto lg:w-[48%]">
+				<IiifWorkspace
+					transcriptionId={transcription.id}
+					pages={editorPages}
+					{pageFocus}
+					selectionQuote={selectedTranscriptionQuote}
+					{gaNumber}
+					initialView={imageView}
+					onPageJump={handleRequestPageJump}
+					onDraftChange={handleDraftChange}
+					onViewChange={view => (imageView = view)}
+					onPopOut={handlePopOutViewer}
+					onClose={() => setImagesOpen(false)}
+				/>
 			</div>
 		{/if}
-		<OfflineNotice />
-		{#if fileProblem}
-			<div class="alert alert-error mb-4 items-start text-sm" role="alert">
-				<Warning size={20} weight="fill" class="mt-0.5 shrink-0" aria-hidden="true" />
-				<div class="min-w-0">
-					<p class="font-semibold">Saving is blocked</p>
-					<p class="mt-1">
-						This transcription's TEI file was changed outside the app and no longer
-						parses. The app shows the last version that parsed and leaves the file as it
-						is. Fix the file in your XML editor, then reopen the project.
-					</p>
-					<p class="mt-1 break-all font-mono text-xs">{fileProblem.path}</p>
-					<p class="mt-1 break-words text-xs">{fileProblem.message}</p>
+		<div class={iiifWorkspaceOpen ? 'min-h-0 min-w-0 flex-1 overflow-y-auto px-1' : ''}>
+			{#if copyId}<div class="alert alert-warning" role="status">
+					Another editor changed the original. Your edits are saving to a conflict copy.
+					<a
+						class="link"
+						data-sveltekit-reload
+						href={resolve('/transcription/[id]', { id: copyId })}>Open conflict copy</a
+					>
+				</div>{/if}
+			<div class="my-4 text-center">
+				{#if presenceProjectId}<a
+						href={resolve('/projects/[id]/transcriptions', { id: presenceProjectId })}
+						class="link text-sm">Back to transcriptions</a
+					>{/if}
+				<h1 class="heading-page break-words">{transcription.title}</h1>
+				<div class="font-sans text-sm opacity-75 mt-1 inline-flex items-center gap-1">
+					<span
+						class="inline-flex h-4 w-4 items-center justify-center"
+						class:invisible={hasUnsavedChanges}
+						aria-hidden="true"
+					>
+						<CheckCircle size={16} weight="fill" />
+					</span>
+					<span>{hasUnsavedChanges ? 'Unsaved local edits' : lastSavedText}</span>
 				</div>
 			</div>
-		{/if}
-		{#if presenceProjectId && presenceDocumentId}
-			{#key `${presenceProjectId}/${presenceDocumentId}`}
-				<EditingNotice projectId={presenceProjectId} documentId={presenceDocumentId} />
-			{/key}
-		{/if}
+			{#if saveFailure}
+				<div class="alert alert-error" role="alert">
+					Local edits are still unsaved. {saveFailure}
+					<button
+						type="button"
+						class="btn btn-sm"
+						onclick={() => transcriptionEditorRef?.flushPendingAutosave()}
+						>Retry save</button
+					>
+				</div>
+			{/if}
+			<OfflineNotice />
+			{#if fileProblem}
+				<div class="alert alert-error mb-4 items-start text-sm" role="alert">
+					<Warning size={20} weight="fill" class="mt-0.5 shrink-0" aria-hidden="true" />
+					<div class="min-w-0">
+						<p class="font-semibold">Saving is blocked</p>
+						<p class="mt-1">
+							This transcription's TEI file was changed outside the app and no longer
+							parses. The app shows the last version that parsed and leaves the file
+							as it is. Fix the file in your XML editor, then reopen the project.
+						</p>
+						<p class="mt-1 break-all font-mono text-xs">{fileProblem.path}</p>
+						<p class="mt-1 break-words text-xs">{fileProblem.message}</p>
+					</div>
+				</div>
+			{/if}
+			{#if presenceProjectId && presenceDocumentId}
+				{#key `${presenceProjectId}/${presenceDocumentId}`}
+					<EditingNotice projectId={presenceProjectId} documentId={presenceDocumentId} />
+				{/key}
+			{/if}
 
-		<div class={['gap-4', iiifWorkspaceOpen ? 'flex items-start' : '']}>
+			{#if pairingFailure}
+				<div class="alert alert-error mb-4" role="alert">{pairingFailure}</div>
+			{/if}
+
 			{#key editorKey}
-				<div class={['min-w-0', iiifWorkspaceOpen ? 'flex-1' : '']}>
+				<div>
 					<div
 						class="sticky top-0 z-20 mb-4 rounded-box border border-base-300 bg-base-100/95 p-1 sm:p-3 shadow-sm backdrop-blur"
 					>
@@ -729,10 +683,6 @@
 								<div class="mt-2 border-t border-base-300 pt-2">
 									<div class="flex flex-wrap items-center justify-between gap-3">
 										<div class="space-y-2">
-											<EntityHeader
-												label="Transcription"
-												projectName={transcriptionVersionStatus.projectName}
-											/>
 											<TranscriptionLineage
 												status={transcriptionVersionStatus}
 											/>
@@ -812,7 +762,9 @@
 							onSaveStateChange={handleSaveStateChange}
 							onContentSave={handleContentSave}
 							onPagesChange={pages => (editorPages = pages)}
-							onActivePageChange={page => (activePageId = page?.pageId || null)}
+							onActivePageChange={handleActivePage}
+							pageDraft={visibleDraft}
+							onPairPage={pairPage}
 							onTextSelectionChange={selection =>
 								(selectedTranscriptionQuote = selection)}
 							onReferenceEditionsUsedChange={editionIds => {
@@ -838,21 +790,6 @@
 					</div>
 				</div>
 			{/key}
-			{#if iiifWorkspaceOpen}
-				<div class="sticky top-16 h-[calc(100vh-5rem)] w-[46%] shrink-0">
-					<IiifWorkspace
-						transcriptionId={transcription.id}
-						{transcriptionTitle}
-						pages={editorPages}
-						{activePageId}
-						selectionQuote={selectedTranscriptionQuote}
-						restoreState={iiifWorkspaceRestoreState}
-						onRequestPageJump={handleRequestPageJump}
-						onViewerStateChange={state => (iiifWorkspaceLastState = state)}
-						onPopOut={handlePopOutViewer}
-					/>
-				</div>
-			{/if}
 		</div>
 	</div>
 	<TranscriptionHelpDrawer open={helpDrawerOpen} onClose={() => (helpDrawerOpen = false)} />

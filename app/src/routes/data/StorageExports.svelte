@@ -100,7 +100,7 @@
 </script>
 
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">ZIP snapshots</h2>
+	<h2 class="heading-section">ZIP snapshots</h2>
 
 	{#if initialDataError}<div role="alert" class="alert alert-error">{initialDataError}</div>{/if}
 	<p class="mt-1 text-sm text-base-content/80">

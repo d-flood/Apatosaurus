@@ -68,8 +68,10 @@ export function parseTei(xmlString: string, options: TeiParseOptions = {}): Tran
 	const parser = new DOMParser();
 	const doc = parser.parseFromString(xmlString, 'application/xml');
 
-	if (doc.getElementsByTagName('parsererror').length > 0) {
-		throw new Error('Failed to parse XML');
+	const [problem] = doc.getElementsByTagName('parsererror');
+	if (problem) {
+		const detail = problem.textContent?.match(/line \d+[^\n]*/)?.[0];
+		throw new Error(`This file is not valid XML${detail ? `: ${detail}` : '.'}`);
 	}
 
 	const context: ParseContext = {

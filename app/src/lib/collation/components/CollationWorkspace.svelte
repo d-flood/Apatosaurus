@@ -17,7 +17,6 @@
 	import CollationStepper from './CollationStepper.svelte';
 	import CollationNavigator from './CollationNavigator.svelte';
 	import AutoSaveIndicator from './AutoSaveIndicator.svelte';
-	import EntityHeader from '$lib/shell/components/EntityHeader.svelte';
 	import VersionControls, {
 		type VersionActions,
 	} from '$lib/shell/components/VersionControls.svelte';
@@ -27,7 +26,6 @@
 	import ReadingsPhase from './ReadingsPhase.svelte';
 	import ReviewPhase from './ReviewPhase.svelte';
 	import StemmaPhase from './StemmaPhase.svelte';
-	import ProjectCollationGate from './ProjectCollationGate.svelte';
 	import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft';
 	import ArrowUUpLeft from 'phosphor-svelte/lib/ArrowUUpLeft';
 	import ArrowUUpRight from 'phosphor-svelte/lib/ArrowUUpRight';
@@ -235,9 +233,7 @@
 				>
 					<ArrowLeft size={18} />
 				</a>
-				<h1 class="text-xl font-serif font-bold tracking-tight text-base-content/90">
-					Collation
-				</h1>
+				<h1 class="heading-section">Collation</h1>
 				<CollationNavigator />
 				<details class="dropdown">
 					<summary
@@ -267,7 +263,7 @@
 			</div>
 			<div class="flex max-lg:min-w-0 max-lg:max-w-full flex-wrap items-center gap-4">
 				<CollationStepper />
-				<div class="border-l border-base-300 pl-3 flex items-center gap-1">
+				<div class="flex items-center gap-1">
 					<button
 						type="button"
 						class="btn btn-ghost btn-sm btn-square"
@@ -289,17 +285,11 @@
 						<ArrowUUpRight size={16} />
 					</button>
 				</div>
-				<div class="border-l border-base-300 pl-3">
+				<div>
 					<AutoSaveIndicator />
 				</div>
 				{#if collationVersionStatus && collationState.collationId && !collationState.conflictCopyId}
-					<div
-						class="border-l border-base-300 pl-3 flex max-lg:flex-wrap items-center gap-2"
-					>
-						<EntityHeader
-							label="Collation"
-							projectName={collationVersionStatus.projectName}
-						/>
+					<div class="flex max-lg:flex-wrap items-center gap-2">
 						<VersionControls
 							actions={versionActionsFor(collationState.collationId)}
 							basedOnVersionId={collationVersionStatus.currentCheckpoint
@@ -308,19 +298,13 @@
 						/>
 					</div>
 				{:else if collationState.versionStatusError}
-					<div
-						class="border-l border-base-300 pl-3"
-						title={collationState.versionStatusError}
-					>
+					<div title={collationState.versionStatusError}>
 						<span class="text-xs text-warning/80">Version status unavailable</span>
 					</div>
 				{/if}
 				{#if witnessSourceSummaryText}
-					<div
-						class="border-l border-base-300 pl-3 max-w-sm"
-						title={witnessSourceSummaryText}
-					>
-						<span class="text-[11px] text-muted line-clamp-2">
+					<div class="max-w-sm" title={witnessSourceSummaryText}>
+						<span class="text-xs text-muted line-clamp-2">
 							{witnessSourceSummaryText}
 						</span>
 						{#if staleWitnessCount > 0}
@@ -371,9 +355,7 @@
 					</div>
 				</div>
 			{/if}
-			{#if collationState.phase === 'setup' && !collationState.collationId && !collationState.projectId}
-				<ProjectCollationGate />
-			{:else if collationState.phase === 'setup'}
+			{#if collationState.phase === 'setup'}
 				<SetupPhase witnessStatuses={collationVersionStatus?.witnesses ?? null} />
 			{:else if collationState.phase === 'readings'}
 				<ReadingsPhase />

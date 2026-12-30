@@ -1,23 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { fileURLToPath } from 'node:url';
+import { addTeiTranscription } from './editor-helpers';
 
 test('Go To changes verse without remounting the editor', async ({ page }) => {
-	await page.goto('/transcription/new');
-	await expect(page.getByRole('combobox', { name: 'Project*' })).not.toHaveValue('');
-	await page.getByRole('button', { name: 'Import TEI' }).click();
-	await page
-		.locator('input[type="file"][accept*="xml"]')
-		.setInputFiles(
-			fileURLToPath(new URL('../src/lib/tei/NT_GRC_P118_Rom.xml', import.meta.url))
-		);
-	await expect(page.getByText(/Imported NT_GRC_P118_Rom\.xml/)).toBeVisible();
-	await page.locator('input[name="title"]').fill('Verse navigation');
-	await page.locator('input[name="siglum"]').fill('VN');
-	await page.locator('input[name="transcriber"]').fill('Tester');
-	await page.locator('input[name="repository"]').fill('Library');
-	await page.locator('input[name="settlement"]').fill('City');
-	await page.locator('input[name="language"]').fill('Greek');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
+	await addTeiTranscription(page, null, 'Verse navigation', 'VN');
 	const editor = page.locator('.tiptap');
 	await expect(editor).toBeVisible();
 	const options = page.locator('#transcription-verse-index option');

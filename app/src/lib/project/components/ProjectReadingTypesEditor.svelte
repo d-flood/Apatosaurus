@@ -56,9 +56,9 @@
 	}
 </script>
 
-<div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
+<div class="rounded-box border border-base-300 bg-base-100 p-4">
 	<div class="mb-3">
-		<h2 class="font-serif text-lg font-semibold">Reading Types</h2>
+		<h2 class="heading-section">Reading types</h2>
 		<p class="text-xs text-muted">
 			A reading type's one-letter suffix labels its subreadings, as in
 			<span class="font-mono">ao</span>
@@ -116,7 +116,7 @@
 			onclick={addReadingType}
 		>
 			<Plus size={14} />
-			Add Reading Type
+			Add reading type
 		</button>
 	</div>
 

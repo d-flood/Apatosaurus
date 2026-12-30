@@ -2,6 +2,8 @@ import type { TeiHeaderInfo, TranscriptionDocument } from '@apatosaurus/tei-tran
 
 import type { TranscriptionRecord } from '$lib/transcription/model';
 
+import { findSiglum } from './witness-names';
+
 type MetadataPatchKeys =
 	'title' | 'transcriber' | 'repository' | 'settlement' | 'siglum' | 'language';
 
@@ -10,7 +12,7 @@ export type TranscriptionRecordMetadataPatch = Partial<
 >;
 
 export function extractTranscriptionRecordMetadataPatch(
-	document: Pick<TranscriptionDocument, 'metadata' | 'header'>
+	document: Pick<TranscriptionDocument, 'metadata' | 'header' | 'teiHeader'>
 ): TranscriptionRecordMetadataPatch {
 	const metadata = document.metadata;
 	const header = document.header;
@@ -21,7 +23,9 @@ export function extractTranscriptionRecordMetadataPatch(
 		firstNonEmpty(metadata?.repository, header?.msIdentifier?.repository) || undefined;
 	const settlement =
 		firstNonEmpty(metadata?.settlement, header?.msIdentifier?.settlement) || undefined;
-	const siglum = firstNonEmpty(metadata?.idno, header?.msIdentifier?.idno) || undefined;
+	const siglum =
+		firstNonEmpty(findSiglum(document.teiHeader), metadata?.idno, header?.msIdentifier?.idno) ||
+		undefined;
 	const language = firstNonEmpty(metadata?.language, header?.language) || undefined;
 
 	return compactPatch({

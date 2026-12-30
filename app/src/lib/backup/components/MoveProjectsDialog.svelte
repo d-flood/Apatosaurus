@@ -70,8 +70,8 @@
 	oncancel={event => isMoving && event.preventDefault()}
 >
 	<form class="modal-box w-full space-y-3 sm:max-w-md" onsubmit={move}>
-		<h2 class="font-serif text-lg font-bold">Sync projects</h2>
-		<p class="text-sm text-base-content/70">
+		<h2 class="heading-section">Sync projects</h2>
+		<p class="text-sm text-muted">
 			Select projects to sync with this folder. Your browser keeps a working copy. Edits and
 			deletions sync both ways.
 		</p>

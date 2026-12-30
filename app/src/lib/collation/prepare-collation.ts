@@ -87,11 +87,10 @@ export function buildWitnessConfigsForProject(
 	});
 
 	const preferredId = options.preferredBaseTranscriptionId ?? null;
-	const preferredWitness =
-		preferredId
-			? (filtered.find(w => w.transcriptionUid === preferredId && w.kind === 'firsthand') ??
-				filtered.find(w => w.transcriptionUid === preferredId))
-			: undefined;
+	const preferredWitness = preferredId
+		? (filtered.find(w => w.transcriptionUid === preferredId && w.kind === 'firsthand') ??
+			filtered.find(w => w.transcriptionUid === preferredId))
+		: undefined;
 
 	const configs = filtered.map(prepared =>
 		buildWitnessConfigFromPrepared(prepared, treatments, {
@@ -153,6 +152,8 @@ export function buildPreparedCollationDocument(input: {
 	witnesses: WitnessConfig[];
 	settings: ProjectCollationSettings;
 	alignmentSnapshot: AlignmentSnapshot;
+	excludedTranscriptionIds?: string[];
+	markUnconfirmed?: boolean;
 }): PreparedCollationDocumentResult {
 	const rules = input.settings.regularizationRules ?? [];
 	const ignoreWordBreaks = input.settings.ignoreWordBreaks ?? false;
@@ -169,7 +170,7 @@ export function buildPreparedCollationDocument(input: {
 	const columnById = new Map(alignmentColumns.map(column => [column.id, column] as const));
 
 	const unitDecisions = new Map<string, UnitDecisions>();
-	for (const span of variationUnitSpans) {
+	for (const span of input.markUnconfirmed === false ? [] : variationUnitSpans) {
 		const spanColumns = span.columnIds
 			.map(id => columnById.get(id))
 			.filter((column): column is AlignmentColumn => Boolean(column));
@@ -198,6 +199,7 @@ export function buildPreparedCollationDocument(input: {
 		projectName: input.projectName,
 		segment: input.segment,
 		witnesses: input.witnesses,
+		excludedTranscriptionIds: input.excludedTranscriptionIds,
 		rules,
 		ignoreWordBreaks,
 		lowercase,

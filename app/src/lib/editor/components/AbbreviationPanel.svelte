@@ -28,7 +28,7 @@
 	<div>
 		<h4 class="text-sm font-semibold">{title}</h4>
 		{#if description}
-			<p class="text-xs text-base-content/70">{description}</p>
+			<p class="text-xs text-muted">{description}</p>
 		{/if}
 	</div>
 	<label class="grid gap-1">

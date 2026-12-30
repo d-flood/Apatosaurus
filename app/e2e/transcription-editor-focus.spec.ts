@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { placeCaretAtLineEnd } from './editor-helpers';
+import { placeCaretAtLineEnd, startTranscribing } from './editor-helpers';
 
 const HARNESS_TRANSCRIPTION_ID = '11111111-1111-4111-8111-111111111111';
 
@@ -68,14 +68,7 @@ async function seedHarnessTranscription(page: Parameters<typeof test>[0]['page']
 async function createBlankTranscription(page: Parameters<typeof test>[0]['page']) {
 	const suffix = Date.now().toString(36);
 	await page.goto('/transcription/new');
-	await expect(page.locator('select')).not.toHaveValue('');
-	await page.locator('input[name="title"]').fill(`Focus Harness ${suffix}`);
-	await page.locator('input[name="siglum"]').fill(`FH-${suffix}`);
-	await page.locator('input[name="transcriber"]').fill('OpenCode');
-	await page.locator('input[name="repository"]').fill('Harness Repository');
-	await page.locator('input[name="settlement"]').fill('Harness Settlement');
-	await page.locator('input[name="language"]').fill('Greek');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
+	await startTranscribing(page, `Focus Harness ${suffix}`, `FH-${suffix}`);
 	await page.locator('[aria-label="Insert Page"]').waitFor();
 }
 
@@ -299,4 +292,14 @@ test('metadata dialog blocks renaming a page to a duplicate name', async ({ page
 	await expect(dialog).toContainText('Page names must be unique.');
 	await expect(page.locator('[data-page-id]').nth(0)).toHaveAttribute('data-page-name', '001r');
 	await expect(page.locator('[data-page-id]').nth(1)).toHaveAttribute('data-page-name', '001v');
+});
+
+test('a new transcription can continue without images', async ({ page }) => {
+	await page.goto('/transcription/new');
+	await startTranscribing(page, 'No Images', 'NO-IMAGES');
+	await page.getByRole('button', { name: 'Continue without images' }).click();
+	await expect(page.getByRole('region', { name: 'Manuscript images' })).toBeHidden();
+	await page.getByLabel('First line of the new page').click();
+	await page.keyboard.type('λογος');
+	await expect(page.locator('.ProseMirror .page')).toContainText('λογος');
 });

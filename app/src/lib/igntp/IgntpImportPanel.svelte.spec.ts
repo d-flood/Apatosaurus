@@ -20,7 +20,7 @@ const catalog: IgntpCatalog = {
 					path: 'Romans_Greek_transcriptions/NT_GRC_01_Rom.xml',
 					title: 'Romans witness 01',
 					siglum: '01',
-					duplicateKey: '01',
+					matchKeys: ['01'],
 					isSupported: true,
 				},
 				{
@@ -29,7 +29,7 @@ const catalog: IgntpCatalog = {
 					path: 'Romans_Greek_transcriptions/NT_GRC_02_Rom.xml',
 					title: 'Romans witness 02',
 					siglum: '02',
-					duplicateKey: '02',
+					matchKeys: ['02'],
 					isSupported: true,
 				},
 			],
@@ -41,17 +41,17 @@ describe('IgntpImportPanel', () => {
 	it('hides invalid selections and restores them when they become importable again', async () => {
 		const onImport = vi.fn();
 		const view = render(IgntpImportPanel, { catalog, importedKeys: [], onImport });
-		await page.getByRole('button', { name: 'Select Visible' }).click();
+		await page.getByRole('button', { name: 'Select all 2' }).click();
 		await expect
-			.element(page.getByRole('button', { name: 'Import Selected (2)' }))
+			.element(page.getByRole('button', { name: 'Add 2 transcriptions' }))
 			.toBeEnabled();
 		await view.rerender({ importedKeys: ['01', '02'] });
 		await expect
-			.element(page.getByRole('button', { name: 'Import Selected (0)' }))
+			.element(page.getByRole('button', { name: 'Add transcriptions' }))
 			.toBeDisabled();
 		await view.rerender({ importedKeys: ['01'] });
-		await page.getByRole('button', { name: 'Import Selected (1)' }).click();
-		expect(onImport).toHaveBeenCalledWith(['Romans_Greek_transcriptions/NT_GRC_02_Rom.xml']);
+		await page.getByRole('button', { name: 'Add 1 transcription' }).click();
+		expect(onImport).toHaveBeenCalledWith([catalog.groups[0].entries[1]]);
 	});
 	it('renders grouped entries and disables already imported witnesses', async () => {
 		render(IgntpImportPanel, {
@@ -62,7 +62,7 @@ describe('IgntpImportPanel', () => {
 		});
 
 		await expect
-			.element(browserPage.getByRole('heading', { name: 'Romans_Greek_transcriptions' }))
+			.element(browserPage.getByRole('heading', { name: 'Romans Greek' }))
 			.toBeInTheDocument();
 		await expect.element(browserPage.getByLabelText('NT_GRC_01_Rom.xml')).toBeDisabled();
 	});
@@ -77,20 +77,20 @@ describe('IgntpImportPanel', () => {
 			onImport,
 		});
 
-		await browserPage.getByLabelText('Search provided transcriptions').fill('02');
-		await browserPage.getByRole('button', { name: 'Select Visible' }).click();
-		const search = browserPage.getByLabelText('Search provided transcriptions');
+		await browserPage.getByLabelText('Search the IGNTP library').fill('02');
+		await browserPage.getByRole('button', { name: 'Select all 1' }).click();
+		const search = browserPage.getByLabelText('Search the IGNTP library');
 		await search.fill('01');
 		await browserPage.getByRole('button', { name: 'Show selected' }).click();
 		await expect.element(browserPage.getByLabelText('NT_GRC_02_Rom.xml')).toBeChecked();
 		await expect
 			.element(browserPage.getByLabelText('NT_GRC_01_Rom.xml'))
 			.not.toBeInTheDocument();
-		await browserPage.getByRole('button', { name: 'Back to results' }).click();
+		await browserPage.getByRole('button', { name: 'Back to the library' }).click();
 		await expect.element(search).toHaveValue('01');
-		await browserPage.getByRole('button', { name: 'Import Selected (1)' }).click();
+		await browserPage.getByRole('button', { name: 'Add 1 transcription' }).click();
 
 		expect(onImport).toHaveBeenCalledOnce();
-		expect(onImport).toHaveBeenCalledWith(['Romans_Greek_transcriptions/NT_GRC_02_Rom.xml']);
+		expect(onImport).toHaveBeenCalledWith([catalog.groups[0].entries[1]]);
 	});
 });

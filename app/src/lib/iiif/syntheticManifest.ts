@@ -1,7 +1,16 @@
-import { guessImageFormat } from './externalImageManifest';
 import type { IiifSyntheticCanvas } from './types';
 
 const SYNTHETIC_MANIFEST_PREFIX = 'urn:apatopwa:iiif:';
+
+/** Names a generated manifest after its images, so adding the same images again reuses it. */
+export function syntheticManifestUrl(kind: string, imageUrls: string[]): string {
+	let hash = 2166136261;
+	for (const character of imageUrls.join('\n')) {
+		hash ^= character.codePointAt(0)!;
+		hash = Math.imul(hash, 16777619);
+	}
+	return `${SYNTHETIC_MANIFEST_PREFIX}${kind}:${(hash >>> 0).toString(16).padStart(8, '0')}`;
+}
 
 export function isSyntheticManifestUrl(manifestUrl: string): boolean {
 	return manifestUrl.startsWith(SYNTHETIC_MANIFEST_PREFIX);
@@ -99,4 +108,20 @@ function languageMapValue(value: unknown): string {
 	if (!value || typeof value !== 'object') return '';
 	const first = Object.values(value as Record<string, unknown>)[0];
 	return Array.isArray(first) && typeof first[0] === 'string' ? first[0] : '';
+}
+
+const IMAGE_FORMATS: Record<string, string> = {
+	png: 'image/png',
+	gif: 'image/gif',
+	webp: 'image/webp',
+	tif: 'image/tiff',
+	tiff: 'image/tiff',
+	jp2: 'image/jp2',
+	avif: 'image/avif',
+	svg: 'image/svg+xml',
+};
+
+function guessImageFormat(url: string): string {
+	const extension = url.split(/[?#]/)[0].split('.').pop()?.toLowerCase() ?? '';
+	return IMAGE_FORMATS[extension] ?? 'image/jpeg';
 }

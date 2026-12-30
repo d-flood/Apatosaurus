@@ -8,7 +8,7 @@ export interface TutorialStep {
 
 export interface TutorialControlReference {
 	label: string;
-	location: 'Toolbar' | 'Bubble Menu' | 'Status Bar' | 'Header' | 'Image Workspace' | 'Inspector';
+	location: 'Toolbar' | 'Bubble Menu' | 'Status Bar' | 'Header' | 'Images' | 'Inspector';
 	purpose: string;
 }
 
@@ -48,8 +48,8 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		posterPath: '/tutorials/transcription/pages-columns-lines.png',
 		steps: [
 			{
-				title: 'Insert your first folio',
-				body: 'Click Insert Page on the toolbar, type a unique folio label (such as 1r or 123v), and select Standard Page. Each page begins with Column 1 and a ready line.',
+				title: 'Start your first page',
+				body: 'A blank transcription shows an empty page. Check its name (such as 1r) and type the first line: the page is created as you type. To add a page anywhere else, use Insert Page on the toolbar.',
 				tip: 'Folio names must be unique within a transcription; Apatosaurus warns you immediately if a page name is duplicated.',
 			},
 			{
@@ -346,54 +346,47 @@ export const TRANSCRIPTION_LESSONS: TutorialLesson[] = [
 		slug: 'image-workspace',
 		section: 'transcription',
 		order: 6,
-		title: 'Working with Manuscript Images (IIIF & URLs)',
-		shortTitle: 'Image Workspace',
+		title: 'Transcribing from Manuscript Images',
+		shortTitle: 'Manuscript Images',
 		summary:
-			'Open the side-by-side Image Workspace, load IIIF manifests, direct image URLs, or INTF JSON, and link manuscript folios to canvases for synchronized navigation.',
+			'Open manuscript images beside your transcription and let each image start its own page. Images come from INTF, a IIIF manifest, or image links.',
 		durationSeconds: 24,
 		videoPath: '/tutorials/transcription/image-workspace.webm',
 		posterPath: '/tutorials/transcription/image-workspace.png',
 		steps: [
 			{
-				title: 'Open the Image Workspace',
-				body: 'Click Image Workspace on the toolbar to open the manuscript viewer directly beside your transcription editor. Your open/closed layout preference is remembered per transcription.',
+				title: 'Add the images',
+				body: 'Click Manuscript images on the toolbar. Enter a GA number to get the images INTF shares, paste a IIIF manifest link, or paste links to image files, one on each line.',
 			},
 			{
-				title: 'Load a manuscript image source',
-				body: 'Choose one of three import tabs: Manifest URL (any IIIF v2/v3 manifest), Image URLs (one direct image URL per line), or INTF JSON (paste an INTF manuscript response with optional automatic folio matching). Click Load manifest to cache the source locally.',
+				title: 'Go to an image and type',
+				body: 'An image without a page shows an empty page beside it. Type the first line and the page is created, named after the folio and paired with that image. Looking through images creates nothing.',
 			},
 			{
-				title: 'Link transcription pages to image canvases',
-				body: 'Place your cursor on a page (such as 1r), navigate the viewer to the matching folio canvas, and click Link active page to current canvas. Repeat for subsequent folios—or select a start and end canvas range to batch-link pages with Smart Link.',
+				title: 'Pair images with pages you already have',
+				body: 'Pages whose names match the image labels are paired for you. For others, go to the image and click Use for 1r, then Pair the next pages in order to pair the rest.',
 			},
 			{
-				title: 'Navigate in sync or pop out to a second monitor',
-				body: 'Once pages and canvases are linked, clicking into a folio in the editor switches the viewer to its matching image, and advancing canvases or clicking Jump scrolls the editor to the linked page. Click Pop out to move the viewer into a synchronized second browser window.',
+				title: 'Move through images and text together',
+				body: 'Click into a page to bring up its image, or go to an image to bring up its page. For two screens, open the image options and choose Open in a second window.',
 			},
 		],
 		controls: [
 			{
-				label: 'Image Workspace',
+				label: 'Manuscript images',
 				location: 'Toolbar',
-				purpose: 'Toggle the side-by-side Triiiceratops manuscript viewer.',
+				purpose: 'Show or hide the images beside the transcription.',
 			},
 			{
-				label: 'Sources tab (Manifest URL / Image URLs / INTF JSON)',
-				location: 'Image Workspace',
-				purpose:
-					'Import and manage one or more manuscript image sources for this transcription.',
+				label: 'Previous image and Next image',
+				location: 'Images',
+				purpose: 'Move through the manuscript. A tick marks each image that has a page.',
 			},
 			{
-				label: 'Link active page to current canvas',
-				location: 'Image Workspace',
+				label: 'Image options',
+				location: 'Images',
 				purpose:
-					'Pair the active transcription folio with the visible canvas for synced navigation.',
-			},
-			{
-				label: 'Pop out',
-				location: 'Image Workspace',
-				purpose:
-					'Detach the image viewer into a second window while keeping page selection synced.',
+					'Pair or unpair the image, start another page from it, add or remove images, or open a second window.',
 			},
 		],
 	},

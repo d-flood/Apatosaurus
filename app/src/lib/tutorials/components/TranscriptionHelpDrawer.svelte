@@ -46,12 +46,8 @@
 			<div class="flex items-center gap-2">
 				<BookOpenText size={20} class="text-primary" aria-hidden="true" />
 				<div>
-					<h2 class="font-serif text-lg font-bold leading-tight">
-						Transcription Tutorials
-					</h2>
-					<p class="text-xs text-base-content/65">
-						Watch a short clip beside your workspace
-					</p>
+					<h2 class="heading-section">Transcription Tutorials</h2>
+					<p class="text-xs text-muted">Watch a short clip beside your workspace</p>
 				</div>
 			</div>
 			<button
@@ -85,11 +81,11 @@
 
 		<div class="flex-1 space-y-4 overflow-y-auto p-4">
 			<div>
-				<p class="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+				<h3 class="heading-panel">{activeLesson.title}</h3>
+				<p class="text-muted text-sm">
 					Lesson {activeLesson.order} of {TRANSCRIPTION_LESSONS.length}
 				</p>
-				<h3 class="mt-1 font-serif text-xl font-bold">{activeLesson.title}</h3>
-				<p class="mt-1.5 text-sm leading-relaxed text-base-content/75">
+				<p class="mt-1.5 text-sm leading-relaxed text-muted">
 					{activeLesson.summary}
 				</p>
 			</div>

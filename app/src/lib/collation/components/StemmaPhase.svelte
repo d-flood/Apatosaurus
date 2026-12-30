@@ -525,18 +525,12 @@
 				<ArrowLeft size={16} />
 				Back
 			</a>
-			<h2 class="text-lg font-serif font-bold text-base-content/90 tracking-tight">
-				Readings &amp; Local Stemma
-			</h2>
+			<h2 class="heading-section">Readings &amp; Local Stemma</h2>
 		</div>
 
-		<div
-			class="mb-3 inline-flex items-center gap-2 rounded-full border border-base-300/60 bg-base-200/60 px-3 py-1 text-xs text-muted"
-		>
-			<span class="font-semibold uppercase tracking-[0.18em]">Stemma View</span>
-			<span>Each reading takes one source.</span>
-			<span class="sr-only">Subreadings are cited with their main reading.</span>
-		</div>
+		<p class="text-muted mb-3 text-sm">
+			Each reading takes one source. Subreadings are cited with their main reading.
+		</p>
 
 		<fieldset
 			data-testid="connectivity-control"
@@ -544,9 +538,7 @@
 			aria-label="Connectivity for this variation unit"
 		>
 			<legend class="sr-only">Connectivity</legend>
-			<span class="text-xs font-semibold uppercase tracking-[0.18em] text-muted"
-				>Connectivity</span
-			>
+			<span class="text-sm font-medium">Connectivity</span>
 			<div class="join" aria-label="Common connectivity values">
 				<button
 					type="button"
@@ -609,7 +601,7 @@
 						onclick={() => (collationState.selectedUnitId = span.unitId)}
 					>
 						<div class="font-semibold">VU {getSpanLabel(span.unitId)}</div>
-						<div class="mt-0.5 text-[10px] opacity-75">
+						<div class="mt-0.5 text-xs opacity-75">
 							{span.startIndex + 1}-{span.endIndex + 1}
 						</div>
 					</button>
@@ -618,9 +610,9 @@
 		</div>
 	</div>
 
-	<div class="flex-1 flex gap-4 min-h-0">
-		<div class="w-96 shrink-0 overflow-y-auto">
-			<h3 class="text-sm font-bold uppercase tracking-wider text-muted mb-3">
+	<div class="flex min-h-0 flex-1 gap-4 max-md:flex-col">
+		<div class="w-full shrink-0 md:w-96 overflow-y-auto">
+			<h3 class="heading-panel mb-3">
 				Sources{selectedUnitLabel === null ? '' : ` — Unit ${selectedUnitLabel}`}
 			</h3>
 
@@ -648,7 +640,7 @@
 									<span class="badge badge-primary badge-sm">lemma</span>
 								{/if}
 							</div>
-							<div class="text-[11px] font-mono text-muted">
+							<div class="text-xs font-mono text-muted">
 								{node.witnessIds.map(collationState.getWitnessSiglum).join(', ')}
 							</div>
 
@@ -661,7 +653,7 @@
 							{/if}
 
 							<label class="block">
-								<span class="text-[11px] uppercase tracking-wider text-muted">
+								<span class="text-sm">
 									Source of reading {node.label}
 								</span>
 								<select
@@ -704,7 +696,7 @@
 							{/if}
 
 							<p
-								class="inline-block rounded border px-1.5 py-0.5 text-[11px] {SOURCE_STATES[
+								class="inline-block rounded border px-1.5 py-0.5 text-xs {SOURCE_STATES[
 									state
 								].classes}"
 							>
@@ -718,7 +710,7 @@
 
 		<div class="flex-1 min-w-0 flex flex-col">
 			<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-				<h3 class="text-sm font-bold uppercase tracking-wider text-muted">Local Stemma</h3>
+				<h3 class="heading-panel">Local Stemma</h3>
 				{#if stemma.violations.length > 0}
 					<span class="text-xs text-error"
 						>{stemma.violations.length} stemma warning(s)</span
@@ -742,9 +734,7 @@
 				class="flex-1 bg-base-200/30 rounded-box border border-base-300/40 relative overflow-auto"
 			>
 				{#if layout.nodes.length === 0}
-					<div
-						class="flex items-center justify-center h-full text-sm text-base-content/30"
-					>
+					<div class="flex items-center justify-center text-muted h-full text-sm">
 						Select a variation unit to view its stemma
 					</div>
 				{:else}
@@ -804,7 +794,7 @@
 									draggable="true"
 									tabindex={activeFocusedNodeId === node.readingId ? 0 : -1}
 									aria-label={describeNode(node)}
-									class="absolute overflow-hidden rounded-md border bg-base-100 px-2 py-1 text-center shadow-sm outline-offset-2 transition-colors cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-primary {SOURCE_STATES[
+									class="absolute overflow-hidden rounded-field border bg-base-100 px-1 py-1 text-center shadow-sm outline-offset-2 transition-colors cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-primary {SOURCE_STATES[
 										state
 									].classes} {node.isLemma
 										? 'ring-1 ring-primary ring-inset'
@@ -822,24 +812,30 @@
 									ondrop={event => handleDropOnNode(event, node)}
 									ondragend={handleDragEnd}
 								>
-									<span class="block truncate font-mono text-[10px] text-muted">
-										{node.label}
-										{state === 'undecided'
-											? ' · ?'
-											: state === 'unclear'
-												? ' · unclear'
-												: state === 'violation'
-													? ' · conflict'
-													: state === 'root'
-														? ' · root'
-														: ' · derived'}
+									<span
+										class="flex items-baseline justify-center gap-1.5 font-mono text-2xs text-muted"
+									>
+										<span class="truncate">
+											{node.label}
+											{state === 'undecided'
+												? ' · ?'
+												: state === 'unclear'
+													? ' · unclear'
+													: state === 'violation'
+														? ' · conflict'
+														: state === 'root'
+															? ' · root'
+															: ' · derived'}
+										</span>
+										{#if node.isLemma}<span class="text-primary">lemma</span
+											>{/if}
 									</span>
 									<span
 										class="block truncate font-greek text-xs text-base-content"
 									>
 										{node.isOmission ? 'om.' : truncate(node.text ?? '', 14)}
 									</span>
-									<span class="block truncate font-mono text-[9px] text-muted">
+									<span class="block truncate font-mono text-2xs text-muted">
 										{truncate(
 											node.witnessIds
 												.map(collationState.getWitnessSiglum)
@@ -847,12 +843,6 @@
 											20
 										)}
 									</span>
-									{#if node.isLemma}
-										<span
-											class="absolute right-1 top-0.5 font-mono text-[8px] text-primary"
-											>lemma</span
-										>
-									{/if}
 								</button>
 							{/if}
 						{/each}

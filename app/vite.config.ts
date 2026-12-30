@@ -103,7 +103,6 @@ export default defineConfig({
 		exclude: ['@sqlite.org/sqlite-wasm'],
 		// Pre-bundle all deps; mid-run discovery aborts dynamic imports in Chromium.
 		include: [
-			'@annotorious/openseadragon',
 			'@apatosaurus/open-cbgm-wasm',
 			'@apatosaurus/tei-transcription',
 			'@xmldom/xmldom',
@@ -124,15 +123,11 @@ export default defineConfig({
 			'@tiptap/pm/state',
 			'@tiptap/pm/view',
 			'devalue',
-			'dompurify',
 			'esm-env',
 			'fflate',
 			'kysely',
 			'lucide-svelte',
-			'manifesto.js',
-			'manifesto.js/dist-esmodule/index.js',
 			'nanoid',
-			'openseadragon',
 			'phosphor-svelte/lib/ArrowClockwise',
 			'phosphor-svelte/lib/ArrowLeft',
 			'phosphor-svelte/lib/ArrowRight',

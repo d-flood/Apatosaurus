@@ -32,7 +32,7 @@ export const Page = Node.create({
 			'div',
 			{
 				...HTMLAttributes,
-				class: 'page drop-shadow-lg bg-base-200 rounded-lg p-4 mb-4',
+				class: 'page drop-shadow-lg bg-base-200 rounded-box p-4 mb-4',
 				'data-page-id': pageId || '',
 				'data-page-name': pageName || '',
 				'data-page-label': pageName ? `Page: ${pageName}` : 'Page',
@@ -110,7 +110,7 @@ export const Column = Node.create({
 			'div',
 			{
 				...HTMLAttributes,
-				class: `column ${borderClass}${zoneClass} rounded-lg p-3 bg-transparent flex-1`,
+				class: `column ${borderClass}${zoneClass} rounded-box p-3 bg-transparent flex-1`,
 				'data-column-label': label,
 			},
 			['div', {}, 0],
@@ -199,7 +199,7 @@ export const Line = Node.create({
 			'p',
 			{
 				...HTMLAttributes,
-				class: `line border-l-2 border-primary/60 rounded-sm shadow-2xs bg-base-200 flex-row flex-nowrap text-base-content text-lg font-bold font-greek pl-2 py-1 mb-1 flex min-h-6 relative items-center${
+				class: `line rounded-sm shadow-2xs bg-base-200 flex-row flex-nowrap text-base-content text-lg font-bold font-greek pl-2 py-1 mb-1 flex min-h-6 relative items-center${
 					isParagraphStart ? ' paragraph-start' : ''
 				}`,
 			},
@@ -315,7 +315,7 @@ export const MarginaliaColumn = Node.create({
 			'div',
 			{
 				...HTMLAttributes,
-				class: 'marginalia-column border border-primary rounded-lg p-3 bg-base-100 flex-1 min-w-60',
+				class: 'marginalia-column border border-primary rounded-box p-3 bg-base-100 flex-1 min-w-60',
 			},
 			[
 				'div',
@@ -362,7 +362,7 @@ export const MarginaliaLine = Node.create({
 			'p',
 			{
 				...HTMLAttributes,
-				class: 'marginalia-line border-l-2 border-primary/60 rounded-sm bg-base-200 flex min-h-6 items-center px-2 py-1 text-base-content text-lg font-bold font-greek',
+				class: 'marginalia-line rounded-sm bg-base-200 flex min-h-6 items-center px-2 py-1 text-base-content text-lg font-bold font-greek',
 			},
 			[
 				'span',

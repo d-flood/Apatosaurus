@@ -476,11 +476,8 @@
 				class="flex items-start justify-between gap-4 border-b border-base-300 px-5 py-4"
 			>
 				<div>
-					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-						Reference edition
-					</p>
-					<h2 id="reference-edition-picker-title" class="text-xl font-semibold">
-						Seed at cursor
+					<h2 id="reference-edition-picker-title" class="heading-section">
+						Insert from a reference edition
 					</h2>
 				</div>
 				<button
@@ -495,9 +492,7 @@
 
 			<div class="grid min-h-0 flex-1 gap-4 overflow-hidden p-5 md:grid-cols-[15rem_1fr]">
 				<section class="min-h-0 space-y-2">
-					<h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
-						Edition
-					</h3>
+					<h3 class="heading-panel">Edition</h3>
 					<div class="space-y-2" role="list" aria-label="Reference editions">
 						{#each entries as entry (entry.id)}
 							<button
@@ -517,7 +512,7 @@
 										<span class="badge badge-ghost badge-xs ml-1">Yours</span>
 									{/if}
 								</span>
-								<span class="mt-1 block text-xs text-base-content/65"
+								<span class="mt-1 block text-xs text-muted"
 									>{entry.attribution}</span
 								>
 							</button>
@@ -577,7 +572,7 @@
 							class="rounded-box border border-base-300 bg-base-200/45 px-3 py-2 text-sm"
 						>
 							<div class="font-semibold">{selectedEntry.title}</div>
-							<div class="text-xs text-base-content/65">
+							<div class="text-xs text-muted">
 								{selectedEntry.attribution}
 							</div>
 						</div>
@@ -594,9 +589,7 @@
 					</label>
 
 					{#if loading}
-						<div
-							class="flex min-h-32 items-center justify-center text-sm text-base-content/65"
-						>
+						<div class="flex min-h-32 items-center justify-center text-sm text-muted">
 							Loading edition...
 						</div>
 					{:else if error}
@@ -692,11 +685,7 @@
 						</div>
 
 						<div class="rounded-box border border-base-300 bg-base-200/35 p-3">
-							<h3
-								class="text-xs font-semibold uppercase tracking-[0.12em] text-muted"
-							>
-								Preview
-							</h3>
+							<h3 class="heading-panel">Preview</h3>
 							<div
 								class="mt-2 max-h-28 overflow-y-auto whitespace-pre-wrap font-serif text-sm leading-relaxed"
 								data-testid="reference-edition-preview"
@@ -706,7 +695,7 @@
 						</div>
 					{:else}
 						<div
-							class="min-h-32 rounded-box border border-dashed border-base-300 p-4 text-sm text-base-content/65"
+							class="min-h-32 rounded-box border border-dashed border-base-300 p-4 text-sm text-muted"
 						>
 							Choose an edition.
 						</div>
@@ -717,7 +706,7 @@
 			<footer
 				class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-5 py-3"
 			>
-				<p class="text-xs text-base-content/65">
+				<p class="text-xs text-muted">
 					{#if startPosition !== null && endPosition !== null}
 						Selected units {startPosition}-{endPosition}.
 					{:else}

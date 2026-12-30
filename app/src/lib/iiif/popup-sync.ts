@@ -1,0 +1,40 @@
+import type { PageEditorMetadata } from '$lib/editor/pageFormwork';
+import type { ImageView, PageDraft, PageFocus, TranscriptionSelectionQuote } from './types';
+
+export type ImagePopupMessage =
+	| {
+			type: 'main-state';
+			pages: PageEditorMetadata[];
+			pageFocus: PageFocus | null;
+			selectionQuote: TranscriptionSelectionQuote | null;
+			gaNumber: string | null;
+			title: string;
+			view: ImageView | null;
+	  }
+	| { type: 'popup-ready' }
+	| { type: 'popup-view'; view: ImageView | null }
+	| { type: 'popup-draft'; draft: PageDraft | null }
+	| { type: 'popup-page-jump'; pageId: string }
+	| { type: 'popup-closed' };
+
+const SOURCE = 'apatopwa-image-popup';
+
+export interface ImagePopupChannel {
+	send(target: Window, message: ImagePopupMessage): void;
+	read(event: MessageEvent): ImagePopupMessage | null;
+}
+
+/** Ties messages to one transcription and one popup, so other open windows ignore them. */
+export function imagePopupChannel(transcriptionId: string, sessionId: string): ImagePopupChannel {
+	const address = JSON.stringify([SOURCE, transcriptionId, sessionId]);
+	return {
+		send(target, message) {
+			target.postMessage({ address, json: JSON.stringify(message) }, window.location.origin);
+		},
+		read(event) {
+			if (event.origin !== window.location.origin || event.data?.address !== address)
+				return null;
+			return JSON.parse(event.data.json);
+		},
+	};
+}

@@ -46,7 +46,7 @@
 
 <section class="mt-4 min-w-0 space-y-3 text-sm" aria-label="Compare project settings">
 	<div>
-		<h3 class="font-semibold">Compare project settings</h3>
+		<h3 class="heading-panel">Compare project settings</h3>
 		<p>
 			Choose which values to keep on this device and in the shared folder. Changes made on
 			just one side are included automatically.

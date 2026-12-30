@@ -61,7 +61,7 @@ async function createTranscription(
 	input: Parameters<typeof createIndexedTranscription>[1]
 ) {
 	const id = await createIndexedTranscription(db, input);
-	await writeWorkingTranscriptionSnapshot(db, id, new Date().toISOString(), { backend });
+	await writeWorkingTranscriptionSnapshot(db, id, { backend });
 	return id;
 }
 

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import DocumentActions from '$lib/project/components/DocumentActions.svelte';
+	import DocumentTitle from '$lib/project/components/DocumentTitle.svelte';
 	import DocumentList from '$lib/project/components/DocumentList.svelte';
 	import { resolve } from '$app/paths';
 	import { groupProjectCollations } from '$lib/collation/collation-groups';
 	import ClassicCollationImportDialog from '$lib/collation/components/ClassicCollationImportDialog.svelte';
-	import PrepareCollationGroupDialog from '$lib/collation/components/PrepareCollationGroupDialog.svelte';
 
 	import {
 		deleteCollation,
@@ -25,7 +25,6 @@
 	let error = $state<string | null>(null);
 	let loadRunId = 0;
 	let importing = $state(false);
-	let preparing = $state(false);
 	const groups = $derived(groupProjectCollations(projectCollationStatuses));
 
 	$effect(() => {
@@ -85,14 +84,21 @@
 {#snippet collationRow(status: CollationVersionStatus)}
 	<li class="list-row flex! items-center gap-2! px-0! sm:px-3! wrap-anywhere">
 		<div class="flex-1 min-w-0">
-			<div class="font-serif font-medium">{status.title}</div>
+			<DocumentTitle
+				kind="collation"
+				id={status.collationId}
+				title={status.title}
+				conflict={conflictCopyIds.has(status.collationId)}
+			/>
 			<div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-				<span class="font-mono">{status.verseIdentifier}</span>
+				{#if status.title !== status.verseIdentifier}
+					<span class="font-mono">{status.verseIdentifier} ·</span>
+				{/if}
 				{#if status.witnessCount !== undefined && status.witnessCount > 0}
-					<span
-						>· {status.witnessCount}
-						{status.witnessCount === 1 ? 'witness' : 'witnesses'}</span
-					>
+					<span>
+						{status.witnessCount}
+						{status.witnessCount === 1 ? 'witness' : 'witnesses'}
+					</span>
 				{/if}
 				{#if status.variantUnitCount !== undefined && status.witnessCount && status.witnessCount > 0}
 					<span>
@@ -109,7 +115,6 @@
 		</div>
 		<DocumentActions
 			project={data.project}
-			kind="collation"
 			id={status.collationId}
 			title={status.title}
 			conflict={conflictCopyIds.has(status.collationId)}
@@ -121,21 +126,16 @@
 
 <div class="rounded-box border border-base-300 bg-base-100 p-4 sm:p-5">
 	<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-		<div>
-			<h2 class="font-serif text-lg font-semibold">Project Collations</h2>
-		</div>
+		<h2 class="heading-section">Collations</h2>
 		<div class="flex flex-wrap gap-2">
-			<button type="button" class="btn btn-ghost btn-sm" onclick={() => (preparing = true)}>
-				Prepare verses
-			</button>
-			<button type="button" class="btn btn-ghost btn-sm" onclick={() => (importing = true)}
+			<button type="button" class="btn btn-sm btn-ghost" onclick={() => (importing = true)}
 				>Import classic collation</button
 			>
 			<a
 				href={resolve(`/collation/new?projectId=${encodeURIComponent(data.project.id)}`)}
-				class="btn btn-primary btn-sm"
+				class="btn btn-sm btn-primary"
 			>
-				New Collation
+				New collation
 			</a>
 		</div>
 	</div>
@@ -152,7 +152,7 @@
 					item => (item.unconfirmedUnitCount ?? 0) > 0
 				).length}
 				<details open class="mt-2">
-					<summary class="cursor-pointer py-1 font-serif text-sm font-semibold">
+					<summary class="cursor-pointer py-1 heading-panel">
 						{group.path}
 						<span class="text-xs font-normal text-muted">· {group.items.length}</span>
 						{#if unconfirmedVerses > 0}
@@ -184,17 +184,6 @@
 		onclose={() => (importing = false)}
 		onimported={() => {
 			importing = false;
-			void loadProjectCollationStatuses(data.project.id);
-		}}
-	/>
-{/if}
-
-{#if preparing}
-	<PrepareCollationGroupDialog
-		projectId={data.project.id}
-		onclose={() => (preparing = false)}
-		onprepared={() => {
-			preparing = false;
 			void loadProjectCollationStatuses(data.project.id);
 		}}
 	/>

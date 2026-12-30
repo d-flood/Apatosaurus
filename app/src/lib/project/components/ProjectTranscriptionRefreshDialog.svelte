@@ -70,10 +70,8 @@
 				<ArrowsClockwise size={20} />
 			</div>
 			<div>
-				<h2 class="font-serif text-lg font-semibold leading-tight">
-					Refresh project transcription from source
-				</h2>
-				<p class="text-xs text-base-content/50">
+				<h2 class="heading-section">Refresh project transcription from source</h2>
+				<p class="text-xs text-muted">
 					{status.title || status.siglum}
 				</p>
 			</div>
@@ -94,7 +92,7 @@
 			Replaces this transcription's Current with a source version.
 		</p>
 		{#if sourceLabel}
-			<p class="text-xs text-base-content/60">
+			<p class="text-xs text-muted">
 				Source: <span class="font-medium text-base-content/80">{sourceLabel}</span>
 			</p>
 		{/if}

@@ -14,16 +14,16 @@
 	data-testid="onboarding-guidance"
 >
 	<div class="flex items-baseline justify-between gap-3">
-		<h2 class="font-serif text-xl font-semibold">{ONBOARDING_GUIDANCE.heading}</h2>
+		<h2 class="heading-section">{ONBOARDING_GUIDANCE.heading}</h2>
 		{#if variant === 'card'}
 			<a href={resolve('/about')} class="link link-primary text-sm">About your data</a>
 		{/if}
 	</div>
 	<p class="mt-1 text-sm text-base-content/80">{ONBOARDING_GUIDANCE.intro}</p>
 
-	<ol class="mt-3 grid gap-2 md:grid-cols-3">
+	<ol class="mt-3 grid list-inside list-decimal gap-x-6 gap-y-2 md:grid-cols-3">
 		{#each ONBOARDING_GUIDANCE.steps as step}
-			<li class="text-sm border-l-2 border-primary/30 pl-3">
+			<li class="text-sm">
 				{step}
 			</li>
 		{/each}
@@ -31,8 +31,8 @@
 
 	{#if variant === 'about'}
 		<div class="mt-4 rounded-box bg-base-200/60 p-4" data-testid="data-ownership">
-			<h3 class="font-serif text-lg font-semibold">You own the files</h3>
-			<ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-base-content/70">
+			<h3 class="heading-panel">You own the files</h3>
+			<ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
 				{#each ONBOARDING_GUIDANCE.dataOwnership as item}
 					<li>{item}</li>
 				{/each}

@@ -52,7 +52,7 @@
 		<div class="grid gap-1">
 			<span class="text-muted text-xs font-semibold">Applies To</span>
 			<div
-				class="rounded border border-base-300 bg-base-200 px-3 py-2 text-sm"
+				class="rounded-box border border-base-300 bg-base-200 px-3 py-2 text-sm"
 				aria-label="Linked Target"
 			>
 				{targetDescription}

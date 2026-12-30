@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { addIgntpTranscription, collateSharedVerse } from './editor-helpers';
 
 test.setTimeout(120_000);
 
@@ -13,39 +14,37 @@ test('project libraries are clean worklists and collation configuration lives in
 
 	await page.goto(`/projects/${projectId}/transcriptions`);
 	const transcriptionRow = page.getByRole('listitem').filter({ hasText: 'GA 459' });
-	await expect(transcriptionRow).toContainText('Pluteo IV. 32');
+	await expect(transcriptionRow).toContainText('459');
 	await expect(transcriptionRow).toContainText('Updated');
-	await expect(transcriptionRow.getByRole('link', { name: 'Open' })).toBeVisible();
-	await expect(page.getByText('Corrector treatment', { exact: true })).toHaveCount(0);
-	await expect(page.getByRole('heading', { name: 'Project Transcription Versions' })).toHaveCount(
-		0
-	);
+	await expect(transcriptionRow.getByRole('link', { name: 'GA 459' })).toBeVisible();
+	await expect(page.getByText('Text used for correctors', { exact: true })).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: 'Copies from other projects' })).toHaveCount(0);
 
 	await page.goto(`/projects/${projectId}/settings`);
-	await expect(page.getByRole('heading', { name: 'Project Details' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Project Collation Settings' })).toBeVisible();
-	await expect(page.getByText('Corrector treatment', { exact: true })).toBeVisible();
-	await expect(page.getByText('Included hands').first()).toBeVisible();
-	await expect(
-		page.getByRole('heading', { name: 'Project Transcription Versions' })
-	).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'How texts are compared' })).toBeVisible();
+	await expect(page.getByText('Text used for correctors', { exact: true })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Copies from other projects' })).toBeVisible();
 
-	const lowercaseToggle = page.getByRole('checkbox', { name: /Lowercase for alignment/ });
+	const lowercaseToggle = page.getByRole('checkbox', { name: /Ignore capital letters/ });
 	await lowercaseToggle.check();
 	await expect(page.getByText('Saving project settings')).toHaveCount(0, { timeout: 30_000 });
-	const treatmentToggle = page.locator('[data-treatment-control]').first().getByRole('checkbox');
-	await treatmentToggle.check();
+	const treatment = page.getByRole('combobox', { name: /^Text used for correctors of/ }).first();
+	await treatment.selectOption('full');
 	await expect(page.getByText('Saving project settings')).toHaveCount(0, { timeout: 30_000 });
-	const correctorToggle = page.locator('[data-hand-control]').getByRole('checkbox').last();
+	const correctorToggle = page
+		.getByRole('group', { name: /^Hands to collate/ })
+		.getByRole('checkbox')
+		.last();
 	await correctorToggle.uncheck();
 	await expect(page.getByText('Saving project settings')).toHaveCount(0, { timeout: 30_000 });
 	await page.reload();
 	await expect(lowercaseToggle).toBeChecked();
-	await expect(treatmentToggle).toBeChecked();
+	await expect(treatment).toHaveValue('full');
 	await expect(correctorToggle).not.toBeChecked();
 
 	await page.goto(`/projects/${projectId}/collations`);
-	const collationRow = page.getByRole('listitem').filter({ hasText: 'Collation Rom' });
+	const collationRow = page.getByRole('listitem').filter({ hasText: 'witnesses' });
 	await expect(collationRow).toBeVisible();
 	await collationRow.getByLabel(/More actions/).click();
 	page.once('dialog', dialog => dialog.dismiss());
@@ -55,7 +54,7 @@ test('project libraries are clean worklists and collation configuration lives in
 	await collationRow.getByRole('button', { name: 'Delete' }).click();
 	await expect(collationRow).toHaveCount(0);
 	await page.reload();
-	await expect(page.getByRole('listitem').filter({ hasText: 'Collation Rom' })).toHaveCount(0);
+	await expect(page.getByRole('listitem').filter({ hasText: 'witnesses' })).toHaveCount(0);
 
 	await page.goto(`/projects/${projectId}/transcriptions`);
 	const persistedTranscriptionRow = page.getByRole('listitem').filter({ hasText: 'GA 459' });
@@ -84,19 +83,22 @@ test('project workspace sections are bookmarkable and stay isolated across tabs'
 
 	await page.goto(`/projects/${alphaId}/transcriptions`);
 	await expect(page.getByRole('heading', { name: 'Workspace Alpha' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Project Transcriptions' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Transcriptions' })).toBeVisible();
 	await expect
 		.poll(() => page.evaluate(() => localStorage.getItem('lastOpenedProjectId')))
 		.toBe(alphaId);
 
 	const sections = [
-		{ name: 'Collations', path: 'collations', heading: 'Project Collations' },
-		{ name: 'Settings', path: 'settings', heading: 'Project Details' },
+		{ name: 'Collations', path: 'collations', heading: 'Collations' },
+		{ name: 'Settings', path: 'settings', heading: 'Details' },
 		{ name: 'Location', path: 'location', heading: 'Location' },
-		{ name: 'Transcriptions', path: 'transcriptions', heading: 'Project Transcriptions' },
+		{ name: 'Transcriptions', path: 'transcriptions', heading: 'Transcriptions' },
 	] as const;
 	for (const section of sections) {
-		await page.locator('.tabs').getByRole('link', { name: section.name, exact: true }).click();
+		await page
+			.getByRole('link', { name: section.name, exact: true })
+			.filter({ visible: true })
+			.click();
 		await expect(page).toHaveURL(`/projects/${alphaId}/${section.path}`);
 		await expect(page.getByRole('heading', { name: section.heading })).toBeVisible();
 		await page.reload();
@@ -107,7 +109,7 @@ test('project workspace sections are bookmarkable and stay isolated across tabs'
 	const betaPage = await context.newPage();
 	await betaPage.goto(`/projects/${betaId}/collations`);
 	await expect(betaPage.getByRole('heading', { name: 'Workspace Beta' })).toBeVisible();
-	await expect(betaPage.getByRole('heading', { name: 'Project Collations' })).toBeVisible();
+	await expect(betaPage.getByRole('heading', { name: 'Collations' })).toBeVisible();
 
 	await page.reload();
 	await expect(page).toHaveURL(`/projects/${alphaId}/transcriptions`);
@@ -151,38 +153,7 @@ async function createProjectWithoutNavigation(page: Page, name: string): Promise
 }
 
 async function seedProjectDocuments(page: Page, projectId: string): Promise<void> {
-	await page.goto(`/transcription/igntp?projectId=${projectId}`);
-	await page.getByRole('combobox', { name: 'Import into project' }).selectOption(projectId);
-	await page
-		.getByRole('searchbox', { name: 'Search provided transcriptions' })
-		.fill('NT_GRC_459_Rom.xml');
-	await page.getByRole('checkbox', { name: 'NT_GRC_459_Rom.xml' }).check();
-	await page.getByRole('button', { name: 'Import Selected (1)' }).click();
-	await expect(page.getByText('Imported GA 459.').last()).toBeVisible({ timeout: 60_000 });
-	await page.goto(`/transcription/igntp?projectId=${projectId}`);
-	await page.getByRole('combobox', { name: 'Import into project' }).selectOption(projectId);
-	await page
-		.getByRole('searchbox', { name: 'Search provided transcriptions' })
-		.fill('NT_GRC_010_Rom.xml');
-	await page.getByRole('checkbox', { name: 'NT_GRC_010_Rom.xml' }).check();
-	await page.getByRole('button', { name: 'Import Selected (1)' }).click();
-	await expect(page.getByText(/^Imported (?!and ).+\.$/).last()).toBeVisible({ timeout: 60_000 });
-
-	await page.goto(`/collation/new?projectId=${projectId}`);
-	await expect(page.getByRole('heading', { name: 'Verse Selector' })).toBeVisible({
-		timeout: 30_000,
-	});
-	await expect(page.getByText('GA 459', { exact: true }).first()).toBeVisible({
-		timeout: 30_000,
-	});
-	await page
-		.getByRole('button', { name: /^Rom .* 2 witness sources/ })
-		.first()
-		.click();
-	const memberName = await page.locator('span.min-w-0.truncate.font-mono').first().innerText();
-	await page.getByRole('textbox', { name: /Segment name/ }).fill(memberName);
-	const proceed = page.getByRole('button', { name: 'Proceed to Alignment' });
-	await expect(proceed).toBeEnabled({ timeout: 30_000 });
-	await proceed.click();
-	await expect(page).toHaveURL(/\/collation\/[^/]+\/alignment$/);
+	await addIgntpTranscription(page, projectId, 'NT_GRC_459_Rom.xml');
+	await addIgntpTranscription(page, projectId, 'NT_GRC_010_Rom.xml');
+	await collateSharedVerse(page, projectId);
 }

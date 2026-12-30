@@ -299,13 +299,11 @@
 
 <div class="h-full overflow-auto">
 	<div class="mx-auto max-w-7xl space-y-6 pb-8">
-		<section class="rounded-xl border border-base-300/60 bg-base-100 p-4">
+		<section class="rounded-box border border-base-300/60 bg-base-100 p-4">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h2 class="font-serif text-xl font-bold tracking-tight">Review</h2>
-					<p class="mt-1 text-sm text-base-content/60">
-						Settle open decisions, then export.
-					</p>
+					<h2 class="heading-section">Review</h2>
+					<p class="mt-1 text-sm text-muted">Settle open decisions, then export.</p>
 				</div>
 				<button type="button" class="btn btn-primary btn-sm" onclick={downloadExport}>
 					Export TEI apparatus
@@ -316,7 +314,7 @@
 			{/if}
 			{#if exportRefusals.length > 0}
 				<div
-					class="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3"
+					class="mt-3 rounded-box border border-warning/40 bg-warning/10 p-3"
 					role="alert"
 				>
 					<p class="text-sm font-medium">Export needs more editorial decisions.</p>
@@ -357,12 +355,7 @@
 
 		<section aria-labelledby="verse-apparatus-heading">
 			<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-				<h3
-					id="verse-apparatus-heading"
-					class="text-sm font-bold uppercase tracking-wider text-base-content/50"
-				>
-					Verse apparatus
-				</h3>
+				<h3 id="verse-apparatus-heading" class="heading-panel">Verse apparatus</h3>
 				<div class="join">
 					<input
 						class="join-item btn btn-xs"
@@ -386,11 +379,11 @@
 				<ParallelApparatus {segments} />
 			{:else}
 				<div
-					class="space-y-2 rounded-xl border border-base-300/60 bg-base-100 p-4 font-greek text-sm leading-relaxed"
+					class="space-y-2 rounded-box border border-base-300/60 bg-base-100 p-4 font-greek text-sm leading-relaxed"
 				>
 					{#each segments as segment (segment.kind === 'unit' ? segment.span.unitId : segment.columnIds.join('+'))}
 						{#if segment.kind === 'agreed'}
-							<span class="select-text text-base-content/70">{segment.text}</span>
+							<span class="select-text text-muted">{segment.text}</span>
 						{:else}
 							{@const notation = renderApparatusUnit(
 								collationState.peekUnitView(segment.span.unitId),
@@ -413,20 +406,15 @@
 		</section>
 
 		<section aria-labelledby="local-stemmata-heading">
-			<h3
-				id="local-stemmata-heading"
-				class="mb-2 text-sm font-bold uppercase tracking-wider text-base-content/50"
-			>
-				Local stemmata
-			</h3>
+			<h3 id="local-stemmata-heading" class="heading-panel mb-2">Local stemmata</h3>
 			<div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
 				{#each stemmata as item (item.segment.span.unitId)}
-					<article class="rounded-xl border border-base-300/60 bg-base-100 p-3">
-						<h4 class="font-mono text-xs text-base-content/60">
+					<article class="rounded-box border border-base-300/60 bg-base-100 p-3">
+						<h4 class="font-mono text-xs text-muted">
 							Unit {item.segment.label}
 						</h4>
 						{#if item.layout.nodes.length === 0}
-							<p class="mt-3 text-sm text-base-content/40">No readings.</p>
+							<p class="mt-3 text-sm text-muted">No readings.</p>
 						{:else}
 							<svg
 								width={item.layout.bounds.width}
@@ -441,7 +429,7 @@
 										d={arc.path}
 										fill="none"
 										stroke="currentColor"
-										class="text-base-content/40"
+										class="text-muted"
 										stroke-width="2"
 									/>
 								{/each}
@@ -470,8 +458,7 @@
 										>
 											<span class="text-lg font-semibold">{entry?.label}</span
 											>
-											<span class="truncate font-greek text-[17px]"
-												>{text}</span
+											<span class="truncate font-greek text-base">{text}</span
 											>
 										</div>
 									</foreignObject>
@@ -484,12 +471,10 @@
 		</section>
 
 		<section class="grid gap-4 lg:grid-cols-2">
-			<div class="rounded-xl border border-base-300/60 bg-base-100 p-4">
-				<h3 class="text-sm font-bold uppercase tracking-wider text-base-content/50">
-					Divergence report
-				</h3>
+			<div class="rounded-box border border-base-300/60 bg-base-100 p-4">
+				<h3 class="heading-panel">Divergence report</h3>
 				{#if divergence.length === 0}
-					<p class="mt-3 text-sm text-base-content/50">
+					<p class="mt-3 text-sm text-muted">
 						Every established lemma agrees with the base text.
 					</p>
 				{:else}
@@ -503,10 +488,8 @@
 					</ul>
 				{/if}
 			</div>
-			<div class="rounded-xl border border-base-300/60 bg-base-100 p-4">
-				<h3 class="text-sm font-bold uppercase tracking-wider text-base-content/50">
-					Decision worklist
-				</h3>
+			<div class="rounded-box border border-base-300/60 bg-base-100 p-4">
+				<h3 class="heading-panel">Decision worklist</h3>
 				{#if worklist.length === 0}
 					<p class="mt-3 text-sm text-success">No unresolved decisions.</p>
 				{:else}
@@ -530,7 +513,7 @@
 											: `Unit ${unitLabel(entry.unitId)}: `}{entry.title}
 									</button>
 								{/if}
-								<p class="break-words text-xs text-base-content/55">
+								<p class="break-words text-xs text-muted">
 									{entry.detail}
 								</p>
 								{#if entry.importNoteId}

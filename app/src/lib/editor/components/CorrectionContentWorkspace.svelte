@@ -602,19 +602,17 @@
 	}
 </script>
 
-<div class="rounded border border-base-300 bg-base-100 p-3 space-y-3">
+<div class="rounded-box border border-base-300 bg-base-100 p-3 space-y-3">
 	<div class="flex items-start justify-between gap-3">
 		<div>
-			<div class="text-xs font-semibold uppercase tracking-[0.14em] text-base-content/55">
+			<div class="font-semibold">
 				{title}
 			</div>
 			{#if description}
-				<p class="mt-1 text-xs text-base-content/70">{description}</p>
+				<p class="mt-1 text-xs text-muted">{description}</p>
 			{/if}
 		</div>
-		<div
-			class="rounded bg-base-200 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-base-content/60"
-		>
+		<div class="rounded-box bg-base-200 px-2 py-1 text-muted text-xs font-medium">
 			{currentPositionLabel}
 		</div>
 	</div>

@@ -46,7 +46,6 @@
 		type DashboardAttentionItem,
 		type DashboardDocument,
 	} from '$lib/shell/components/Dashboard.svelte';
-	import WelcomeGate from '$lib/shell/components/WelcomeGate.svelte';
 	import { onMount } from 'svelte';
 
 	type RecentSummary =
@@ -227,10 +226,11 @@
 		) {
 			items.push({
 				id: 'storage-durability',
-				title: 'Protect local work from browser cleanup',
-				description: 'Persistent storage is not granted.',
-				href: '/data#advanced',
-				linkLabel: 'Review storage durability',
+				title: 'Your work is only in this browser',
+				description:
+					'The browser may clear it when space runs low. Keep a copy in a folder, an account or a ZIP.',
+				href: '/data',
+				linkLabel: 'Keep a copy',
 			});
 		}
 
@@ -345,14 +345,12 @@
 	});
 </script>
 
-<WelcomeGate>
-	<Dashboard
-		{projects}
-		{lastOpenedProject}
-		{recentDocuments}
-		attentionItems={displayedAttentionItems}
-		{isLoading}
-		{error}
-		appVersion={version}
-	/>
-</WelcomeGate>
+<Dashboard
+	{projects}
+	{lastOpenedProject}
+	{recentDocuments}
+	attentionItems={displayedAttentionItems}
+	{isLoading}
+	{error}
+	appVersion={version}
+/>

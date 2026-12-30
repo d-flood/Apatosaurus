@@ -8,48 +8,28 @@ import { createTranscription, createTranscriptions } from '$lib/db/client';
 
 export interface CreateTranscriptionInput {
 	projectId: string;
-	title: string;
 	siglum: string;
+	title?: string;
 	description?: string;
 	document?: StoredTranscriptionDocument | null;
 	isPublic?: boolean;
 	tags?: string[];
-	transcriber: string;
-	repository: string;
-	settlement: string;
-	language: string;
-}
-
-type RequiredTranscriptionField =
-	'title' | 'siglum' | 'transcriber' | 'repository' | 'settlement' | 'language';
-
-const REQUIRED_FIELDS: RequiredTranscriptionField[] = [
-	'title',
-	'siglum',
-	'transcriber',
-	'repository',
-	'settlement',
-	'language',
-];
-
-export function listMissingRequiredTranscriptionFields(
-	input: Pick<CreateTranscriptionInput, RequiredTranscriptionField>
-): RequiredTranscriptionField[] {
-	return REQUIRED_FIELDS.filter(field => !input[field]?.trim());
-}
-
-export function formatTranscriptionFieldList(fields: string[]): string {
-	return fields.join(', ');
+	transcriber?: string;
+	repository?: string;
+	settlement?: string;
+	language?: string;
 }
 
 function buildTranscriptionRecord(input: CreateTranscriptionInput) {
 	if (!input.projectId?.trim()) throw new Error('Choose a project for this transcription.');
+	const siglum = input.siglum.trim();
+	if (!siglum) throw new Error('Name the manuscript.');
 	const now = new Date().toISOString();
 
 	return {
 		projectId: input.projectId,
-		title: input.title.trim(),
-		siglum: input.siglum.trim(),
+		title: input.title?.trim() || siglum,
+		siglum,
 		description: input.description?.trim() || '',
 		contentJson: serializeTranscriptionDocument(input.document || EMPTY_TRANSCRIPTION_DOC),
 		format: TRANSCRIPTION_FORMAT,
@@ -58,10 +38,10 @@ function buildTranscriptionRecord(input: CreateTranscriptionInput) {
 		owner: null,
 		isPublic: input.isPublic || false,
 		tags: input.tags || [],
-		transcriber: input.transcriber.trim(),
-		repository: input.repository.trim(),
-		settlement: input.settlement.trim(),
-		language: input.language.trim(),
+		transcriber: input.transcriber?.trim() || '',
+		repository: input.repository?.trim() || '',
+		settlement: input.settlement?.trim() || '',
+		language: input.language?.trim() || '',
 	};
 }
 
@@ -71,7 +51,7 @@ const BATCH_COUNT = 8;
 export function createTranscriptionBatch() {
 	type Entry = {
 		record: ReturnType<typeof buildTranscriptionRecord>;
-		failed: (error: unknown) => void;
+		settled: (outcome: { id: string } | { error: unknown }) => void;
 	};
 	const pending: Entry[] = [];
 	let characters = 0;
@@ -80,17 +60,18 @@ export function createTranscriptionBatch() {
 		const batch = pending.splice(0);
 		characters = 0;
 		try {
-			await createTranscriptions(batch.map(entry => entry.record));
+			const ids = await createTranscriptions(batch.map(entry => entry.record));
+			for (const [index, entry] of batch.entries()) entry.settled({ id: ids[index] });
 		} catch (error) {
-			for (const entry of batch) entry.failed(error);
+			for (const entry of batch) entry.settled({ error });
 		}
 	}
 
-	async function add(input: CreateTranscriptionInput, failed: Entry['failed']) {
+	async function add(input: CreateTranscriptionInput, settled: Entry['settled']) {
 		const record = buildTranscriptionRecord(input);
 		const size = record.contentJson.length;
 		if (characters + size > BATCH_CHARACTERS) await flush();
-		pending.push({ record, failed });
+		pending.push({ record, settled });
 		characters += size;
 		if (pending.length >= BATCH_COUNT || characters >= BATCH_CHARACTERS) await flush();
 	}

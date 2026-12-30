@@ -1,239 +1,131 @@
 import type {
 	CanvasRef,
-	IntfAutoLinkAssignment,
-	IntfAutoLinkCanvas,
-	IntfAutoLinkPage,
-	IntfAutoLinkResult,
+	ManifestSourceSummary,
+	PageCanvasLink,
 	PageRef,
-	SmartLinkPlan,
+	SavePageCanvasLinkInput,
 } from './types';
 
-export function createSmartLinkPlan(input: {
-	pages: PageRef[];
-	canvases: CanvasRef[];
-	startPageId: string;
-	endPageId: string;
-	startCanvasId: string;
-	endCanvasId: string;
-}): SmartLinkPlan {
-	const startPageIndex = input.pages.findIndex(page => page.pageId === input.startPageId);
-	const endPageIndex = input.pages.findIndex(page => page.pageId === input.endPageId);
-	const startCanvasIndex = input.canvases.findIndex(
-		canvas => canvas.canvasId === input.startCanvasId
-	);
-	const endCanvasIndex = input.canvases.findIndex(
-		canvas => canvas.canvasId === input.endCanvasId
-	);
+export interface PageImagePair {
+	page: PageRef;
+	canvas: CanvasRef;
+}
 
-	if (
-		startPageIndex === -1 ||
-		endPageIndex === -1 ||
-		startCanvasIndex === -1 ||
-		endCanvasIndex === -1
-	) {
-		return {
-			status: 'invalid',
-			assignments: [],
-			pageCount: 0,
-			canvasCount: 0,
-			message: 'Choose both page and canvas ranges before previewing a smart link.',
-		};
-	}
-
-	if (endPageIndex < startPageIndex || endCanvasIndex < startCanvasIndex) {
-		return {
-			status: 'invalid',
-			assignments: [],
-			pageCount: 0,
-			canvasCount: 0,
-			message: 'Ending selections must come after their corresponding starting selections.',
-		};
-	}
-
-	const pageSlice = input.pages.slice(startPageIndex, endPageIndex + 1);
-	const canvasSlice = input.canvases.slice(startCanvasIndex, endCanvasIndex + 1);
-
-	if (pageSlice.length !== canvasSlice.length) {
-		return {
-			status: 'mismatch',
-			assignments: [],
-			pageCount: pageSlice.length,
-			canvasCount: canvasSlice.length,
-			message: `The selected ranges contain ${pageSlice.length} page(s) and ${canvasSlice.length} canvas(es). Smart linking requires the counts to match.`,
-		};
-	}
-
+export function pageCanvasLinkInput(
+	transcriptionId: string,
+	source: Pick<ManifestSourceSummary, 'id' | 'manifestUrl'>,
+	{ page, canvas }: PageImagePair
+): SavePageCanvasLinkInput {
 	return {
-		status: 'ready',
-		assignments: pageSlice.map((page, index) => ({
-			page,
-			canvas: canvasSlice[index],
-		})),
-		pageCount: pageSlice.length,
-		canvasCount: canvasSlice.length,
-		message: `Ready to link ${pageSlice.length} page(s) to ${canvasSlice.length} canvas(es).`,
+		transcriptionId,
+		pageId: page.pageId,
+		pageNameSnapshot: page.pageName || page.pageId,
+		pageOrder: page.pageOrder,
+		manifestSourceId: source.id,
+		manifestUrlSnapshot: source.manifestUrl,
+		canvasId: canvas.canvasId,
+		canvasOrder: canvas.canvasOrder,
+		canvasLabel: canvas.canvasLabel,
+		imageServiceUrl: canvas.imageServiceUrl,
+		thumbnailUrl: canvas.thumbnailUrl,
 	};
 }
 
-interface NormalizedFolioToken {
-	raw: string;
-	normalized: string;
-	number: string | null;
-	side: 'r' | 'v' | null;
+export function normalizeFolio(value: string | null | undefined): string | null {
+	const normalized = (value ?? '')
+		.toLowerCase()
+		.replace(/\brecto\b/g, 'r')
+		.replace(/\bverso\b/g, 'v')
+		.replace(/\b(folio|fol\.|fol|f\.)\s*/g, '')
+		.replace(/[\s._-]+/g, '')
+		.replace(/^0+(?=\d)/, '');
+	return normalized || null;
 }
 
-interface CandidateScore {
-	score: number;
-	matchedOn: string;
-}
-
-interface CandidateMatch extends CandidateScore {
-	canvas: IntfAutoLinkCanvas;
-}
-
-export function normalizeFolioToken(value: string | null | undefined): string | null {
-	const trimmed = value?.trim();
-	if (!trimmed) return null;
-	let normalized = trimmed.toLowerCase();
-	normalized = normalized.replace(/\b(recto)\b/g, 'r');
-	normalized = normalized.replace(/\b(verso)\b/g, 'v');
-	normalized = normalized.replace(/\b(folio|fol\.|fol|f\.)\s*/g, '');
-	normalized = normalized.replace(/[\s._-]+/g, '');
-	const match = normalized.match(/^(\d+)([rv])?$/);
-	if (match) {
-		const numberPart = String(Number(match[1]));
-		return `${numberPart}${match[2] || ''}`;
+/** Pairs pages with images whose folio is the same and not repeated on either side. */
+export function matchPagesToImages(
+	pages: Array<PageRef & { labels: string[] }>,
+	canvases: CanvasRef[]
+): PageImagePair[] {
+	const canvasByFolio = uniqueByFolio(canvases, canvas => [canvas.canvasLabel]);
+	const pageByFolio = uniqueByFolio(pages, page => page.labels);
+	const paired = new Set<PageRef>();
+	const pairs: PageImagePair[] = [];
+	for (const [folio, page] of pageByFolio) {
+		const canvas = canvasByFolio.get(folio);
+		if (!page || !canvas || paired.has(page)) continue;
+		paired.add(page);
+		pairs.push({ page, canvas });
 	}
-	return normalized.replace(/^0+(?=\d)/, '');
+	return pairs;
 }
 
-function parseNormalizedFolio(value: string | null | undefined): NormalizedFolioToken | null {
-	const normalized = normalizeFolioToken(value);
-	if (!normalized) return null;
-	const match = normalized.match(/^(\d+)([rv])?$/);
-	return {
-		raw: value || normalized,
-		normalized,
-		number: match?.[1] || null,
-		side: match?.[2] === 'r' || match?.[2] === 'v' ? match[2] : null,
-	};
+/** Pairs a page and every later page with an image and the images after it. */
+export function pairInOrder(
+	pages: PageRef[],
+	canvases: CanvasRef[],
+	pageId: string,
+	canvasId: string
+): PageImagePair[] {
+	const fromPage = pages.slice(pages.findIndex(page => page.pageId === pageId));
+	const fromCanvas = canvases.slice(canvases.findIndex(canvas => canvas.canvasId === canvasId));
+	return fromPage
+		.slice(0, fromCanvas.length)
+		.map((page, index) => ({ page, canvas: fromCanvas[index] }));
 }
 
-function scoreMatch(
-	pageToken: NormalizedFolioToken,
-	canvasToken: NormalizedFolioToken,
-	matchedOn: string
-): CandidateScore | null {
-	if (pageToken.normalized === canvasToken.normalized) {
-		return { score: matchedOn === 'folio' ? 100 : 95, matchedOn };
+/** Finds where a new page for an image belongs among the existing pages. */
+export function newPageIndex(
+	pages: PageRef[],
+	links: PageCanvasLink[],
+	canvas: Pick<CanvasRef, 'canvasOrder'>
+): number {
+	const linked = links
+		.map(link => ({
+			canvasOrder: link.canvasOrder,
+			index: pages.findIndex(page => page.pageId === link.pageId),
+		}))
+		.filter(link => link.index >= 0);
+	const before = linked.filter(link => link.canvasOrder <= canvas.canvasOrder);
+	if (before.length) {
+		const nearest = Math.max(...before.map(link => link.canvasOrder));
+		return (
+			Math.max(
+				...before.filter(link => link.canvasOrder === nearest).map(link => link.index)
+			) + 1
+		);
 	}
-	if (pageToken.number && canvasToken.number && pageToken.number === canvasToken.number) {
-		const score = pageToken.side && canvasToken.side ? 0 : 40;
-		if (score > 0) {
-			return { score, matchedOn: `${matchedOn}-number` };
-		}
-	}
-	return null;
+	return linked.length ? Math.min(...linked.map(link => link.index)) : pages.length;
 }
 
-function getCanvasTokens(
-	canvas: IntfAutoLinkCanvas
-): Array<{ token: NormalizedFolioToken; matchedOn: string }> {
-	const sources = [
-		{ value: canvas.folio, matchedOn: 'folio' },
-		{ value: canvas.shelfFolioNums, matchedOn: 'shelfFolioNums' },
-		{ value: canvas.canvasLabel, matchedOn: 'canvasLabel' },
+/** Suggests a page name from the image's folio, else the folio after the previous page. */
+export function suggestPageName(
+	canvasLabel: string,
+	previousPageName: string | null,
+	takenNames: string[]
+): string {
+	const taken = new Set(takenNames.map(normalizeFolio));
+	const folio = normalizeFolio(canvasLabel);
+	const candidates = [
+		folio && /^\d+[rv]$/.test(folio) ? folio : null,
+		nextFolio(previousPageName),
+		canvasLabel,
 	];
-	const seen = new Set<string>();
-	const tokens: Array<{ token: NormalizedFolioToken; matchedOn: string }> = [];
-	for (const source of sources) {
-		const token = parseNormalizedFolio(source.value);
-		if (!token || seen.has(token.normalized)) continue;
-		seen.add(token.normalized);
-		tokens.push({ token, matchedOn: source.matchedOn });
-	}
-	return tokens;
+	return candidates.find(name => name && !taken.has(normalizeFolio(name))) ?? '';
 }
 
-export function createIntfAutoLinkPlan(input: {
-	pages: IntfAutoLinkPage[];
-	canvases: IntfAutoLinkCanvas[];
-	minimumScore?: number;
-}): IntfAutoLinkResult {
-	const minimumScore = input.minimumScore ?? 95;
-	const assignments: IntfAutoLinkAssignment[] = [];
-	const usedCanvasIds = new Set<string>();
-	let ambiguousCount = 0;
-	let skippedCount = 0;
+function nextFolio(pageName: string | null): string | null {
+	const match = normalizeFolio(pageName)?.match(/^(\d+)([rv])$/);
+	if (!match) return null;
+	return match[2] === 'r' ? `${match[1]}v` : `${Number(match[1]) + 1}r`;
+}
 
-	const canvasTokenMap = new Map<
-		string,
-		Array<{ token: NormalizedFolioToken; matchedOn: string }>
-	>();
-	for (const canvas of input.canvases) {
-		canvasTokenMap.set(canvas.canvasId, getCanvasTokens(canvas));
+function uniqueByFolio<T>(items: T[], labelsOf: (item: T) => string[]): Map<string, T | null> {
+	const byFolio = new Map<string, T | null>();
+	for (const item of items) {
+		for (const folio of new Set(labelsOf(item).map(normalizeFolio))) {
+			if (folio) byFolio.set(folio, byFolio.has(folio) ? null : item);
+		}
 	}
-
-	const pages = [...input.pages].sort((a, b) => a.pageOrder - b.pageOrder);
-	for (const page of pages) {
-		const pageTokens = page.matchCandidates
-			.map(candidate => parseNormalizedFolio(candidate))
-			.filter((candidate): candidate is NormalizedFolioToken => Boolean(candidate));
-		if (pageTokens.length === 0) {
-			skippedCount += 1;
-			continue;
-		}
-
-		const matches: CandidateMatch[] = [];
-		for (const canvas of input.canvases) {
-			if (usedCanvasIds.has(canvas.canvasId)) continue;
-			const canvasTokens = canvasTokenMap.get(canvas.canvasId) || [];
-			let best: CandidateMatch | null = null;
-			for (const pageToken of pageTokens) {
-				for (const canvasToken of canvasTokens) {
-					const scored = scoreMatch(pageToken, canvasToken.token, canvasToken.matchedOn);
-					if (!scored) continue;
-					const next = { ...scored, canvas };
-					if (
-						!best ||
-						next.score > best.score ||
-						(next.score === best.score && canvas.canvasOrder < best.canvas.canvasOrder)
-					) {
-						best = next;
-					}
-				}
-			}
-			if (best) matches.push(best);
-		}
-
-		matches.sort((a, b) => b.score - a.score || a.canvas.canvasOrder - b.canvas.canvasOrder);
-		const top = matches[0];
-		if (!top || top.score < minimumScore) {
-			skippedCount += 1;
-			continue;
-		}
-		const equallyGood = matches.filter(match => match.score === top.score);
-		if (equallyGood.length > 1) {
-			ambiguousCount += 1;
-			continue;
-		}
-
-		usedCanvasIds.add(top.canvas.canvasId);
-		assignments.push({
-			page,
-			canvas: top.canvas,
-			score: top.score,
-			matchedOn: top.matchedOn,
-		});
-	}
-
-	const matchedCount = assignments.length;
-	const message = `Auto-associated ${matchedCount} page(s); skipped ${skippedCount} and left ${ambiguousCount} ambiguous.`;
-	return {
-		assignments,
-		matchedCount,
-		ambiguousCount,
-		skippedCount,
-		message,
-	};
+	return byFolio;
 }

@@ -175,7 +175,7 @@
 <div class="flex flex-wrap items-center gap-2">
 	{#if ordered.length > 1 && collationState.collationId}
 		<nav
-			class="flex items-center gap-0.5 rounded-lg border border-base-300/70 bg-base-100/80 p-0.5"
+			class="flex items-center gap-0.5 rounded-field border border-base-300/70 bg-base-100/80 p-0.5"
 			aria-label="Collation navigation"
 		>
 			<button
@@ -205,7 +205,7 @@
 						{currentLabel || 'Collation'}
 					</span>
 					{#if neighbors.index >= 0}
-						<span class="hidden sm:inline text-[11px] tabular-nums text-muted">
+						<span class="hidden sm:inline text-xs tabular-nums text-muted">
 							{neighbors.index + 1}/{ordered.length}
 						</span>
 					{/if}
@@ -223,9 +223,7 @@
 					<div
 						class="mb-2 flex items-center justify-between gap-2 border-b border-base-200 px-1 pb-2"
 					>
-						<label
-							class="flex cursor-pointer items-center gap-2 text-xs text-base-content/75"
-						>
+						<label class="flex cursor-pointer items-center gap-2 text-xs text-muted">
 							<input
 								type="checkbox"
 								class="checkbox checkbox-xs"
@@ -258,7 +256,7 @@
 								<div>
 									{#if group.path}
 										<div
-											class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted flex items-center justify-between"
+											class="px-2 py-1 text-sm font-semibold flex items-center justify-between"
 										>
 											<span class="truncate">{group.path}</span>
 											<span class="tabular-nums font-normal">
@@ -277,7 +275,7 @@
 												<a
 													href={hrefFor(item.id)}
 													class={[
-														'flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors',
+														'flex items-center justify-between gap-2 rounded-field px-2 py-1.5 text-sm transition-colors',
 														isCurrent
 															? 'bg-primary/12 font-medium text-primary'
 															: 'hover:bg-base-200/80 text-base-content/85',
@@ -301,7 +299,7 @@
 														{/if}
 														{#if item.verseIdentifier && item.verseIdentifier !== item.title}
 															<span
-																class="font-mono text-[11px] text-muted"
+																class="font-mono text-xs text-muted"
 															>
 																{item.verseIdentifier}
 															</span>

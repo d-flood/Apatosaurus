@@ -131,7 +131,7 @@
 {:else}
 	<div class="mx-auto max-w-450 px-4 pb-24" data-testid="transcription-harness">
 		<div class="my-4 space-y-1 text-center">
-			<h1 class="font-serif text-3xl">{HARNESS_TRANSCRIPTION_TITLE}</h1>
+			<h1 class="heading-page">{HARNESS_TRANSCRIPTION_TITLE}</h1>
 			<p class="text-sm opacity-70">
 				Deterministic multi-page framed-page editor fixture for Playwright.
 			</p>

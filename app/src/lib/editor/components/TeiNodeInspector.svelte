@@ -102,7 +102,7 @@
 				onApply={applyAttrs}
 			/>
 		{:else}
-			<div class="rounded bg-base-200 p-3 text-xs text-base-content/70">
+			<div class="rounded-box bg-base-200 p-3 text-xs text-muted">
 				No editable fields available for this element yet.
 			</div>
 		{/if}

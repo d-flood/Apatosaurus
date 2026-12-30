@@ -26,6 +26,9 @@ const { problem, updateTranscriptionContent } = vi.hoisted(() => ({
 }));
 
 vi.mock('$lib/db/client', () => ({
+	ensureManifestSource: vi.fn(),
+	applySiglumUpdates: vi.fn(),
+	listSiglumUpdates: vi.fn(async () => []),
 	deleteTranscription: vi.fn(),
 	listConflictCopies: vi.fn(async () => []),
 	subscribeLocalDbInvalidations: vi.fn(() => () => {}),

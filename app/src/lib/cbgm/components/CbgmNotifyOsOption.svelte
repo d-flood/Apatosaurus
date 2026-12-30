@@ -29,7 +29,7 @@
 			Notify me on this device when it finishes
 		</label>
 		{#if blocked}
-			<p class="text-xs text-base-content/60">
+			<p class="text-xs text-muted">
 				Notifications are blocked for this site. Allow them in your browser's site settings
 				to use this.
 			</p>

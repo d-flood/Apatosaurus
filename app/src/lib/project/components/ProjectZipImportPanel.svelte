@@ -78,7 +78,7 @@
 </script>
 
 <div class="rounded-box border border-base-300 bg-base-100 p-5">
-	<h2 class="font-serif text-xl font-semibold">Import Project Backup</h2>
+	<h2 class="heading-section">Import Project Backup</h2>
 	<p class="mt-1 text-sm leading-relaxed text-base-content/80">
 		Choose where to restore the project, then select a ZIP. Import starts after validation.
 	</p>
@@ -155,9 +155,9 @@
 		<div class="mt-3 space-y-2" aria-label="Import validation report">
 			<div class="text-xs font-semibold text-error">The backup was not imported.</div>
 			{#each result.quarantinedFiles as issue}
-				<div class="rounded border border-error/30 bg-error/5 p-2 text-xs">
+				<div class="rounded-box border border-error/30 bg-error/5 p-2 text-xs">
 					<div class="font-mono font-semibold">{issue.path || 'archive'}</div>
-					<div class="text-base-content/60">{issue.code}: {issue.message}</div>
+					<div class="text-muted">{issue.code}: {issue.message}</div>
 				</div>
 			{/each}
 		</div>

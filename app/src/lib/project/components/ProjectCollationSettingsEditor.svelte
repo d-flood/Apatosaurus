@@ -70,161 +70,121 @@
 	}
 </script>
 
-<div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
-	<div class="mb-3">
-		<h2 class="font-serif text-lg font-semibold">Project Collation Settings</h2>
-		<p class="sr-only">Unclear text is always aligned as clear text.</p>
-	</div>
+{#snippet toggle(
+	title: string,
+	text: string,
+	checked: boolean,
+	onchange: (event: Event & { currentTarget: HTMLInputElement }) => void
+)}
+	<label class="flex cursor-pointer items-center justify-between gap-4 py-2.5">
+		<span>
+			<span class="block font-medium">{title}</span>
+			<span class="text-muted block text-sm">{text}</span>
+		</span>
+		<input type="checkbox" class="toggle toggle-primary" {checked} {onchange} />
+	</label>
+{/snippet}
 
-	<div class="mb-3 space-y-3 rounded-box border border-base-300/50 bg-base-200/40 p-3">
-		<div>
-			<div class="mb-2 text-xs font-medium uppercase tracking-wider text-muted">
-				Transcription preprocessing
-			</div>
-			<label
-				class="flex items-center justify-between gap-3 rounded-box bg-base-100 px-3 py-2.5"
+<div class="space-y-6">
+	<div class="divide-y divide-base-300">
+		{@render toggle(
+			'Ignore capital letters',
+			'Capitals still show in the alignment.',
+			lowercase,
+			event => onSetLowercase(event.currentTarget.checked)
+		)}
+		{@render toggle(
+			'Ignore punctuation',
+			'Punctuation still shows in the alignment.',
+			ignorePunctuation,
+			event => onSetIgnorePunctuation(event.currentTarget.checked)
+		)}
+		{@render toggle(
+			'Ignore word breaks',
+			'Also leaves word breaks out of the readings.',
+			ignoreWordBreaks,
+			event => {
+				const input = event.currentTarget;
+				onSetIgnoreWordBreaks(input.checked);
+				input.checked = ignoreWordBreaks;
+			}
+		)}
+		{@render toggle(
+			'Join matching words',
+			'Neighbouring words on which all witnesses agree share one column.',
+			segmentation,
+			event => onSetSegmentation(event.currentTarget.checked)
+		)}
+		<label class="flex flex-wrap items-center justify-between gap-3 py-2.5">
+			<span class="font-medium">Supplied text</span>
+			<select
+				class="select w-60"
+				value={suppliedTextMode}
+				onchange={event =>
+					onSetSuppliedTextMode(event.currentTarget.value as SuppliedTextMode)}
 			>
-				<div>
-					<div class="text-sm font-medium">Ignore word breaks</div>
-					<div class="sr-only">Also removes them from readings, not only alignment.</div>
-				</div>
-				<input
-					type="checkbox"
-					class="toggle toggle-sm toggle-primary"
-					checked={ignoreWordBreaks}
-					onchange={event => {
-						const input = event.currentTarget as HTMLInputElement;
-						onSetIgnoreWordBreaks(input.checked);
-						input.checked = ignoreWordBreaks;
-					}}
-				/>
-			</label>
-		</div>
-
-		<div>
-			<div class="mb-2 text-xs font-medium uppercase tracking-wider text-muted">
-				Alignment settings
-			</div>
-			<label
-				class="flex items-center justify-between gap-3 rounded-box bg-base-100 px-3 py-2.5"
-			>
-				<div>
-					<div class="text-sm font-medium">CollateX segmentation</div>
-					<div class="sr-only">Merges identical adjacent tokens into one segment.</div>
-				</div>
-				<input
-					type="checkbox"
-					class="toggle toggle-sm toggle-primary"
-					checked={segmentation}
-					onchange={event =>
-						onSetSegmentation((event.currentTarget as HTMLInputElement).checked)}
-				/>
-			</label>
-
-			<label
-				class="flex items-center justify-between gap-3 rounded-box bg-base-100 px-3 py-2.5"
-			>
-				<div>
-					<div class="text-sm font-medium">Lowercase for alignment</div>
-					<div class="sr-only">Original case is kept for display.</div>
-				</div>
-				<input
-					type="checkbox"
-					class="toggle toggle-sm toggle-primary"
-					checked={lowercase}
-					onchange={event =>
-						onSetLowercase((event.currentTarget as HTMLInputElement).checked)}
-				/>
-			</label>
-
-			<label
-				class="flex items-center justify-between gap-3 rounded-box bg-base-100 px-3 py-2.5"
-			>
-				<div>
-					<div class="text-sm font-medium">Ignore punctuation in alignment</div>
-					<div class="sr-only">Original punctuation is kept for display.</div>
-				</div>
-				<input
-					type="checkbox"
-					class="toggle toggle-sm toggle-primary"
-					checked={ignorePunctuation}
-					onchange={event =>
-						onSetIgnorePunctuation((event.currentTarget as HTMLInputElement).checked)}
-				/>
-			</label>
-
-			<div class="rounded-box bg-base-100 px-3 py-3">
-				<div class="mb-2 text-xs font-medium text-base-content/70">
-					Supplied text in alignment
-				</div>
-				<select
-					class="select select-sm w-full"
-					value={suppliedTextMode}
-					onchange={event =>
-						onSetSuppliedTextMode(
-							(event.currentTarget as HTMLSelectElement).value as SuppliedTextMode
-						)}
-				>
-					<option value="clear">Treat supplied text as clear text</option>
-					<option value="gap">Treat supplied text as gap / lacuna</option>
-				</select>
-			</div>
-		</div>
-	</div>
-
-	<div class="space-y-2 rounded-box border border-base-300/50 bg-base-200/40 p-3">
-		<label class="grid gap-1 w-full">
-			<div class="label py-0.5"><span class="text-muted text-xs">Pattern (regex)</span></div>
-			<input
-				type="text"
-				class="input input-sm w-full font-mono"
-				placeholder="e.g. θς"
-				bind:value={newPattern}
-			/>
-		</label>
-		<label class="grid gap-1 w-full">
-			<div class="label py-0.5"><span class="text-muted text-xs">Replacement</span></div>
-			<input
-				type="text"
-				class="input input-sm w-full font-mono"
-				placeholder="e.g. θεος"
-				bind:value={newReplacement}
-			/>
-		</label>
-		<label class="grid gap-1 w-full">
-			<div class="label py-0.5"><span class="text-muted text-xs">Type</span></div>
-			<select class="select select-sm w-full" bind:value={newType}>
-				<option value="none">None</option>
-				<option value="ns">Nomen sacrum</option>
+				<option value="clear">Compare as clear text</option>
+				<option value="gap">Treat as a gap</option>
 			</select>
 		</label>
-		<label class="grid gap-1 w-full">
-			<div class="label py-0.5"><span class="text-muted text-xs">Description</span></div>
-			<input
-				type="text"
-				class="input input-sm w-full"
-				placeholder="Optional note"
-				bind:value={newDescription}
-			/>
-		</label>
-		<button
-			type="button"
-			class="btn btn-primary btn-sm w-full gap-1"
-			disabled={!newPattern.trim()}
-			onclick={addProjectRule}
-		>
-			<Plus size={14} />
-			Add Project Rule
-		</button>
 	</div>
 
-	{#if projectRules.length === 0}
-		<div class="py-4 text-center text-sm text-muted">No project rules yet.</div>
-	{:else}
-		<div class="mt-3 space-y-2">
+	<form
+		class="space-y-3"
+		onsubmit={event => {
+			event.preventDefault();
+			addProjectRule();
+		}}
+	>
+		<div>
+			<h3 class="heading-panel">Spelling rules</h3>
+			<p class="text-muted text-sm">
+				Compare one spelling as another, such as θς as θεος. Patterns are regular
+				expressions.
+			</p>
+		</div>
+		<div class="grid gap-3 sm:grid-cols-2">
+			<label class="space-y-1.5">
+				<span class="block text-sm">Pattern</span>
+				<input
+					type="text"
+					class="input w-full font-greek"
+					placeholder="θς"
+					bind:value={newPattern}
+				/>
+			</label>
+			<label class="space-y-1.5">
+				<span class="block text-sm">Replace with</span>
+				<input
+					type="text"
+					class="input w-full font-greek"
+					placeholder="θεος"
+					bind:value={newReplacement}
+				/>
+			</label>
+			<label class="space-y-1.5">
+				<span class="block text-sm">Type</span>
+				<select class="select w-full" bind:value={newType}>
+					<option value="none">Ordinary</option>
+					<option value="ns">Nomen sacrum</option>
+				</select>
+			</label>
+			<label class="space-y-1.5">
+				<span class="block text-sm">Note (optional)</span>
+				<input type="text" class="input w-full" bind:value={newDescription} />
+			</label>
+		</div>
+		<button type="submit" class="btn btn-outline gap-1" disabled={!newPattern.trim()}>
+			<Plus size={14} />
+			Add rule
+		</button>
+	</form>
+
+	{#if projectRules.length > 0}
+		<div class="space-y-2">
 			{#each projectRules as rule (rule.id)}
 				<div
-					class="group flex items-start gap-2 rounded-box border border-base-300/40 bg-base-100 px-3 py-2.5 transition-opacity"
+					class="flex items-start gap-2 rounded-box border border-base-300/40 bg-base-100 px-3 py-2.5 transition-opacity"
 					class:opacity-50={!rule.enabled}
 				>
 					<button
@@ -242,14 +202,13 @@
 					<div class="min-w-0 flex-1">
 						<div class="truncate font-mono text-xs">
 							<span class="text-error/80">{rule.pattern}</span>
-							<span class="mx-1 text-base-content/30">&rarr;</span>
+							<span class="mx-1 text-muted">&rarr;</span>
 							<span class="text-success/80">{rule.replacement || '(delete)'}</span>
 						</div>
 						<div class="mt-0.5 text-xs text-muted">{rule.description}</div>
 						<div class="mt-1 flex items-center gap-2">
-							<span class="badge badge-primary badge-xs">project</span>
 							<select
-								class="select select-xs max-w-[8rem]"
+								class="select select-xs w-36"
 								value={rule.type}
 								onchange={event =>
 									onSetRuleType(
@@ -258,14 +217,14 @@
 											.value as RegularizationType
 									)}
 							>
-								<option value="none">none</option>
-								<option value="ns">ns</option>
+								<option value="none">Ordinary</option>
+								<option value="ns">Nomen sacrum</option>
 							</select>
 						</div>
 					</div>
 					<button
 						type="button"
-						class="btn btn-ghost btn-xs btn-circle shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+						class="btn btn-ghost btn-xs btn-circle shrink-0"
 						title="Remove rule"
 						onclick={() => onRemoveRule(rule.id)}
 					>

@@ -410,10 +410,7 @@
 			>
 				<button
 					onclick={onInsertColumn}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'border-none bg-primary/40 text-primary-content shadow-none',
-					]}
+					class="btn btn-primary"
 					title={insertColumnTitle}
 					aria-label={insertColumnAriaLabel}
 					disabled={!hasPage}
@@ -426,13 +423,13 @@
 				data-toolbar-item-key={item}
 				data-group-position={position}
 				class="tooltip tooltip-neutral tooltip-bottom join-item"
-				data-tip="Image Workspace"
+				data-tip="Manuscript images"
 			>
 				<button
 					onclick={() => onToggleIiifWorkspace?.()}
 					class={['btn', iiifWorkspaceOpen ? 'btn-secondary' : 'btn-primary']}
-					title="Image Workspace"
-					aria-label="Image Workspace"
+					title="Manuscript images"
+					aria-label="Manuscript images"
 					aria-pressed={iiifWorkspaceOpen}
 				>
 					<Image class="inline-block" size={24} />
@@ -449,10 +446,7 @@
 					popovertarget={popoverId('popover-untranscribed')}
 					aria-label="Mark line as untranscribed"
 					style={`anchor-name: ${anchorName('anchor-untranscribed')}`}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
-					]}
+					class="btn btn-primary"
 					aria-disabled={!hasPage}
 					disabled={!hasPage}
 				>
@@ -496,10 +490,7 @@
 				<button
 					popovertarget={popoverId('popover-gap')}
 					style={`anchor-name: ${anchorName('anchor-gap')}`}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
-					]}
+					class="btn btn-primary"
 					aria-label="Insert Lacuna"
 					aria-disabled={!hasPage}
 					disabled={!hasPage}
@@ -595,10 +586,7 @@
 				<button
 					popovertarget={popoverId('popover-hand-shift')}
 					style={`anchor-name: ${anchorName('anchor-hand-shift')}`}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
-					]}
+					class="btn btn-primary"
 					aria-label="Change of Scribe"
 					aria-disabled={!hasPage}
 					disabled={!hasPage}
@@ -654,10 +642,7 @@
 			>
 				<button
 					onclick={() => runTool(onInsertMarginalia)}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
-					]}
+					class="btn btn-primary"
 					aria-label="Insert Marginalia"
 					aria-disabled={!hasPage}
 					disabled={!hasPage}
@@ -675,10 +660,7 @@
 				<button
 					popovertarget={popoverId('popover-note')}
 					style={`anchor-name: ${anchorName('anchor-note')}`}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
-					]}
+					class="btn btn-primary"
 					aria-label="Insert Editor Note"
 					aria-disabled={!hasPage}
 					disabled={!hasPage}
@@ -733,10 +715,7 @@
 				<button
 					popovertarget={popoverId('popover-metamark')}
 					style={`anchor-name: ${anchorName('anchor-metamark')}`}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
-					]}
+					class="btn btn-primary"
 					onmousedown={event => event.preventDefault()}
 					aria-label="Insert Scribal Mark"
 					aria-disabled={!hasPage}
@@ -794,10 +773,7 @@
 			>
 				<button
 					onclick={() => runTool(onInsertCorrectionNode)}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'pointer-events-none border-none bg-primary/40 shadow-none',
-					]}
+					class="btn btn-primary"
 					aria-disabled={!hasPage}
 					aria-label="Insert Scribal Correction"
 					disabled={!hasPage}
@@ -815,10 +791,7 @@
 			>
 				<button
 					onclick={() => runTool(onToggleWordWrapped)}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'border-none bg-primary/40 text-primary-content shadow-none',
-					]}
+					class="btn btn-primary"
 					aria-label="Toggle word wrap continuation"
 					disabled={!hasPage}
 				>
@@ -834,10 +807,7 @@
 			>
 				<button
 					onclick={() => runTool(onToggleParagraphStart)}
-					class={[
-						'btn btn-primary',
-						!hasPage && 'border-none bg-primary/40 text-primary-content shadow-none',
-					]}
+					class="btn btn-primary"
 					aria-label="Toggle paragraph start"
 					disabled={!hasPage}
 				>
@@ -1097,7 +1067,7 @@
 			>
 				<div class="modal-box max-h-[75dvh] overflow-y-auto p-3">
 					<div class="flex justify-between items-center mb-3">
-						<h2 class="font-bold">Transcription tools</h2>
+						<h2 class="heading-section">Transcription tools</h2>
 						<button type="button" class="btn btn-sm" onclick={dismissTools}
 							>Close</button
 						>

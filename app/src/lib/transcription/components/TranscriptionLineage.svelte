@@ -30,7 +30,7 @@
 </script>
 
 {#if hasLineage}
-	<div class="text-xs text-base-content/70" data-testid="transcription-lineage">
+	<div class="text-xs text-muted" data-testid="transcription-lineage">
 		<span>Copied from {sourceProjectLabel} @ {sourceRevisionLabel}</span>
 		{#if sourceStateText}
 			<span

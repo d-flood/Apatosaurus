@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { SharedFolderServer } from './shared-folder-server';
+import { startTranscribing } from './editor-helpers';
 
 test.setTimeout(120_000);
 
@@ -14,14 +15,10 @@ test('bare creation pages use the last-opened project and honor a changed destin
 	}, lastOpenedProjectId);
 
 	await page.goto('/transcription/new');
-	const transcriptionProject = page.getByRole('combobox', { name: 'Project*' });
+	const transcriptionProject = page.getByRole('combobox', { name: 'Project' });
 	await expect(transcriptionProject).toHaveValue(lastOpenedProjectId);
 	await transcriptionProject.selectOption(switchedProjectId);
-	await fillTranscriptionForm(page, 'Switched Project Witness', 'SPW');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: 'Switched Project Witness' })).toBeVisible({
-		timeout: 30_000,
-	});
+	await startTranscribing(page, 'Switched Project Witness', 'SPW');
 
 	await page.goto(`/projects/${switchedProjectId}/transcriptions`);
 	await expect(page.getByText('Switched Project Witness', { exact: true }).first()).toBeVisible();
@@ -30,27 +27,28 @@ test('bare creation pages use the last-opened project and honor a changed destin
 	}, lastOpenedProjectId);
 
 	await page.goto('/collation/new');
-	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveValue(lastOpenedProjectId);
+	await expect(page.getByRole('combobox', { name: 'Project' })).toHaveValue(lastOpenedProjectId);
 });
 
-test('opening a form never creates Default or silently redirects a missing project', async ({
+test('opening a form never creates a project or silently redirects a missing project', async ({
 	page,
 }) => {
 	const projectId = await createProject(page, 'Chosen project');
+	await createProject(page, 'Other project');
 	await page.goto(`/transcription/new?projectId=${projectId}`);
-	const destination = page.getByRole('combobox', { name: 'Project*' });
+	const destination = page.getByRole('combobox', { name: 'Project' });
 	await expect(destination).toHaveValue(projectId);
 	await page.goto('/transcription/new?projectId=removed');
 	await expect(page.getByText(/That project is unavailable/)).toBeVisible();
 	await expect(destination).toHaveValue('');
-	await fillTranscriptionForm(page, 'Orphan witness', 'OW');
-	const submit = page.getByRole('button', { name: 'Create Transcription' });
+	await page.getByRole('textbox', { name: 'Manuscript' }).fill('OW');
+	const submit = page.getByRole('button', { name: 'Start transcribing' });
 	await expect(submit).toBeDisabled();
 	await destination.selectOption(projectId);
 	await expect(submit).toBeEnabled();
 	await page.goto('/projects');
 	await expect(page.getByRole('heading', { name: 'Chosen project' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Default' })).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: 'My work' })).toHaveCount(0);
 });
 
 test('imports freeze the destination and check for duplicates within that project', async ({
@@ -58,11 +56,11 @@ test('imports freeze the destination and check for duplicates within that projec
 }) => {
 	const first = await createProject(page, 'First destination');
 	const second = await createProject(page, 'Second destination');
-	await page.goto(`/transcription/igntp?projectId=${first}`);
-	const destination = page.getByRole('combobox', { name: 'Import into project' });
+	await page.goto(`/transcription/import?projectId=${first}&source=igntp`);
+	const destination = page.getByRole('combobox', { name: 'Add to project' });
 	await expect(destination).toHaveValue(first);
 	const file = 'NT_GRC_P118_Rom.xml';
-	await page.getByRole('searchbox', { name: 'Search provided transcriptions' }).fill(file);
+	await page.getByRole('searchbox', { name: 'Search the IGNTP library' }).fill(file);
 	const witness = page.getByRole('checkbox', { name: file });
 	await witness.check();
 	const pending = page.waitForRequest('**/' + file);
@@ -71,16 +69,18 @@ test('imports freeze the destination and check for duplicates within that projec
 		await gate.promise;
 		await route.continue();
 	});
-	await page.getByRole('button', { name: 'Import Selected (1)' }).click();
+	await page.getByRole('button', { name: 'Add 1 transcription' }).click();
 	try {
 		await pending;
 		await expect(destination).toBeDisabled();
 	} finally {
 		gate.resolve();
 	}
-	await expect(
-		page.getByRole('link', { name: 'Open 1 transcription in First destination' })
-	).toHaveAttribute('href', `/projects/${first}/transcriptions`, { timeout: 30_000 });
+	await expect(page.getByRole('link', { name: 'See all transcriptions' })).toHaveAttribute(
+		'href',
+		`/projects/${first}/transcriptions`,
+		{ timeout: 30_000 }
+	);
 	await expect(witness).toBeDisabled();
 	await destination.selectOption(second);
 	await expect(witness).toBeEnabled();
@@ -88,17 +88,13 @@ test('imports freeze the destination and check for duplicates within that projec
 	await expect(witness).toBeDisabled();
 });
 
-test('first creation with no projects still uses Default', async ({ page }) => {
+test('first creation with no projects uses My work', async ({ page }) => {
 	await page.goto('/transcription/new');
-	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveText(/Default/);
-	await fillTranscriptionForm(page, 'First Run Witness', 'FRW');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: 'First Run Witness' })).toBeVisible({
-		timeout: 30_000,
-	});
+	await expect(page.getByRole('combobox', { name: 'Project' })).toHaveCount(0);
+	await startTranscribing(page, 'First Run Witness', 'FRW');
 
 	await page.goto('/projects');
-	await expect(page.getByRole('heading', { name: 'Default' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'My work' })).toBeVisible();
 	await page.getByRole('link', { name: 'Open', exact: true }).click();
 	await expect(page.getByText('First Run Witness', { exact: true }).first()).toBeVisible();
 });
@@ -209,17 +205,8 @@ async function createProject(page: Page, name: string): Promise<string> {
 	await input.press('Enter');
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
 	await expect(page.getByRole('heading', { name })).toBeVisible();
-	const href = await page.getByRole('link', { name: 'New Transcription' }).getAttribute('href');
+	const href = await page.getByRole('link', { name: 'New transcription' }).getAttribute('href');
 	const projectId = new URL(href!, page.url()).searchParams.get('projectId');
-	if (!projectId) throw new Error(`New Transcription link did not identify ${name}`);
+	if (!projectId) throw new Error(`New transcription link did not identify ${name}`);
 	return projectId;
-}
-
-async function fillTranscriptionForm(page: Page, title: string, siglum: string): Promise<void> {
-	await page.locator('input[name="title"]').fill(title);
-	await page.locator('input[name="siglum"]').fill(siglum);
-	await page.locator('input[name="transcriber"]').fill('E2E Editor');
-	await page.locator('input[name="repository"]').fill('E2E Library');
-	await page.locator('input[name="settlement"]').fill('Test City');
-	await page.locator('input[name="language"]').fill('Greek');
 }

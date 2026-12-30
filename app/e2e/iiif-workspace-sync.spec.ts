@@ -1,9 +1,9 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { placeCaretAtLineEnd } from './editor-helpers';
 
 test.setTimeout(120_000);
 
-test('IIIF restores inline and popup sessions and synchronizes linked pages and canvases', async ({
+test('an image starts its own page, and images and text follow each other in both windows', async ({
 	page,
 	context,
 	baseURL,
@@ -61,104 +61,47 @@ test('IIIF restores inline and popup sessions and synchronizes linked pages and 
 	await page.goto('/transcription/harness');
 	await expect(page.getByTestId('harness-ready')).toBeVisible();
 	await page.goto('/transcription/11111111-1111-4111-8111-111111111111');
-	const firstLine = page.locator(
-		'[data-page-id="harness-page-1"] .column[data-zone="top"] .line-content'
-	);
-	const secondLine = page.locator(
-		'[data-page-id="harness-page-2"] .column[data-zone="top"] .line-content'
-	);
+	const firstLine = page.locator('[data-page-id="harness-page-1"] .line-content').first();
 	await expect(firstLine).toBeVisible();
 	await placeCaretAtLineEnd(firstLine);
-	await page.getByRole('button', { name: 'Image Workspace', exact: true }).click();
-	await loadSource(page, `${origin}/__iiif/a.json`);
-	const index = page.locator('#triiiceratops-viewer .nav-index');
-	await expect(index).toHaveText('1 / 2');
-	await page.getByRole('button', { name: 'Link active page to current canvas' }).click();
-	await expect(page.getByRole('button', { name: 'Jump', exact: true })).toHaveCount(1);
-	await page.getByRole('button', { name: 'Next Canvas', exact: true }).press('Enter');
-	await expect(index).toHaveText('2 / 2');
-	await placeCaretAtLineEnd(secondLine);
-	await page.getByRole('button', { name: 'Link active page to current canvas' }).click();
-	await expect(page.getByRole('button', { name: 'Jump', exact: true })).toHaveCount(2);
+	await page.getByRole('button', { name: 'Manuscript images', exact: true }).click();
+	await page.getByLabel('Where are the images?').fill(`${origin}/__iiif/a.json`);
+	await page.getByRole('button', { name: 'Add images', exact: true }).click();
+
+	const image = page.getByLabel('Image', { exact: true });
+	await expect(image).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+	await page.getByRole('button', { name: 'Use for Harness Page 1', exact: true }).click();
+	await expect(page.getByRole('button', { name: /page Harness Page 1$/ })).toBeVisible();
+
+	await page.getByRole('button', { name: 'Next image', exact: true }).click();
+	const pages = page.locator('.ProseMirror .page');
+	await expect(pages).toHaveCount(2);
+	await page.getByLabel('First line of the new page').click();
+	await page.keyboard.type('λογος');
+	await expect(pages).toHaveCount(3);
+	await expect(pages.nth(1)).toContainText('λογος');
+	await expect(page.getByRole('button', { name: /^Image Canvas A2, page/ })).toBeVisible();
+	await page.keyboard.type(' ην');
+	await expect(page.getByText(/^Saved locally/)).toBeVisible();
+	await expect(page.getByText('Open conflict copy')).toHaveCount(0);
+
 	await placeCaretAtLineEnd(firstLine);
-	await expect(index).toHaveText('1 / 2');
-	await page.getByRole('button', { name: 'Next Canvas', exact: true }).press('Enter');
-	await expect(index).toHaveText('2 / 2');
-	await expectPageJump(secondLine);
-	await page.getByRole('button', { name: 'Jump', exact: true }).first().click();
-	await expect(index).toHaveText('1 / 2');
-	const start = page
-		.locator('label')
-		.filter({ has: page.getByText('Start canvas', { exact: true }) })
-		.locator('select');
-	const end = page
-		.locator('label')
-		.filter({ has: page.getByText('End canvas', { exact: true }) })
-		.locator('select');
-	await start.selectOption(`${origin}/__iiif/a.json/canvas/1`);
-	await end.selectOption(`${origin}/__iiif/a.json/canvas/2`);
-	await page.getByRole('button', { name: 'Sources', exact: true }).click();
-	await loadSource(page, `${origin}/__iiif/b.json`);
-	await expect(start).toHaveValue('');
-	await expect(end).toHaveValue('');
-	await page.getByRole('radio', { name: /Sync source A|a[.]json/ }).check();
-	await expect(start).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
-	await expect(end).toHaveValue(`${origin}/__iiif/a.json/canvas/2`);
-	await page.getByRole('radio', { name: /Composite local manifest/ }).check();
-	await page.getByRole('button', { name: 'Image Workspace', exact: true }).click();
-	await expect(page.getByRole('button', { name: 'Linking', exact: true })).toHaveCount(0);
-	await page.getByRole('button', { name: 'Image Workspace', exact: true }).click();
-	await expect(page.getByRole('radio', { name: /Composite local manifest/ })).toBeChecked();
-	await expect(page.getByRole('button', { name: 'Linking', exact: true })).toHaveClass(
-		/tab-active/
-	);
+	await expect(image).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+
 	const popupPromise = page.waitForEvent('popup');
-	await page.getByRole('button', { name: 'Pop out', exact: true }).click();
+	await page.getByRole('button', { name: 'Image options', exact: true }).click();
+	await page.getByRole('button', { name: 'Open in a second window', exact: true }).click();
 	const popup = await popupPromise;
-	await expect(popup.getByRole('radio', { name: /Composite local manifest/ })).toBeChecked();
-	await expect(popup.getByRole('button', { name: 'Linking', exact: true })).toHaveClass(
-		/tab-active/
-	);
-	await expect(popup.locator('#triiiceratops-viewer .nav-index')).toHaveText('1 / 2');
-	await popup.getByRole('button', { name: 'Next Canvas', exact: true }).press('Enter');
-	await expect(popup.locator('#triiiceratops-viewer .nav-index')).toHaveText('2 / 2');
-	await expectPageJump(secondLine);
-	await popup.close();
-	await expect(page.getByRole('button', { name: 'Linking', exact: true })).toHaveClass(
-		/tab-active/
-	);
-	const reopenedPromise = page.waitForEvent('popup');
-	await page.getByRole('button', { name: 'Pop out', exact: true }).click();
-	const reopened = await reopenedPromise;
-	await expect(reopened.getByRole('radio', { name: /Composite local manifest/ })).toBeChecked();
-	await expect(reopened.getByRole('button', { name: 'Linking', exact: true })).toHaveClass(
-		/tab-active/
-	);
-	await reopened.close();
-});
-
-async function loadSource(page: Page, url: string) {
-	await page.getByPlaceholder('https://example.org/iiif/manifest.json').fill(url);
-	await page.getByRole('button', { name: 'Load manifest', exact: true }).click();
-	await expect(
-		page.getByText(
-			'Manifest loaded and saved locally. Choose pages and canvases to start linking.'
-		)
-	).toBeVisible();
-}
-
-async function expectPageJump(line: Locator) {
+	const popupImage = popup.getByLabel('Image', { exact: true });
+	await expect(popupImage).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+	await popup.getByRole('button', { name: 'Next image', exact: true }).click();
 	await expect
-		.poll(async () => {
-			const before = (await line.boundingBox())?.y ?? Infinity;
-			await line.evaluate(
-				() =>
-					new Promise<void>(resolve =>
-						requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-					)
-			);
-			const after = (await line.boundingBox())?.y ?? Infinity;
-			return after >= 0 && after < 700 && Math.abs(after - before) < 0.5;
-		})
+		.poll(() =>
+			pages.nth(1).evaluate(element => element.contains(getSelection()?.anchorNode ?? null))
+		)
 		.toBe(true);
-}
+	await placeCaretAtLineEnd(firstLine);
+	await expect(popupImage).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+	await popup.close();
+	await expect(image).toHaveValue(`${origin}/__iiif/a.json/canvas/1`);
+});

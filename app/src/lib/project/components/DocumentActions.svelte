@@ -5,7 +5,6 @@
 		project,
 		id,
 		title,
-		kind,
 		conflict,
 		deleting,
 		remove,
@@ -13,7 +12,6 @@
 		project: ProjectRecord;
 		id: string;
 		title: string;
-		kind: 'collation' | 'transcription';
 		conflict: boolean;
 		deleting: boolean;
 		remove: () => Promise<void>;
@@ -34,20 +32,13 @@
 </script>
 
 <div
-	class="flex shrink-0 flex-wrap items-center justify-end gap-1 whitespace-nowrap max-sm:max-w-32"
+	class="relative flex shrink-0 flex-wrap items-center justify-end gap-1 whitespace-nowrap max-sm:max-w-32"
 >
 	{#if conflict}
 		<span class="badge badge-sm badge-warning">Conflict copy</span>
 		<a
 			href={resolve('/projects/[id]/conflicts/[copyId]', { id: project.id, copyId: id })}
 			class="btn btn-ghost btn-sm">Reconcile</a
-		>
-	{:else}
-		<a
-			href={kind === 'collation'
-				? resolve('/collation/[id]', { id })
-				: resolve('/transcription/[id]', { id })}
-			class="btn btn-ghost btn-sm">Open</a
 		>
 	{/if}
 	<details class="dropdown dropdown-end">

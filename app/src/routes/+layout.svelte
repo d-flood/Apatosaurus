@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
-	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.ico';
 	import { persistCbgmComputations, refreshCbgmPresence } from '$lib/cbgm/cbgm-analysis-runs';
 	import { cbgmScheduler } from '$lib/cbgm/cbgm-scheduler.svelte';
@@ -10,16 +9,27 @@
 	import StorageSignInButtons from '$lib/backup/components/StorageSignInButtons.svelte';
 	import { syncService } from '$lib/backup/sync-service.svelte';
 	import { registerServiceWorker, scheduleCacheWarm } from '$lib/shell/sw-registration';
+	import ErrorScreen from '$lib/shell/components/ErrorScreen.svelte';
 	import IndexRebuildProgress from '$lib/shell/components/IndexRebuildProgress.svelte';
 	import Navbar from '$lib/shell/components/Navbar.svelte';
 	import StorageBanner from '$lib/shell/components/StorageBanner.svelte';
 	import { onMount } from 'svelte';
-	import 'triiiceratops/style.css';
 	import '../app.css';
 
 	let { children } = $props();
 
-	afterNavigate(() => syncService.notePageRendered());
+	let resetCrashedPage: (() => void) | null = null;
+
+	afterNavigate(() => {
+		syncService.notePageRendered();
+		resetCrashedPage?.();
+		resetCrashedPage = null;
+	});
+
+	function handlePageCrash(error: unknown, reset: () => void) {
+		console.error('Page crashed:', error);
+		resetCrashedPage = reset;
+	}
 
 	onMount(() => {
 		void initializeApp();
@@ -49,10 +59,8 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-{#if page.url.pathname !== '/welcome'}
-	<Navbar />
-	<StorageBanner />
-{/if}
+<Navbar />
+<StorageBanner />
 
 {#if signInCompletion.error}
 	<div class="mx-auto max-w-5xl px-4 pt-4">
@@ -70,8 +78,16 @@
 	</div>
 {/if}
 
-<div class="bg-transparent rounded-lg">
-	{@render children?.()}
+<div>
+	<svelte:boundary onerror={handlePageCrash}>
+		{@render children?.()}
+		{#snippet failed(error)}
+			<ErrorScreen
+				title="This page stopped working"
+				detail={error instanceof Error ? error.message : String(error)}
+			/>
+		{/snippet}
+	</svelte:boundary>
 </div>
 
 <IndexRebuildProgress />

@@ -17,6 +17,7 @@ import {
 
 import { hashContent } from '$lib/storage/content-hash';
 import { teiContentHash } from '$lib/storage/tei-content';
+import { findGaNumber, findShelfmark, SIGLUM_IDNO_TYPE } from '$lib/tei/witness-names';
 import {
 	coerceTranscriptionDocument,
 	type StoredTranscriptionDocument,
@@ -64,6 +65,7 @@ const IDNO = {
 	basedOn: 'apatosaurus-based-on',
 	basedOnHash: 'apatosaurus-based-on-hash',
 	contentFormat: 'apatosaurus-content-format',
+	siglum: SIGLUM_IDNO_TYPE,
 	version: 'apatosaurus-version',
 	parentVersion: 'apatosaurus-parent-version',
 } as const;
@@ -710,7 +712,8 @@ function transcriptionRecordFromTei(
 			...(capturedAt ? { source_captured_at: capturedAt.attrs?.when ?? null } : {}),
 		},
 		title: normalizedText(preferredTitle(titleStmt)),
-		siglum: normalizedText(child(msIdentifier, 'idno')),
+		siglum:
+			idnoText(publicationStmt, IDNO.siglum) ?? normalizedText(child(msIdentifier, 'idno')),
 		description: textContent(noteOfType(notesStmt, DESCRIPTION_NOTE)),
 		content_json: document as unknown as JsonValue,
 		content_format: idnoText(publicationStmt, IDNO.contentFormat) ?? '',
@@ -851,13 +854,18 @@ function buildHeader(
 				]),
 			]);
 	const fileDesc = ensureChild(header, 'fileDesc', []);
+	const shelfmark = findShelfmark(header);
+	const hasShelfmark = Boolean(
+		record.siglum && shelfmark && shelfmark !== record.siglum && findGaNumber(header)
+	);
 	patchTitleStmt(ensureChild(fileDesc, 'titleStmt', []), record);
 	patchPublicationStmt(
 		ensureChild(fileDesc, 'publicationStmt', ['titleStmt', 'editionStmt', 'extent']),
-		record
+		record,
+		hasShelfmark
 	);
 	patchNotesStmt(fileDesc, record);
-	patchSourceDesc(ensureChild(fileDesc, 'sourceDesc', ['*']), record, document);
+	patchSourceDesc(ensureChild(fileDesc, 'sourceDesc', ['*']), record, document, hasShelfmark);
 	patchLanguage(header, record.language, document.textAttrs?.['xml:lang']);
 	patchRevisionDesc(header, record, version);
 	return header;
@@ -906,7 +914,8 @@ function patchResp(
 
 function patchPublicationStmt(
 	publicationStmt: TeiElementNode,
-	record: TranscriptionTeiRecord
+	record: TranscriptionTeiRecord,
+	hasShelfmark: boolean
 ): void {
 	const status = record.is_public ? 'free' : 'restricted';
 	const availability =
@@ -924,6 +933,7 @@ function patchPublicationStmt(
 			idno(IDNO.basedOn, record.based_on_checkpoint?.id),
 			idno(IDNO.basedOnHash, record.based_on_checkpoint?.content_hash),
 			idno(IDNO.contentFormat, record.content_format),
+			idno(IDNO.siglum, hasShelfmark ? record.siglum : undefined),
 		]
 	);
 }
@@ -966,9 +976,10 @@ function patchNotesStmt(fileDesc: TeiElementNode, record: TranscriptionTeiRecord
 function patchSourceDesc(
 	sourceDesc: TeiElementNode,
 	record: TranscriptionTeiRecord,
-	document: StoredTranscriptionDocument
+	document: StoredTranscriptionDocument,
+	hasShelfmark: boolean
 ): void {
-	patchMsIdentifier(sourceDesc, record);
+	patchMsIdentifier(sourceDesc, record, hasShelfmark);
 
 	const { origin } = record;
 	const originBibl = element('bibl', { type: ORIGIN_BIBL, subtype: origin.source_type }, [
@@ -1015,7 +1026,11 @@ function patchSourceDesc(
 	}
 }
 
-function patchMsIdentifier(sourceDesc: TeiElementNode, record: TranscriptionTeiRecord): void {
+function patchMsIdentifier(
+	sourceDesc: TeiElementNode,
+	record: TranscriptionTeiRecord,
+	hasShelfmark: boolean
+): void {
 	const fields: Array<[tag: string, value: string, after: string[]]> = [
 		['settlement', record.settlement, ['placeName', 'country', 'region']],
 		[
@@ -1034,6 +1049,7 @@ function patchMsIdentifier(sourceDesc: TeiElementNode, record: TranscriptionTeiR
 	msDesc ??= insertChild(sourceDesc, element('msDesc', {}, [element('msIdentifier')]), []);
 	const msIdentifier = ensureChild(msDesc, 'msIdentifier', []);
 	for (const [tag, value, after] of fields) {
+		if (tag === 'idno' && hasShelfmark) continue;
 		const existing = child(msIdentifier, tag);
 		if (!value) {
 			if (existing) removeChild(msIdentifier, existing);

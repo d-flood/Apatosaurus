@@ -16,12 +16,7 @@ async function mutateWithCanonicalFile<T>(
 ): Promise<T> {
 	return db.transaction().execute(async trx => {
 		const result = await mutation(trx);
-		await writeWorkingTranscriptionSnapshot(
-			trx,
-			transcriptionId,
-			new Date().toISOString(),
-			storeOptions
-		);
+		await writeWorkingTranscriptionSnapshot(trx, transcriptionId, storeOptions);
 		return result;
 	});
 }

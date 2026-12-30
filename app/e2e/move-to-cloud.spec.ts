@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeGoogleSignIn } from './fake-google-sign-in';
+import { startTranscribing } from './editor-helpers';
 
 test.use({ serviceWorkers: 'block' });
 test.setTimeout(120_000);
@@ -22,17 +23,7 @@ async function createProject(page: Page, name: string): Promise<string> {
 
 async function createTranscription(page: Page, projectId: string): Promise<void> {
 	await page.goto(`/transcription/new?projectId=${projectId}`);
-	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveValue(projectId);
-	await page.locator('input[name="title"]').fill('Move Witness');
-	await page.locator('input[name="siglum"]').fill('MOV');
-	await page.locator('input[name="transcriber"]').fill('E2E Editor');
-	await page.locator('input[name="repository"]').fill('E2E Library');
-	await page.locator('input[name="settlement"]').fill('Test City');
-	await page.locator('input[name="language"]').fill('Greek');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: 'Move Witness' })).toBeVisible({
-		timeout: 30_000,
-	});
+	await startTranscribing(page, 'Move Witness', 'MOV');
 }
 
 async function apatosaurusFilePaths(harness: FakeGoogleSignIn): Promise<string[]> {
@@ -72,7 +63,7 @@ test('signing in from the banner lets the user sync a project with Drive', async
 	const projectPath = `/projects/${projectId}/transcriptions`;
 	await page.goto(projectPath);
 
-	await storageBanner(page).getByRole('link', { name: 'Storage options' }).click();
+	await storageBanner(page).getByRole('link', { name: 'Keep a copy' }).click();
 	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
 
 	const dialog = moveDialog(page);
@@ -109,7 +100,7 @@ test('Not now leaves the project in this browser behind a banner that reopens sy
 	const projectId = await createProject(page, 'Later Romans');
 	const projectPath = `/projects/${projectId}/transcriptions`;
 
-	await storageBanner(page).getByRole('link', { name: 'Storage options' }).click();
+	await storageBanner(page).getByRole('link', { name: 'Keep a copy' }).click();
 	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
 	const dialog = moveDialog(page);
 	await expect(dialog).toBeVisible({ timeout: 30_000 });
@@ -119,7 +110,7 @@ test('Not now leaves the project in this browser behind a banner that reopens sy
 
 	await page.goto(projectPath);
 	const banner = storageBanner(page);
-	await expect(banner).toContainText('Later Romans · This browser only');
+	await expect(banner).toContainText('Later Romans is saved only in this browser.');
 	expect(await apatosaurusFilePaths(harness)).not.toContainEqual(
 		expect.stringMatching(/^later-romans-/)
 	);

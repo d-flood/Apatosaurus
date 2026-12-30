@@ -3,6 +3,7 @@ export interface CollationOrderable {
 	groupPath: string;
 	sortKey: number;
 	createdAt?: string;
+	verseIdentifier?: string;
 }
 
 export interface CollationGroup<T extends CollationOrderable> {
@@ -12,6 +13,9 @@ export interface CollationGroup<T extends CollationOrderable> {
 
 function compareGroupItems(a: CollationOrderable, b: CollationOrderable): number {
 	return (
+		(a.verseIdentifier ?? '').localeCompare(b.verseIdentifier ?? '', undefined, {
+			numeric: true,
+		}) ||
 		a.sortKey - b.sortKey ||
 		(a.createdAt && b.createdAt ? a.createdAt.localeCompare(b.createdAt) : 0) ||
 		a.title.localeCompare(b.title)

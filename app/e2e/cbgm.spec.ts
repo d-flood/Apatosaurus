@@ -41,12 +41,11 @@ test('a CBGM analysis computes while the scholar works elsewhere, answers every 
 	});
 
 	await test.step('keep working in another document while it computes', async () => {
-		await page.locator('.tabs').getByRole('link', { name: 'Collations' }).click();
 		await page
-			.getByRole('listitem')
-			.filter({ hasText: 'Collation John 1:2' })
-			.getByRole('link', { name: 'Open' })
+			.getByRole('navigation', { name: 'Primary' })
+			.getByRole('link', { name: 'Collations' })
 			.click();
+		await page.getByRole('listitem').getByRole('link', { name: 'Collation John 1:2' }).click();
 		await expect(page).toHaveURL(/\/collation\/cbgm-e2e-john-1-2\/alignment$/);
 		await page
 			.getByRole('navigation', { name: 'Collation workflow steps' })

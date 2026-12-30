@@ -1,5 +1,5 @@
 import { page } from '@vitest/browser/context';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 
 const mocks = vi.hoisted(() => ({
@@ -81,12 +81,7 @@ vi.mock('$lib/shell/sw-registration', () => ({
 import Page from './+page.svelte';
 
 describe('/+page.svelte dashboard', () => {
-	beforeEach(() => {
-		localStorage.setItem('welcomeSkipped', 'true');
-	});
-
 	afterEach(() => {
-		localStorage.removeItem('welcomeSkipped');
 		mocks.shouldShowDurabilityWarning.mockReset();
 		mocks.getStorageEstimate.mockReset();
 	});
@@ -107,9 +102,11 @@ describe('/+page.svelte dashboard', () => {
 
 		render(Page);
 
-		await expect.element(page.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
 		await expect
-			.element(page.getByRole('link', { name: 'New Transcription in Romans' }))
+			.element(page.getByRole('heading', { name: 'What would you like to do?' }))
+			.toBeInTheDocument();
+		await expect
+			.element(page.getByRole('link', { name: /^Transcribe a manuscript/ }))
 			.toHaveAttribute('href', '/transcription/new?projectId=project-1');
 	});
 
@@ -334,7 +331,7 @@ describe('/+page.svelte dashboard', () => {
 			.element(page.getByRole('link', { name: 'Review storage usage' }))
 			.toHaveAttribute('href', '/data#advanced');
 		await expect
-			.element(page.getByRole('heading', { name: 'Protect local work from browser cleanup' }))
+			.element(page.getByRole('heading', { name: 'Your work is only in this browser' }))
 			.not.toBeInTheDocument();
 
 		view.unmount();
@@ -342,10 +339,10 @@ describe('/+page.svelte dashboard', () => {
 		render(Page);
 
 		await expect
-			.element(page.getByRole('heading', { name: 'Protect local work from browser cleanup' }))
+			.element(page.getByRole('heading', { name: 'Your work is only in this browser' }))
 			.toBeInTheDocument();
 		await expect
-			.element(page.getByRole('link', { name: 'Review storage durability' }))
-			.toHaveAttribute('href', '/data#advanced');
+			.element(page.getByRole('link', { name: 'Keep a copy' }))
+			.toHaveAttribute('href', '/data');
 	});
 });

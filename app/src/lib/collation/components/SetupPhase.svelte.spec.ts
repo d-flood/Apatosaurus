@@ -108,6 +108,7 @@ it('places on a transcription toggle and keeps the alignment through a gather er
 	mocks.gather.mockResolvedValue(gathered({ A: 'one two', B: 'one deux', C: 'one three' }));
 	try {
 		render(SetupPhase);
+		await page.getByText('Transcriptions and correctors').click();
 		await page.getByRole('checkbox', { name: 'C', exact: true }).click();
 		await expect
 			.poll(() => collationState.witnesses.map(witness => witness.siglum))
@@ -122,7 +123,8 @@ it('places on a transcription toggle and keeps the alignment through a gather er
 			orphanedMembers: [],
 			witnesses: [],
 		});
-		await page.getByRole('button', { name: /John 1:2/ }).click();
+		await page.getByText('Same verse under another number').click();
+		await page.getByRole('button', { name: /^John 1:2/ }).click();
 		await expect
 			.element(page.getByText('Transcription A matches multiple members.'))
 			.toBeVisible();
@@ -168,7 +170,8 @@ it('warns before a member change or word-break toggle re-aligns, keeping everyth
 			.poll(() => collationState.witnesses.map(witness => witness.siglum))
 			.toEqual(['A', 'B']);
 		mocks.gather.mockResolvedValue(gathered({ A: 'one two three', B: 'one two four' }));
-		await page.getByRole('button', { name: /John 1:2/ }).click();
+		await page.getByText('Same verse under another number').click();
+		await page.getByRole('button', { name: /^John 1:2/ }).click();
 		await expect.poll(() => confirm.mock.calls.length).toBe(1);
 		expect(collationState.segment?.members).toEqual(['John 1:1']);
 		expect(collationState.witnesses.map(witness => witness.content)).toEqual([
@@ -176,6 +179,7 @@ it('warns before a member change or word-break toggle re-aligns, keeping everyth
 			'one two',
 		]);
 		expect(collationState.alignmentColumns.map(column => column.id)).toEqual(merged);
+		await page.getByText('How texts are compared').click();
 		const ignoreWordBreaks = page.getByRole('checkbox', { name: /Ignore word breaks/ });
 		await ignoreWordBreaks.click();
 		expect(confirm).toHaveBeenCalledTimes(2);
@@ -207,6 +211,7 @@ it('refuses a transcription whose siglum is a manual witness until that witness 
 	mocks.gather.mockResolvedValue(gathered({ A: 'one two', B: 'one two', C: 'one three' }));
 	try {
 		render(SetupPhase);
+		await page.getByText('Transcriptions and correctors').click();
 		await page.getByRole('checkbox', { name: 'C', exact: true }).click();
 		await expect
 			.element(page.getByRole('alert').filter({ hasText: "Transcription C isn't collated" }))
@@ -291,15 +296,15 @@ it('names a passage and keeps witness controls within the phone viewport', async
 		collationState.reset();
 		await collationState.selectProject('project');
 
+		collationState.setSegmentMember('John 1:1');
+		collationState.setSegmentName('John 1:1');
+		collationState.setWitnesses([witness('A', 'first text'), witness('B', 'second text')]);
 		mocks.gather.mockResolvedValue(gathered({ A: 'first text', B: 'second text' }));
 		render(SetupPhase);
-		await page.getByRole('button', { name: /John 1:1/ }).click();
-		const name = page.getByPlaceholder('Name this passage');
-		await expect.element(name).toHaveValue('John 1:1');
 		const base = page.getByRole('radio', { name: 'Base text for B' });
 		await base.click();
 		await expect.element(base).toBeChecked();
-		const proceed = page.getByRole('button', { name: 'Proceed to Alignment' });
+		const proceed = page.getByRole('button', { name: 'Collate', exact: true });
 		await expect.element(proceed).toBeEnabled();
 		await expect
 			.poll(() =>
@@ -309,8 +314,10 @@ it('names a passage and keeps witness controls within the phone viewport', async
 				})
 			)
 			.toBe(true);
+		await page.getByText('Same verse under another number').click();
+		const name = page.getByPlaceholder('Name this passage');
 		await name.fill('Prologue');
-		await page.getByRole('button', { name: /John 1:2/ }).click();
+		await page.getByRole('button', { name: /^John 1:2/ }).click();
 		await expect.element(name).toHaveValue('Prologue');
 	} finally {
 		collationState.reset();

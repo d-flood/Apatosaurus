@@ -183,7 +183,7 @@
 			</button>
 		</form>
 
-		<h2 id="metadata-title" class="text-lg font-bold mb-4">Transcription Metadata</h2>
+		<h2 id="metadata-title" class="heading-section mb-4">Transcription Metadata</h2>
 
 		{#if editMode}
 			<div class="mb-6">
@@ -246,7 +246,7 @@
 						</p>
 						{#if teiHeader}
 							<div>
-								<h3 class="font-semibold mb-2">Typed TEI Context</h3>
+								<h3 class="heading-panel mb-2">Typed TEI Context</h3>
 								<dl>
 									<dt class="font-bold">Witness IDs</dt>
 									<dd class="mb-2">{teiHeader.witnessIds?.join(', ') || '—'}</dd>
@@ -296,13 +296,13 @@
 							{#if preservedSections.length > 0}
 								<p class="text-base-content/80">Kept unchanged for export.</p>
 								{#each preservedSections as section}
-									<div class="rounded border border-base-300 p-3">
+									<div class="rounded-box border border-base-300 p-3">
 										<div class="font-semibold mb-2">
 											{section.label} ({section.items.length})
 										</div>
 										<div class="space-y-2">
 											{#each section.items as xml}
-												<details class="bg-base-200 rounded p-2">
+												<details class="bg-base-200 rounded-box p-2">
 													<summary
 														class="cursor-pointer font-mono text-xs break-all"
 													>
@@ -390,9 +390,7 @@
 										</label>
 									{/each}
 									{#if page.pageLabel || page.runningTitle || page.catchword || page.quireSignature}
-										<div
-											class="flex flex-wrap gap-2 text-xs text-base-content/70"
-										>
+										<div class="flex flex-wrap gap-2 text-xs text-muted">
 											{#if page.pageLabel}
 												<span
 													class="badge badge-outline badge-sm inline-flex items-center gap-1"

@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-08-03T14:46:05.971Z",
+	"generatedAt": "2026-12-28T21:55:59.043Z",
 	"groups": [
 		{
 			"name": "Romans_Greek_transcriptions",
@@ -9,8 +9,11 @@
 					"fileName": "NT_GRC_01_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_01_Rom.xml",
 					"title": "A transcription of Romans in 01",
-					"siglum": "MS Add. 43725",
-					"duplicateKey": "ms add. 43725",
+					"siglum": "01",
+					"matchKeys": [
+						"01|a transcription of romans in 01",
+						"ms add. 43725|a transcription of romans in 01"
+					],
 					"isSupported": true
 				},
 				{
@@ -18,8 +21,11 @@
 					"fileName": "NT_GRC_010_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_010_Rom.xml",
 					"title": "A transcription of Romans in 010",
-					"siglum": "B.17.1",
-					"duplicateKey": "b.17.1",
+					"siglum": "010",
+					"matchKeys": [
+						"010|a transcription of romans in 010",
+						"b.17.1|a transcription of romans in 010"
+					],
 					"isSupported": true
 				},
 				{
@@ -27,8 +33,11 @@
 					"fileName": "NT_GRC_012_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_012_Rom.xml",
 					"title": "A transcription of Romans in 012",
-					"siglum": "A 145b",
-					"duplicateKey": "a 145b",
+					"siglum": "012",
+					"matchKeys": [
+						"012|a transcription of romans in 012",
+						"a 145b|a transcription of romans in 012"
+					],
 					"isSupported": true
 				},
 				{
@@ -36,8 +45,11 @@
 					"fileName": "NT_GRC_0150_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0150_Rom.xml",
 					"title": "A transcription of Romans in 0150",
-					"siglum": "61",
-					"duplicateKey": "61",
+					"siglum": "0150",
+					"matchKeys": [
+						"0150|a transcription of romans in 0150",
+						"61|a transcription of romans in 0150"
+					],
 					"isSupported": true
 				},
 				{
@@ -45,8 +57,11 @@
 					"fileName": "NT_GRC_0172_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0172_Rom.xml",
 					"title": "A transcription of Romans in 0172",
-					"siglum": "PSI I 4",
-					"duplicateKey": "psi i 4",
+					"siglum": "0172",
+					"matchKeys": [
+						"0172|a transcription of romans in 0172",
+						"psi i 4|a transcription of romans in 0172"
+					],
 					"isSupported": true
 				},
 				{
@@ -54,8 +69,11 @@
 					"fileName": "NT_GRC_02_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_02_Rom.xml",
 					"title": "A transcription of Romans in 02",
-					"siglum": "Royal 1 D.VIII",
-					"duplicateKey": "royal 1 d.viii",
+					"siglum": "02",
+					"matchKeys": [
+						"02|a transcription of romans in 02",
+						"royal 1 d.viii|a transcription of romans in 02"
+					],
 					"isSupported": true
 				},
 				{
@@ -63,8 +81,11 @@
 					"fileName": "NT_GRC_020_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_020_Rom.xml",
 					"title": "A transcription of Romans in 020",
-					"siglum": "Ang. gr. 39",
-					"duplicateKey": "ang. gr. 39",
+					"siglum": "020",
+					"matchKeys": [
+						"020|a transcription of romans in 020",
+						"ang. gr. 39|a transcription of romans in 020"
+					],
 					"isSupported": true
 				},
 				{
@@ -72,8 +93,11 @@
 					"fileName": "NT_GRC_0209_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0209_Rom.xml",
 					"title": "A transcription of Romans in 0209",
-					"siglum": "Ms. 8, fol. 96.106-112",
-					"duplicateKey": "ms. 8, fol. 96.106-112",
+					"siglum": "0209",
+					"matchKeys": [
+						"0209|a transcription of romans in 0209",
+						"ms. 8, fol. 96.106-112|a transcription of romans in 0209"
+					],
 					"isSupported": true
 				},
 				{
@@ -81,8 +105,11 @@
 					"fileName": "NT_GRC_0219_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0219_Rom.xml",
 					"title": "A transcription of Romans in 0219",
-					"siglum": "Pap. G. 36113 u. 26083",
-					"duplicateKey": "pap. g. 36113 u. 26083",
+					"siglum": "0219",
+					"matchKeys": [
+						"0219|a transcription of romans in 0219",
+						"pap. g. 36113 u. 26083|a transcription of romans in 0219"
+					],
 					"isSupported": true
 				},
 				{
@@ -90,8 +117,11 @@
 					"fileName": "NT_GRC_0220_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0220_Rom.xml",
 					"title": "A transcription of Romans in 0220",
-					"siglum": "MOTB.MS.000566",
-					"duplicateKey": "motb.ms.000566",
+					"siglum": "0220",
+					"matchKeys": [
+						"0220|a transcription of romans in 0220",
+						"motb.ms.000566|a transcription of romans in 0220"
+					],
 					"isSupported": true
 				},
 				{
@@ -99,8 +129,11 @@
 					"fileName": "NT_GRC_0221_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0221_Rom.xml",
 					"title": "A transcription of Romans in 0221",
-					"siglum": "Pap. G. 19890",
-					"duplicateKey": "pap. g. 19890",
+					"siglum": "0221",
+					"matchKeys": [
+						"0221|a transcription of romans in 0221",
+						"pap. g. 19890|a transcription of romans in 0221"
+					],
 					"isSupported": true
 				},
 				{
@@ -108,8 +141,11 @@
 					"fileName": "NT_GRC_025_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_025_Rom.xml",
 					"title": "A transcription of Romans in 025",
-					"siglum": "Ф. № 906 / Gr. 225",
-					"duplicateKey": "ф. № 906 / gr. 225",
+					"siglum": "025",
+					"matchKeys": [
+						"025|a transcription of romans in 025",
+						"ф. № 906 / gr. 225|a transcription of romans in 025"
+					],
 					"isSupported": true
 				},
 				{
@@ -117,8 +153,11 @@
 					"fileName": "NT_GRC_0278_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0278_Rom.xml",
 					"title": "A transcription of Romans in 0278",
-					"siglum": "N.E. MΓ 2 + Σπ.",
-					"duplicateKey": "n.e. mγ 2 + σπ.",
+					"siglum": "0278",
+					"matchKeys": [
+						"0278|a transcription of romans in 0278",
+						"n.e. mγ 2 + σπ.|a transcription of romans in 0278"
+					],
 					"isSupported": true
 				},
 				{
@@ -127,7 +166,7 @@
 					"path": "Romans_Greek_transcriptions/NT_GRC_0285_Rom.xml",
 					"title": "A transcription of Romans in 0285",
 					"siglum": "0285",
-					"duplicateKey": "0285",
+					"matchKeys": ["0285|a transcription of romans in 0285"],
 					"isSupported": true
 				},
 				{
@@ -135,8 +174,11 @@
 					"fileName": "NT_GRC_0289_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0289_Rom.xml",
 					"title": "A transcription of Romans in 0289",
-					"siglum": "N.E. MΓ 99",
-					"duplicateKey": "n.e. mγ 99",
+					"siglum": "0289",
+					"matchKeys": [
+						"0289|a transcription of romans in 0289",
+						"n.e. mγ 99|a transcription of romans in 0289"
+					],
 					"isSupported": true
 				},
 				{
@@ -144,8 +186,11 @@
 					"fileName": "NT_GRC_03_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_03_Rom.xml",
 					"title": "A transcription of Romans in 03",
-					"siglum": "Vat. gr. 1209, p. 1235-1518 (p. 1519-1536: GA1957)",
-					"duplicateKey": "vat. gr. 1209, p. 1235-1518 (p. 1519-1536: ga1957)",
+					"siglum": "03",
+					"matchKeys": [
+						"03|a transcription of romans in 03",
+						"vat. gr. 1209, p. 1235-1518 (p. 1519-1536: ga1957)|a transcription of romans in 03"
+					],
 					"isSupported": true
 				},
 				{
@@ -153,8 +198,11 @@
 					"fileName": "NT_GRC_0311_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0311_Rom.xml",
 					"title": "A transcription of Romans in 0311",
-					"siglum": "de Hamel MS 390",
-					"duplicateKey": "de hamel ms 390",
+					"siglum": "0311",
+					"matchKeys": [
+						"0311|a transcription of romans in 0311",
+						"de hamel ms 390|a transcription of romans in 0311"
+					],
 					"isSupported": true
 				},
 				{
@@ -162,8 +210,11 @@
 					"fileName": "NT_GRC_0319_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_0319_Rom.xml",
 					"title": "A transcription of Romans in 0319",
-					"siglum": "Ф. № 906 /Gr. 20",
-					"duplicateKey": "ф. № 906 /gr. 20",
+					"siglum": "0319",
+					"matchKeys": [
+						"0319|a transcription of romans in 0319",
+						"ф. № 906 /gr. 20|a transcription of romans in 0319"
+					],
 					"isSupported": true
 				},
 				{
@@ -171,8 +222,11 @@
 					"fileName": "NT_GRC_04_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_04_Rom.xml",
 					"title": "A transcription of Romans in 04",
-					"siglum": "Gr. 9",
-					"duplicateKey": "gr. 9",
+					"siglum": "04",
+					"matchKeys": [
+						"04|a transcription of romans in 04",
+						"gr. 9|a transcription of romans in 04"
+					],
 					"isSupported": true
 				},
 				{
@@ -180,8 +234,11 @@
 					"fileName": "NT_GRC_044_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_044_Rom.xml",
 					"title": "A transcription of Romans in 044",
-					"siglum": "B' 52",
-					"duplicateKey": "b' 52",
+					"siglum": "044",
+					"matchKeys": [
+						"044|a transcription of romans in 044",
+						"b' 52|a transcription of romans in 044"
+					],
 					"isSupported": true
 				},
 				{
@@ -189,8 +246,11 @@
 					"fileName": "NT_GRC_048_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_048_Rom.xml",
 					"title": "A transcription of Romans in 048",
-					"siglum": "Vat. gr. 2061, fol. 198. 199. 221. 222. 229. 230. 293-303. 305-308",
-					"duplicateKey": "vat. gr. 2061, fol. 198. 199. 221. 222. 229. 230. 293-303. 305-308",
+					"siglum": "048",
+					"matchKeys": [
+						"048|a transcription of romans in 048",
+						"vat. gr. 2061, fol. 198. 199. 221. 222. 229. 230. 293-303. 305-308|a transcription of romans in 048"
+					],
 					"isSupported": true
 				},
 				{
@@ -198,8 +258,11 @@
 					"fileName": "NT_GRC_049_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_049_Rom.xml",
 					"title": "A transcription of Romans in 049",
-					"siglum": "A' 88",
-					"duplicateKey": "a' 88",
+					"siglum": "049",
+					"matchKeys": [
+						"049|a transcription of romans in 049",
+						"a' 88|a transcription of romans in 049"
+					],
 					"isSupported": true
 				},
 				{
@@ -207,8 +270,11 @@
 					"fileName": "NT_GRC_06_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_06_Rom.xml",
 					"title": "A transcription of Romans in 06",
-					"siglum": "Gr. 107 AB",
-					"duplicateKey": "gr. 107 ab",
+					"siglum": "06",
+					"matchKeys": [
+						"06|a transcription of romans in 06",
+						"gr. 107 ab|a transcription of romans in 06"
+					],
 					"isSupported": true
 				},
 				{
@@ -216,8 +282,8 @@
 					"fileName": "NT_GRC_1_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1_Rom.xml",
 					"title": "GA 1",
-					"siglum": "AN IV 2",
-					"duplicateKey": "an iv 2",
+					"siglum": "1",
+					"matchKeys": ["1|ga 1", "an iv 2|ga 1"],
 					"isSupported": true
 				},
 				{
@@ -225,8 +291,11 @@
 					"fileName": "NT_GRC_103_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_103_Rom.xml",
 					"title": "A transcription of Romans in 103",
-					"siglum": "Sinod. gr. 347 (Vlad. 096)",
-					"duplicateKey": "sinod. gr. 347 (vlad. 096)",
+					"siglum": "103",
+					"matchKeys": [
+						"103|a transcription of romans in 103",
+						"sinod. gr. 347 (vlad. 096)|a transcription of romans in 103"
+					],
 					"isSupported": true
 				},
 				{
@@ -234,8 +303,8 @@
 					"fileName": "NT_GRC_104_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_104_Rom.xml",
 					"title": "GA 104",
-					"siglum": "Harley 5537",
-					"duplicateKey": "harley 5537",
+					"siglum": "104",
+					"matchKeys": ["104|ga 104", "harley 5537|ga 104"],
 					"isSupported": true
 				},
 				{
@@ -243,8 +312,11 @@
 					"fileName": "NT_GRC_1069_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1069_Rom.xml",
 					"title": "A transcription of Romans in 1069",
-					"siglum": "80",
-					"duplicateKey": "80",
+					"siglum": "1069",
+					"matchKeys": [
+						"1069|a transcription of romans in 1069",
+						"80|a transcription of romans in 1069"
+					],
 					"isSupported": true
 				},
 				{
@@ -252,8 +324,11 @@
 					"fileName": "NT_GRC_1108_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1108_Rom.xml",
 					"title": "A transcription of Romans in 1108",
-					"siglum": "64",
-					"duplicateKey": "64",
+					"siglum": "1108",
+					"matchKeys": [
+						"1108|a transcription of romans in 1108",
+						"64|a transcription of romans in 1108"
+					],
 					"isSupported": true
 				},
 				{
@@ -261,8 +336,11 @@
 					"fileName": "NT_GRC_1115_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1115_Rom.xml",
 					"title": "A transcription of Romans in 1115",
-					"siglum": "66",
-					"duplicateKey": "66",
+					"siglum": "1115",
+					"matchKeys": [
+						"1115|a transcription of romans in 1115",
+						"66|a transcription of romans in 1115"
+					],
 					"isSupported": true
 				},
 				{
@@ -270,8 +348,11 @@
 					"fileName": "NT_GRC_1175_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1175_Rom.xml",
 					"title": "A transcription of Romans in 1175",
-					"siglum": "16",
-					"duplicateKey": "16",
+					"siglum": "1175",
+					"matchKeys": [
+						"1175|a transcription of romans in 1175",
+						"16|a transcription of romans in 1175"
+					],
 					"isSupported": true
 				},
 				{
@@ -279,8 +360,11 @@
 					"fileName": "NT_GRC_1241_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1241_Rom.xml",
 					"title": "A transcription of Romans in 1241",
-					"siglum": "Gr. 260",
-					"duplicateKey": "gr. 260",
+					"siglum": "1241",
+					"matchKeys": [
+						"1241|a transcription of romans in 1241",
+						"gr. 260|a transcription of romans in 1241"
+					],
 					"isSupported": true
 				},
 				{
@@ -288,8 +372,11 @@
 					"fileName": "NT_GRC_1243_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1243_Rom.xml",
 					"title": "A transcription of Romans in 1243",
-					"siglum": "Gr. 262",
-					"duplicateKey": "gr. 262",
+					"siglum": "1243",
+					"matchKeys": [
+						"1243|a transcription of romans in 1243",
+						"gr. 262|a transcription of romans in 1243"
+					],
 					"isSupported": true
 				},
 				{
@@ -297,8 +384,8 @@
 					"fileName": "NT_GRC_1297_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1297_Rom.xml",
 					"title": "GA 1297",
-					"siglum": "Suppl. Gr. 1259, fol. 155-319",
-					"duplicateKey": "suppl. gr. 1259, fol. 155-319",
+					"siglum": "1297",
+					"matchKeys": ["1297|ga 1297", "suppl. gr. 1259, fol. 155-319|ga 1297"],
 					"isSupported": true
 				},
 				{
@@ -306,8 +393,11 @@
 					"fileName": "NT_GRC_1319_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1319_Rom.xml",
 					"title": "A transcription of Romans in 1319",
-					"siglum": "Taphu 47",
-					"duplicateKey": "taphu 47",
+					"siglum": "1319",
+					"matchKeys": [
+						"1319|a transcription of romans in 1319",
+						"taphu 47|a transcription of romans in 1319"
+					],
 					"isSupported": true
 				},
 				{
@@ -315,8 +405,11 @@
 					"fileName": "NT_GRC_1359_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1359_Rom.xml",
 					"title": "A transcription of Romans in 1359",
-					"siglum": "Suppl. Gr. 1335",
-					"duplicateKey": "suppl. gr. 1335",
+					"siglum": "1359",
+					"matchKeys": [
+						"1359|a transcription of romans in 1359",
+						"suppl. gr. 1335|a transcription of romans in 1359"
+					],
 					"isSupported": true
 				},
 				{
@@ -324,8 +417,11 @@
 					"fileName": "NT_GRC_1505_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1505_Rom.xml",
 					"title": "A transcription of Romans in 1505",
-					"siglum": "B' 26",
-					"duplicateKey": "b' 26",
+					"siglum": "1505",
+					"matchKeys": [
+						"1505|a transcription of romans in 1505",
+						"b' 26|a transcription of romans in 1505"
+					],
 					"isSupported": true
 				},
 				{
@@ -333,8 +429,11 @@
 					"fileName": "NT_GRC_1506_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1506_Rom.xml",
 					"title": "A transcription of Romans in 1506",
-					"siglum": "B' 89",
-					"duplicateKey": "b' 89",
+					"siglum": "1506",
+					"matchKeys": [
+						"1506|a transcription of romans in 1506",
+						"b' 89|a transcription of romans in 1506"
+					],
 					"isSupported": true
 				},
 				{
@@ -342,8 +441,11 @@
 					"fileName": "NT_GRC_1524_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1524_Rom.xml",
 					"title": "A transcription of Romans in 1524",
-					"siglum": "Theol. gr. 150",
-					"duplicateKey": "theol. gr. 150",
+					"siglum": "1524",
+					"matchKeys": [
+						"1524|a transcription of romans in 1524",
+						"theol. gr. 150|a transcription of romans in 1524"
+					],
 					"isSupported": true
 				},
 				{
@@ -351,8 +453,11 @@
 					"fileName": "NT_GRC_1573_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1573_Rom.xml",
 					"title": "A transcription of Romans in 1573",
-					"siglum": "939",
-					"duplicateKey": "939",
+					"siglum": "1573",
+					"matchKeys": [
+						"1573|a transcription of romans in 1573",
+						"939|a transcription of romans in 1573"
+					],
 					"isSupported": true
 				},
 				{
@@ -360,8 +465,11 @@
 					"fileName": "NT_GRC_1611_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1611_Rom.xml",
 					"title": "A transcription of Romans in 1611",
-					"siglum": "EBE 94",
-					"duplicateKey": "ebe 94",
+					"siglum": "1611",
+					"matchKeys": [
+						"1611|a transcription of romans in 1611",
+						"ebe 94|a transcription of romans in 1611"
+					],
 					"isSupported": true
 				},
 				{
@@ -369,8 +477,11 @@
 					"fileName": "NT_GRC_1617_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1617_Rom.xml",
 					"title": "A transcription of Romans in 1617",
-					"siglum": "E' 157",
-					"duplicateKey": "e' 157",
+					"siglum": "1617",
+					"matchKeys": [
+						"1617|a transcription of romans in 1617",
+						"e' 157|a transcription of romans in 1617"
+					],
 					"isSupported": true
 				},
 				{
@@ -378,8 +489,11 @@
 					"fileName": "NT_GRC_1718_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1718_Rom.xml",
 					"title": "A transcription of Romans in 1718",
-					"siglum": "851",
-					"duplicateKey": "851",
+					"siglum": "1718",
+					"matchKeys": [
+						"1718|a transcription of romans in 1718",
+						"851|a transcription of romans in 1718"
+					],
 					"isSupported": true
 				},
 				{
@@ -387,8 +501,11 @@
 					"fileName": "NT_GRC_1729_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1729_Rom.xml",
 					"title": "A transcription of Romans in 1729",
-					"siglum": "968",
-					"duplicateKey": "968",
+					"siglum": "1729",
+					"matchKeys": [
+						"1729|a transcription of romans in 1729",
+						"968|a transcription of romans in 1729"
+					],
 					"isSupported": true
 				},
 				{
@@ -396,8 +513,11 @@
 					"fileName": "NT_GRC_1739_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1739_Rom.xml",
 					"title": "A transcription of Romans in 1739",
-					"siglum": "B' 64",
-					"duplicateKey": "b' 64",
+					"siglum": "1739",
+					"matchKeys": [
+						"1739|a transcription of romans in 1739",
+						"b' 64|a transcription of romans in 1739"
+					],
 					"isSupported": true
 				},
 				{
@@ -405,8 +525,11 @@
 					"fileName": "NT_GRC_1751_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1751_Rom.xml",
 					"title": "A transcription of Romans in 1751",
-					"siglum": "K' 190, fol. 1-168",
-					"duplicateKey": "k' 190, fol. 1-168",
+					"siglum": "1751",
+					"matchKeys": [
+						"1751|a transcription of romans in 1751",
+						"k' 190, fol. 1-168|a transcription of romans in 1751"
+					],
 					"isSupported": true
 				},
 				{
@@ -414,8 +537,11 @@
 					"fileName": "NT_GRC_1798_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1798_Rom.xml",
 					"title": "A transcription of Romans in 1798",
-					"siglum": "Urbani 24",
-					"duplicateKey": "urbani 24",
+					"siglum": "1798",
+					"matchKeys": [
+						"1798|a transcription of romans in 1798",
+						"urbani 24|a transcription of romans in 1798"
+					],
 					"isSupported": true
 				},
 				{
@@ -423,8 +549,11 @@
 					"fileName": "NT_GRC_18_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_18_Rom.xml",
 					"title": "A transcription of Romans in 18",
-					"siglum": "Gr. 47",
-					"duplicateKey": "gr. 47",
+					"siglum": "18",
+					"matchKeys": [
+						"18|a transcription of romans in 18",
+						"gr. 47|a transcription of romans in 18"
+					],
 					"isSupported": true
 				},
 				{
@@ -432,8 +561,11 @@
 					"fileName": "NT_GRC_1834_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1834_Rom.xml",
 					"title": "A transcription of Romans in 1834",
-					"siglum": "Ф. № 906 / Gr. 225",
-					"duplicateKey": "ф. № 906 / gr. 225",
+					"siglum": "1834",
+					"matchKeys": [
+						"1834|a transcription of romans in 1834",
+						"ф. № 906 / gr. 225|a transcription of romans in 1834"
+					],
 					"isSupported": true
 				},
 				{
@@ -441,8 +573,11 @@
 					"fileName": "NT_GRC_1837_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1837_Rom.xml",
 					"title": "A transcription of Romans in 1837",
-					"siglum": "A. β. 3",
-					"duplicateKey": "a. β. 3",
+					"siglum": "1837",
+					"matchKeys": [
+						"1837|a transcription of romans in 1837",
+						"a. β. 3|a transcription of romans in 1837"
+					],
 					"isSupported": true
 				},
 				{
@@ -450,8 +585,11 @@
 					"fileName": "NT_GRC_1838_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1838_Rom.xml",
 					"title": "A transcription of Romans in 1838",
-					"siglum": "A. β. 6",
-					"duplicateKey": "a. β. 6",
+					"siglum": "1838",
+					"matchKeys": [
+						"1838|a transcription of romans in 1838",
+						"a. β. 6|a transcription of romans in 1838"
+					],
 					"isSupported": true
 				},
 				{
@@ -459,8 +597,11 @@
 					"fileName": "NT_GRC_1846_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1846_Rom.xml",
 					"title": "A transcription of Romans in 1846",
-					"siglum": "Vat. gr. 2099",
-					"duplicateKey": "vat. gr. 2099",
+					"siglum": "1846",
+					"matchKeys": [
+						"1846|a transcription of romans in 1846",
+						"vat. gr. 2099|a transcription of romans in 1846"
+					],
 					"isSupported": true
 				},
 				{
@@ -468,8 +609,11 @@
 					"fileName": "NT_GRC_1852_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1852_Rom.xml",
 					"title": "A transcription of Romans in 1852",
-					"siglum": "Ms. Gr. 11",
-					"duplicateKey": "ms. gr. 11",
+					"siglum": "1852",
+					"matchKeys": [
+						"1852|a transcription of romans in 1852",
+						"ms. gr. 11|a transcription of romans in 1852"
+					],
 					"isSupported": true
 				},
 				{
@@ -477,8 +621,11 @@
 					"fileName": "NT_GRC_1875_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1875_Rom.xml",
 					"title": "A transcription of Romans in 1875",
-					"siglum": "EBE 149",
-					"duplicateKey": "ebe 149",
+					"siglum": "1875",
+					"matchKeys": [
+						"1875|a transcription of romans in 1875",
+						"ebe 149|a transcription of romans in 1875"
+					],
 					"isSupported": true
 				},
 				{
@@ -486,8 +633,11 @@
 					"fileName": "NT_GRC_1877_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1877_Rom.xml",
 					"title": "A transcription of Romans in 1877",
-					"siglum": "Gr. 280",
-					"duplicateKey": "gr. 280",
+					"siglum": "1877",
+					"matchKeys": [
+						"1877|a transcription of romans in 1877",
+						"gr. 280|a transcription of romans in 1877"
+					],
 					"isSupported": true
 				},
 				{
@@ -495,8 +645,11 @@
 					"fileName": "NT_GRC_1881_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1881_Rom.xml",
 					"title": "A transcription of Romans in 1881",
-					"siglum": "Gr. 300",
-					"duplicateKey": "gr. 300",
+					"siglum": "1881",
+					"matchKeys": [
+						"1881|a transcription of romans in 1881",
+						"gr. 300|a transcription of romans in 1881"
+					],
 					"isSupported": true
 				},
 				{
@@ -504,8 +657,11 @@
 					"fileName": "NT_GRC_1886_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1886_Rom.xml",
 					"title": "A transcription of Romans in 1886",
-					"siglum": "Suppl. Gr. 1263",
-					"duplicateKey": "suppl. gr. 1263",
+					"siglum": "1886",
+					"matchKeys": [
+						"1886|a transcription of romans in 1886",
+						"suppl. gr. 1263|a transcription of romans in 1886"
+					],
 					"isSupported": true
 				},
 				{
@@ -513,8 +669,11 @@
 					"fileName": "NT_GRC_1893_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1893_Rom.xml",
 					"title": "A transcription of Romans in 1893",
-					"siglum": "Saba 665",
-					"duplicateKey": "saba 665",
+					"siglum": "1893",
+					"matchKeys": [
+						"1893|a transcription of romans in 1893",
+						"saba 665|a transcription of romans in 1893"
+					],
 					"isSupported": true
 				},
 				{
@@ -522,8 +681,11 @@
 					"fileName": "NT_GRC_1908_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1908_Rom.xml",
 					"title": "A transcription of Romans in 1908",
-					"siglum": "Ms. Roe 16",
-					"duplicateKey": "ms. roe 16",
+					"siglum": "1908",
+					"matchKeys": [
+						"1908|a transcription of romans in 1908",
+						"ms. roe 16|a transcription of romans in 1908"
+					],
 					"isSupported": true
 				},
 				{
@@ -531,8 +693,11 @@
 					"fileName": "NT_GRC_1909_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1909_Rom.xml",
 					"title": "A transcription of Romans in 1909",
-					"siglum": "Cod. graec. 412",
-					"duplicateKey": "cod. graec. 412",
+					"siglum": "1909",
+					"matchKeys": [
+						"1909|a transcription of romans in 1909",
+						"cod. graec. 412|a transcription of romans in 1909"
+					],
 					"isSupported": true
 				},
 				{
@@ -540,8 +705,11 @@
 					"fileName": "NT_GRC_1912_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1912_Rom.xml",
 					"title": "A transcription of Romans in 1912",
-					"siglum": "Cod. Neapol. ex Vind. 8",
-					"duplicateKey": "cod. neapol. ex vind. 8",
+					"siglum": "1912",
+					"matchKeys": [
+						"1912|a transcription of romans in 1912",
+						"cod. neapol. ex vind. 8|a transcription of romans in 1912"
+					],
 					"isSupported": true
 				},
 				{
@@ -549,8 +717,11 @@
 					"fileName": "NT_GRC_1935_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1935_Rom.xml",
 					"title": "A transcription of Romans in 1935",
-					"siglum": "Gr. 225",
-					"duplicateKey": "gr. 225",
+					"siglum": "1935",
+					"matchKeys": [
+						"1935|a transcription of romans in 1935",
+						"gr. 225|a transcription of romans in 1935"
+					],
 					"isSupported": true
 				},
 				{
@@ -558,8 +729,11 @@
 					"fileName": "NT_GRC_1942_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1942_Rom.xml",
 					"title": "A transcription of Romans in 1942",
-					"siglum": "A. 51b sup.",
-					"duplicateKey": "a. 51b sup.",
+					"siglum": "1942",
+					"matchKeys": [
+						"1942|a transcription of romans in 1942",
+						"a. 51b sup.|a transcription of romans in 1942"
+					],
 					"isSupported": true
 				},
 				{
@@ -567,8 +741,11 @@
 					"fileName": "NT_GRC_1947_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1947_Rom.xml",
 					"title": "A transcription of Romans in 1947",
-					"siglum": "Ottob. gr. 61",
-					"duplicateKey": "ottob. gr. 61",
+					"siglum": "1947",
+					"matchKeys": [
+						"1947|a transcription of romans in 1947",
+						"ottob. gr. 61|a transcription of romans in 1947"
+					],
 					"isSupported": true
 				},
 				{
@@ -576,8 +753,11 @@
 					"fileName": "NT_GRC_1950_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1950_Rom.xml",
 					"title": "A transcription of Romans in 1950",
-					"siglum": "Chig. R V 32",
-					"duplicateKey": "chig. r v 32",
+					"siglum": "1950",
+					"matchKeys": [
+						"1950|a transcription of romans in 1950",
+						"chig. r v 32|a transcription of romans in 1950"
+					],
 					"isSupported": true
 				},
 				{
@@ -585,8 +765,11 @@
 					"fileName": "NT_GRC_1959_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1959_Rom.xml",
 					"title": "A transcription of Romans in 1959",
-					"siglum": "B. P. Gr. 66",
-					"duplicateKey": "b. p. gr. 66",
+					"siglum": "1959",
+					"matchKeys": [
+						"1959|a transcription of romans in 1959",
+						"b. p. gr. 66|a transcription of romans in 1959"
+					],
 					"isSupported": true
 				},
 				{
@@ -594,8 +777,11 @@
 					"fileName": "NT_GRC_1961_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1961_Rom.xml",
 					"title": "A transcription of Romans in 1961",
-					"siglum": "Arundel 534",
-					"duplicateKey": "arundel 534",
+					"siglum": "1961",
+					"matchKeys": [
+						"1961|a transcription of romans in 1961",
+						"arundel 534|a transcription of romans in 1961"
+					],
 					"isSupported": true
 				},
 				{
@@ -603,8 +789,11 @@
 					"fileName": "NT_GRC_1962_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1962_Rom.xml",
 					"title": "A transcription of Romans in 1962",
-					"siglum": "Theol. gr. 157",
-					"duplicateKey": "theol. gr. 157",
+					"siglum": "1962",
+					"matchKeys": [
+						"1962|a transcription of romans in 1962",
+						"theol. gr. 157|a transcription of romans in 1962"
+					],
 					"isSupported": true
 				},
 				{
@@ -612,8 +801,11 @@
 					"fileName": "NT_GRC_1963_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1963_Rom.xml",
 					"title": "A transcription of Romans in 1963",
-					"siglum": "Ms. 169",
-					"duplicateKey": "ms. 169",
+					"siglum": "1963",
+					"matchKeys": [
+						"1963|a transcription of romans in 1963",
+						"ms. 169|a transcription of romans in 1963"
+					],
 					"isSupported": true
 				},
 				{
@@ -621,8 +813,11 @@
 					"fileName": "NT_GRC_1969_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1969_Rom.xml",
 					"title": "A transcription of Romans in 1969",
-					"siglum": "Coislin Grec 29",
-					"duplicateKey": "coislin grec 29",
+					"siglum": "1969",
+					"matchKeys": [
+						"1969|a transcription of romans in 1969",
+						"coislin grec 29|a transcription of romans in 1969"
+					],
 					"isSupported": true
 				},
 				{
@@ -630,8 +825,11 @@
 					"fileName": "NT_GRC_1973_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1973_Rom.xml",
 					"title": "A transcription of Romans in 1973",
-					"siglum": "EBE 96",
-					"duplicateKey": "ebe 96",
+					"siglum": "1973",
+					"matchKeys": [
+						"1973|a transcription of romans in 1973",
+						"ebe 96|a transcription of romans in 1973"
+					],
 					"isSupported": true
 				},
 				{
@@ -639,8 +837,11 @@
 					"fileName": "NT_GRC_1985_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1985_Rom.xml",
 					"title": "A transcription of Romans in 1985",
-					"siglum": "Ms. II. B. 24, fol. 354-925",
-					"duplicateKey": "ms. ii. b. 24, fol. 354-925",
+					"siglum": "1985",
+					"matchKeys": [
+						"1985|a transcription of romans in 1985",
+						"ms. ii. b. 24, fol. 354-925|a transcription of romans in 1985"
+					],
 					"isSupported": true
 				},
 				{
@@ -648,8 +849,11 @@
 					"fileName": "NT_GRC_1987_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1987_Rom.xml",
 					"title": "A transcription of Romans in 1987",
-					"siglum": "1298",
-					"duplicateKey": "1298",
+					"siglum": "1987",
+					"matchKeys": [
+						"1987|a transcription of romans in 1987",
+						"1298|a transcription of romans in 1987"
+					],
 					"isSupported": true
 				},
 				{
@@ -657,8 +861,11 @@
 					"fileName": "NT_GRC_1987S_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1987S_Rom.xml",
 					"title": "A transcription of Romans in 1987S",
-					"siglum": "1298",
-					"duplicateKey": "1298",
+					"siglum": "1987S",
+					"matchKeys": [
+						"1987s|a transcription of romans in 1987s",
+						"1298|a transcription of romans in 1987s"
+					],
 					"isSupported": true
 				},
 				{
@@ -666,8 +873,11 @@
 					"fileName": "NT_GRC_1991_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1991_Rom.xml",
 					"title": "A transcription of Romans in 1991",
-					"siglum": "Vat. gr. 646",
-					"duplicateKey": "vat. gr. 646",
+					"siglum": "1991",
+					"matchKeys": [
+						"1991|a transcription of romans in 1991",
+						"vat. gr. 646|a transcription of romans in 1991"
+					],
 					"isSupported": true
 				},
 				{
@@ -675,8 +885,11 @@
 					"fileName": "NT_GRC_1991S1_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1991S1_Rom.xml",
 					"title": "A transcription of Romans in 1991S1",
-					"siglum": "Vat. gr. 646",
-					"duplicateKey": "vat. gr. 646",
+					"siglum": "1991S1",
+					"matchKeys": [
+						"1991s1|a transcription of romans in 1991s1",
+						"vat. gr. 646|a transcription of romans in 1991s1"
+					],
 					"isSupported": true
 				},
 				{
@@ -684,8 +897,11 @@
 					"fileName": "NT_GRC_1991S2_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1991S2_Rom.xml",
 					"title": "A transcription of Romans in 1991S2",
-					"siglum": "Vat. gr. 646",
-					"duplicateKey": "vat. gr. 646",
+					"siglum": "1991S2",
+					"matchKeys": [
+						"1991s2|a transcription of romans in 1991s2",
+						"vat. gr. 646|a transcription of romans in 1991s2"
+					],
 					"isSupported": true
 				},
 				{
@@ -693,8 +909,11 @@
 					"fileName": "NT_GRC_1995_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1995_Rom.xml",
 					"title": "A transcription of Romans in 1995",
-					"siglum": "Vat. gr. 2180",
-					"duplicateKey": "vat. gr. 2180",
+					"siglum": "1995",
+					"matchKeys": [
+						"1995|a transcription of romans in 1995",
+						"vat. gr. 2180|a transcription of romans in 1995"
+					],
 					"isSupported": true
 				},
 				{
@@ -702,8 +921,11 @@
 					"fileName": "NT_GRC_1996_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1996_Rom.xml",
 					"title": "A transcription of Romans in 1996",
-					"siglum": "Ottob. gr. 17",
-					"duplicateKey": "ottob. gr. 17",
+					"siglum": "1996",
+					"matchKeys": [
+						"1996|a transcription of romans in 1996",
+						"ottob. gr. 17|a transcription of romans in 1996"
+					],
 					"isSupported": true
 				},
 				{
@@ -711,8 +933,11 @@
 					"fileName": "NT_GRC_1999_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_1999_Rom.xml",
 					"title": "A transcription of Romans in 1999",
-					"siglum": "Gr. Z. 36 (350)",
-					"duplicateKey": "gr. z. 36 (350)",
+					"siglum": "1999",
+					"matchKeys": [
+						"1999|a transcription of romans in 1999",
+						"gr. z. 36 (350)|a transcription of romans in 1999"
+					],
 					"isSupported": true
 				},
 				{
@@ -720,8 +945,11 @@
 					"fileName": "NT_GRC_2000_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2000_Rom.xml",
 					"title": "A transcription of Romans in 2000",
-					"siglum": "129",
-					"duplicateKey": "129",
+					"siglum": "2000",
+					"matchKeys": [
+						"2000|a transcription of romans in 2000",
+						"129|a transcription of romans in 2000"
+					],
 					"isSupported": true
 				},
 				{
@@ -729,8 +957,11 @@
 					"fileName": "NT_GRC_2006_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2006_Rom.xml",
 					"title": "A transcription of Romans in 2006",
-					"siglum": "Reg. gr. 4",
-					"duplicateKey": "reg. gr. 4",
+					"siglum": "2006",
+					"matchKeys": [
+						"2006|a transcription of romans in 2006",
+						"reg. gr. 4|a transcription of romans in 2006"
+					],
 					"isSupported": true
 				},
 				{
@@ -738,8 +969,11 @@
 					"fileName": "NT_GRC_2012_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2012_Rom.xml",
 					"title": "A transcription of Romans in 2012",
-					"siglum": "Saba 217",
-					"duplicateKey": "saba 217",
+					"siglum": "2012",
+					"matchKeys": [
+						"2012|a transcription of romans in 2012",
+						"saba 217|a transcription of romans in 2012"
+					],
 					"isSupported": true
 				},
 				{
@@ -747,8 +981,11 @@
 					"fileName": "NT_GRC_206_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_206_Rom.xml",
 					"title": "A transcription of Romans in 206",
-					"siglum": "MS. 1182",
-					"duplicateKey": "ms. 1182",
+					"siglum": "206",
+					"matchKeys": [
+						"206|a transcription of romans in 206",
+						"ms. 1182|a transcription of romans in 206"
+					],
 					"isSupported": true
 				},
 				{
@@ -756,8 +993,11 @@
 					"fileName": "NT_GRC_2102_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2102_Rom.xml",
 					"title": "A transcription of Romans in 2102",
-					"siglum": "Ms. Barocci 146, fol. 1-401",
-					"duplicateKey": "ms. barocci 146, fol. 1-401",
+					"siglum": "2102",
+					"matchKeys": [
+						"2102|a transcription of romans in 2102",
+						"ms. barocci 146, fol. 1-401|a transcription of romans in 2102"
+					],
 					"isSupported": true
 				},
 				{
@@ -765,8 +1005,11 @@
 					"fileName": "NT_GRC_2105_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2105_Rom.xml",
 					"title": "A transcription of Romans in 2105",
-					"siglum": "Ms. Auct. E. 1. 6",
-					"duplicateKey": "ms. auct. e. 1. 6",
+					"siglum": "2105",
+					"matchKeys": [
+						"2105|a transcription of romans in 2105",
+						"ms. auct. e. 1. 6|a transcription of romans in 2105"
+					],
 					"isSupported": true
 				},
 				{
@@ -774,8 +1017,11 @@
 					"fileName": "NT_GRC_2110_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2110_Rom.xml",
 					"title": "A transcription of Romans in 2110",
-					"siglum": "Gr. 702, fol. 252-434",
-					"duplicateKey": "gr. 702, fol. 252-434",
+					"siglum": "2110",
+					"matchKeys": [
+						"2110|a transcription of romans in 2110",
+						"gr. 702, fol. 252-434|a transcription of romans in 2110"
+					],
 					"isSupported": true
 				},
 				{
@@ -784,7 +1030,7 @@
 					"path": "Romans_Greek_transcriptions/NT_GRC_2127_Rom.xml",
 					"title": "A transcription of Romans in 2127",
 					"siglum": "2127",
-					"duplicateKey": "2127",
+					"matchKeys": ["2127|a transcription of romans in 2127"],
 					"isSupported": true
 				},
 				{
@@ -792,8 +1038,11 @@
 					"fileName": "NT_GRC_218_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_218_Rom.xml",
 					"title": "A transcription of Romans in 218",
-					"siglum": "Theol. gr. 23, NT: fol. 486-623",
-					"duplicateKey": "theol. gr. 23, nt: fol. 486-623",
+					"siglum": "218",
+					"matchKeys": [
+						"218|a transcription of romans in 218",
+						"theol. gr. 23, nt: fol. 486-623|a transcription of romans in 218"
+					],
 					"isSupported": true
 				},
 				{
@@ -801,8 +1050,11 @@
 					"fileName": "NT_GRC_2197_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2197_Rom.xml",
 					"title": "A transcription of Romans in 2197",
-					"siglum": "245",
-					"duplicateKey": "245",
+					"siglum": "2197",
+					"matchKeys": [
+						"2197|a transcription of romans in 2197",
+						"245|a transcription of romans in 2197"
+					],
 					"isSupported": true
 				},
 				{
@@ -810,8 +1062,11 @@
 					"fileName": "NT_GRC_2200_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2200_Rom.xml",
 					"title": "A transcription of Romans in 2200",
-					"siglum": "79",
-					"duplicateKey": "79",
+					"siglum": "2200",
+					"matchKeys": [
+						"2200|a transcription of romans in 2200",
+						"79|a transcription of romans in 2200"
+					],
 					"isSupported": true
 				},
 				{
@@ -819,8 +1074,11 @@
 					"fileName": "NT_GRC_2344_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2344_Rom.xml",
 					"title": "A transcription of Romans in 2344",
-					"siglum": "Coislin Grec 18, fol. 170-230",
-					"duplicateKey": "coislin grec 18, fol. 170-230",
+					"siglum": "2344",
+					"matchKeys": [
+						"2344|a transcription of romans in 2344",
+						"coislin grec 18, fol. 170-230|a transcription of romans in 2344"
+					],
 					"isSupported": true
 				},
 				{
@@ -828,8 +1086,11 @@
 					"fileName": "NT_GRC_2352_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2352_Rom.xml",
 					"title": "A transcription of Romans in 2352",
-					"siglum": "237",
-					"duplicateKey": "237",
+					"siglum": "2352",
+					"matchKeys": [
+						"2352|a transcription of romans in 2352",
+						"237|a transcription of romans in 2352"
+					],
 					"isSupported": true
 				},
 				{
@@ -837,8 +1098,11 @@
 					"fileName": "NT_GRC_2400_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2400_Rom.xml",
 					"title": "A transcription of Romans in 2400",
-					"siglum": "Ms. 965 (Goodspeed)",
-					"duplicateKey": "ms. 965 (goodspeed)",
+					"siglum": "2400",
+					"matchKeys": [
+						"2400|a transcription of romans in 2400",
+						"ms. 965 (goodspeed)|a transcription of romans in 2400"
+					],
 					"isSupported": true
 				},
 				{
@@ -846,8 +1110,11 @@
 					"fileName": "NT_GRC_2400S_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2400S_Rom.xml",
 					"title": "A transcription of Romans in 2400S",
-					"siglum": "Ms. 965 (Goodspeed)",
-					"duplicateKey": "ms. 965 (goodspeed)",
+					"siglum": "2400S",
+					"matchKeys": [
+						"2400s|a transcription of romans in 2400s",
+						"ms. 965 (goodspeed)|a transcription of romans in 2400s"
+					],
 					"isSupported": true
 				},
 				{
@@ -855,8 +1122,11 @@
 					"fileName": "NT_GRC_2464_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2464_Rom.xml",
 					"title": "A transcription of Romans in 2464",
-					"siglum": "742",
-					"duplicateKey": "742",
+					"siglum": "2464",
+					"matchKeys": [
+						"2464|a transcription of romans in 2464",
+						"742|a transcription of romans in 2464"
+					],
 					"isSupported": true
 				},
 				{
@@ -864,8 +1134,11 @@
 					"fileName": "NT_GRC_2495_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2495_Rom.xml",
 					"title": "A transcription of Romans in 2495",
-					"siglum": "Gr. 1992",
-					"duplicateKey": "gr. 1992",
+					"siglum": "2495",
+					"matchKeys": [
+						"2495|a transcription of romans in 2495",
+						"gr. 1992|a transcription of romans in 2495"
+					],
 					"isSupported": true
 				},
 				{
@@ -873,8 +1146,11 @@
 					"fileName": "NT_GRC_2516_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2516_Rom.xml",
 					"title": "A transcription of Romans in 2516",
-					"siglum": "27",
-					"duplicateKey": "27",
+					"siglum": "2516",
+					"matchKeys": [
+						"2516|a transcription of romans in 2516",
+						"27|a transcription of romans in 2516"
+					],
 					"isSupported": true
 				},
 				{
@@ -882,8 +1158,11 @@
 					"fileName": "NT_GRC_2523_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2523_Rom.xml",
 					"title": "A transcription of Romans in 2523",
-					"siglum": "EBE 2720",
-					"duplicateKey": "ebe 2720",
+					"siglum": "2523",
+					"matchKeys": [
+						"2523|a transcription of romans in 2523",
+						"ebe 2720|a transcription of romans in 2523"
+					],
 					"isSupported": true
 				},
 				{
@@ -891,8 +1170,11 @@
 					"fileName": "NT_GRC_2544_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2544_Rom.xml",
 					"title": "A transcription of Romans in 2544",
-					"siglum": "Ф. № 351 /120.125",
-					"duplicateKey": "ф. № 351 /120.125",
+					"siglum": "2544",
+					"matchKeys": [
+						"2544|a transcription of romans in 2544",
+						"ф. № 351 /120.125|a transcription of romans in 2544"
+					],
 					"isSupported": true
 				},
 				{
@@ -900,8 +1182,11 @@
 					"fileName": "NT_GRC_256_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_256_Rom.xml",
 					"title": "A transcription of Romans in 256",
-					"siglum": "Armen. 27",
-					"duplicateKey": "armen. 27",
+					"siglum": "256",
+					"matchKeys": [
+						"256|a transcription of romans in 256",
+						"armen. 27|a transcription of romans in 256"
+					],
 					"isSupported": true
 				},
 				{
@@ -909,8 +1194,11 @@
 					"fileName": "NT_GRC_2576_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2576_Rom.xml",
 					"title": "A transcription of Romans in 2576",
-					"siglum": "F. 104 sup.",
-					"duplicateKey": "f. 104 sup.",
+					"siglum": "2576",
+					"matchKeys": [
+						"2576|a transcription of romans in 2576",
+						"f. 104 sup.|a transcription of romans in 2576"
+					],
 					"isSupported": true
 				},
 				{
@@ -918,8 +1206,11 @@
 					"fileName": "NT_GRC_263_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_263_Rom.xml",
 					"title": "A transcription of Romans in 263",
-					"siglum": "Gr. 61",
-					"duplicateKey": "gr. 61",
+					"siglum": "263",
+					"matchKeys": [
+						"263|a transcription of romans in 263",
+						"gr. 61|a transcription of romans in 263"
+					],
 					"isSupported": true
 				},
 				{
@@ -927,8 +1218,11 @@
 					"fileName": "NT_GRC_2659_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2659_Rom.xml",
 					"title": "A transcription of Romans in 2659",
-					"siglum": "Μπ. 8",
-					"duplicateKey": "μπ. 8",
+					"siglum": "2659",
+					"matchKeys": [
+						"2659|a transcription of romans in 2659",
+						"μπ. 8|a transcription of romans in 2659"
+					],
 					"isSupported": true
 				},
 				{
@@ -936,8 +1230,11 @@
 					"fileName": "NT_GRC_2685_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2685_Rom.xml",
 					"title": "A transcription of Romans in 2685",
-					"siglum": "3",
-					"duplicateKey": "3",
+					"siglum": "2685",
+					"matchKeys": [
+						"2685|a transcription of romans in 2685",
+						"3|a transcription of romans in 2685"
+					],
 					"isSupported": true
 				},
 				{
@@ -945,8 +1242,11 @@
 					"fileName": "NT_GRC_2816S_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2816S_Rom.xml",
 					"title": "A transcription of Romans in 2816S",
-					"siglum": "AN IV 5",
-					"duplicateKey": "an iv 5",
+					"siglum": "2816S",
+					"matchKeys": [
+						"2816s|a transcription of romans in 2816s",
+						"an iv 5|a transcription of romans in 2816s"
+					],
 					"isSupported": true
 				},
 				{
@@ -954,8 +1254,11 @@
 					"fileName": "NT_GRC_2853_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2853_Rom.xml",
 					"title": "A transcription of Romans in 2853",
-					"siglum": "VK 908",
-					"duplicateKey": "vk 908",
+					"siglum": "2853",
+					"matchKeys": [
+						"2853|a transcription of romans in 2853",
+						"vk 908|a transcription of romans in 2853"
+					],
 					"isSupported": true
 				},
 				{
@@ -963,8 +1266,11 @@
 					"fileName": "NT_GRC_2936_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_2936_Rom.xml",
 					"title": "A transcription of Romans in 2936",
-					"siglum": "122",
-					"duplicateKey": "122",
+					"siglum": "2936",
+					"matchKeys": [
+						"2936|a transcription of romans in 2936",
+						"122|a transcription of romans in 2936"
+					],
 					"isSupported": true
 				},
 				{
@@ -972,8 +1278,8 @@
 					"fileName": "NT_GRC_3_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_3_Rom.xml",
 					"title": "GA 3",
-					"siglum": "Suppl. gr. 52",
-					"duplicateKey": "suppl. gr. 52",
+					"siglum": "3",
+					"matchKeys": ["3|ga 3", "suppl. gr. 52|ga 3"],
 					"isSupported": true
 				},
 				{
@@ -981,8 +1287,11 @@
 					"fileName": "NT_GRC_326_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_326_Rom.xml",
 					"title": "A transcription of Romans in 326",
-					"siglum": "Lincoln College Ms. Gr. 82",
-					"duplicateKey": "lincoln college ms. gr. 82",
+					"siglum": "326",
+					"matchKeys": [
+						"326|a transcription of romans in 326",
+						"lincoln college ms. gr. 82|a transcription of romans in 326"
+					],
 					"isSupported": true
 				},
 				{
@@ -990,8 +1299,11 @@
 					"fileName": "NT_GRC_33_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_33_Rom.xml",
 					"title": "A transcription of Romans in 33",
-					"siglum": "Gr. 14",
-					"duplicateKey": "gr. 14",
+					"siglum": "33",
+					"matchKeys": [
+						"33|a transcription of romans in 33",
+						"gr. 14|a transcription of romans in 33"
+					],
 					"isSupported": true
 				},
 				{
@@ -999,8 +1311,11 @@
 					"fileName": "NT_GRC_330_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_330_Rom.xml",
 					"title": "A transcription of Romans in 330",
-					"siglum": "Ф. № 906 /Gr. 101",
-					"duplicateKey": "ф. № 906 /gr. 101",
+					"siglum": "330",
+					"matchKeys": [
+						"330|a transcription of romans in 330",
+						"ф. № 906 /gr. 101|a transcription of romans in 330"
+					],
 					"isSupported": true
 				},
 				{
@@ -1008,8 +1323,11 @@
 					"fileName": "NT_GRC_35_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_35_Rom.xml",
 					"title": "A transcription of Romans in 35",
-					"siglum": "Coislin Grec 199",
-					"duplicateKey": "coislin grec 199",
+					"siglum": "35",
+					"matchKeys": [
+						"35|a transcription of romans in 35",
+						"coislin grec 199|a transcription of romans in 35"
+					],
 					"isSupported": true
 				},
 				{
@@ -1017,8 +1335,8 @@
 					"fileName": "NT_GRC_363_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_363_Rom.xml",
 					"title": "GA 363",
-					"siglum": "Pluteo    VI. 13",
-					"duplicateKey": "pluteo    vi. 13",
+					"siglum": "363",
+					"matchKeys": ["363|ga 363", "pluteo    vi. 13|ga 363"],
 					"isSupported": true
 				},
 				{
@@ -1026,8 +1344,8 @@
 					"fileName": "NT_GRC_365_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_365_Rom.xml",
 					"title": "GA 365",
-					"siglum": "Pluteo  VI. 36",
-					"duplicateKey": "pluteo  vi. 36",
+					"siglum": "365",
+					"matchKeys": ["365|ga 365", "pluteo  vi. 36|ga 365"],
 					"isSupported": true
 				},
 				{
@@ -1035,8 +1353,11 @@
 					"fileName": "NT_GRC_38_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_38_Rom.xml",
 					"title": "A transcription of Romans in 38",
-					"siglum": "Coislin Grec 200",
-					"duplicateKey": "coislin grec 200",
+					"siglum": "38",
+					"matchKeys": [
+						"38|a transcription of romans in 38",
+						"coislin grec 200|a transcription of romans in 38"
+					],
 					"isSupported": true
 				},
 				{
@@ -1044,8 +1365,11 @@
 					"fileName": "NT_GRC_398_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_398_Rom.xml",
 					"title": "A transcription of Romans in 398",
-					"siglum": "Ms. Kk. 6.4",
-					"duplicateKey": "ms. kk. 6.4",
+					"siglum": "398",
+					"matchKeys": [
+						"398|a transcription of romans in 398",
+						"ms. kk. 6.4|a transcription of romans in 398"
+					],
 					"isSupported": true
 				},
 				{
@@ -1053,8 +1377,11 @@
 					"fileName": "NT_GRC_400_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_400_Rom.xml",
 					"title": "A transcription of Romans in 400",
-					"siglum": "Diez. A Duod. 10",
-					"duplicateKey": "diez. a duod. 10",
+					"siglum": "400",
+					"matchKeys": [
+						"400|a transcription of romans in 400",
+						"diez. a duod. 10|a transcription of romans in 400"
+					],
 					"isSupported": true
 				},
 				{
@@ -1062,8 +1389,11 @@
 					"fileName": "NT_GRC_421_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_421_Rom.xml",
 					"title": "A transcription of Romans in 421",
-					"siglum": "Theol. gr. 303",
-					"duplicateKey": "theol. gr. 303",
+					"siglum": "421",
+					"matchKeys": [
+						"421|a transcription of romans in 421",
+						"theol. gr. 303|a transcription of romans in 421"
+					],
 					"isSupported": true
 				},
 				{
@@ -1071,8 +1401,11 @@
 					"fileName": "NT_GRC_424_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_424_Rom.xml",
 					"title": "A transcription of Romans in 424",
-					"siglum": "Theol. gr. 302, fol. 1-353",
-					"duplicateKey": "theol. gr. 302, fol. 1-353",
+					"siglum": "424",
+					"matchKeys": [
+						"424|a transcription of romans in 424",
+						"theol. gr. 302, fol. 1-353|a transcription of romans in 424"
+					],
 					"isSupported": true
 				},
 				{
@@ -1081,7 +1414,7 @@
 					"path": "Romans_Greek_transcriptions/NT_GRC_43_Rom.xml",
 					"title": "A transcription of Romans in 43",
 					"siglum": "43",
-					"duplicateKey": "43",
+					"matchKeys": ["43|a transcription of romans in 43"],
 					"isSupported": true
 				},
 				{
@@ -1089,8 +1422,11 @@
 					"fileName": "NT_GRC_436_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_436_Rom.xml",
 					"title": "A transcription of Romans in 436",
-					"siglum": "Vat. gr. 367",
-					"duplicateKey": "vat. gr. 367",
+					"siglum": "436",
+					"matchKeys": [
+						"436|a transcription of romans in 436",
+						"vat. gr. 367|a transcription of romans in 436"
+					],
 					"isSupported": true
 				},
 				{
@@ -1098,8 +1434,11 @@
 					"fileName": "NT_GRC_441_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_441_Rom.xml",
 					"title": "A transcription of Romans in 441",
-					"siglum": "Gr. 1, p. 3-182",
-					"duplicateKey": "gr. 1, p. 3-182",
+					"siglum": "441",
+					"matchKeys": [
+						"441|a transcription of romans in 441",
+						"gr. 1, p. 3-182|a transcription of romans in 441"
+					],
 					"isSupported": true
 				},
 				{
@@ -1107,8 +1446,11 @@
 					"fileName": "NT_GRC_451_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_451_Rom.xml",
 					"title": "A transcription of Romans in 451",
-					"siglum": "Urb. gr. 3",
-					"duplicateKey": "urb. gr. 3",
+					"siglum": "451",
+					"matchKeys": [
+						"451|a transcription of romans in 451",
+						"urb. gr. 3|a transcription of romans in 451"
+					],
 					"isSupported": true
 				},
 				{
@@ -1116,8 +1458,11 @@
 					"fileName": "NT_GRC_455_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_455_Rom.xml",
 					"title": "A transcription of Romans in 455",
-					"siglum": "Pluteo    IV. 5",
-					"duplicateKey": "pluteo    iv. 5",
+					"siglum": "455",
+					"matchKeys": [
+						"455|a transcription of romans in 455",
+						"pluteo    iv. 5|a transcription of romans in 455"
+					],
 					"isSupported": true
 				},
 				{
@@ -1125,8 +1470,8 @@
 					"fileName": "NT_GRC_459_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_459_Rom.xml",
 					"title": "GA 459",
-					"siglum": "Pluteo IV. 32",
-					"duplicateKey": "pluteo iv. 32",
+					"siglum": "459",
+					"matchKeys": ["459|ga 459", "pluteo iv. 32|ga 459"],
 					"isSupported": true
 				},
 				{
@@ -1134,8 +1479,11 @@
 					"fileName": "NT_GRC_467_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_467_Rom.xml",
 					"title": "A transcription of Romans in 467",
-					"siglum": "Gr. 59",
-					"duplicateKey": "gr. 59",
+					"siglum": "467",
+					"matchKeys": [
+						"467|a transcription of romans in 467",
+						"gr. 59|a transcription of romans in 467"
+					],
 					"isSupported": true
 				},
 				{
@@ -1143,8 +1491,8 @@
 					"fileName": "NT_GRC_5_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_5_Rom.xml",
 					"title": "GA 5",
-					"siglum": "Gr. 106",
-					"duplicateKey": "gr. 106",
+					"siglum": "5",
+					"matchKeys": ["5|ga 5", "gr. 106|ga 5"],
 					"isSupported": true
 				},
 				{
@@ -1152,8 +1500,11 @@
 					"fileName": "NT_GRC_6_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_6_Rom.xml",
 					"title": "A transcription of Romans in 6",
-					"siglum": "Gr. 112",
-					"duplicateKey": "gr. 112",
+					"siglum": "6",
+					"matchKeys": [
+						"6|a transcription of romans in 6",
+						"gr. 112|a transcription of romans in 6"
+					],
 					"isSupported": true
 				},
 				{
@@ -1161,8 +1512,11 @@
 					"fileName": "NT_GRC_606_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_606_Rom.xml",
 					"title": "A transcription of Romans in 606",
-					"siglum": "Gr. 217",
-					"duplicateKey": "gr. 217",
+					"siglum": "606",
+					"matchKeys": [
+						"606|a transcription of romans in 606",
+						"gr. 217|a transcription of romans in 606"
+					],
 					"isSupported": true
 				},
 				{
@@ -1170,8 +1524,11 @@
 					"fileName": "NT_GRC_608_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_608_Rom.xml",
 					"title": "A transcription of Romans in 608",
-					"siglum": "Gr. 220",
-					"duplicateKey": "gr. 220",
+					"siglum": "608",
+					"matchKeys": [
+						"608|a transcription of romans in 608",
+						"gr. 220|a transcription of romans in 608"
+					],
 					"isSupported": true
 				},
 				{
@@ -1179,8 +1536,11 @@
 					"fileName": "NT_GRC_61_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_61_Rom.xml",
 					"title": "A transcription of Romans in 61",
-					"siglum": "MS 30",
-					"duplicateKey": "ms 30",
+					"siglum": "61",
+					"matchKeys": [
+						"61|a transcription of romans in 61",
+						"ms 30|a transcription of romans in 61"
+					],
 					"isSupported": true
 				},
 				{
@@ -1188,8 +1548,11 @@
 					"fileName": "NT_GRC_621_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_621_Rom.xml",
 					"title": "A transcription of Romans in 621",
-					"siglum": "Vat. gr. 1270",
-					"duplicateKey": "vat. gr. 1270",
+					"siglum": "621",
+					"matchKeys": [
+						"621|a transcription of romans in 621",
+						"vat. gr. 1270|a transcription of romans in 621"
+					],
 					"isSupported": true
 				},
 				{
@@ -1197,8 +1560,11 @@
 					"fileName": "NT_GRC_623_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_623_Rom.xml",
 					"title": "A transcription of Romans in 623",
-					"siglum": "Vat. gr. 1650",
-					"duplicateKey": "vat. gr. 1650",
+					"siglum": "623",
+					"matchKeys": [
+						"623|a transcription of romans in 623",
+						"vat. gr. 1650|a transcription of romans in 623"
+					],
 					"isSupported": true
 				},
 				{
@@ -1206,8 +1572,11 @@
 					"fileName": "NT_GRC_629_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_629_Rom.xml",
 					"title": "A transcription of Romans in 629",
-					"siglum": "Ottob. gr. 298",
-					"duplicateKey": "ottob. gr. 298",
+					"siglum": "629",
+					"matchKeys": [
+						"629|a transcription of romans in 629",
+						"ottob. gr. 298|a transcription of romans in 629"
+					],
 					"isSupported": true
 				},
 				{
@@ -1215,8 +1584,8 @@
 					"fileName": "NT_GRC_630_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_630_Rom.xml",
 					"title": "GA 630",
-					"siglum": "Ottob. gr. 325",
-					"duplicateKey": "ottob. gr. 325",
+					"siglum": "630",
+					"matchKeys": ["630|ga 630", "ottob. gr. 325|ga 630"],
 					"isSupported": true
 				},
 				{
@@ -1224,8 +1593,11 @@
 					"fileName": "NT_GRC_69_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_69_Rom.xml",
 					"title": "A transcription of Romans in 69",
-					"siglum": "6 D 32.1",
-					"duplicateKey": "6 d 32.1",
+					"siglum": "69",
+					"matchKeys": [
+						"69|a transcription of romans in 69",
+						"6 d 32.1|a transcription of romans in 69"
+					],
 					"isSupported": true
 				},
 				{
@@ -1234,7 +1606,7 @@
 					"path": "Romans_Greek_transcriptions/NT_GRC_81_Rom.xml",
 					"title": "A transcription of Romans in 81",
 					"siglum": "81",
-					"duplicateKey": "81",
+					"matchKeys": ["81|a transcription of romans in 81"],
 					"isSupported": true
 				},
 				{
@@ -1242,8 +1614,11 @@
 					"fileName": "NT_GRC_88_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_88_Rom.xml",
 					"title": "A transcription of Romans in 88",
-					"siglum": "Ms. II. A. 7",
-					"duplicateKey": "ms. ii. a. 7",
+					"siglum": "88",
+					"matchKeys": [
+						"88|a transcription of romans in 88",
+						"ms. ii. a. 7|a transcription of romans in 88"
+					],
 					"isSupported": true
 				},
 				{
@@ -1251,8 +1626,11 @@
 					"fileName": "NT_GRC_886_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_886_Rom.xml",
 					"title": "A transcription of Romans in 886",
-					"siglum": "Reg. gr. 6",
-					"duplicateKey": "reg. gr. 6",
+					"siglum": "886",
+					"matchKeys": [
+						"886|a transcription of romans in 886",
+						"reg. gr. 6|a transcription of romans in 886"
+					],
 					"isSupported": true
 				},
 				{
@@ -1260,8 +1638,11 @@
 					"fileName": "NT_GRC_90_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_90_Rom.xml",
 					"title": "A transcription of Romans in 90",
-					"siglum": "Remonstr. 186",
-					"duplicateKey": "remonstr. 186",
+					"siglum": "90",
+					"matchKeys": [
+						"90|a transcription of romans in 90",
+						"remonstr. 186|a transcription of romans in 90"
+					],
 					"isSupported": true
 				},
 				{
@@ -1269,8 +1650,11 @@
 					"fileName": "NT_GRC_915_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_915_Rom.xml",
 					"title": "A transcription of Romans in 915",
-					"siglum": "T. III. 12",
-					"duplicateKey": "t. iii. 12",
+					"siglum": "915",
+					"matchKeys": [
+						"915|a transcription of romans in 915",
+						"t. iii. 12|a transcription of romans in 915"
+					],
 					"isSupported": true
 				},
 				{
@@ -1278,8 +1662,11 @@
 					"fileName": "NT_GRC_L1126_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L1126_Rom.xml",
 					"title": "A transcription of Romans in L1126",
-					"siglum": "866",
-					"duplicateKey": "866",
+					"siglum": "L1126",
+					"matchKeys": [
+						"l1126|a transcription of romans in l1126",
+						"866|a transcription of romans in l1126"
+					],
 					"isSupported": true
 				},
 				{
@@ -1287,8 +1674,11 @@
 					"fileName": "NT_GRC_L1159_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L1159_Rom.xml",
 					"title": "A transcription of Romans in L1159",
-					"siglum": "Γ 123",
-					"duplicateKey": "γ 123",
+					"siglum": "L1159",
+					"matchKeys": [
+						"l1159|a transcription of romans in l1159",
+						"γ 123|a transcription of romans in l1159"
+					],
 					"isSupported": true
 				},
 				{
@@ -1296,8 +1686,11 @@
 					"fileName": "NT_GRC_L1178_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L1178_Rom.xml",
 					"title": "A transcription of Romans in L1178",
-					"siglum": "11",
-					"duplicateKey": "11",
+					"siglum": "L1178",
+					"matchKeys": [
+						"l1178|a transcription of romans in l1178",
+						"11|a transcription of romans in l1178"
+					],
 					"isSupported": true
 				},
 				{
@@ -1305,8 +1698,11 @@
 					"fileName": "NT_GRC_L1188_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L1188_Rom.xml",
 					"title": "A transcription of Romans in L1188",
-					"siglum": "67",
-					"duplicateKey": "67",
+					"siglum": "L1188",
+					"matchKeys": [
+						"l1188|a transcription of romans in l1188",
+						"67|a transcription of romans in l1188"
+					],
 					"isSupported": true
 				},
 				{
@@ -1314,8 +1710,11 @@
 					"fileName": "NT_GRC_L1298_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L1298_Rom.xml",
 					"title": "A transcription of Romans in L1298",
-					"siglum": "Saba 266",
-					"duplicateKey": "saba 266",
+					"siglum": "L1298",
+					"matchKeys": [
+						"l1298|a transcription of romans in l1298",
+						"saba 266|a transcription of romans in l1298"
+					],
 					"isSupported": true
 				},
 				{
@@ -1323,8 +1722,11 @@
 					"fileName": "NT_GRC_L1440_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L1440_Rom.xml",
 					"title": "A transcription of Romans in L1440",
-					"siglum": "Gr. 290",
-					"duplicateKey": "gr. 290",
+					"siglum": "L1440",
+					"matchKeys": [
+						"l1440|a transcription of romans in l1440",
+						"gr. 290|a transcription of romans in l1440"
+					],
 					"isSupported": true
 				},
 				{
@@ -1332,8 +1734,11 @@
 					"fileName": "NT_GRC_L156_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L156_Rom.xml",
 					"title": "A transcription of Romans in L156",
-					"siglum": "Gr. 382",
-					"duplicateKey": "gr. 382",
+					"siglum": "L156",
+					"matchKeys": [
+						"l156|a transcription of romans in l156",
+						"gr. 382|a transcription of romans in l156"
+					],
 					"isSupported": true
 				},
 				{
@@ -1341,8 +1746,11 @@
 					"fileName": "NT_GRC_L169_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L169_Rom.xml",
 					"title": "A transcription of Romans in L169",
-					"siglum": "Add. 32051",
-					"duplicateKey": "add. 32051",
+					"siglum": "L169",
+					"matchKeys": [
+						"l169|a transcription of romans in l169",
+						"add. 32051|a transcription of romans in l169"
+					],
 					"isSupported": true
 				},
 				{
@@ -1350,8 +1758,11 @@
 					"fileName": "NT_GRC_L2010_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L2010_Rom.xml",
 					"title": "A transcription of Romans in L2010",
-					"siglum": "EBE 2010",
-					"duplicateKey": "ebe 2010",
+					"siglum": "L2010",
+					"matchKeys": [
+						"l2010|a transcription of romans in l2010",
+						"ebe 2010|a transcription of romans in l2010"
+					],
 					"isSupported": true
 				},
 				{
@@ -1359,8 +1770,11 @@
 					"fileName": "NT_GRC_L2058_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L2058_Rom.xml",
 					"title": "A transcription of Romans in L2058",
-					"siglum": "7",
-					"duplicateKey": "7",
+					"siglum": "L2058",
+					"matchKeys": [
+						"l2058|a transcription of romans in l2058",
+						"7|a transcription of romans in l2058"
+					],
 					"isSupported": true
 				},
 				{
@@ -1368,8 +1782,11 @@
 					"fileName": "NT_GRC_L23_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L23_Rom.xml",
 					"title": "A transcription of Romans in L23",
-					"siglum": "Cotton Vesp. B XVIII",
-					"duplicateKey": "cotton vesp. b xviii",
+					"siglum": "L23",
+					"matchKeys": [
+						"l23|a transcription of romans in l23",
+						"cotton vesp. b xviii|a transcription of romans in l23"
+					],
 					"isSupported": true
 				},
 				{
@@ -1377,8 +1794,11 @@
 					"fileName": "NT_GRC_L587_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L587_Rom.xml",
 					"title": "A transcription of Romans in L587",
-					"siglum": "EBE 205",
-					"duplicateKey": "ebe 205",
+					"siglum": "L587",
+					"matchKeys": [
+						"l587|a transcription of romans in l587",
+						"ebe 205|a transcription of romans in l587"
+					],
 					"isSupported": true
 				},
 				{
@@ -1386,8 +1806,11 @@
 					"fileName": "NT_GRC_L60_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L60_Rom.xml",
 					"title": "A transcription of Romans in L60",
-					"siglum": "Gr. 375",
-					"duplicateKey": "gr. 375",
+					"siglum": "L60",
+					"matchKeys": [
+						"l60|a transcription of romans in l60",
+						"gr. 375|a transcription of romans in l60"
+					],
 					"isSupported": true
 				},
 				{
@@ -1395,8 +1818,11 @@
 					"fileName": "NT_GRC_L809_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_L809_Rom.xml",
 					"title": "A transcription of Romans in L809",
-					"siglum": "Gr. 286",
-					"duplicateKey": "gr. 286",
+					"siglum": "L809",
+					"matchKeys": [
+						"l809|a transcription of romans in l809",
+						"gr. 286|a transcription of romans in l809"
+					],
 					"isSupported": true
 				},
 				{
@@ -1404,8 +1830,11 @@
 					"fileName": "NT_GRC_P10_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P10_Rom.xml",
 					"title": "A transcription of Romans in P10",
-					"siglum": "MS Gr SM2218",
-					"duplicateKey": "ms gr sm2218",
+					"siglum": "P10",
+					"matchKeys": [
+						"p10|a transcription of romans in p10",
+						"ms gr sm2218|a transcription of romans in p10"
+					],
 					"isSupported": true
 				},
 				{
@@ -1413,8 +1842,11 @@
 					"fileName": "NT_GRC_P113_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P113_Rom.xml",
 					"title": "A transcription of Romans in P113",
-					"siglum": "(P. Oxy. 4497)",
-					"duplicateKey": "(p. oxy. 4497)",
+					"siglum": "P113",
+					"matchKeys": [
+						"p113|a transcription of romans in p113",
+						"(p. oxy. 4497)|a transcription of romans in p113"
+					],
 					"isSupported": true
 				},
 				{
@@ -1422,8 +1854,11 @@
 					"fileName": "NT_GRC_P118_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P118_Rom.xml",
 					"title": "A transcription of Romans in P118",
-					"siglum": "Inv. Nr. 10311",
-					"duplicateKey": "inv. nr. 10311",
+					"siglum": "P118",
+					"matchKeys": [
+						"p118|a transcription of romans in p118",
+						"inv. nr. 10311|a transcription of romans in p118"
+					],
 					"isSupported": true
 				},
 				{
@@ -1431,8 +1866,11 @@
 					"fileName": "NT_GRC_P131_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P131_Rom.xml",
 					"title": "A transcription of Romans in P131",
-					"siglum": "P.Oxy. 5573",
-					"duplicateKey": "p.oxy. 5573",
+					"siglum": "P131",
+					"matchKeys": [
+						"p131|a transcription of romans in p131",
+						"p.oxy. 5573|a transcription of romans in p131"
+					],
 					"isSupported": true
 				},
 				{
@@ -1440,8 +1878,11 @@
 					"fileName": "NT_GRC_P26_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P26_Rom.xml",
 					"title": "A transcription of Romans in P26",
-					"siglum": "Pap. 1",
-					"duplicateKey": "pap. 1",
+					"siglum": "P26",
+					"matchKeys": [
+						"p26|a transcription of romans in p26",
+						"pap. 1|a transcription of romans in p26"
+					],
 					"isSupported": true
 				},
 				{
@@ -1449,8 +1890,11 @@
 					"fileName": "NT_GRC_P27_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P27_Rom.xml",
 					"title": "A transcription of Romans in P27",
-					"siglum": "Ms. Add. 7211",
-					"duplicateKey": "ms. add. 7211",
+					"siglum": "P27",
+					"matchKeys": [
+						"p27|a transcription of romans in p27",
+						"ms. add. 7211|a transcription of romans in p27"
+					],
 					"isSupported": true
 				},
 				{
@@ -1458,8 +1902,11 @@
 					"fileName": "NT_GRC_P31_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P31_Rom.xml",
 					"title": "A transcription of Romans in P31",
-					"siglum": "Gr. P. 4",
-					"duplicateKey": "gr. p. 4",
+					"siglum": "P31",
+					"matchKeys": [
+						"p31|a transcription of romans in p31",
+						"gr. p. 4|a transcription of romans in p31"
+					],
 					"isSupported": true
 				},
 				{
@@ -1467,8 +1914,11 @@
 					"fileName": "NT_GRC_P40_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P40_Rom.xml",
 					"title": "A transcription of Romans in P40",
-					"siglum": "P. Heid. Inv. G. 645",
-					"duplicateKey": "p. heid. inv. g. 645",
+					"siglum": "P40",
+					"matchKeys": [
+						"p40|a transcription of romans in p40",
+						"p. heid. inv. g. 645|a transcription of romans in p40"
+					],
 					"isSupported": true
 				},
 				{
@@ -1476,8 +1926,11 @@
 					"fileName": "NT_GRC_P46_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P46_Rom.xml",
 					"title": "A transcription of Romans in P46",
-					"siglum": "CBL BP II",
-					"duplicateKey": "cbl bp ii",
+					"siglum": "P46",
+					"matchKeys": [
+						"p46|a transcription of romans in p46",
+						"cbl bp ii|a transcription of romans in p46"
+					],
 					"isSupported": true
 				},
 				{
@@ -1485,8 +1938,11 @@
 					"fileName": "NT_GRC_P61_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P61_Rom.xml",
 					"title": "A transcription of Romans in P61",
-					"siglum": "Colt Pap. 5.1-4",
-					"duplicateKey": "colt pap. 5.1-4",
+					"siglum": "P61",
+					"matchKeys": [
+						"p61|a transcription of romans in p61",
+						"colt pap. 5.1-4|a transcription of romans in p61"
+					],
 					"isSupported": true
 				},
 				{
@@ -1494,8 +1950,11 @@
 					"fileName": "NT_GRC_P94_Rom.xml",
 					"path": "Romans_Greek_transcriptions/NT_GRC_P94_Rom.xml",
 					"title": "A transcription of Romans in P94",
-					"siglum": "P. Cair. 10730",
-					"duplicateKey": "p. cair. 10730",
+					"siglum": "P94",
+					"matchKeys": [
+						"p94|a transcription of romans in p94",
+						"p. cair. 10730|a transcription of romans in p94"
+					],
 					"isSupported": true
 				}
 			]

@@ -38,74 +38,37 @@ export interface IiifSyntheticCanvas {
 	metadata: Array<{ label: string; value: string }>;
 }
 
-export type IiifSourceCategory = 'iiif' | 'intf' | 'urls';
-export type IiifWorkspaceSelection = string | 'composite';
-
-export interface ExternalImageImportMetadata {
-	inputKind: 'external-image-list';
-	synthetic: true;
-	imageUrls: string[];
-	imageCount: number;
-}
-
-export interface IntfImportMetadata {
-	inputKind: 'intf-manuscript-json';
-	synthetic: true;
-	docId: number | null;
-	primaryName: string | null;
-	pageCount: number;
-	imageCount: number;
-}
-
-export interface IntfImportEntry {
-	pageId: number | null;
-	pageOrder: number;
-	folio: string | null;
-	shelfFolioNums: string | null;
-	sortOrder: number | null;
-	imageUrl: string;
-	thumbnailUrl: string | null;
-	viewUrl: string | null;
-	surrId: number | null;
-	canvasId: string;
-	annotationPageId: string;
-	annotationId: string;
+export interface ImageSourceInput {
+	manifestUrl: string;
 	label: string;
-	width: number;
-	height: number;
+	manifestJson: Record<string, any>;
+	/** What was left out, for the scholar to read. */
+	notice: string | null;
 }
 
-export interface IntfAutoLinkPage {
-	pageId: string;
-	pageName: string | null;
-	pageOrder: number;
-	matchCandidates: string[];
-}
-
-export interface IntfAutoLinkCanvas {
+export interface ImageView {
+	sourceId: string;
 	canvasId: string;
-	canvasLabel: string;
-	canvasOrder: number;
-	imageServiceUrl: string | null;
-	thumbnailUrl: string | null;
-	folio: string | null;
-	shelfFolioNums: string | null;
-	sortOrder: number | null;
 }
 
-export interface IntfAutoLinkAssignment {
-	page: IntfAutoLinkPage;
-	canvas: IntfAutoLinkCanvas;
-	score: number;
-	matchedOn: string;
+/** Asks the images to follow the text; a new token repeats the request for the same page. */
+export interface PageFocus {
+	pageId: string;
+	token: number;
 }
 
-export interface IntfAutoLinkResult {
-	assignments: IntfAutoLinkAssignment[];
-	matchedCount: number;
-	ambiguousCount: number;
-	skippedCount: number;
-	message: string;
+export interface PageImage {
+	source: Pick<ManifestSourceSummary, 'id' | 'manifestUrl'>;
+	canvas: CanvasRef;
+}
+
+/** An empty page offered where nothing is transcribed yet: beside an image, or in a new document. */
+export interface PageDraft {
+	image: PageImage | null;
+	index: number;
+	name: string;
+	pagesWithoutImage: PageRef[];
+	reveal: boolean;
 }
 
 export interface PageCanvasLink {
@@ -124,13 +87,6 @@ export interface PageCanvasLink {
 	linkRole: string;
 	createdAt: string;
 	updatedAt: string;
-}
-
-export interface CompositeCanvasSourceRef {
-	manifestSourceId: string;
-	sourceCanvasId: string;
-	pageId: string;
-	pageOrder: number;
 }
 
 export interface TranscriptionSelectionQuote {
@@ -169,17 +125,4 @@ export interface AnnotationAnchor {
 	quote?: string | null;
 	canvasId?: string;
 	manifestSourceId?: string;
-}
-
-interface SmartLinkAssignment {
-	page: PageRef;
-	canvas: CanvasRef;
-}
-
-export interface SmartLinkPlan {
-	status: 'ready' | 'mismatch' | 'invalid';
-	assignments: SmartLinkAssignment[];
-	pageCount: number;
-	canvasCount: number;
-	message: string;
 }

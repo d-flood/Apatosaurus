@@ -11,7 +11,7 @@
 </script>
 
 <span
-	class="inline-flex items-center gap-1 text-sm"
+	class="inline-flex items-center gap-1"
 	class:font-semibold={status?.state === 'needs-attention'}
 >
 	{#if !networkStatus.online}

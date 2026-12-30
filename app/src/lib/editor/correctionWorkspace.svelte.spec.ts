@@ -37,7 +37,7 @@ async function mountWorkspace() {
 function readingCards(container: ParentNode): HTMLElement[] {
 	return Array.from(container.querySelectorAll('button'))
 		.filter(element => element.textContent?.includes('Edit'))
-		.map(element => element.closest<HTMLElement>('.rounded.border') as HTMLElement);
+		.map(element => element.closest<HTMLElement>('.rounded-box.border') as HTMLElement);
 }
 
 function clickButton(card: HTMLElement, label: string) {

@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { placeCaretAtLineEnd } from './editor-helpers';
+import {
+	addIgntpTranscription,
+	collateSharedVerse,
+	placeCaretAtLineEnd,
+	startTranscribing,
+} from './editor-helpers';
 
 test.setTimeout(120_000);
 
@@ -7,14 +12,14 @@ test('Continue resumes a collation at its current phase and About preserves the 
 	page,
 }) => {
 	const projectId = await createProject(page, 'Dashboard Romans');
-	await importRomansTranscription(page, projectId);
-	await importRomansTranscription(page, projectId, 'NT_GRC_010_Rom.xml');
-	const collationPath = await createRomansCollation(page, projectId);
+	await addIgntpTranscription(page, projectId, 'NT_GRC_459_Rom.xml');
+	await addIgntpTranscription(page, projectId, 'NT_GRC_010_Rom.xml');
+	await collateSharedVerse(page, projectId);
+	const collationPath = new URL(page.url()).pathname;
 
 	await page.goto('/');
-	const collationRow = page.getByRole('listitem').filter({ hasText: 'Collation Rom' });
+	const collationRow = page.getByRole('listitem').filter({ hasText: 'Collation' });
 	await expect(collationRow).toContainText('Collation');
-	await expect(collationRow).toContainText('Dashboard Romans');
 	await collationRow.getByRole('link', { name: 'Open' }).click();
 	await expect(page).toHaveURL(collationPath);
 
@@ -30,23 +35,19 @@ test('a fresh user creates and edits a project without signing in, and a dismiss
 }) => {
 	const banner = page.getByRole('region', { name: 'Storage', exact: true });
 	await page.goto('/');
-	await expect(page.getByRole('link', { name: 'Create your first project' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'What would you like to do?' })).toBeVisible();
 	await expect(banner).toHaveCount(0);
 
 	const projectId = await createProject(page, 'Fresh Romans');
-	await expect(banner).toContainText('This browser only');
-	await expect(banner.getByRole('link', { name: 'Storage options' })).toHaveAttribute(
+	await expect(banner).toContainText('saved only in this browser');
+	await expect(banner.getByRole('link', { name: 'Keep a copy' })).toHaveAttribute(
 		'href',
 		'/data'
 	);
 
-	await importRomansTranscription(page, projectId);
+	await addIgntpTranscription(page, projectId, 'NT_GRC_459_Rom.xml');
 	await page.goto(`/projects/${projectId}/transcriptions`);
-	await page
-		.locator('div.rounded-box', { hasText: 'GA 459' })
-		.last()
-		.getByRole('link', { name: 'Open' })
-		.click();
+	await page.getByRole('listitem').getByRole('link', { name: 'GA 459' }).click();
 	const line = page.locator('.line-content').filter({ hasText: /\S/ }).first();
 	await placeCaretAtLineEnd(line);
 	await page.keyboard.type(' fresh-edit');
@@ -54,7 +55,7 @@ test('a fresh user creates and edits a project without signing in, and a dismiss
 	await expect(banner).toBeVisible();
 
 	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Continue where you left off' })).toBeVisible();
 	await expect(
 		page.getByRole('heading', { name: 'Choose where this project lives' })
 	).toHaveCount(0);
@@ -67,33 +68,28 @@ test('a fresh user creates and edits a project without signing in, and a dismiss
 	const relaunched = await context.newPage();
 	await relaunched.goto('/');
 	await expect(relaunched.getByRole('region', { name: 'Storage', exact: true })).toContainText(
-		'This browser only'
+		'saved only in this browser'
 	);
 });
 
 test('Start something creates in its named project', async ({ page }) => {
 	const projectId = await createProject(page, 'Dashboard Creation');
 	await page.goto('/');
-	await page.getByRole('link', { name: 'New Transcription in Dashboard Creation' }).click();
-	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveValue(projectId);
-	await fillTranscriptionForm(page, 'Dashboard Witness', 'DASH');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: 'Dashboard Witness' })).toBeVisible({
-		timeout: 30_000,
-	});
+	await page.getByRole('link', { name: /^Transcribe a manuscript/ }).click();
+	await startTranscribing(page, 'Dashboard Witness', 'DASH');
 
 	await page.goto(`/projects/${projectId}/transcriptions`);
 	await expect(page.getByText('Dashboard Witness', { exact: true }).first()).toBeVisible();
 });
 
-test('a fresh profile shows only the first-project welcome card', async ({ page }) => {
+test('a fresh profile shows the ways to start and nothing else', async ({ page }) => {
 	await page.goto('/');
 
-	await expect(page.getByRole('link', { name: 'Create your first project' })).toBeVisible();
+	const start = page.getByTestId('dashboard-start');
+	await expect(start.getByRole('link', { name: /^Transcribe a manuscript/ })).toBeVisible();
+	await expect(start.getByRole('link', { name: /^Add transcriptions/ })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Continue where you left off' })).toHaveCount(0);
 	await expect(page.getByRole('heading', { name: 'Needs attention' })).toHaveCount(0);
-	await expect(page.getByRole('heading', { name: 'Start something' })).toHaveCount(0);
-	await expect(page.getByRole('link', { name: 'About Apatosaurus' })).toHaveCount(0);
 });
 
 async function createProject(page: Page, name: string): Promise<string> {
@@ -109,68 +105,11 @@ async function createProject(page: Page, name: string): Promise<string> {
 	return match[1];
 }
 
-async function importRomansTranscription(
-	page: Page,
-	projectId: string,
-	file = 'NT_GRC_459_Rom.xml'
-): Promise<void> {
-	await page.goto(`/transcription/igntp?projectId=${projectId}`);
-	await page.getByRole('combobox', { name: 'Import into project' }).selectOption(projectId);
-	await page.getByRole('searchbox', { name: 'Search provided transcriptions' }).fill(file);
-	await page.getByRole('checkbox', { name: file }).check();
-	await page.getByRole('button', { name: 'Import Selected (1)' }).click();
-	await expect(page.getByText(/^Imported (?!and ).+\.$/).last()).toBeVisible({ timeout: 60_000 });
-}
-
-async function createRomansCollation(page: Page, projectId: string): Promise<string> {
-	await page.goto(`/collation/new?projectId=${projectId}`);
-	await expect(page.getByRole('heading', { name: 'Verse Selector' })).toBeVisible({
-		timeout: 30_000,
-	});
-	await expect(page.getByText('GA 459', { exact: true }).first()).toBeVisible({
-		timeout: 30_000,
-	});
-	await page
-		.getByRole('button', { name: /^Rom .* 2 witness sources/ })
-		.first()
-		.click();
-	const memberName = await page.locator('span.min-w-0.truncate.font-mono').first().innerText();
-	await page.getByRole('textbox', { name: /Segment name/ }).fill(memberName);
-	const proceed = page.getByRole('button', { name: 'Proceed to Alignment' });
-	await expect(proceed).toBeEnabled({ timeout: 30_000 });
-	await proceed.click();
-	await expect(page).toHaveURL(/\/collation\/[^/]+\/alignment$/);
-	return new URL(page.url()).pathname;
-}
-
-async function fillTranscriptionForm(page: Page, title: string, siglum: string): Promise<void> {
-	await page.locator('input[name="title"]').fill(title);
-	await page.locator('input[name="siglum"]').fill(siglum);
-	await page.locator('input[name="transcriber"]').fill('E2E Editor');
-	await page.locator('input[name="repository"]').fill('E2E Library');
-	await page.locator('input[name="settlement"]').fill('Test City');
-	await page.locator('input[name="language"]').fill('Greek');
-}
-
-test('clearing one or all witness sources preserves the library and another tab receives saved text', async ({
-	page,
-	context,
-}) => {
+test('another tab receives saved text', async ({ page, context }) => {
 	const id = await createProject(page, 'Sources');
-	await importRomansTranscription(page, id, 'NT_GRC_P118_Rom.xml');
-	await page.goto('/collation/new?projectId=' + id);
-	const source = page.getByRole('checkbox', { name: /Romans in P118/ });
-	const all = page.getByRole('checkbox', { name: /Select all/ });
-	await expect(source).toBeChecked();
-	await source.uncheck();
-	await expect(all).not.toBeChecked();
-	await all.check();
-	await expect(source).toBeChecked();
-	await all.uncheck();
-	await expect(source).not.toBeChecked();
-	await expect(source).toBeEnabled();
+	await addIgntpTranscription(page, id, 'NT_GRC_P118_Rom.xml');
 	await page.goto('/projects/' + id + '/transcriptions');
-	await page.getByRole('link', { name: 'Open', exact: true }).click();
+	await page.getByRole('list', { name: 'Transcriptions' }).getByRole('link').click();
 	const lines = (p: Page) => p.locator('.ProseMirror .line-content').filter({ hasText: /\S/ });
 	await expect(lines(page).first()).toBeVisible();
 	const other = await context.newPage();

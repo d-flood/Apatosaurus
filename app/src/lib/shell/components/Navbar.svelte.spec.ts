@@ -113,7 +113,7 @@ describe('Navbar CBGM link', () => {
 	it('targets the current project, falling back to the project list', async () => {
 		mocks.page.url = new URL('http://localhost/projects/project-b/collations');
 		const first = renderNavbar();
-		await expect.poll(first.targets).toEqual(['/projects/project-b/cbgm']);
+		await expect.poll(first.targets).toEqual(desktopAndMobile('/projects/project-b/cbgm'));
 		first.view.unmount();
 
 		mocks.page.url = new URL('http://localhost/');

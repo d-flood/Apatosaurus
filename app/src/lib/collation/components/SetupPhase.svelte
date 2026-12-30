@@ -23,14 +23,9 @@
 	import ProjectTranscriptionsEditor from '$lib/project/components/ProjectTranscriptionsEditor.svelte';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import ArrowsClockwise from 'phosphor-svelte/lib/ArrowsClockwise';
-	import Eye from 'phosphor-svelte/lib/Eye';
-	import EyeSlash from 'phosphor-svelte/lib/EyeSlash';
-	import FolderOpen from 'phosphor-svelte/lib/FolderOpen';
-	import LinkBreak from 'phosphor-svelte/lib/LinkBreak';
-	import LinkSimple from 'phosphor-svelte/lib/LinkSimple';
 	import Warning from 'phosphor-svelte/lib/Warning';
 	import X from 'phosphor-svelte/lib/X';
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { warmCollationWorker } from '$lib/collation/collation-service';
 	import type {
 		CollationWitnessSourceStatus,
@@ -79,10 +74,9 @@
 		key: string;
 	};
 
-	let matchingVerse = $derived(
-		verses.find(v => collationState.segment?.members.includes(v.identifier)) ?? null
-	);
 	let selectedMemberIdentifiers = $derived(collationState.segment?.members ?? []);
+	const hasAlignment = $derived(collationState.alignmentColumns.length > 0);
+	const otherMembers = $derived(Math.max(selectedMemberIdentifiers.length - 1, 0));
 	let normalizedVerseFilter = $derived(verseFilter.trim().toLowerCase());
 	let filteredVerses = $derived(
 		normalizedVerseFilter.length === 0
@@ -104,19 +98,14 @@
 	let activeWitnessCount = $derived(
 		collationState.witnesses.filter(witness => !witness.isExcluded).length
 	);
-	let cannotAlign = $derived(
-		collationState.alignmentColumns.length === 0 && activeWitnessCount < 2
-	);
+	let cannotAlign = $derived(!hasAlignment && activeWitnessCount < 2);
 
 	async function proceedToAlignment() {
-		if (isCollating || !collationState.segment) return;
+		const id = collationState.collationId;
+		if (isCollating || !id) return;
 		isCollating = true;
 		collateError = null;
 		try {
-			const { name } = collationState.segment;
-			const id =
-				collationState.collationId ??
-				(await collationState.createNewCollation(`Collation ${name}`, name));
 			if (!collationState.alignmentColumns.length && !(await collationState.collate()))
 				return;
 			await Promise.all([
@@ -178,7 +167,7 @@
 			verses = nextVerses;
 		} catch (err) {
 			if (!isCurrentSetupLoad(projectId, loadToken)) return;
-			error = err instanceof Error ? err.message : 'Failed to load setup data';
+			error = err instanceof Error ? err.message : 'These settings did not load.';
 		} finally {
 			if (isCurrentSetupLoad(projectId, loadToken)) {
 				isLoadingSetup = false;
@@ -385,37 +374,20 @@
 			await reloadVerses();
 			statusMessage =
 				result.failed === 0
-					? `Rebuilt verse index for ${result.succeeded} transcription${result.succeeded === 1 ? '' : 's'}.`
-					: `Rebuilt ${result.succeeded} transcription${result.succeeded === 1 ? '' : 's'}; ${result.failed} failed.`;
+					? `Read the verses of ${result.succeeded} transcription${result.succeeded === 1 ? '' : 's'}.`
+					: `Read ${result.succeeded} transcription${result.succeeded === 1 ? '' : 's'}; ${result.failed} failed.`;
 			if (result.failed > 0) {
 				const [firstFailure] = result.failures;
 				error = firstFailure
-					? `Verse-index rebuild failed for ${firstFailure.label}: ${firstFailure.message}`
-					: 'Some verse indexes could not be rebuilt.';
+					? `${firstFailure.label} could not be read: ${firstFailure.message}`
+					: 'Some transcriptions could not be read.';
 			}
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to rebuild verse index';
+			error = err instanceof Error ? err.message : 'The verses could not be read.';
 		} finally {
 			isRebuildingVerseIndex = false;
 		}
 	}
-
-	function cycleTreatment(current: WitnessTreatment): WitnessTreatment {
-		const cycle: WitnessTreatment[] = ['inherit', 'full', 'fragmentary'];
-		return cycle[(cycle.indexOf(current) + 1) % cycle.length];
-	}
-
-	const treatmentLabel: Record<WitnessTreatment, string> = {
-		inherit: 'Inherit Default',
-		full: 'Full Witness',
-		fragmentary: 'Fragmentary',
-	};
-
-	const treatmentBadge: Record<WitnessTreatment, string> = {
-		inherit: 'badge-ghost',
-		full: 'badge-primary',
-		fragmentary: 'badge-warning',
-	};
 
 	function isCorrectorWitness(witness: WitnessConfig): boolean {
 		return witness.kind === 'corrector';
@@ -509,12 +481,6 @@
 		}
 	}
 
-	async function chooseDifferentProject() {
-		if (collationState.collationId) return;
-		await collationState.clearProjectSelection();
-		await goto(resolve('/collation/new'), { replaceState: true });
-	}
-
 	function updateSegmentMembers(members: string[]) {
 		error = null;
 		const revert = {
@@ -531,12 +497,7 @@
 	}
 
 	function selectSegmentMembers(members: string[]): AggregatedVerse | null {
-		const previous = collationState.segment;
-		const useDefaultName =
-			!collationState.collationId &&
-			(!previous || previous.name === previous.members.join(', '));
 		collationState.setSegmentMembers(members);
-		if (useDefaultName) collationState.setSegmentName(members.join(', '));
 		const primaryVerse = verses.find(verse => members.includes(verse.identifier)) ?? null;
 		if (primaryVerse) {
 			collationState.selectedBook = primaryVerse.book;
@@ -577,615 +538,415 @@
 	}
 </script>
 
-<div class="flex h-full min-h-0 flex-col gap-6 overflow-y-auto lg:flex-row">
-	<div class="shrink-0 max-lg:order-last lg:w-100 lg:pr-2">
-		<div class="space-y-4">
-			<div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
-				<div class="flex items-center gap-2 mb-1">
-					<FolderOpen size={16} class="text-muted" />
-					<span class="text-xs font-semibold uppercase tracking-wider text-muted"
-						>Project</span
-					>
-				</div>
-				<div class="font-serif text-xl font-semibold">
-					{collationState.projectName}
-				</div>
-				<p class="mt-1 text-xs text-muted">
-					Witness sources apply to this collation. Treatments, hands and rules apply
-					across the project.
-				</p>
-				<div class="mt-3 flex flex-wrap gap-2">
-					<a
-						href={collationState.projectId
-							? resolve('/projects/[id]/settings', { id: collationState.projectId })
-							: resolve('/projects')}
-						class="btn btn-ghost btn-sm">Manage Project</a
-					>
-					{#if !collationState.collationId}
-						<button
-							type="button"
-							class="btn btn-ghost btn-sm"
-							onclick={chooseDifferentProject}
-						>
-							Choose Different Project
-						</button>
-					{/if}
-				</div>
+{#snippet section(title: string, summary: string, content: Snippet, open = false)}
+	<details class="collapse-arrow collapse border border-base-300 bg-base-100" {open}>
+		<summary class="collapse-title">
+			<span class="font-medium">{title}</span>
+			{#if summary}<span class="text-muted ml-2 text-sm">{summary}</span>{/if}
+		</summary>
+		<div class="collapse-content">{@render content()}</div>
+	</details>
+{/snippet}
+
+<div class="h-full overflow-y-auto">
+	<div class="mx-auto max-w-5xl space-y-6 pb-4">
+		<div class="flex flex-wrap items-end justify-between gap-3">
+			<div>
+				<h2 class="heading-section">Witnesses</h2>
+				{#if collationState.witnesses.length > 0}
+					<p class="text-muted">
+						{activeWitnessCount} of {collationState.witnesses.length} included
+					</p>
+				{/if}
 			</div>
+			<button
+				type="button"
+				class="btn btn-primary gap-2 max-sm:w-full"
+				disabled={!collationState.canAdvance() || isCollating || cannotAlign}
+				onclick={proceedToAlignment}
+			>
+				{#if isCollating}
+					<span class="loading loading-spinner loading-sm"></span>
+					Collating…
+				{:else}
+					{hasAlignment ? 'Go to alignment' : 'Collate'}
+					<ArrowRight size={18} />
+				{/if}
+			</button>
+		</div>
 
-			<ProjectTranscriptionsEditor
-				{allTranscriptions}
-				{selectedTranscriptionIds}
-				isLoading={isLoadingSetup}
-				isSaving={isSavingTranscriptions}
-				getTreatment={collationState.getProjectTranscriptionTreatment}
-				isHandIncluded={collationState.isProjectTranscriptionHandIncluded}
-				setTreatment={collationState.setProjectTranscriptionTreatment}
-				setHandIncluded={collationState.setProjectTranscriptionHandIncluded}
-				setAllTreatments={collationState.setAllProjectTranscriptionTreatments}
-				onSelectionChange={selectSources}
-			/>
+		{#if collateError}
+			<p class="alert alert-error" role="alert">{collateError}</p>
+		{:else if cannotAlign && collationState.witnesses.length > 0}
+			<p class="alert alert-warning">Include at least two witnesses to collate.</p>
+		{/if}
+		{#if error}
+			<div class="alert alert-error" role="alert">{error}</div>
+		{/if}
+		{#if statusMessage}
+			<div class="alert alert-info" role="status">{statusMessage}</div>
+		{/if}
+		{#each refusedTranscriptions as transcription (transcription.id)}
+			<p role="alert" class="alert alert-warning">
+				Transcription {transcription.siglum} isn't collated: {transcription.siglum}
+				is a manual witness here, and CBGM joins witnesses by siglum. Exclude the manual witness
+				to collate the transcription instead.
+			</p>
+		{/each}
 
-			{#if manualWitnesses.length > 0}
-				<section
-					class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md"
-					aria-label="Manual witnesses"
-				>
-					<h2 class="mb-3 font-serif text-lg font-semibold">Manual witnesses</h2>
-					{#each refusedTranscriptions as transcription (transcription.id)}
-						<p role="alert" class="mb-2 text-xs text-warning">
-							Transcription {transcription.siglum} isn't collated: {transcription.siglum}
-							is a manual witness here, and CBGM joins witnesses by siglum. Exclude the
-							manual witness to collate the transcription instead.
-						</p>
-					{/each}
-					{#if manualWitnessError}
-						<p role="alert" class="mb-2 text-xs text-warning">{manualWitnessError}</p>
-					{/if}
-					<div class="max-h-48 space-y-1 overflow-y-auto pr-1">
-						{#each manualWitnesses as witness (witness.id)}
-							{@const override = collationState.getManualWitnessOverride(witness.id)}
-							<div
-								class="flex items-center gap-3 rounded-box border border-base-300/50 px-3 py-2"
+		{#if isLoadingWitnesses}
+			<div class="flex items-center justify-center gap-2 rounded-box bg-base-200 p-6">
+				<span class="loading loading-spinner loading-md"></span>
+				Loading witnesses…
+			</div>
+		{:else if collationState.witnesses.length === 0}
+			<p class="rounded-box bg-base-200 p-6">
+				{#if !selectedMemberIdentifiers.length}
+					Choose a verse below to load its witnesses.
+				{:else}
+					None of the chosen transcriptions contain {selectedMemberIdentifiers.join(
+						' or '
+					)}.
+				{/if}
+			</p>
+		{:else}
+			<div class="@container">
+				<table class="table w-full @max-xl:block">
+					<thead class="@max-xl:sr-only">
+						<tr>
+							<th class="w-10"><span class="sr-only">Include</span></th>
+							<th>Witness</th>
+							<th>Text</th>
+							<th class="w-44">Version</th>
+							<th class="w-16 text-center">Base</th>
+						</tr>
+					</thead>
+					<tbody class="@max-xl:block">
+						{#each collationState.witnesses as witness (witness.witnessId)}
+							{@const witnessStatus = witnessStatusFor(witness.witnessId)}
+							<tr
+								class="@max-xl:grid @max-xl:grid-cols-[2.5rem_minmax(0,1fr)_auto] @max-xl:items-center @max-xl:py-2 @max-xl:wrap-anywhere"
 							>
-								<label
-									class="flex min-w-0 flex-1 cursor-pointer items-center gap-3"
-								>
+								<td>
 									<input
 										type="checkbox"
 										class="checkbox checkbox-sm"
-										aria-label={`Include manual witness ${witness.siglum}`}
-										checked={!override.isExcluded}
-										onchange={event => {
-											const input = event.currentTarget;
-											updateManualWitness(witness.id, {
-												isExcluded: !input.checked,
-											});
-											input.checked =
-												!collationState.getManualWitnessOverride(witness.id)
-													.isExcluded;
-										}}
+										aria-label={`Include ${witness.siglum}`}
+										checked={!witness.isExcluded}
+										onchange={() =>
+											collationState.toggleWitnessExclusion(
+												witness.witnessId
+											)}
 									/>
-									<span class="min-w-0 break-all font-mono text-sm font-bold"
-										>{witness.siglum}</span
+								</td>
+								<td>
+									<span
+										class={[
+											'font-semibold',
+											witness.isExcluded && 'text-muted line-through',
+										]}>{witness.siglum}</span
 									>
-								</label>
-								<select
-									class="select select-xs w-auto max-w-full"
-									aria-label={`Treatment for manual witness ${witness.siglum}`}
-									value={override.treatment}
-									onchange={event => {
-										const select = event.currentTarget;
-										updateManualWitness(witness.id, {
-											treatment: select.value as WitnessTreatment,
-										});
-										select.value = collationState.getManualWitnessOverride(
-											witness.id
-										).treatment;
-									}}
-								>
-									<option value="inherit"
-										>Project default ({witness.treatment})</option
-									>
-									<option value="full">Full</option>
-									<option value="fragmentary">Fragmentary</option>
-								</select>
-							</div>
-						{/each}
-					</div>
-				</section>
-			{/if}
-
-			<ProjectCollationSettingsEditor
-				rules={collationState.rules}
-				lowercase={collationState.lowercase}
-				ignoreWordBreaks={collationState.ignoreWordBreaks}
-				ignorePunctuation={collationState.ignorePunctuation}
-				suppliedTextMode={collationState.suppliedTextMode}
-				segmentation={collationState.segmentation}
-				onAddRule={rule => {
-					collationState.addRule(rule);
-				}}
-				onRemoveRule={collationState.removeRule}
-				onToggleRule={collationState.toggleRule}
-				onSetRuleType={collationState.setRuleType}
-				onSetLowercase={collationState.setLowercase}
-				onSetIgnoreWordBreaks={value => {
-					if (
-						collationState.alignmentColumns.length > 0 &&
-						!window.confirm(REALIGN_WARNING)
-					)
-						return;
-					void collationState.setIgnoreWordBreaks(value);
-				}}
-				onSetIgnorePunctuation={collationState.setIgnorePunctuation}
-				onSetSuppliedTextMode={collationState.setSuppliedTextMode}
-				onSetSegmentation={collationState.setSegmentation}
-			/>
-
-			<div
-				class="rounded-box border border-base-300/40 bg-base-200/40 px-3 py-2 text-xs text-muted"
-			>
-				Changing preprocessing may rebuild alignment and readings.
-			</div>
-		</div>
-	</div>
-
-	<div class="min-w-0 max-lg:shrink-0 lg:min-h-0 lg:flex-1">
-		<div class="mb-4 flex items-center justify-between">
-			<div>
-				<h2 class="font-serif text-2xl font-bold tracking-tight text-base-content/90">
-					Textual Scope
-				</h2>
-				<p class="text-sm text-muted">
-					Choose a verse, then activate at least two witnesses.
-				</p>
-			</div>
-			{#if collationState.witnesses.length > 0}
-				<span class="text-xs font-mono text-muted">
-					{activeWitnessCount} / {collationState.witnesses.length} active
-				</span>
-			{/if}
-		</div>
-
-		{#if error}
-			<div class="alert alert-error mb-4 text-sm">{error}</div>
-		{/if}
-
-		{#if statusMessage}
-			<div class="alert alert-info mb-4 text-sm">{statusMessage}</div>
-		{/if}
-
-		{#if selectedTranscriptionIds.length === 0}
-			<div
-				class="mb-5 rounded-3xl border border-dashed border-base-300/80 bg-base-100 p-8 text-center"
-			>
-				<div
-					class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-base-300/70 bg-base-200/70"
-				>
-					<FolderOpen size={24} class="text-muted" />
-				</div>
-				<h3 class="font-serif text-xl font-semibold text-base-content/82">
-					{allTranscriptions.length
-						? 'Choose at least one source'
-						: 'Add transcriptions to this project'}
-				</h3>
-				<p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted">
-					{#if allTranscriptions.length}Select transcriptions under Project
-						Transcriptions.{:else if collationState.projectId}
-						<a
-							class="btn btn-primary"
-							href={resolve(
-								`/transcription/import?projectId=${encodeURIComponent(collationState.projectId)}`
-							)}>Import TEI Folder</a
-						>
-						<a
-							class="btn btn-outline"
-							href={resolve(
-								`/transcription/igntp?projectId=${encodeURIComponent(collationState.projectId)}`
-							)}>Import IGNTP</a
-						>
-					{/if}
-				</p>
-			</div>
-		{/if}
-
-		<div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.35fr)]">
-			<section class="min-w-0 rounded-box border border-base-300 bg-base-100 p-3 sm:p-4">
-				<div class="mb-3 flex flex-wrap gap-2 items-center justify-between">
-					<h3 class="font-serif text-lg font-semibold text-base-content/85">
-						Verse Selector
-					</h3>
-					<div class="flex items-center gap-2">
-						<span class="badge badge-ghost badge-sm">
-							{verses.length} verse{verses.length === 1 ? '' : 's'}
-						</span>
-						<button
-							type="button"
-							class="btn btn-ghost btn-sm gap-2"
-							disabled={isLoadingSetup ||
-								isRebuildingVerseIndex ||
-								selectedTranscriptionIds.length === 0}
-							onclick={rebuildCurrentProjectVerseIndex}
-						>
-							{#if isRebuildingVerseIndex}
-								<span class="loading loading-spinner loading-xs"></span>
-							{:else}
-								<ArrowsClockwise size={14} />
-							{/if}
-							Rebuild Verse Index
-						</button>
-					</div>
-				</div>
-
-				{#if isRebuildingVerseIndex && rebuildProgress}
-					<div class="mb-3 rounded-box border border-base-300/50 bg-base-200/50 p-3">
-						<div class="flex items-center justify-between gap-3 text-sm">
-							<div class="font-medium">
-								Indexing {rebuildProgress.completed} of {rebuildProgress.total}
-							</div>
-							{#if rebuildProgress.currentLabel}
-								<div class="max-w-[16rem] truncate text-xs text-muted">
-									{rebuildProgress.currentLabel}
-								</div>
-							{/if}
-						</div>
-						<progress
-							class="progress progress-primary mt-2 w-full"
-							value={rebuildProgress.completed}
-							max={Math.max(rebuildProgress.total, 1)}
-						></progress>
-					</div>
-				{/if}
-
-				{#if isLoadingSetup}
-					<div
-						class="flex items-center gap-2 rounded-box bg-base-200/70 p-4 text-sm text-muted"
-					>
-						<span class="loading loading-spinner loading-sm"></span>
-						Loading verses...
-					</div>
-				{:else if verses.length === 0}
-					<div
-						class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-muted"
-					>
-						No verses are available for the current project scope.
-					</div>
-				{:else}
-					<div class="space-y-3">
-						<label class="grid gap-1 w-full">
-							<div class="label">
-								<span class="text-muted font-medium">Filter verses</span>
-							</div>
-							<input
-								type="text"
-								class="input w-full"
-								placeholder="Search by book, chapter, verse, or identifier"
-								bind:value={verseFilter}
-								disabled={selectedTranscriptionIds.length === 0}
-							/>
-						</label>
-
-						<div class="rounded-box border border-base-300/50 bg-base-200/40 p-2">
-							<div
-								class="mb-2 flex items-center justify-between px-1 text-xs text-muted"
-							>
-								<span
-									>{filteredVerses.length} match{filteredVerses.length === 1
-										? ''
-										: 'es'}</span
-								>
-							</div>
-							{#if selectedMemberIdentifiers.length > 0}
-								<div
-									class="mb-2 rounded-box border border-primary/20 bg-primary/5 p-2"
-								>
-									<div class="mb-1 text-xs font-medium text-muted">
-										Selected segment members
-									</div>
-									<div class="space-y-1">
-										{#each selectedMemberIdentifiers as member (member)}
-											<div
-												class="flex items-center justify-between gap-2 text-xs"
-											>
-												<span class="min-w-0 truncate font-mono"
-													>{member}</span
-												>
-												<button
-													type="button"
-													class="btn btn-ghost btn-xs"
-													aria-label={`Remove ${member} from segment`}
-													onclick={() => removeSegmentMember(member)}
-												>
-													Remove
-												</button>
-											</div>
-										{/each}
-									</div>
-								</div>
-							{/if}
-							<div class="max-h-88 space-y-1 overflow-y-auto pr-1">
-								{#if filteredVerses.length === 0}
-									<div
-										class="rounded-box border border-dashed border-base-300/80 p-4 text-sm text-muted"
-									>
-										No verses match the current filter.
-									</div>
-								{:else}
-									{#each filteredVerses as verse (verse.identifier)}
+									{#if isCorrectorWitness(witness)}
+										<select
+											class="select select-sm mt-1 block w-44"
+											aria-label={`Text used for ${witness.siglum}`}
+											value={witness.treatment}
+											onchange={event =>
+												collationState.updateWitness(witness.witnessId, {
+													treatment: event.currentTarget
+														.value as WitnessTreatment,
+												})}
+										>
+											<option value="inherit">Project default</option>
+											<option value="full">Full text</option>
+											<option value="fragmentary">Corrections only</option>
+										</select>
+									{/if}
+								</td>
+								<td class="@max-xl:col-span-full">
+									<span class="line-clamp-2 font-greek">{witness.content}</span>
+								</td>
+								<td class="@max-xl:col-span-full">
+									<div class="flex flex-wrap items-center gap-2">
 										<button
 											type="button"
-											class={`w-full rounded-box border px-3 py-2 text-left transition-colors ${
-												collationState.segment?.members.includes(
-													verse.identifier
-												)
-													? 'border-primary/40 bg-primary/10'
-													: 'border-base-300/40 bg-base-100'
-											}`}
-											aria-pressed={collationState.segment?.members.includes(
-												verse.identifier
-											)}
-											onclick={() => selectVerse(verse)}
+											class="link text-left text-sm"
+											title="Choose which version of this transcription to use"
+											disabled={refreshInFlight || !witness.transcriptionId}
+											onclick={() =>
+												void openRefreshDialog(witness.witnessId)}
 										>
-											<div class="flex items-center justify-between gap-3">
-												<span class="font-serif text-sm font-semibold"
-													>{verse.identifier}</span
-												>
-												<span class="badge badge-ghost badge-sm">
-													{verse.count}
-												</span>
-											</div>
-											<div class="mt-1 text-xs text-muted">
-												{verse.count} witness source{verse.count === 1
-													? ''
-													: 's'} in project scope
-											</div>
+											{formatWitnessSourceLabel(
+												witness.source,
+												witnessStatus?.sourceVersionLabel ?? null
+											)}
 										</button>
-									{/each}
-								{/if}
-							</div>
-						</div>
-
-						<label class="grid gap-1 mt-4 w-full">
-							<div class="label">
-								<span class="text-muted font-medium">Segment name*</span>
-							</div>
-							<input
-								type="text"
-								class="input w-full"
-								placeholder="Name this passage"
-								value={collationState.segment?.name ?? ''}
-								disabled={!collationState.segment}
-								required
-								aria-describedby="segment-name-hint"
-								oninput={event =>
-									collationState.setSegmentName(event.currentTarget.value)}
-							/>
-							<p id="segment-name-hint" class="mt-1 text-xs text-muted">
-								Shown as the passage reference in output.
-							</p>
-						</label>
-					</div>
-				{/if}
-			</section>
-
-			<section class="min-w-0 rounded-box border border-base-300 bg-base-100 p-3 sm:p-4">
-				<div class="mb-3 flex flex-wrap gap-2 items-center justify-between">
-					<h3 class="font-serif text-lg font-semibold text-base-content/85">Witnesses</h3>
-					{#if matchingVerse}
-						<span class="text-xs font-mono text-muted">{matchingVerse.identifier}</span>
-					{/if}
-				</div>
-
-				{#if isLoadingWitnesses}
-					<div
-						class="flex items-center justify-center gap-2 rounded-box bg-base-200/70 p-6"
-					>
-						<span class="loading loading-spinner loading-md"></span>
-						<span>Loading witnesses...</span>
-					</div>
-				{:else if !matchingVerse && collationState.orphanedMembers.length > 0}
-					<div class="alert alert-warning">
-						No witnesses were gathered: every selected segment member is orphaned.
-					</div>
-				{:else if !matchingVerse}
-					<div class="flex h-48 items-center justify-center text-sm text-muted">
-						Choose a verse to load project witnesses.
-					</div>
-				{:else if collationState.witnesses.length === 0}
-					<div class="alert alert-warning">
-						No witnesses found for this verse within the project scope.
-					</div>
-				{:else}
-					<div class="@container overflow-y-auto max-h-[58vh]">
-						<table class="table table-sm w-full @max-xl:block">
-							<thead class="@max-xl:sr-only">
-								<tr class="text-xs uppercase tracking-wider text-muted">
-									<th class="w-10"></th>
-									<th>Siglum</th>
-									<th>Text Preview</th>
-									<th class="w-36">Treatment</th>
-									<th class="w-40">Source</th>
-									<th class="w-16 text-center">Base</th>
-								</tr>
-							</thead>
-							<tbody class="@max-xl:block">
-								{#each collationState.witnesses as witness (witness.witnessId)}
-									{@const witnessStatus = witnessStatusFor(witness.witnessId)}
-									<tr
-										class:opacity-40={witness.isExcluded}
-										class="transition-opacity duration-200 @max-xl:grid @max-xl:grid-cols-[2rem_minmax(0,1fr)_auto] @max-xl:items-center @max-xl:py-2 @max-xl:wrap-anywhere"
-									>
-										<td>
+										{#if witnessStatus && witnessVersionStateLabel(witnessStatus.versionState)}
+											<span
+												class={`badge badge-sm whitespace-nowrap ${witnessVersionStateBadgeClass(witnessStatus.versionState)}`}
+											>
+												{witnessVersionStateLabel(
+													witnessStatus.versionState
+												)}
+											</span>
+										{/if}
+										{#if canRefreshWitness(witnessStatus)}
 											<button
 												type="button"
-												class="btn btn-ghost btn-xs btn-circle"
-												title={witness.isExcluded
-													? 'Include witness'
-													: 'Exclude witness'}
+												class="btn btn-xs btn-outline gap-1"
+												disabled={refreshInFlight}
 												onclick={() =>
-													collationState.toggleWitnessExclusion(
-														witness.witnessId
-													)}
+													void openRefreshDialog(witness.witnessId)}
 											>
-												{#if witness.isExcluded}
-													<EyeSlash size={16} class="text-error/70" />
-												{:else}
-													<Eye size={16} class="text-success/70" />
-												{/if}
+												<ArrowsClockwise size={12} />
+												Refresh
 											</button>
-										</td>
-										<td>
-											<div class="flex flex-wrap items-center gap-2">
-												<span class="font-mono font-bold text-sm"
-													>{witness.siglum}</span
-												>
-												<span
-													class={`badge badge-xs ${isCorrectorWitness(witness) ? 'badge-secondary' : 'badge-ghost'}`}
-												>
-													{isCorrectorWitness(witness)
-														? `Corrector${witness.handId ? ` · ${witness.handId}` : ''}`
-														: 'First Hand'}
-												</span>
-											</div>
-										</td>
-										<td class="@max-xl:col-span-full">
-											<span
-												class="line-clamp-1 font-greek text-sm text-base-content/70"
-											>
-												{witness.content}
-											</span>
-										</td>
-										<td
-											class={isCorrectorWitness(witness)
-												? '@max-xl:col-span-full'
-												: '@max-xl:hidden'}
-										>
-											{#if isCorrectorWitness(witness)}
-												<button
-													type="button"
-													class="btn btn-xs gap-1 {treatmentBadge[
-														witness.treatment
-													]}"
-													onclick={() =>
-														collationState.updateWitness(
-															witness.witnessId,
-															{
-																treatment: cycleTreatment(
-																	witness.treatment
-																),
-															}
-														)}
-												>
-													{#if witness.overridesDefault}
-														<LinkBreak size={12} class="text-warning" />
-													{:else}
-														<LinkSimple size={12} class="opacity-50" />
-													{/if}
-													{treatmentLabel[witness.treatment]}
-												</button>
-											{:else}
-												<span class="badge badge-ghost badge-sm"
-													>First Hand</span
-												>
-											{/if}
-										</td>
-										<td class="@max-xl:col-span-full">
-											<div
-												class="flex flex-wrap items-start gap-1 @xl:flex-col"
-											>
-												<button
-													type="button"
-													class="link link-hover text-left text-xs text-base-content/70"
-													title="Choose witness source"
-													disabled={refreshInFlight ||
-														!witness.transcriptionId}
-													onclick={() =>
-														void openRefreshDialog(witness.witnessId)}
-												>
-													{formatWitnessSourceLabel(
-														witness.source,
-														witnessStatus?.sourceVersionLabel ?? null
-													)}
-												</button>
-												{#if witnessStatus && witnessVersionStateLabel(witnessStatus.versionState)}
-													<span
-														class={`badge badge-xs whitespace-nowrap ${witnessVersionStateBadgeClass(witnessStatus.versionState)}`}
-													>
-														{witnessVersionStateLabel(
-															witnessStatus.versionState
-														)}
-													</span>
-												{/if}
-												{#if canRefreshWitness(witnessStatus)}
-													<button
-														type="button"
-														class="btn btn-xs btn-outline btn-secondary gap-1"
-														disabled={refreshInFlight}
-														onclick={() =>
-															void openRefreshDialog(
-																witness.witnessId
-															)}
-													>
-														<ArrowsClockwise size={12} />
-														Refresh
-													</button>
-												{/if}
-											</div>
-										</td>
-										<td
-											class="text-center @max-xl:col-start-3 @max-xl:row-start-1"
-											><label
-												class="inline-flex cursor-pointer items-center gap-2"
-												><span class="@xl:hidden">Base</span>
-												<input
-													type="radio"
-													name="baseText"
-													aria-label={'Base text for ' + witness.siglum}
-													class="radio radio-primary radio-sm"
-													checked={witness.isBaseText}
-													disabled={witness.isExcluded}
-													onchange={() =>
-														collationState.setBaseText(
-															witness.witnessId
-														)}
-												/>
-											</label>
-										</td>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				{/if}
+										{/if}
+									</div>
+								</td>
+								<td class="text-center @max-xl:col-start-3 @max-xl:row-start-1">
+									<label class="inline-flex cursor-pointer items-center gap-2">
+										<span class="@xl:hidden">Base</span>
+										<input
+											type="radio"
+											name="baseText"
+											aria-label={'Base text for ' + witness.siglum}
+											class="radio radio-primary radio-sm"
+											checked={witness.isBaseText}
+											disabled={witness.isExcluded}
+											onchange={() =>
+												collationState.setBaseText(witness.witnessId)}
+										/>
+									</label>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
 
-				<div class="mt-6 flex flex-wrap items-center justify-end gap-3">
-					{#if collateError}
-						<p class="text-sm text-error" role="alert">{collateError}</p>
-					{:else if cannotAlign && collationState.witnesses.length > 0}
-						<p class="text-sm text-muted">
-							Choose at least two active witnesses to align.
-						</p>
-					{/if}
-					<button
-						type="button"
-						class="btn btn-primary gap-2 max-sm:w-full"
-						disabled={!collationState.canAdvance() || isCollating || cannotAlign}
-						onclick={proceedToAlignment}
-					>
-						{#if isCollating}
-							<span class="loading loading-spinner loading-sm"></span>
-							Collating…
-						{:else}
-							Proceed to Alignment
-							<ArrowRight size={18} />
-						{/if}
-					</button>
-				</div>
+		{#if manualWitnesses.length > 0}
+			<section aria-label="Manual witnesses">
+				<h3 class="heading-panel mb-2">Manual witnesses</h3>
+				{#if manualWitnessError}
+					<p role="alert" class="alert alert-warning mb-2">{manualWitnessError}</p>
+				{/if}
+				<ul class="divide-y divide-base-300">
+					{#each manualWitnesses as witness (witness.id)}
+						{@const override = collationState.getManualWitnessOverride(witness.id)}
+						<li class="flex items-center gap-3 py-2">
+							<label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+								<input
+									type="checkbox"
+									class="checkbox checkbox-sm"
+									aria-label={`Include manual witness ${witness.siglum}`}
+									checked={!override.isExcluded}
+									onchange={event => {
+										const input = event.currentTarget;
+										updateManualWitness(witness.id, {
+											isExcluded: !input.checked,
+										});
+										input.checked = !collationState.getManualWitnessOverride(
+											witness.id
+										).isExcluded;
+									}}
+								/>
+								<span class="min-w-0 font-semibold break-all">{witness.siglum}</span
+								>
+							</label>
+							<select
+								class="select select-sm w-auto max-w-full"
+								aria-label={`Treatment for manual witness ${witness.siglum}`}
+								value={override.treatment}
+								onchange={event => {
+									const select = event.currentTarget;
+									updateManualWitness(witness.id, {
+										treatment: select.value as WitnessTreatment,
+									});
+									select.value = collationState.getManualWitnessOverride(
+										witness.id
+									).treatment;
+								}}
+							>
+								<option value="inherit"
+									>Project default ({witness.treatment})</option
+								>
+								<option value="full">Full</option>
+								<option value="fragmentary">Fragmentary</option>
+							</select>
+						</li>
+					{/each}
+				</ul>
 			</section>
+		{/if}
+
+		<div class="space-y-2">
+			{@render section(
+				'Transcriptions and correctors',
+				isLoadingSetup
+					? ''
+					: `${selectedTranscriptionIds.length} of ${allTranscriptions.length} transcriptions`,
+				transcriptionOptions,
+				!isLoadingSetup && selectedTranscriptionIds.length === 0
+			)}
+			{@render section(
+				'Same verse under another number',
+				otherMembers ? `${otherMembers} added` : '',
+				verseOptions,
+				selectedMemberIdentifiers.length === 0
+			)}
+			{@render section('How texts are compared', '', comparisonOptions)}
 		</div>
 	</div>
 </div>
+
+{#snippet transcriptionOptions()}
+	{#if collationState.projectId && !isLoadingSetup && allTranscriptions.length === 0}
+		<a
+			class="btn btn-primary"
+			href={resolve(
+				`/transcription/import?projectId=${encodeURIComponent(collationState.projectId)}`
+			)}>Add transcriptions</a
+		>
+	{:else}
+		<ProjectTranscriptionsEditor
+			{allTranscriptions}
+			{selectedTranscriptionIds}
+			isLoading={isLoadingSetup}
+			isSaving={isSavingTranscriptions}
+			getTreatment={collationState.getProjectTranscriptionTreatment}
+			isHandIncluded={collationState.isProjectTranscriptionHandIncluded}
+			setTreatment={collationState.setProjectTranscriptionTreatment}
+			setHandIncluded={collationState.setProjectTranscriptionHandIncluded}
+			setAllTreatments={collationState.setAllProjectTranscriptionTreatments}
+			onSelectionChange={selectSources}
+		/>
+	{/if}
+{/snippet}
+
+{#snippet comparisonOptions()}
+	<p class="text-muted mb-3 text-sm">
+		These apply to every collation in {collationState.projectName || 'the project'}. Changing
+		them can rebuild this alignment and its readings.
+	</p>
+	<ProjectCollationSettingsEditor
+		rules={collationState.rules}
+		lowercase={collationState.lowercase}
+		ignoreWordBreaks={collationState.ignoreWordBreaks}
+		ignorePunctuation={collationState.ignorePunctuation}
+		suppliedTextMode={collationState.suppliedTextMode}
+		segmentation={collationState.segmentation}
+		onAddRule={rule => {
+			collationState.addRule(rule);
+		}}
+		onRemoveRule={collationState.removeRule}
+		onToggleRule={collationState.toggleRule}
+		onSetRuleType={collationState.setRuleType}
+		onSetLowercase={collationState.setLowercase}
+		onSetIgnoreWordBreaks={value => {
+			if (hasAlignment && !window.confirm(REALIGN_WARNING)) return;
+			void collationState.setIgnoreWordBreaks(value);
+		}}
+		onSetIgnorePunctuation={collationState.setIgnorePunctuation}
+		onSetSuppliedTextMode={collationState.setSuppliedTextMode}
+		onSetSegmentation={collationState.setSegmentation}
+	/>
+{/snippet}
+
+{#snippet verseOptions()}
+	<div class="space-y-4">
+		<p class="text-muted text-sm">
+			Some editions number the same verse differently. Add those numbers here so their
+			witnesses join this collation.
+		</p>
+		<label class="block space-y-1.5">
+			<span class="font-medium">Collation name</span>
+			<input
+				type="text"
+				class="input w-full"
+				placeholder="Name this passage"
+				value={collationState.segment?.name ?? ''}
+				disabled={!collationState.segment}
+				required
+				aria-describedby="segment-name-hint"
+				oninput={event => collationState.setSegmentName(event.currentTarget.value)}
+			/>
+			<span id="segment-name-hint" class="text-muted block text-sm">
+				Shown as the reference in output.
+			</span>
+		</label>
+		{#if selectedMemberIdentifiers.length > 0}
+			<ul class="flex flex-wrap gap-2" aria-label="Verse numbers in this collation">
+				{#each selectedMemberIdentifiers as member (member)}
+					<li class="flex items-center gap-1 rounded-field bg-base-200 pl-3">
+						{member}
+						<button
+							type="button"
+							class="btn btn-ghost btn-sm btn-square"
+							aria-label={`Remove ${member}`}
+							onclick={() => removeSegmentMember(member)}><X size={14} /></button
+						>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#if isLoadingSetup}
+			<p role="status">Loading verses…</p>
+		{:else if verses.length === 0}
+			<p>These transcriptions have no verse numbers.</p>
+		{:else}
+			<label class="block space-y-1.5">
+				<span class="font-medium">Find a verse</span>
+				<input
+					type="search"
+					class="input w-full"
+					placeholder="Book, chapter or verse"
+					bind:value={verseFilter}
+				/>
+			</label>
+			<div class="grid max-h-72 gap-1 overflow-y-auto sm:grid-cols-2">
+				{#each filteredVerses as verse (verse.identifier)}
+					{@const chosen = selectedMemberIdentifiers.includes(verse.identifier)}
+					<button
+						type="button"
+						class={[
+							'flex items-center justify-between gap-3 rounded-field border px-3 py-2 text-left',
+							chosen
+								? 'border-primary bg-primary/10'
+								: 'border-base-300 hover:bg-base-200',
+						]}
+						aria-pressed={chosen}
+						onclick={() => selectVerse(verse)}
+					>
+						{verse.identifier}
+						<span class="text-muted text-sm"
+							>{verse.count} witness{verse.count === 1 ? '' : 'es'}</span
+						>
+					</button>
+				{:else}
+					<p>No verses match.</p>
+				{/each}
+			</div>
+		{/if}
+		<button
+			type="button"
+			class="btn btn-ghost btn-sm gap-2"
+			disabled={isLoadingSetup ||
+				isRebuildingVerseIndex ||
+				selectedTranscriptionIds.length === 0}
+			onclick={rebuildCurrentProjectVerseIndex}
+		>
+			{#if isRebuildingVerseIndex}
+				<span class="loading loading-spinner loading-xs"></span>
+				Reading {rebuildProgress?.completed ?? 0} of {rebuildProgress?.total ?? 0}
+			{:else}
+				<ArrowsClockwise size={14} />
+				Read verse numbers again
+			{/if}
+		</button>
+	</div>
+{/snippet}
 
 {#if refreshWitnessId && refreshWitness}
 	<SourceDialog label="Choose witness source" busy={refreshInFlight} close={closeRefreshDialog}>
@@ -1195,9 +956,7 @@
 					<ArrowsClockwise size={20} />
 				</div>
 				<div>
-					<h2 class="font-serif text-lg font-semibold leading-tight">
-						Choose witness source
-					</h2>
+					<h2 class="heading-section">Choose witness source</h2>
 					<p class="text-xs text-muted">
 						{refreshWitness.siglum} · now {formatWitnessSourceLabel(
 							refreshWitness.source,

@@ -18,10 +18,10 @@
 				<span class="loading loading-ring loading-md text-primary" aria-hidden="true"
 				></span>
 				<div class="min-w-0 flex-1">
-					<p class="font-serif font-semibold">
+					<p class="heading-panel">
 						{converting ? 'Converting project to TEI' : 'Rebuilding local index'}
 					</p>
-					<p class="text-xs text-base-content/60">
+					<p class="text-xs text-muted">
 						{indexRebuildProgress.done} of {indexRebuildProgress.total}
 						{converting ? 'files' : 'steps'} · your files are safe
 					</p>

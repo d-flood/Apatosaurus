@@ -1,39 +1,39 @@
 import { onMount } from 'svelte';
 import {
-	getProject,
 	listProjectTranscriptionOptions,
 	reimportTranscriptionContent,
 	subscribeLocalDbInvalidations,
 } from '$lib/db/client';
 import { checkpointLocalDb } from '$lib/db/runtime';
-import { buildTranscriptionDuplicateKey } from '$lib/igntp/duplicate-key';
-import type { Destination } from '$lib/shell/components/ProjectSelector.svelte';
+import { buildTranscriptionMatchKeys } from '$lib/igntp/duplicate-key';
+import { openDestination, type Destination } from '$lib/project/destination';
 import { serializeTranscriptionDocument } from './content';
-import {
-	createTranscriptionBatch,
-	formatTranscriptionFieldList,
-	listMissingRequiredTranscriptionFields,
-} from './create-transcription';
-import type { PreparedLocalTeiImport } from './local-tei-import';
+import { createTranscriptionBatch } from './create-transcription';
+import type { PreparedTeiImport } from './tei-import';
+import { describeVerseCoverage } from './verse-coverage';
 
-interface ImportSource {
+export interface ImportSource {
 	fileName: string;
-	duplicateKey?: string;
-	read: () => Promise<PreparedLocalTeiImport>;
+	matchKeys?: string[];
+	read: () => Promise<PreparedTeiImport>;
 }
 
-interface ImportResult {
-	fileName: string;
-	status: 'created' | 'replaced' | 'duplicate' | 'failed';
-	message: string;
+export interface ImportResult {
+	source: ImportSource;
+	status: 'created' | 'replaced' | 'duplicate' | 'repeated' | 'failed';
+	id?: string;
+	siglum?: string;
+	title?: string;
+	verses?: string;
+	error?: string;
 }
 
 async function existingTranscriptions(projectId: string) {
-	const rows = await listProjectTranscriptionOptions(projectId);
+	const rows = projectId ? await listProjectTranscriptionOptions(projectId) : [];
 	const existing = new Map<string, string | null>();
 	for (const row of rows) {
-		const key = buildTranscriptionDuplicateKey(row);
-		if (key) existing.set(key, existing.has(key) ? null : row.id);
+		for (const key of buildTranscriptionMatchKeys(row))
+			existing.set(key, existing.has(key) ? null : row.id);
 	}
 	return existing;
 }
@@ -46,47 +46,43 @@ async function importOne(
 	batch: ReturnType<typeof createTranscriptionBatch>,
 	replace: boolean
 ): Promise<ImportResult> {
-	const { fileName } = source;
-	const duplicate = {
-		fileName,
-		status: 'duplicate',
-		message: 'Already imported; not updated.',
-	} as const;
-	if (
-		source.duplicateKey &&
-		!replace &&
-		(existing.has(source.duplicateKey) || imported.has(source.duplicateKey))
-	)
-		return duplicate;
+	if (!replace && source.matchKeys?.some(key => existing.has(key)))
+		return { source, status: 'duplicate' };
 
-	const { document, metadata, duplicateKey: key } = await source.read();
-	if (key && imported.has(key)) return duplicate;
-	if (key && existing.has(key)) {
-		if (!replace) return duplicate;
-		const id = existing.get(key);
+	const { document, metadata, matchKeys } = await source.read();
+	const { siglum, title } = metadata;
+	const found = { source, siglum, title, verses: describeVerseCoverage(document) };
+	// The shelfmark only identifies stored copies; files in one import can share it.
+	const [key] = matchKeys;
+	if (key && imported.has(key)) return { ...found, status: 'repeated' };
+	const match = matchKeys.find(candidate => existing.has(candidate));
+	if (match) {
+		const id = existing.get(match) ?? undefined;
+		if (!replace) return { ...found, id, status: 'duplicate' };
 		if (!id)
 			throw new Error(
-				'Multiple transcriptions match this siglum. Choose a unique siglum before replacing.'
+				`This project has more than one ${siglum} called “${title}”. Rename one before replacing it.`
 			);
 		await reimportTranscriptionContent(id, serializeTranscriptionDocument(document));
 		imported.add(key);
-		return { fileName, status: 'replaced', message: `Replaced ${metadata.title}.` };
+		return { ...found, id, status: 'replaced' };
 	}
-	const missing = listMissingRequiredTranscriptionFields(metadata);
-	if (missing.length)
-		throw new Error(`Missing required metadata: ${formatTranscriptionFieldList(missing)}`);
-	const result: ImportResult = {
-		fileName,
-		status: 'created',
-		message: 'Imported ' + metadata.title + '.',
-	};
-	await batch.add({ projectId, ...metadata, document }, error => {
+	const result: ImportResult = { ...found, status: 'created' };
+	if (key) imported.add(key);
+	await batch.add({ projectId, ...metadata, document }, outcome => {
+		if ('id' in outcome) {
+			result.id = outcome.id;
+			return;
+		}
 		if (key) imported.delete(key);
 		result.status = 'failed';
-		result.message = error instanceof Error ? error.message : 'Import failed.';
+		result.error = messageOf(outcome.error);
 	});
-	if (key && result.status === 'created') imported.add(key);
 	return result;
+}
+
+function messageOf(error: unknown): string {
+	return error instanceof Error ? error.message : 'Import failed.';
 }
 
 export class ImportSession {
@@ -95,9 +91,8 @@ export class ImportSession {
 	busy = $state(false);
 	ready = $derived(!!this.project && !!this.existing && !this.busy);
 	error = $state('');
-	progress = $state('');
+	progress = $state.raw({ done: 0, total: 0 });
 	results = $state.raw<ImportResult[]>([]);
-	resultProject = $state.raw<Destination | null>(null);
 	private request = 0;
 
 	constructor() {
@@ -130,31 +125,41 @@ export class ImportSession {
 		}
 	}
 
-	async run(sources: ImportSource[], replace = false) {
-		const project = this.project;
-		if (!this.ready || !project || !sources.length) return;
-		this.busy = true;
-		const results: ImportResult[] = [];
+	async run(sources: ImportSource[]) {
+		if (!this.ready || !sources.length) return;
 		this.results = [];
+		this.results = await this.import(sources, false);
+	}
+
+	async replaceDuplicates() {
+		const duplicates = this.results.filter(result => result.status === 'duplicate');
+		if (!this.ready || !duplicates.length) return;
+		const replaced = await this.import(
+			duplicates.map(result => result.source),
+			true
+		);
+		const outcomes = new Map(replaced.map(result => [result.source, result]));
+		this.results = this.results.map(result => outcomes.get(result.source) ?? result);
+	}
+
+	private async import(sources: ImportSource[], replace: boolean): Promise<ImportResult[]> {
+		const results: ImportResult[] = [];
+		this.busy = true;
 		this.error = '';
 		try {
-			if (!(await getProject(project.id)))
-				throw new Error('This project is no longer available.');
+			const project = await openDestination(this.project!);
+			this.project = project;
 			const existing = await existingTranscriptions(project.id);
 			const imported = new Set<string>();
 			const batch = createTranscriptionBatch();
 			for (const [index, source] of sources.entries()) {
-				this.progress = `Processing ${index + 1} of ${sources.length}: ${source.fileName}`;
+				this.progress = { done: index, total: sources.length };
 				try {
 					results.push(
 						await importOne(source, project.id, existing, imported, batch, replace)
 					);
 				} catch (error) {
-					results.push({
-						fileName: source.fileName,
-						status: 'failed',
-						message: error instanceof Error ? error.message : 'Import failed.',
-					});
+					results.push({ source, status: 'failed', error: messageOf(error) });
 				}
 			}
 			await batch.flush();
@@ -165,10 +170,8 @@ export class ImportSession {
 			this.existing = null;
 			this.error = error instanceof Error ? error.message : 'Could not open this project.';
 		} finally {
-			this.progress = '';
-			this.resultProject = project;
-			this.results = results;
 			this.busy = false;
 		}
+		return results;
 	}
 }

@@ -54,7 +54,7 @@
 
 {#if structure}
 	<div class="space-y-3">
-		<div class="text-xs text-base-content/70">{kindLabel}</div>
+		<div class="text-xs text-muted">{kindLabel}</div>
 
 		{#if isListTranspose}
 			<label class="grid gap-1">

@@ -16,6 +16,7 @@ vi.mock('$lib/db/client', async () => {
 	const { exportTranscriptionTeiWithFixtureRecord } =
 		await import('$lib/testing/transcriptionTeiExport');
 	return {
+		ensureManifestSource: vi.fn(),
 		createTranscription: vi.fn(),
 		createTranscriptions: vi.fn(),
 		ensureDefaultProject: vi.fn(),

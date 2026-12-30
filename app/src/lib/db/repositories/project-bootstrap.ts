@@ -7,7 +7,8 @@ import { createId } from './id';
 import { writeEmptyProjectManifestFile } from './project-files';
 import type { DbExecutor } from '../worker-kysely';
 
-const DEFAULT_PROJECT_NAME = 'Default';
+const DEFAULT_PROJECT_NAME = 'My work';
+const DEFAULT_PROJECT_NAMES = [DEFAULT_PROJECT_NAME, 'Default'];
 
 export async function ensureDefaultProject(
 	db: DbExecutor,
@@ -16,7 +17,7 @@ export async function ensureDefaultProject(
 	const existing = await db
 		.selectFrom('projects')
 		.select(['id'])
-		.where('name', '=', DEFAULT_PROJECT_NAME)
+		.where('name', 'in', DEFAULT_PROJECT_NAMES)
 		.orderBy('created_at', 'asc')
 		.executeTakeFirst();
 	if (existing?.id) return existing.id;

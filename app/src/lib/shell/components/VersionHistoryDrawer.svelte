@@ -154,8 +154,8 @@
 	>
 		<header class="flex items-center justify-between gap-2 border-b border-base-300 p-4">
 			<div>
-				<h2 class="font-serif text-lg font-bold">History</h2>
-				<p class="text-sm text-base-content/60" data-testid="version-history-status">
+				<h2 class="heading-section">History</h2>
+				<p class="text-sm text-muted" data-testid="version-history-status">
 					{statusText}
 				</p>
 			</div>
@@ -177,7 +177,7 @@
 					<div class="flex items-start justify-between gap-2">
 						<div class="min-w-0">
 							<p class="font-semibold">{version.label}</p>
-							<p class="text-xs text-base-content/60">
+							<p class="text-xs text-muted">
 								{formatDate(version.createdAt)}{version.authorName
 									? ` · ${version.authorName}`
 									: ''}
@@ -246,7 +246,7 @@
 					{/if}
 				</li>
 			{:else}
-				<li class="text-sm text-base-content/60">Name a version to start its history.</li>
+				<li class="text-sm text-muted">Name a version to start its history.</li>
 			{/each}
 		</ol>
 	</aside>
@@ -258,7 +258,7 @@
 	>
 		<div class="modal-box flex max-h-[90vh] w-full max-w-5xl flex-col gap-3">
 			<header class="flex flex-wrap items-center justify-between gap-2">
-				<h3 class="font-serif text-lg font-bold">Compare {compareLeft?.label}</h3>
+				<h3 class="heading-section">Compare {compareLeft?.label}</h3>
 				<div class="flex items-center gap-2">
 					<label class="flex items-center gap-2 text-sm">
 						with
@@ -297,7 +297,7 @@
 						format={formatPart}
 					/>
 				{:else if !error}
-					<p class="text-sm text-base-content/60">Loading…</p>
+					<p class="text-sm text-muted">Loading…</p>
 				{/if}
 			</div>
 		</div>

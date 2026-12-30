@@ -1,8 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { WELCOME_SKIPPED_STORAGE_KEY } from '../src/lib/shell/welcome-gate';
-import { placeCaretAtLineEnd } from './editor-helpers';
+import { addTeiTranscription, collateSharedVerse, placeCaretAtLineEnd } from './editor-helpers';
 import { SharedFolderServer } from './shared-folder-server';
 import {
 	sealDocument,
@@ -13,9 +12,6 @@ import { hashCanonicalPayload } from '../src/lib/storage/canonical-json';
 import { COLLATION_CURRENT_VERSION } from '../src/lib/storage/legacy-json/collation';
 import { COLLATION_FIXTURE } from '../src/lib/storage/formats/payload-fixtures';
 
-const TEI_FIXTURE_PATH = fileURLToPath(
-	new URL('../src/lib/tei/NT_GRC_P118_Rom.xml', import.meta.url)
-);
 const UPGRADE_FIXTURE_PATH = fileURLToPath(
 	new URL('./fixtures/upgrade-store/project.json', import.meta.url)
 );
@@ -71,12 +67,18 @@ test('disaster recovery restores an equivalent project after site data is wiped'
 	for (const title of TRANSCRIPTION_TITLES) {
 		await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
 	}
-	await page.locator('.tabs').getByRole('link', { name: 'Collations' }).click();
-	await expect(page.getByText(/Collation Rom 15:/).first()).toBeVisible();
+	await page
+		.getByRole('navigation', { name: 'Primary' })
+		.getByRole('link', { name: 'Collations' })
+		.click();
+	await expect(page.getByText(/Rom 15:/).first()).toBeVisible();
 
-	await page.locator('.tabs').getByRole('link', { name: 'Transcriptions' }).click();
+	await page
+		.getByRole('navigation', { name: 'Primary' })
+		.getByRole('link', { name: 'Transcriptions' })
+		.click();
 	const alphaRow = page.getByRole('listitem').filter({ hasText: TRANSCRIPTION_TITLES[0] });
-	await alphaRow.getByRole('link', { name: 'Open' }).click();
+	await alphaRow.getByRole('link', { name: TRANSCRIPTION_TITLES[0] }).click();
 	await expect(
 		page.locator('.line-content').filter({ hasText: 'alpha-e2e' }).first()
 	).toBeVisible();
@@ -95,7 +97,9 @@ test('reference-edition backup restores through the client, RPC worker, and OPFS
 		'reference-host'
 	);
 	await page.getByTitle('Seed from a reference edition').click();
-	await expect(page.getByRole('heading', { name: 'Seed at cursor' })).toBeVisible();
+	await expect(
+		page.getByRole('heading', { name: 'Insert from a reference edition' })
+	).toBeVisible();
 	await page
 		.getByTestId('reference-edition-picker')
 		.locator('input[type="file"]')
@@ -580,10 +584,15 @@ async function createProject(page: Page, name: string): Promise<void> {
 	await expect(page.getByRole('heading', { name })).toBeVisible();
 }
 
+function projectIdOf(page: Page): string {
+	return new URL(page.url()).pathname.split('/')[2]!;
+}
+
 async function selectProject(page: Page, name: string): Promise<void> {
 	await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 	const card = page.locator('article', { has: page.getByRole('heading', { name }) });
 	await card.getByRole('link', { name: 'Open' }).click();
+	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
 	await expect(page.getByRole('heading', { name })).toBeVisible();
 }
 
@@ -596,18 +605,7 @@ async function createAndCommitTeiTranscription(
 ): Promise<void> {
 	await page.goto('/projects');
 	await selectProject(page, projectName);
-	await page.getByRole('link', { name: 'New Transcription' }).click();
-	await page.getByRole('button', { name: 'Import TEI' }).click();
-	await page.locator('input[type="file"][accept*="xml"]').setInputFiles(TEI_FIXTURE_PATH);
-	await expect(page.getByText(/Imported NT_GRC_P118_Rom\.xml/)).toBeVisible();
-	await page.locator('input[name="title"]').fill(title);
-	await page.locator('input[name="siglum"]').fill(siglum);
-	await page.locator('input[name="transcriber"]').fill('E2E Editor');
-	await page.locator('input[name="repository"]').fill('E2E Library');
-	await page.locator('input[name="settlement"]').fill('Test City');
-	await page.locator('input[name="language"]').fill('Greek');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 });
+	await addTeiTranscription(page, projectIdOf(page), title, siglum);
 
 	const line = page.locator('.line-content').filter({ hasText: /\S/ }).first();
 	await placeCaretAtLineEnd(line);
@@ -648,28 +646,7 @@ async function editAndCommitOpenTranscription(
 async function createAndCommitCollation(page: Page, projectName: string): Promise<void> {
 	await page.goto('/projects');
 	await selectProject(page, projectName);
-	await page.getByRole('link', { name: 'New Collation' }).click();
-	await expect(page.getByRole('heading', { name: 'Textual Scope' })).toBeVisible();
-	await expect(page.getByText('Loading verses...')).not.toBeVisible({ timeout: 30_000 });
-	await page.getByRole('button', { name: 'Rebuild Verse Index' }).click();
-	await expect(page.getByText('Rebuilt verse index for 2 transcriptions.')).toBeVisible({
-		timeout: 30_000,
-	});
-	const verseSelector = page.locator('section', {
-		has: page.getByRole('heading', { name: 'Verse Selector' }),
-	});
-	const verseButton = verseSelector
-		.getByRole('button', {
-			name: /Rom 15:.*2 witness sources/,
-		})
-		.first();
-	await expect(verseButton).toBeVisible();
-	await verseButton.click();
-	await expect(page.getByText('Loading witnesses...')).not.toBeVisible({ timeout: 30_000 });
-	await expect(page.locator('tbody tr')).toHaveCount(2, { timeout: 30_000 });
-	const memberName = await page.locator('span.min-w-0.truncate.font-mono').first().innerText();
-	await page.getByRole('textbox', { name: /Segment name/ }).fill(memberName);
-	await page.getByRole('button', { name: 'Proceed to Alignment' }).click();
+	await collateSharedVerse(page, projectIdOf(page));
 	const reviewLink = page.getByRole('link', { name: 'Review', exact: true });
 	await expect(reviewLink).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
 	await expect(page.getByRole('button', { name: 'Re-align', exact: true })).toBeVisible({
@@ -696,7 +673,6 @@ async function wipeSiteData(context: BrowserContext, page: Page): Promise<void> 
 	const origin = new URL(page.url()).origin;
 	const session = await context.newCDPSession(page);
 	await session.send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
-	await page.evaluate(key => localStorage.setItem(key, 'true'), WELCOME_SKIPPED_STORAGE_KEY);
 }
 
 async function importProjectArchive(page: Page, archivePath: string): Promise<void> {
@@ -723,8 +699,7 @@ async function exportProject(page: Page, projectName: string, archivePath: strin
 async function openTranscription(page: Page, projectName: string, title: string): Promise<void> {
 	await page.goto('/projects');
 	await selectProject(page, projectName);
-	const card = page.locator('div.rounded-box', { hasText: title }).last();
-	await card.getByRole('link', { name: 'Open' }).click();
+	await page.getByRole('listitem').getByRole('link', { name: title, exact: true }).click();
 	await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 });
 }
 
@@ -732,7 +707,10 @@ async function addSharedFolderLocation(page: Page): Promise<void> {
 	await page.goto('/data#advanced');
 	await page.getByRole('button', { name: 'Add folder on this computer' }).click();
 	await expect(
-		page.getByRole('listitem').filter({ hasText: 'E2E Shared Committee Folder' })
+		page
+			.locator('#connections')
+			.getByRole('listitem')
+			.filter({ hasText: 'E2E Shared Committee Folder' })
 	).toBeVisible({ timeout: 30_000 });
 }
 

@@ -1,30 +1,22 @@
-<script module lang="ts">
-	export interface Destination {
-		id: string;
-		name: string;
-	}
-</script>
-
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { showDocumentOwner } from '$lib/shell/document-owner.svelte';
 	import { listProjects } from '$lib/db/client';
+	import type { Destination } from '$lib/project/destination';
 	import { ensureLocalDbRuntime } from '$lib/db/runtime';
 	import { resolveCreationTargetProjectId } from '$lib/shell/last-opened-project';
 
 	let {
 		requestedId,
-		label = 'Project*',
+		label = 'Project',
 		disabled = false,
 		allowDefault = false,
-		hideRequested = false,
 		onChoose,
 	}: {
 		requestedId?: string | null;
 		label?: string;
 		disabled?: boolean;
 		allowDefault?: boolean;
-		hideRequested?: boolean;
 		onChoose: (project: Destination | null) => void;
 	} = $props();
 
@@ -56,7 +48,7 @@
 				if (cancelled) return;
 				const id = resolveCreationTargetProjectId(requested, options);
 				if (requested == null && allowDefault && !options.length) {
-					projects = [{ id: '', name: 'Default' }];
+					projects = [{ id: '', name: 'My work' }];
 					choose(projects[0]);
 				} else {
 					projects = options;
@@ -75,7 +67,7 @@
 	});
 </script>
 
-{#if !hideRequested || !requestedId || selected?.id !== requestedId}
+{#if error || projects.length > 1 || (!loading && !selected)}
 	<label class="select w-full">
 		<span class="font-bold label">{label}</span>
 		<select
@@ -102,7 +94,5 @@
 			{requestedId != null ? 'That project is unavailable.' : 'Create a project to continue.'}
 			<a class="link" href="/projects">Open projects</a>
 		</p>
-	{:else if selected?.id === ''}
-		<p class="text-sm">Creating this transcription will also create the Default project.</p>
 	{/if}
 {/if}

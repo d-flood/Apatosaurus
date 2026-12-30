@@ -6,7 +6,7 @@
 		importedKeys?: string[];
 		isImporting?: boolean;
 		disabled?: boolean;
-		onImport: (paths: string[]) => void | Promise<void>;
+		onImport: (entries: IgntpCatalogEntry[]) => void | Promise<void>;
 	}
 
 	let {
@@ -18,246 +18,154 @@
 	}: Props = $props();
 	let query = $state('');
 	let reviewing = $state(false);
-	let selectedPaths = $state<string[]>([]);
+	let selectedPaths = $state.raw(new Set<string>());
 
 	const importedKeySet = $derived(new Set(importedKeys));
-	const allEntries = $derived(catalog.groups.flatMap(group => group.entries));
-	const entryByPath = $derived(new Map(allEntries.map(entry => [entry.path, entry])));
-	const importablePaths = $derived(
-		selectedPaths.filter(path => {
-			const entry = entryByPath.get(path);
-			return entry ? isImportable(entry) : false;
-		})
+	const selected = $derived(
+		catalog.groups
+			.flatMap(group => group.entries)
+			.filter(entry => selectedPaths.has(entry.path) && isImportable(entry))
 	);
-	const selectedPathSet = $derived(new Set(importablePaths));
-	const totalEntryCount = $derived(allEntries.length);
-	const duplicateEntryCount = $derived(
-		allEntries.filter(entry => importedKeySet.has(entry.duplicateKey)).length
-	);
-	const unsupportedEntryCount = $derived(allEntries.filter(entry => !entry.isSupported).length);
-	const filteredGroups = $derived.by(() =>
+	const shownGroups = $derived(
 		catalog.groups
 			.map(group => ({
-				...group,
+				name: group.name.replace(/_transcriptions$/, '').replaceAll('_', ' '),
 				entries: group.entries.filter(entry =>
-					reviewing ? selectedPathSet.has(entry.path) : matchesQuery(entry, query)
+					reviewing ? selected.includes(entry) : matchesQuery(entry)
 				),
 			}))
 			.filter(group => group.entries.length > 0)
 	);
 
-	function matchesQuery(entry: IgntpCatalogEntry, value: string): boolean {
-		const trimmed = value.trim().toLocaleLowerCase();
-		if (!trimmed) return true;
+	function matchesQuery(entry: IgntpCatalogEntry): boolean {
+		const wanted = query.trim().toLocaleLowerCase();
 		return [entry.fileName, entry.siglum, entry.title].some(field =>
-			field.toLocaleLowerCase().includes(trimmed)
+			field.toLocaleLowerCase().includes(wanted)
 		);
 	}
 
 	function isAlreadyImported(entry: IgntpCatalogEntry): boolean {
-		return importedKeySet.has(entry.duplicateKey);
+		return entry.matchKeys.some(key => importedKeySet.has(key));
 	}
 
 	function isImportable(entry: IgntpCatalogEntry): boolean {
 		return entry.isSupported && !isAlreadyImported(entry);
 	}
 
-	function isSelected(path: string): boolean {
-		return selectedPathSet.has(path);
-	}
-
-	function toggleEntry(path: string, checked: boolean) {
-		if (checked) {
-			if (!selectedPathSet.has(path)) {
-				selectedPaths = [...selectedPaths, path];
-			}
-			return;
+	function select(entries: IgntpCatalogEntry[], checked: boolean) {
+		const next = new Set(selectedPaths);
+		for (const { path } of entries) {
+			if (checked) next.add(path);
+			else next.delete(path);
 		}
-
-		selectedPaths = selectedPaths.filter(selectedPath => selectedPath !== path);
-	}
-
-	function selectEntries(entries: IgntpCatalogEntry[]) {
-		const nextSelection = new Set(selectedPaths);
-		for (const entry of entries) {
-			if (isImportable(entry)) {
-				nextSelection.add(entry.path);
-			}
-		}
-		selectedPaths = Array.from(nextSelection);
-	}
-
-	function clearEntries(entries: IgntpCatalogEntry[]) {
-		const pathsToClear = new Set(entries.map(entry => entry.path));
-		selectedPaths = selectedPaths.filter(path => !pathsToClear.has(path));
+		selectedPaths = next;
 	}
 
 	async function handleImport() {
-		if (disabled || isImporting || importablePaths.length === 0) return;
-		await onImport(importablePaths);
+		if (disabled || isImporting || !selected.length) return;
+		await onImport(selected);
 		reviewing = false;
 	}
 </script>
 
-<section
-	class="rounded-box flex flex-col lg:h-full min-h-0 border border-base-300 bg-base-100 p-3 sm:p-5 shadow-sm space-y-3 lg:space-y-5 lg:overflow-hidden"
->
-	<div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between shrink-0">
-		<div>
-			<h2 class="font-serif text-xl sm:text-2xl font-semibold">
-				Import Provided Transcriptions
-			</h2>
-			<p class="text-sm text-base-content/75">
-				Choose IGNTP witnesses to add to this project.
-			</p>
-		</div>
-		<div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-			<span>{totalEntryCount} provided</span>
-			{#if duplicateEntryCount}<span>{duplicateEntryCount} already imported</span>{/if}
-			{#if unsupportedEntryCount}<span>{unsupportedEntryCount} unsupported</span>{/if}
-			<span class="font-medium">{importablePaths.length} selected</span>
-		</div>
-	</div>
-	<label class="input w-full rounded-2xl border-base-300 bg-base-100 shrink-0">
-		<span class="label font-semibold">Search</span>
+<section class="space-y-4" aria-label="IGNTP library">
+	<label class="input w-full">
+		<span class="label">Search</span>
 		<input
 			type="search"
 			class="grow"
-			placeholder="Filter by file name, siglum, or title"
-			aria-label="Search provided transcriptions"
+			placeholder="Siglum, title or file name"
+			aria-label="Search the IGNTP library"
 			bind:value={query}
 			disabled={reviewing}
 		/>
 	</label>
 
-	<div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-		{#if reviewing || importablePaths.length}
+	{#each shownGroups as group (group.name)}
+		{@const importable = group.entries.filter(isImportable)}
+		{@const allSelected =
+			importable.length > 0 && importable.every(entry => selectedPaths.has(entry.path))}
+		<section class="space-y-2">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<h2 class="heading-section">{group.name}</h2>
+				<button
+					type="button"
+					class="btn btn-sm btn-ghost"
+					disabled={disabled || isImporting || !importable.length}
+					onclick={() => select(importable, !allSelected)}
+				>
+					{allSelected ? 'Clear these' : `Select all ${importable.length}`}
+				</button>
+			</div>
+			<ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+				{#each group.entries as entry (entry.path)}
+					{@const importedAlready = isAlreadyImported(entry)}
+					<li>
+						<label
+							class={[
+								'flex items-center gap-3 px-4 py-2.5',
+								isImportable(entry) && 'cursor-pointer hover:bg-base-200',
+							]}
+						>
+							<input
+								type="checkbox"
+								class="checkbox checkbox-sm"
+								checked={selectedPaths.has(entry.path) && isImportable(entry)}
+								disabled={disabled || isImporting || !isImportable(entry)}
+								onchange={event => select([entry], event.currentTarget.checked)}
+							/>
+							<span class="w-20 shrink-0 font-semibold">{entry.siglum}</span>
+							<span class="min-w-0 flex-1">
+								{entry.title}
+								<span class="text-muted block text-sm break-all"
+									>{entry.fileName}</span
+								>
+							</span>
+							{#if importedAlready}
+								<span class="text-muted text-sm">Already here</span>
+							{:else if !entry.isSupported}
+								<span class="text-sm"
+									>{entry.unsupportedReason ?? 'Unsupported'}</span
+								>
+							{/if}
+						</label>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{:else}
+		<p class="rounded-box bg-base-200 px-4 py-8 text-center">
+			{reviewing ? 'Nothing selected.' : 'No transcription matches this search.'}
+		</p>
+	{/each}
+
+	<div
+		class="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-base-300 bg-base-100 py-3"
+	>
+		{#if reviewing || selected.length}
 			<button
 				type="button"
-				class="btn btn-sm btn-ghost"
+				class="btn btn-ghost"
 				aria-pressed={reviewing}
 				onclick={() => (reviewing = !reviewing)}
 			>
-				{reviewing ? 'Back to results' : 'Show selected'}
+				{reviewing ? 'Back to the library' : 'Show selected'}
 			</button>
-		{:else}
-			<p class="text-sm text-base-content/65">
-				Imported and unsupported witnesses can't be selected.
-			</p>
 		{/if}
 		<button
 			type="button"
-			class="btn btn-primary max-sm:btn-sm"
-			disabled={disabled || isImporting || importablePaths.length === 0}
+			class="btn btn-primary"
+			disabled={disabled || isImporting || !selected.length}
 			onclick={handleImport}
 		>
-			{isImporting ? 'Importing…' : `Import Selected (${importablePaths.length})`}
+			{#if isImporting}
+				Adding…
+			{:else if selected.length}
+				Add {selected.length}
+				{selected.length === 1 ? 'transcription' : 'transcriptions'}
+			{:else}
+				Add transcriptions
+			{/if}
 		</button>
 	</div>
-
-	{#if filteredGroups.length === 0}
-		<div
-			class="rounded-2xl border border-dashed border-base-300 bg-base-100 px-4 py-8 text-center text-sm text-base-content/75 flex-1 min-h-0"
-		>
-			{reviewing ? 'No witnesses selected.' : 'No provided transcriptions match this filter.'}
-		</div>
-	{:else}
-		<div class="space-y-4 overflow-y-auto flex-1 min-h-0 pr-2">
-			{#each filteredGroups as group (group.name)}
-				<section class="space-y-3">
-					<div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-						<div>
-							<h3 class="font-serif text-lg font-semibold wrap-anywhere">
-								{group.name}
-							</h3>
-							<p class="text-sm text-base-content/75">
-								{group.entries.length} visible TEI {group.entries.length === 1
-									? 'file'
-									: 'files'}
-							</p>
-						</div>
-						<div class="flex flex-wrap gap-2">
-							<button
-								type="button"
-								class="btn btn-sm rounded-full"
-								disabled={disabled || isImporting}
-								onclick={() => selectEntries(group.entries)}
-							>
-								Select Visible
-							</button>
-							<button
-								type="button"
-								class="btn btn-sm btn-ghost rounded-full"
-								disabled={disabled || isImporting}
-								onclick={() => clearEntries(group.entries)}
-							>
-								Clear Group
-							</button>
-						</div>
-					</div>
-
-					<div
-						class="overflow-hidden rounded-2xl border border-base-300 bg-base-100 divide-y divide-base-300"
-					>
-						{#each group.entries as entry (entry.path)}
-							<label
-								class="flex cursor-pointer items-start gap-3 px-3 py-2 transition {!entry.isSupported
-									? 'bg-warning/10 text-base-content/75'
-									: isAlreadyImported(entry)
-										? 'bg-success/5 text-base-content/70'
-										: isSelected(entry.path)
-											? 'bg-primary/10 shadow-sm'
-											: 'bg-base-100 hover:bg-base-200/60'}"
-							>
-								<input
-									type="checkbox"
-									class="checkbox checkbox-sm mt-1"
-									checked={isSelected(entry.path)}
-									disabled={disabled || isImporting || !isImportable(entry)}
-									aria-label={entry.fileName}
-									onchange={event =>
-										toggleEntry(
-											entry.path,
-											(event.currentTarget as HTMLInputElement).checked
-										)}
-								/>
-								<div class="min-w-0 flex-1 space-y-1">
-									<div class="flex flex-wrap items-center gap-2">
-										<span
-											class="min-w-0 basis-full sm:min-w-48 sm:flex-1 font-semibold leading-snug line-clamp-2"
-										>
-											{entry.title}
-										</span>
-										<span class="badge badge-outline badge-sm"
-											>{entry.fileName}</span
-										>
-										{#if entry.siglum}
-											<span class="badge badge-neutral badge-sm"
-												>{entry.siglum}</span
-											>
-										{/if}
-										{#if isAlreadyImported(entry)}
-											<span class="badge badge-success badge-sm"
-												>Already Imported</span
-											>
-										{/if}
-										{#if !entry.isSupported}
-											<span class="badge badge-warning badge-sm"
-												>Unsupported</span
-											>
-										{/if}
-									</div>
-									{#if !entry.isSupported && entry.unsupportedReason}
-										<div class="text-xs text-base-content/65 line-clamp-2">
-											{entry.unsupportedReason}
-										</div>
-									{/if}
-								</div>
-							</label>
-						{/each}
-					</div>
-				</section>
-			{/each}
-		</div>
-	{/if}
 </section>

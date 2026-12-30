@@ -41,6 +41,37 @@
 		if (runId === problemsRunId) fileProblems = problems;
 	}
 
+	const sections = $derived([
+		{
+			id: 'transcriptions',
+			label: 'Transcriptions',
+			href: resolve('/projects/[id]/transcriptions', { id: project.id }),
+			primary: true,
+		},
+		{
+			id: 'collations',
+			label: 'Collations',
+			href: resolve('/projects/[id]/collations', { id: project.id }),
+			primary: true,
+		},
+		{
+			id: 'cbgm',
+			label: 'CBGM',
+			href: resolve('/projects/[id]/cbgm', { id: project.id }),
+			primary: true,
+		},
+		{
+			id: 'settings',
+			label: 'Settings',
+			href: resolve('/projects/[id]/settings', { id: project.id }),
+		},
+		{
+			id: 'location',
+			label: 'Location',
+			href: resolve('/projects/[id]/location', { id: project.id }),
+		},
+	]);
+
 	function isActive(section: string): boolean {
 		return page.url.pathname.endsWith(`/${section}`);
 	}
@@ -48,59 +79,32 @@
 
 <div class="container mx-auto max-w-6xl p-4">
 	<div class="space-y-6">
-		<div class="min-w-0">
-			<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-				<div>
-					<h1 class="font-serif text-2xl font-semibold wrap-anywhere">{project.name}</h1>
-					{#if project.description}
-						<p class="mt-1 text-sm text-muted wrap-anywhere">{project.description}</p>
-					{/if}
-				</div>
+		<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+			<div class="min-w-0">
+				<h1 class="heading-page wrap-anywhere">{project.name}</h1>
+				{#if project.description}
+					<p class="text-muted mt-1 text-sm wrap-anywhere">{project.description}</p>
+				{/if}
+			</div>
+			<div class="flex flex-wrap items-center gap-2">
 				{#if !isActive('location')}<ProjectStorageStatus
 						browserOnly="hidden"
 						projectId={project.id}
 					/>{/if}
+				<nav aria-label="Project" class="flex flex-wrap gap-1">
+					{#each sections as section (section.id)}
+						<a
+							href={section.href}
+							aria-current={isActive(section.id) ? 'page' : undefined}
+							class={[
+								'btn btn-sm max-sm:px-2',
+								isActive(section.id) ? 'btn-neutral' : 'btn-ghost',
+								section.primary && 'lg:hidden',
+							]}>{section.label}</a
+						>
+					{/each}
+				</nav>
 			</div>
-			<nav
-				aria-label="Project"
-				class="tabs tabs-box mt-4 max-sm:tabs-sm max-sm:[&_.tab]:px-1.5 max-sm:[&_.tab]:text-xs max-sm:[&_.tab]:h-9 max-sm:justify-between [&_.tab]:text-base-content/85"
-			>
-				<a
-					href={resolve('/projects/[id]/transcriptions', { id: project.id })}
-					aria-current={isActive('transcriptions') ? 'page' : undefined}
-					class={['tab', isActive('transcriptions') && 'tab-active']}
-				>
-					Transcriptions
-				</a>
-				<a
-					href={resolve('/projects/[id]/collations', { id: project.id })}
-					aria-current={isActive('collations') ? 'page' : undefined}
-					class={['tab', isActive('collations') && 'tab-active']}
-				>
-					Collations
-				</a>
-				<a
-					href={resolve('/projects/[id]/cbgm', { id: project.id })}
-					aria-current={isActive('cbgm') ? 'page' : undefined}
-					class={['tab', isActive('cbgm') && 'tab-active']}
-				>
-					CBGM
-				</a>
-				<a
-					href={resolve('/projects/[id]/settings', { id: project.id })}
-					aria-current={isActive('settings') ? 'page' : undefined}
-					class={['tab', isActive('settings') && 'tab-active']}
-				>
-					Settings
-				</a>
-				<a
-					href={resolve('/projects/[id]/location', { id: project.id })}
-					aria-current={isActive('location') ? 'page' : undefined}
-					class={['tab', isActive('location') && 'tab-active']}
-				>
-					Location
-				</a>
-			</nav>
 		</div>
 
 		<DocumentFileProblemsReport problems={fileProblems} />

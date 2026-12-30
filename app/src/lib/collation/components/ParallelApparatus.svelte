@@ -96,7 +96,7 @@
 	}
 </script>
 
-<div class="space-y-3 rounded-xl border border-base-300/60 bg-base-100 p-4">
+<div class="space-y-3 rounded-box border border-base-300/60 bg-base-100 p-4">
 	<label class="flex w-fit cursor-pointer items-center gap-2 text-sm">
 		<input type="checkbox" class="checkbox checkbox-sm" bind:checked={hideWitnesses} />
 		Hide witnesses
@@ -106,7 +106,7 @@
 			{#if 'words' in item}
 				{#each item.words as word, index (index)}
 					<div class="flex flex-col py-2">
-						<span class="h-4 font-mono text-[0.65rem] text-base-content/40"
+						<span class="h-4 font-mono text-xs text-muted"
 							>{index === 0 ? item.label : ''}</span
 						>
 						<span class="select-text font-greek">{word}</span>
@@ -116,9 +116,9 @@
 				<div
 					role="group"
 					aria-label="Variation unit {item.label}"
-					class="min-w-0 max-w-full rounded-lg border border-primary/50 p-2"
+					class="min-w-0 max-w-full rounded-box border border-primary/50 p-2"
 				>
-					<h4 class="mb-1 text-center font-mono text-xs text-base-content/60">
+					<h4 class="mb-1 text-center font-mono text-xs text-muted">
 						{item.label}
 					</h4>
 					<ul class="divide-y divide-primary/20">
@@ -126,7 +126,6 @@
 							<li
 								class={[
 									'rounded px-1 py-1',
-									row.depth > 0 && 'border-l-2 border-base-300/70',
 									highlightedWitnessId !== null &&
 										row.witnessIds.includes(highlightedWitnessId) &&
 										'bg-primary/15',

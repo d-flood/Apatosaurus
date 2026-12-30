@@ -37,7 +37,7 @@ describe('Dashboard', () => {
 			.element(page.getByRole('heading', { name: 'Continue where you left off' }))
 			.toBeInTheDocument();
 		await expect.element(page.getByText('Romans 1:1')).toBeInTheDocument();
-		await expect.element(page.getByText('Collation', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText(/^Collation, changed/)).toBeInTheDocument();
 
 		view.unmount();
 		render(Dashboard, {
@@ -98,7 +98,7 @@ describe('Dashboard', () => {
 			.toHaveAttribute('href', '/data#advanced');
 	});
 
-	it('shows only first-project guidance when there are no projects', async () => {
+	it('offers every way to begin before any project exists', async () => {
 		render(Dashboard, {
 			projects: [],
 			lastOpenedProject: null,
@@ -107,17 +107,14 @@ describe('Dashboard', () => {
 		});
 
 		await expect
-			.element(page.getByRole('link', { name: 'Create your first project' }))
-			.toHaveAttribute('href', '/projects');
-		await expect
-			.element(page.getByRole('heading', { name: 'Start something' }))
-			.not.toBeInTheDocument();
-		await expect
-			.element(page.getByRole('heading', { name: 'Needs attention' }))
-			.not.toBeInTheDocument();
-		await expect
-			.element(page.getByRole('link', { name: 'About Apatosaurus' }))
-			.not.toBeInTheDocument();
+			.element(page.getByRole('heading', { name: 'What would you like to do?' }))
+			.toBeInTheDocument();
+		for (const [name, href] of [
+			[/^Transcribe a manuscript/, '/transcription/new'],
+			[/^Add transcriptions/, '/transcription/import'],
+			[/^Collate witnesses/, '/collation/new'],
+		] as const)
+			await expect.element(page.getByRole('link', { name })).toHaveAttribute('href', href);
 	});
 
 	it('promotes project-scoped creation when projects have no documents', async () => {
@@ -139,10 +136,10 @@ describe('Dashboard', () => {
 		});
 
 		await expect
-			.element(page.getByRole('heading', { name: 'Start something' }))
+			.element(page.getByRole('heading', { name: 'What would you like to do?' }))
 			.toBeInTheDocument();
 		await expect
-			.element(page.getByRole('link', { name: 'New Transcription in Romans' }))
+			.element(page.getByRole('link', { name: /^Transcribe a manuscript/ }))
 			.toHaveAttribute('href', '/transcription/new?projectId=project-1');
 		await expect
 			.element(page.getByRole('heading', { name: 'Continue where you left off' }))

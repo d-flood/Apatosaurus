@@ -12,7 +12,7 @@
 	} = $props();
 </script>
 
-<div class="rounded-box bg-base-200/70 p-3 text-xs text-base-content/70">
+<div class="rounded-box bg-base-200/70 p-3 text-xs text-muted">
 	<div class="font-medium text-base-content">Repair complete</div>
 	<div class="mt-1">
 		Restored {report.projectsRestored} projects, {report.transcriptionsRestored} transcriptions, and
@@ -23,13 +23,13 @@
 		<div class="mt-3 font-medium text-base-content">Quarantined files</div>
 		<div class="mt-1 space-y-2">
 			{#each report.quarantinedFiles as file (file.path)}
-				<div class="rounded border border-error/25 bg-error/5 p-2">
-					<div class="break-all font-mono text-[0.7rem] text-base-content">
+				<div class="rounded-box border border-error/25 bg-error/5 p-2">
+					<div class="break-all font-mono text-2xs text-base-content">
 						{file.path}
 					</div>
 					<div class="mt-1 font-semibold text-error">{file.code}</div>
 					<div>{file.message}</div>
-					<div class="mt-1 text-base-content/50">Left unchanged.</div>
+					<div class="mt-1 text-muted">Left unchanged.</div>
 				</div>
 			{/each}
 		</div>
@@ -39,8 +39,8 @@
 		<div class="mt-3 font-medium text-base-content">Orphaned files</div>
 		<div class="mt-1 space-y-2">
 			{#each report.orphanedFiles as file (file.path)}
-				<div class="rounded border border-warning/30 bg-warning/5 p-2">
-					<div class="break-all font-mono text-[0.7rem] text-base-content">
+				<div class="rounded-box border border-warning/30 bg-warning/5 p-2">
+					<div class="break-all font-mono text-2xs text-base-content">
 						{file.path}
 					</div>
 					<div class="mt-1 font-semibold text-warning">{file.code}</div>
@@ -57,7 +57,7 @@
 								: `Restore ${file.entityId}`}
 						</button>
 					{:else}
-						<div class="mt-1 text-base-content/50">Can't restore automatically.</div>
+						<div class="mt-1 text-muted">Can't restore automatically.</div>
 					{/if}
 				</div>
 			{/each}

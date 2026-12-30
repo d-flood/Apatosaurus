@@ -1,140 +1,81 @@
 <script lang="ts">
-	import FilePicker from '$lib/shell/components/FilePicker.svelte';
-	import ProjectSelector, {
-		type Destination,
-	} from '$lib/shell/components/ProjectSelector.svelte';
+	import { igntpCatalog } from '$lib/igntp/catalog';
+	import IgntpImportPanel from '$lib/igntp/IgntpImportPanel.svelte';
+	import type { IgntpCatalogEntry } from '$lib/igntp/types';
+	import ProjectSelector from '$lib/shell/components/ProjectSelector.svelte';
 	import ImportResults from '$lib/transcription/components/ImportResults.svelte';
+	import TeiFileDrop from '$lib/transcription/components/TeiFileDrop.svelte';
 	import { ImportSession } from '$lib/transcription/import-session.svelte';
-	import {
-		filePath,
-		prepareLocalTeiImport,
-		selectTeiFiles,
-		type LocalTeiImportDefaults,
-	} from '$lib/transcription/local-tei-import';
+	import { prepareTeiImport, readTeiFile } from '$lib/transcription/tei-import';
+	import { resolve } from '$app/paths';
 
-	let { data }: { data: { projectId?: string } } = $props();
+	let { data }: { data: { projectId?: string; source: 'files' | 'igntp' } } = $props();
 	const session = new ImportSession();
-	let files = $state.raw<File[]>([]);
-	let defaults = $state<LocalTeiImportDefaults>({
-		transcriber: '',
-		repository: '',
-		settlement: '',
-		language: '',
-	});
-	let replaceExisting = $state(false);
+	const libraryCount = igntpCatalog.groups.reduce((sum, group) => sum + group.entries.length, 0);
 
-	function choose(project: Destination | null) {
-		replaceExisting = false;
-		session.choose(project);
+	function sourceLink(source: 'files' | 'igntp') {
+		const params = new URLSearchParams({ source });
+		if (data.projectId) params.set('projectId', data.projectId);
+		return resolve(`/transcription/import?${params}`);
 	}
 
-	function handleFolderChange(event: Event) {
-		files = selectTeiFiles((event.currentTarget as HTMLInputElement).files ?? []);
-		session.results = [];
-	}
-
-	function handleImport() {
-		const metadata = { ...defaults };
-		return session.run(
-			files.map(file => ({
-				fileName: filePath(file),
-				read: async () => prepareLocalTeiImport(file.name, await file.text(), metadata),
-			})),
-			replaceExisting
-		);
+	async function readLibraryEntry(entry: IgntpCatalogEntry) {
+		const response = await fetch(`/igntp/${entry.path}`, {
+			signal: AbortSignal.timeout(20_000),
+		});
+		if (!response.ok) throw new Error(`This file did not load (${response.status}).`);
+		return prepareTeiImport(await response.text(), entry);
 	}
 </script>
 
-<div class="container mx-auto max-w-3xl space-y-6 p-4">
-	<h1 class="text-2xl font-bold">Import TEI Folder</h1>
+<svelte:head><title>Add transcriptions</title></svelte:head>
+
+<main class="container mx-auto max-w-4xl space-y-6 p-4 sm:py-8">
+	<h1 class="heading-page">Add transcriptions</h1>
 
 	<ProjectSelector
-		label="Import into project"
+		label="Add to project"
 		requestedId={data.projectId}
+		allowDefault
 		disabled={session.busy}
-		onChoose={choose}
+		onChoose={session.choose}
 	/>
 
-	<FilePicker
-		label="Folder"
-		directory
-		disabled={session.busy}
-		onchange={handleFolderChange}
-		testid="tei-folder-input"
-	/>
+	<nav class="tabs tabs-box w-fit" aria-label="Where the transcriptions come from">
+		{#each [['files', 'Your TEI files'], ['igntp', `IGNTP library (${libraryCount})`]] as const as [source, label] (source)}
+			<a
+				href={sourceLink(source)}
+				class={['tab', data.source === source && 'tab-active']}
+				aria-current={data.source === source ? 'page' : undefined}
+				data-sveltekit-replacestate>{label}</a
+			>
+		{/each}
+	</nav>
 
-	<label class="flex items-start gap-2 text-sm">
-		<input
-			type="checkbox"
-			class="checkbox checkbox-sm mt-0.5"
-			bind:checked={replaceExisting}
-			disabled={session.busy}
+	<ImportResults {session} />
+
+	{#if data.source === 'files'}
+		<TeiFileDrop
+			disabled={!session.ready}
+			onFiles={files =>
+				session.run(
+					files.map(file => ({ fileName: file.name, read: () => readTeiFile(file) }))
+				)}
 		/>
-		<span>
-			Replace matching transcriptions in this project
-			<span class="block text-base-content/70">
-				Matched by siglum. Earlier content stays in version history.
-			</span>
-		</span>
-	</label>
-
-	<fieldset class="fieldset rounded-box border border-base-300 bg-base-200 p-4">
-		<legend class="fieldset-legend text-lg">Defaults for missing metadata</legend>
-		<p class="text-sm text-base-content/70">
-			TEI headers take precedence. Title and siglum default to the file name.
-		</p>
-		<div class="grid gap-2 sm:grid-cols-2">
-			<label class="input w-full">
-				<span class="font-bold label">Transcriber</span>
-				<input
-					type="text"
-					class="grow"
-					bind:value={defaults.transcriber}
-					disabled={session.busy}
-				/>
-			</label>
-			<label class="input w-full">
-				<span class="font-bold label">Repository</span>
-				<input
-					type="text"
-					class="grow"
-					bind:value={defaults.repository}
-					disabled={session.busy}
-				/>
-			</label>
-			<label class="input w-full">
-				<span class="font-bold label">Settlement</span>
-				<input
-					type="text"
-					class="grow"
-					bind:value={defaults.settlement}
-					disabled={session.busy}
-				/>
-			</label>
-			<label class="input w-full">
-				<span class="font-bold label">Language</span>
-				<input
-					type="text"
-					class="grow"
-					bind:value={defaults.language}
-					disabled={session.busy}
-				/>
-			</label>
-		</div>
-	</fieldset>
-
-	<button
-		type="button"
-		class="btn btn-success w-full"
-		disabled={!session.ready || files.length === 0}
-		onclick={handleImport}
-	>
-		{#if session.busy}
-			Importing...
-		{:else}
-			Import {files.length} TEI {files.length === 1 ? 'file' : 'files'}
-		{/if}
-	</button>
-
-	<ImportResults {session} folder />
-</div>
+	{:else}
+		<IgntpImportPanel
+			catalog={igntpCatalog}
+			importedKeys={Array.from(session.existing?.keys() ?? [])}
+			isImporting={session.busy}
+			disabled={!session.ready}
+			onImport={entries =>
+				session.run(
+					entries.map(entry => ({
+						fileName: entry.fileName,
+						matchKeys: entry.matchKeys,
+						read: () => readLibraryEntry(entry),
+					}))
+				)}
+		/>
+	{/if}
+</main>

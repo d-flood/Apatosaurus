@@ -1,6 +1,5 @@
 <script lang="ts">
 	import FilePicker from '$lib/shell/components/FilePicker.svelte';
-	import type { LocalTeiImportDefaults } from '$lib/transcription/local-tei-import';
 	import {
 		classicBaseSiglumCandidates,
 		parseClassicCollationExport,
@@ -18,12 +17,6 @@
 	let newSiglum = $state('');
 	let title = $state('');
 	let absentAsNonAttestation = $state(false);
-	let defaults = $state<LocalTeiImportDefaults>({
-		transcriber: '',
-		repository: '',
-		settlement: '',
-		language: '',
-	});
 	let busy = $state(false);
 	let reading = $state(false);
 	let error = $state('');
@@ -68,7 +61,6 @@
 				source,
 				baseSiglum,
 				title,
-				defaults: { ...defaults },
 				absentAsNonAttestation,
 			});
 			onimported();
@@ -88,9 +80,7 @@
 	oncancel={event => busy && event.preventDefault()}
 >
 	<div class="modal-box w-[calc(100%-2rem)] max-w-xl max-h-[90dvh]" tabindex="-1">
-		<h2 id="classic-import-title" class="mb-4 font-serif text-xl font-semibold">
-			Import classic collation
-		</h2>
+		<h2 id="classic-import-title" class="heading-section mb-4">Import classic collation</h2>
 		<form class="space-y-4" onsubmit={submit}>
 			<FilePicker
 				label="Classic export"
@@ -136,18 +126,6 @@
 						disabled={busy}
 					/></label
 				>
-				<div class="grid gap-2 sm:grid-cols-2">
-					{#each ['transcriber', 'repository', 'settlement', 'language'] as field (field)}
-						<label class="fieldset min-w-0"
-							><span class="fieldset-legend capitalize">{field}</span><input
-								class="input w-full"
-								required
-								bind:value={defaults[field as keyof LocalTeiImportDefaults]}
-								disabled={busy}
-							/></label
-						>
-					{/each}
-				</div>
 				<label class="flex items-start gap-2 text-sm">
 					<input
 						type="checkbox"

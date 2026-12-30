@@ -22,7 +22,7 @@
 
 <main class="container mx-auto max-w-5xl p-4">
 	<header class="mb-6 flex flex-wrap gap-2 items-center justify-between">
-		<h1 class="font-serif text-3xl font-bold tracking-tight">Data & Storage</h1>
+		<h1 class="heading-page">Data & Storage</h1>
 		<a class="link text-sm" href={resolve('/projects')}>Open projects</a>
 	</header>
 
@@ -37,7 +37,7 @@
 		<div id="connections" class="min-w-0 space-y-6"><StorageConnections /></div>
 		<div class="space-y-6">
 			<section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-				<h2 class="font-serif text-xl font-semibold">Project Sync Status</h2>
+				<h2 class="heading-section">Project Sync Status</h2>
 				<p class="mt-1 text-sm text-base-content/80">
 					Select a project to change its location.
 				</p>
@@ -76,7 +76,7 @@
 			if (event.currentTarget.open) advancedLoaded = true;
 		}}
 	>
-		<summary class="collapse-title font-serif text-xl font-semibold">Advanced</summary>
+		<summary class="collapse-title heading-section">Advanced</summary>
 		<div class="collapse-content grid gap-6 lg:grid-cols-2 lg:items-start">
 			{#if advancedOpen || advancedLoaded}<StorageMaintenance />{/if}
 		</div>

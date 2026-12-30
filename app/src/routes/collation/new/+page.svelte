@@ -1,42 +1,27 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { collationState } from '$lib/collation/collation-state.svelte';
-	import CollationWorkspace from '$lib/collation/components/CollationWorkspace.svelte';
-	import ProjectSelector, {
-		type Destination,
-	} from '$lib/shell/components/ProjectSelector.svelte';
+	import NewCollation from '$lib/collation/components/NewCollation.svelte';
+	import type { Destination } from '$lib/project/destination';
+	import ProjectSelector from '$lib/shell/components/ProjectSelector.svelte';
 
-	let selecting = $state(false);
-	let ready = $state(false);
-	let error = $state('');
-	let selection = 0;
-
-	async function chooseProject(project: Destination | null) {
-		const token = ++selection;
-		ready = false;
-		error = '';
-		selecting = !!project;
-		collationState.reset();
-		if (!project) return;
-		try {
-			await collationState.selectProject(project.id);
-			if (token === selection) ready = true;
-		} catch (err) {
-			if (token === selection)
-				error = err instanceof Error ? err.message : 'Could not open this project.';
-		} finally {
-			if (token === selection) selecting = false;
-		}
-	}
+	let project = $state.raw<Destination | null>(null);
 </script>
 
-<div class="container mx-auto max-w-6xl px-4 pt-4 empty:hidden">
+<svelte:head><title>New collation</title></svelte:head>
+
+<main class="container mx-auto max-w-4xl space-y-6 p-4 sm:py-8">
+	<div>
+		<h1 class="heading-page">What do you want to collate?</h1>
+		<p class="mt-1">Pick one verse or many. Each verse becomes its own collation.</p>
+	</div>
 	<ProjectSelector
 		requestedId={page.url.searchParams.get('projectId')}
-		disabled={selecting}
-		hideRequested
-		onChoose={chooseProject}
+		allowDefault
+		onChoose={chosen => (project = chosen)}
 	/>
-	{#if error}<p role="alert" class="text-error">{error}</p>{/if}
-</div>
-{#if ready}<CollationWorkspace />{/if}
+	{#if project}
+		{#key project.id}
+			<NewCollation projectId={project.id} />
+		{/key}
+	{/if}
+</main>

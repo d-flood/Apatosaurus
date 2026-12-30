@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 test.setTimeout(120_000);
 
-test('imports a folder of TEI files, filling gaps from defaults, skipping or replacing duplicates', async ({
+test('adds a folder of TEI files, explains failures, and replaces duplicates on request', async ({
 	page,
 }, testInfo) => {
 	const folder = mkdtempSync(join(tmpdir(), `tei-folder-${testInfo.workerIndex}-`));
@@ -28,48 +28,32 @@ test('imports a folder of TEI files, filling gaps from defaults, skipping or rep
 	await projectName.press('Enter');
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
 	const transcriptionsUrl = page.url();
-	await page.getByRole('link', { name: 'Import TEI Folder' }).click();
-	const importButton = page.getByRole('button', { name: /Import \d+ TEI/ });
+	await page.getByRole('link', { name: 'Add transcriptions' }).click();
+	const results = page.getByTestId('import-results');
 	await page.getByTestId('tei-folder-input').setInputFiles(folder);
-	await expect(importButton).toHaveText('Import 3 TEI files');
-
-	await importButton.click();
-	const results = page.getByTestId('tei-folder-import-results');
-	await expect(results).toContainText('Imported 1, replaced 0, skipped 0, failed 2.', {
+	await expect(results.getByRole('heading')).toHaveText('2 added, 1 not added', {
 		timeout: 60_000,
 	});
-	await expect(results).toContainText(
-		'Missing required metadata: transcriber, repository, settlement, language'
+	await expect(results.getByRole('row', { name: /^broken\.xml/ })).toContainText(
+		'This file is not valid XML'
 	);
-
-	await page.getByLabel('Transcriber').fill('Tester');
-	await page.getByLabel('Repository').fill('Library');
-	await page.getByLabel('Settlement').fill('City');
-	await page.getByLabel('Language').fill('grc');
-	await importButton.click();
-	await expect(results).toContainText('Imported 1, replaced 0, skipped 1, failed 1.', {
-		timeout: 60_000,
-	});
-	await expect(results).toContainText('Imported Sparse.');
-	await expect(results).toContainText('Already imported; not updated.');
 
 	const updated = mkdtempSync(join(tmpdir(), `tei-folder-updated-${testInfo.workerIndex}-`));
 	cpSync(folder, updated, { recursive: true });
 	writeSparse(updated, 'ἀγαπη');
 	await page.getByTestId('tei-folder-input').setInputFiles(updated);
-	await page.getByLabel('Replace matching transcriptions in this project').check();
-	await importButton.click();
-	await expect(results).toContainText('Imported 0, replaced 2, skipped 0, failed 1.', {
+	await expect(results.getByRole('heading')).toHaveText('2 already here, 1 not added', {
 		timeout: 60_000,
 	});
-	await expect(results).toContainText('Replaced Sparse.');
+	await results.getByRole('button', { name: 'Replace them with the new text' }).click();
+	await expect(results.getByRole('heading')).toHaveText('2 replaced, 1 not added', {
+		timeout: 60_000,
+	});
 
 	await page.goto(transcriptionsUrl);
 	await page
 		.getByRole('list', { name: 'Transcriptions' })
-		.getByRole('listitem')
-		.filter({ hasText: 'Sparse' })
-		.getByRole('link', { name: 'Open' })
+		.getByRole('link', { name: 'Sparse' })
 		.click();
 	await expect(page.locator('.ProseMirror')).toContainText('ἀγαπη', { timeout: 30_000 });
 });

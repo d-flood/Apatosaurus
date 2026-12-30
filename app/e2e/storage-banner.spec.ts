@@ -61,8 +61,8 @@ test('a phone banner names the affected project and offers storage choices', asy
 	await createProject(page, 'Phone Romans');
 	const banner = storageBanner(page);
 	await expect(banner).toContainText('Phone Romans');
-	await expect(banner).toContainText('This browser only');
-	await banner.getByRole('link', { name: 'Storage options' }).click();
+	await expect(banner).toContainText('saved only in this browser');
+	await banner.getByRole('link', { name: 'Keep a copy' }).click();
 	await expect(page.getByRole('button', { name: 'Sign in with Google Drive' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Sign in with Dropbox' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Export all projects' })).toBeVisible();
@@ -88,7 +88,7 @@ test('the browser-only warning identifies a different project than the synced on
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto(projectUrl);
 	const banner = storageBanner(page);
-	await expect(banner).toContainText('Romans · This browser only');
+	await expect(banner).toContainText('Romans is saved only in this browser.');
 	await expect(banner).not.toContainText('Corinthians');
 	await expect(page.getByRole('heading', { name: 'Corinthians' })).toBeVisible();
 	await expect(page.getByRole('link', { name: /scholar@example.com.*Synced/ })).toBeVisible();

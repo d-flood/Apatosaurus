@@ -1,4 +1,5 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { addIgntpTranscription } from './editor-helpers';
 
 const RUN_PERF = process.env.RUN_IGNTP_PERF === '1';
 const LOCAL_DB_PREFIXES = ['apatosaurus-index-v', 'apatosaurus-local-v1'];
@@ -54,7 +55,7 @@ test('transcription list metadata path stays fast with a large IGNTP transcripti
 
 	const row = page.getByRole('list', { name: 'Transcriptions' }).getByRole('listitem');
 	startedAt = performance.now();
-	await row.getByRole('link', { name: 'Open' }).click();
+	await row.getByRole('link').click();
 	await expect(page.locator('.ProseMirror > .page')).toHaveCount(547, { timeout: 30_000 });
 	const editorOpenMs = performance.now() - startedAt;
 	const metadata = page.locator('#transcription-metadata-modal');
@@ -90,22 +91,11 @@ async function createProject(page: Page): Promise<string> {
 }
 
 async function importVisibleIgntpCorpus(page: Page, projectId: string): Promise<void> {
-	await page.goto(`/transcription/igntp?projectId=${encodeURIComponent(projectId)}`);
-	await expect(
-		page.getByRole('heading', { name: 'Import Provided Transcriptions' })
-	).toBeVisible();
-
-	await page.getByRole('checkbox', { name: 'NT_GRC_2006_Rom.xml' }).check();
-
-	await page.getByRole('button', { name: /Import Selected/ }).click();
-	await expect(page.getByRole('button', { name: 'Import Selected (0)' })).toBeVisible({
-		timeout: 30_000,
-	});
-	await expect(page.getByText('Imported 1, skipped 0, failed 0.').last()).toBeVisible();
+	await addIgntpTranscription(page, projectId, 'NT_GRC_2006_Rom.xml');
 }
 
 async function waitForTranscriptionList(page: Page): Promise<void> {
-	await expect(page.getByRole('heading', { name: 'Project Transcriptions' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Transcriptions' })).toBeVisible();
 	await expect(
 		page.getByRole('list', { name: 'Transcriptions' }).getByRole('listitem')
 	).toHaveCount(1);

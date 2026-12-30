@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { hashCanonicalPayload } from '../src/lib/storage/canonical-json';
 import { sealDocument, serializeSealedDocument } from '../src/lib/storage/envelope';
+import { addTeiTranscription } from './editor-helpers';
 
 const PROJECT_ID = 'full-control-project';
 const CLASSIC = fileURLToPath(new URL('./fixtures/full-control-classic.xml', import.meta.url));
@@ -25,18 +26,10 @@ test('a scholar imports, extends, reviews and exports a classic collation on a p
 	await dialog.getByLabel(/Classic export/).setInputFiles(CLASSIC);
 	await expect(dialog.getByRole('status')).toHaveText('1 verses · 2 witnesses');
 	await dialog.getByRole('combobox', { name: 'Base text siglum' }).selectOption({ label: 'A' });
-	for (const [name, value] of Object.entries({
-		transcriber: 'Editor',
-		repository: 'Library',
-		settlement: 'Cambridge',
-		language: 'Greek',
-	})) {
-		await dialog.getByRole('textbox', { name, exact: true }).fill(value);
-	}
 	await expectControlsFit(dialog);
 	await dialog.getByRole('button', { name: 'Import collation', exact: true }).click();
 	await expect(dialog).toHaveCount(0, { timeout: 30_000 });
-	await page.getByRole('link', { name: 'Open', exact: true }).click();
+	await page.getByRole('listitem').getByRole('link', { name: 'Acts_1.1' }).click();
 	await expect(page).toHaveURL(/\/alignment$/);
 	const collationUrl = page.url().replace(/\/alignment$/, '');
 	await page.getByRole('link', { name: 'Readings', exact: true }).click();
@@ -79,9 +72,10 @@ test('a scholar imports, extends, reviews and exports a classic collation on a p
 
 	await addTranscription(page, 'Twin', false);
 	await page.goto(`${collationUrl}/setup`);
-	await page.getByRole('button', { name: 'Rebuild Verse Index' }).click();
-	await expect(page.getByText('Rebuilt verse index for 2 transcriptions.')).toBeVisible();
-	await page.getByRole('button', { name: /Acts 1:1.*1 witness source/ }).click();
+	await page.getByText('Same verse under another number').click();
+	await page.getByRole('button', { name: 'Read verse numbers again' }).click();
+	await expect(page.getByText('Read the verses of 2 transcriptions.')).toBeVisible();
+	await page.getByRole('button', { name: /^Acts 1:1 1 witness/ }).click();
 	await page.getByRole('link', { name: 'Alignment', exact: true }).click();
 	await page.getByRole('button', { name: 'Refresh', exact: true }).click();
 	await page.getByRole('link', { name: 'Readings', exact: true }).click();
@@ -100,8 +94,11 @@ test('a scholar imports, extends, reviews and exports a classic collation on a p
 
 	await addTranscription(page, 'Different', true);
 	await page.goto(`${collationUrl}/setup`);
-	await page.getByRole('button', { name: 'Rebuild Verse Index' }).click();
-	await expect(page.getByText('Rebuilt verse index for 3 transcriptions.')).toBeVisible();
+	await page.getByText('Same verse under another number').click();
+	await page.getByRole('button', { name: 'Read verse numbers again' }).click();
+	await expect(page.getByText('Read the verses of 3 transcriptions.')).toBeVisible({
+		timeout: 30_000,
+	});
 	await page.getByRole('link', { name: 'Alignment', exact: true }).click();
 	await page.getByRole('button', { name: 'Refresh', exact: true }).click();
 	await page.getByRole('link', { name: 'Readings', exact: true }).click();
@@ -169,21 +166,13 @@ test('a scholar migrates sections, notes and witness descriptions from a classic
 	await dialog.getByLabel(/Classic export/).setInputFiles(MIGRATION);
 	await expect(dialog.getByRole('status')).toHaveText('2 verses · 3 witnesses');
 	await expect(dialog.getByRole('textbox', { name: 'Transcription title' })).toHaveValue('RP');
-	for (const [name, value] of Object.entries({
-		transcriber: 'Editor',
-		repository: 'Library',
-		settlement: 'Cambridge',
-		language: 'Greek',
-	})) {
-		await dialog.getByRole('textbox', { name, exact: true }).fill(value);
-	}
 	await dialog.getByRole('checkbox', { name: /non-attestation/ }).check();
 	await expectControlsFit(dialog);
 	await dialog.getByRole('button', { name: 'Import collation', exact: true }).click();
 	await expect(dialog).toHaveCount(0, { timeout: 30_000 });
 	await expect(page.getByText('Chapter 1 · 1')).toBeVisible();
 	await expect(page.getByText('Chapter 2 · 1')).toBeVisible();
-	await page.getByRole('link', { name: 'Open', exact: true }).first().click();
+	await page.getByRole('listitem').getByRole('link', { name: /^Rom_/ }).first().click();
 	await expect(page).toHaveURL(/\/alignment$/);
 	await page.getByRole('link', { name: 'Review', exact: true }).click();
 	await page.getByLabel('Verse note', { exact: true }).click();
@@ -242,35 +231,14 @@ async function expectNoHorizontalScroll(page: Page): Promise<void> {
 }
 
 async function addTranscription(page: Page, siglum: string, different: boolean): Promise<void> {
-	await page.goto(`/transcription/new?projectId=${PROJECT_ID}`);
-	await expect(page.getByRole('combobox', { name: 'Project*', exact: true })).toHaveValue(
-		PROJECT_ID
+	const xml = await readFile(TRANSCRIPTION, 'utf8');
+	await addTeiTranscription(
+		page,
+		PROJECT_ID,
+		siglum,
+		siglum,
+		different ? xml.replace('βητα', 'ζητα') : xml
 	);
-	await page.getByRole('button', { name: 'Import TEI', exact: true }).click();
-	const xml = (await readFile(TRANSCRIPTION, 'utf8')).replace(
-		'βητα',
-		different ? 'ζητα' : 'βητα'
-	);
-	await page.getByLabel(/TEI File/).setInputFiles({
-		name: `${siglum}.xml`,
-		mimeType: 'application/xml',
-		buffer: Buffer.from(xml),
-	});
-	await expect(page.getByText(`Imported ${siglum}.xml`)).toBeVisible();
-	for (const [name, value] of Object.entries({
-		'Title*': siglum,
-		'Siglum*': siglum,
-		'Transcriber*': 'Editor',
-		'Repository*': 'Library',
-		'Settlement*': 'Cambridge',
-		'Language*': 'Greek',
-	})) {
-		await page.getByRole('textbox', { name, exact: true }).fill(value);
-	}
-	await page.getByRole('button', { name: 'Create Transcription', exact: true }).click();
-	await expect(page.getByRole('heading', { name: siglum, exact: true })).toBeVisible({
-		timeout: 30_000,
-	});
 }
 
 async function seedProject(page: Page): Promise<void> {

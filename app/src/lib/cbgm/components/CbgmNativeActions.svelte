@@ -60,7 +60,7 @@
 </script>
 
 <div class="space-y-4">
-	<p class="text-sm text-base-content/70">
+	<p class="text-sm text-muted">
 		Export the frozen input XML with the open-cbgm v2.1 commands for this analysis's settings,
 		to compute it on a workstation or cluster.
 	</p>
@@ -87,7 +87,7 @@
 
 	{#if importable}
 		<form class="space-y-3 border-t border-base-300/60 pt-3" onsubmit={importResults}>
-			<h3 class="text-sm font-medium">Import native results</h3>
+			<h3 class="heading-panel">Import native results</h3>
 			<FilePicker
 				label="Database"
 				accept=".db,.sqlite,.sqlite3"
@@ -102,9 +102,7 @@
 				onchange={event => (globalStemma = chosenFile(event))}
 			/>
 			{#if analysis.coherence === 'computing' || analysis.global_stemma === 'computing'}
-				<p class="text-xs text-base-content/60">
-					Importing cancels the computation in progress.
-				</p>
+				<p class="text-xs text-muted">Importing cancels the computation in progress.</p>
 			{/if}
 			<button
 				type="submit"

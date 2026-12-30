@@ -38,7 +38,7 @@
 		</table>
 	</div>
 	{#if hasUndecided}
-		<p class="text-xs text-base-content/60">
+		<p class="text-xs text-muted">
 			Undecided counts places where a source decision hasn't been made yet.
 		</p>
 	{/if}

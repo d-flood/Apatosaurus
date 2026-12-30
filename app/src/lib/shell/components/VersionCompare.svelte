@@ -27,11 +27,11 @@
 </script>
 
 <div class="space-y-2" data-testid="version-compare">
-	<p class="text-sm text-base-content/60" data-testid="version-compare-summary">
+	<p class="text-sm text-muted" data-testid="version-compare-summary">
 		{changedCount ? `${changedCount} of ${parts.length} parts differ` : 'No differences'}
 	</p>
 	<div
-		class="sticky top-0 z-10 hidden grid-cols-2 gap-2 sm:grid bg-base-100 py-1 text-xs font-semibold uppercase tracking-wide text-base-content/70"
+		class="sticky top-0 z-10 hidden grid-cols-2 gap-2 sm:grid bg-base-100 py-1 text-sm font-semibold"
 	>
 		<span>{leftLabel}</span>
 		<span>{rightLabel}</span>
@@ -49,18 +49,18 @@
 			<summary class="cursor-pointer px-3 py-2 text-sm font-semibold">
 				{part.label}
 				{#if !part.differs}
-					<span class="font-normal text-base-content/50">· unchanged</span>
+					<span class="font-normal text-muted">· unchanged</span>
 				{/if}
 			</summary>
 			<div class="grid grid-cols-1 gap-2 px-3 pb-3 sm:grid-cols-2">
 				{#each ['left', 'right'] as const as side (side)}
 					{@const value = side === 'left' ? part.left : part.right}
 					<div class="min-w-0 rounded-box bg-base-100 p-2">
-						<p class="mb-1 text-xs text-base-content/60 sm:hidden">
+						<p class="mb-1 text-xs text-muted sm:hidden">
 							{side === 'left' ? leftLabel : rightLabel}
 						</p>
 						{#if value === null}
-							<p class="text-sm italic text-base-content/50">Not present</p>
+							<p class="text-sm italic text-muted">Not present</p>
 						{:else}
 							<pre class="whitespace-pre-wrap break-words font-serif text-sm">{format(
 									value

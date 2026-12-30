@@ -207,18 +207,18 @@
 	}
 </script>
 
-<section class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
+<section class="rounded-box border border-base-300 bg-base-100 p-4">
 	<div class="mb-3 flex items-center justify-between gap-3">
 		<div>
-			<h2 class="font-serif text-lg font-semibold">Location</h2>
+			<h2 class="heading-section">Location</h2>
 			{#if !isBrowserOnly(placement)}<p class="text-sm text-base-content/80">
 					The working copy lives in this browser.
 				</p>{/if}
 		</div>
 		{#if !syncService.storageReady || isMoving}
-			<span class="loading loading-spinner loading-sm text-base-content/40"></span>
+			<span class="loading loading-spinner loading-sm text-muted"></span>
 		{:else}
-			<FolderOpen size={22} class="text-base-content/40" />
+			<FolderOpen size={22} class="text-muted" />
 		{/if}
 	</div>
 
@@ -460,8 +460,8 @@
 	oncancel={event => isDeleting && event.preventDefault()}
 >
 	<div class="modal-box w-full max-w-md space-y-3">
-		<h3 class="font-serif text-lg font-bold">Delete project</h3>
-		<p class="text-sm text-base-content/70" data-testid="delete-project-message">
+		<h3 class="heading-section">Delete project</h3>
+		<p class="text-sm text-muted" data-testid="delete-project-message">
 			{#if location?.kind === 'team'}
 				This deletes the project for everyone in the team location {location.displayPath}.
 				Teammates' copies stop syncing.

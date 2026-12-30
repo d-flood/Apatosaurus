@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeGoogleSignIn } from './fake-google-sign-in';
+import { startTranscribing } from './editor-helpers';
 
 test.use({ serviceWorkers: 'block' });
 test.setTimeout(120_000);
@@ -18,7 +19,7 @@ async function createProjectInSlowDrive(page: Page): Promise<string> {
 	const projectId = new URL(page.url()).pathname.split('/')[2]!;
 	await page
 		.getByRole('region', { name: 'Storage', exact: true })
-		.getByRole('link', { name: 'Storage options' })
+		.getByRole('link', { name: 'Keep a copy' })
 		.click();
 	await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Sync projects' });
@@ -56,20 +57,10 @@ test('opening a project does not wait behind background cloud requests', async (
 test('pages do not wait behind a sync that is uploading local edits', async ({ page }) => {
 	const projectId = await createProjectInSlowDrive(page);
 	await page.goto(`/transcription/new?projectId=${projectId}`);
-	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveValue(projectId);
-	await page.locator('input[name="title"]').fill('Upload Witness');
-	await page.locator('input[name="siglum"]').fill('UPL');
-	await page.locator('input[name="transcriber"]').fill('E2E Editor');
-	await page.locator('input[name="repository"]').fill('E2E Library');
-	await page.locator('input[name="settlement"]').fill('Test City');
-	await page.locator('input[name="language"]').fill('Greek');
 	const upload = page.waitForRequest(request => request.url().includes('/upload/drive/v3/'), {
 		timeout: 60_000,
 	});
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: 'Upload Witness' })).toBeVisible({
-		timeout: 30_000,
-	});
+	await startTranscribing(page, 'Upload Witness', 'UPL');
 	await upload;
 
 	const started = Date.now();

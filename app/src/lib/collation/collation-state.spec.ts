@@ -1415,7 +1415,7 @@ describe('collationState stemma derivation', () => {
 		);
 	});
 
-	it('derives rule effects immediately and clears them when setup selections reset', async () => {
+	it('derives rule effects immediately and clears them on reset', () => {
 		collationState.setWitnesses([makeWitness('A', 'θς', { isBaseText: true })]);
 		expect(collationState.regularizationRuleEffects).toEqual([]);
 		collationState.addRule(makeRule());
@@ -1423,7 +1423,7 @@ describe('collationState stemma derivation', () => {
 			expect.objectContaining({ ruleId: 'rule-1', witnessId: 'A' }),
 		]);
 		expect(collationState.regularizedTexts.get('A')?.[0]?.regularized).toBe('θεος');
-		await collationState.clearProjectSelection();
+		collationState.reset();
 		expect(collationState.regularizationRuleEffects).toEqual([]);
 		expect(collationState.regularizedTexts.size).toBe(0);
 	});

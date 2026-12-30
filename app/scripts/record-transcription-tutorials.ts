@@ -8,7 +8,6 @@ import { chromium, type Browser, type BrowserContext, type Locator, type Page } 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(SCRIPT_DIR, '..');
 const OUTPUT_DIR = path.join(APP_DIR, 'static', 'tutorials', 'transcription');
-const WELCOME_SKIPPED_KEY = 'apatosaurus:welcome-skipped';
 
 const VIEWPORT = { width: 1280, height: 720 };
 
@@ -353,6 +352,14 @@ class Director {
 		await this.pause(550);
 	}
 
+	async closeInspector(): Promise<void> {
+		const close = this.page
+			.locator('.inspector-host.inspector-host-open')
+			.getByRole('button', { name: 'Close inspector' })
+			.first();
+		if (await close.isVisible()) await this.click(close, { afterMs: 450 });
+	}
+
 	async pause(ms: number): Promise<void> {
 		await this.page.waitForTimeout(ms);
 	}
@@ -367,30 +374,27 @@ async function createTranscription(
 		teiXml?: string;
 	}
 ): Promise<void> {
-	await page.goto(`${origin}/transcription/new`);
-	await page.getByRole('combobox', { name: 'Project*' }).waitFor({ state: 'visible' });
-	await page.waitForFunction(() => {
-		const select = document.querySelector<HTMLSelectElement>('select');
-		return Boolean(select && select.value);
-	});
-
 	if (options.teiXml) {
-		await page.getByRole('button', { name: 'Import TEI' }).click();
-		await page.locator('input[type="file"][accept*="xml"]').setInputFiles({
-			name: 'tutorial-sample.xml',
+		await page.goto(`${origin}/transcription/import`);
+		await page.locator('[data-testid="tei-file-input"]:enabled').waitFor({ state: 'attached' });
+		await page.getByTestId('tei-file-input').setInputFiles({
+			name: `${options.siglum}.xml`,
 			mimeType: 'application/xml',
-			buffer: Buffer.from(options.teiXml, 'utf-8'),
+			buffer: Buffer.from(
+				options.teiXml
+					.replace(/<title>.*?<\/title>/, `<title>${options.title}</title>`)
+					.replace('GA-Tut', options.siglum),
+				'utf-8'
+			),
 		});
-		await page.getByText(/Imported tutorial-sample\.xml/).waitFor({ state: 'visible' });
+		await page.getByTestId('import-results').getByRole('table').getByRole('link').click();
+	} else {
+		await page.goto(`${origin}/transcription/new`);
+		await page.getByRole('textbox', { name: 'Manuscript' }).fill(options.siglum);
+		await page.getByText('More details (optional)').click();
+		await page.locator('input[name="title"]').fill(options.title);
+		await page.getByRole('button', { name: 'Start transcribing' }).click();
 	}
-
-	await page.locator('input[name="title"]').fill(options.title);
-	await page.locator('input[name="siglum"]').fill(options.siglum);
-	await page.locator('input[name="transcriber"]').fill('Tutorial Editor');
-	await page.locator('input[name="repository"]').fill('Sample Collection');
-	await page.locator('input[name="settlement"]').fill('Cambridge');
-	await page.locator('input[name="language"]').fill('Greek');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
 	await page.locator('.tiptap').waitFor({ state: 'visible', timeout: 20_000 });
 	// Dismiss the non-backed-up storage banner if visible so tutorial frames stay clean
 	const dismissBanner = page.getByRole('button', { name: /Dismiss|Close/i }).first();
@@ -476,41 +480,28 @@ const SCENES: SceneDefinition[] = [
 			await director.installOverlay();
 			markVideoStart();
 
-			await director.setCaption(
-				'Step 1',
-				'Open Insert Page, name folio 1r, and add a Standard Page'
+			await director.setCaption('Step 1', 'Type in the empty page to create folio 1r');
+			await director.click(
+				page.getByRole('button', { name: 'Continue without images', exact: true })
 			);
-			await director.click(page.getByRole('button', { name: 'Insert Page' }));
-			await director.fill(
-				page.locator('#main-editor-toolbar-popover-insert-page input'),
-				'1r'
-			);
-			await director.click(page.getByRole('button', { name: 'Standard Page' }));
-
-			await director.setCaption('Step 2', 'Type lines of manuscript text in Column 1');
-			const firstLine = page
-				.locator('.page .column')
-				.first()
-				.locator('.line-content')
-				.first();
-			await director.placeCaretAtLineEnd(firstLine);
+			await director.click(page.getByLabel('First line of the new page'));
 			await director.typeIntoFocused('Παυλος δουλος ΙΥ ΧΥ κλητος απο');
 			await page.keyboard.press('Enter');
 			await director.typeIntoFocused('στολος αφορισμενος εις ευαγγελιον');
 
-			await director.setCaption('Step 3', 'Mark a wrapped word continuation on line 2');
+			await director.setCaption('Step 2', 'Mark a wrapped word continuation on line 2');
 			await director.click(
 				page.getByRole('button', { name: 'Toggle word wrap continuation' })
 			);
 			await director.pause(350);
 
-			await director.setCaption('Step 4', 'Mark line 1 as a paragraph start');
+			await director.setCaption('Step 3', 'Mark line 1 as a paragraph start');
 			await director.placeCaretAtLineEnd(
 				page.locator('.page .column').first().locator('.line-content').first()
 			);
 			await director.click(page.getByRole('button', { name: 'Toggle paragraph start' }));
 
-			await director.setCaption('Step 5', 'Add a second column and type into Column 2');
+			await director.setCaption('Step 4', 'Add a second column and type into Column 2');
 			await director.placeCaretAtLineEnd(
 				page.locator('.page .column').first().locator('.line-content').nth(1)
 			);
@@ -521,7 +512,7 @@ const SCENES: SceneDefinition[] = [
 			await capturePoster();
 
 			await director.setCaption(
-				'Step 6',
+				'Step 5',
 				'Toggle stacked vs. inline columns in the Status Bar'
 			);
 			await director.click(
@@ -535,7 +526,7 @@ const SCENES: SceneDefinition[] = [
 			});
 
 			await director.setCaption(
-				'Step 7',
+				'Step 6',
 				'Add a Framed Page (Catena) for commentary manuscripts'
 			);
 			await director.click(page.getByRole('button', { name: 'Insert Page' }));
@@ -862,13 +853,7 @@ const SCENES: SceneDefinition[] = [
 					.first(),
 				{ afterMs: 700 }
 			);
-			const openInspectorClose = page
-				.locator('.inspector-host.inspector-host-open')
-				.getByRole('button', { name: 'Close inspector' })
-				.first();
-			if (await openInspectorClose.isVisible().catch(() => false)) {
-				await director.click(openInspectorClose, { afterMs: 650 });
-			}
+			await director.closeInspector();
 			await director.pause(600);
 		},
 	},
@@ -916,6 +901,7 @@ const SCENES: SceneDefinition[] = [
 				{ afterMs: 600 }
 			);
 
+			await director.closeInspector();
 			await director.setCaption('Step 2', 'Mark a Change of Scribe (hand shift) and medium');
 			await director.placeCaretAtLineEnd(line2);
 			await director.click(
@@ -935,6 +921,7 @@ const SCENES: SceneDefinition[] = [
 					.getByRole('button', { name: 'Change of Scribe' }),
 				{ afterMs: 650 }
 			);
+			await director.closeInspector();
 
 			await director.setCaption(
 				'Step 3',
@@ -952,13 +939,7 @@ const SCENES: SceneDefinition[] = [
 				await director.typeIntoFocused('αρχη');
 			}
 			await capturePoster();
-			const openMarginaliaClose = page
-				.locator('.inspector-host.inspector-host-open')
-				.getByRole('button', { name: 'Close inspector' })
-				.first();
-			if (await openMarginaliaClose.isVisible().catch(() => false)) {
-				await director.click(openMarginaliaClose, { afterMs: 450 });
-			}
+			await director.closeInspector();
 
 			await director.setCaption(
 				'Step 4',
@@ -981,6 +962,7 @@ const SCENES: SceneDefinition[] = [
 				'Step 5',
 				'Add an editorial note or mark an untranscribed region'
 			);
+			await director.closeInspector();
 			await director.placeCaretAtLineEnd(line3);
 			await director.click(page.getByRole('button', { name: 'Insert Editor Note' }));
 			await director.fill(
@@ -990,13 +972,7 @@ const SCENES: SceneDefinition[] = [
 			await director.click(page.getByRole('button', { name: 'Insert Note' }), {
 				afterMs: 650,
 			});
-			const openNoteClose = page
-				.locator('.inspector-host.inspector-host-open')
-				.getByRole('button', { name: 'Close inspector' })
-				.first();
-			if (await openNoteClose.isVisible().catch(() => false)) {
-				await director.click(openNoteClose, { afterMs: 650 });
-			}
+			await director.closeInspector();
 			await director.pause(550);
 		},
 	},
@@ -1042,15 +1018,34 @@ const SCENES: SceneDefinition[] = [
 					});
 					return;
 				}
+				if (url.endsWith('folio-2r.svg')) {
+					await route.fulfill({
+						contentType: 'image/svg+xml',
+						body: buildManuscriptSvg(
+							'2r',
+							[
+								'ΕΝ ΔΥΝΑΜΕΙ ΚΑΤΑ',
+								'ΠΝΕΥΜΑ ΑΓΙΩΣΥΝΗΣ',
+								'ΕΞ ΑΝΑΣΤΑΣΕΩΣ',
+								'ΝΕΚΡΩΝ ΙΥ ΧΥ ΤΟΥ',
+								'ΚΥ ΗΜΩΝ ΔΙ ΟΥ',
+								'ΕΛΑΒΟΜΕΝ ΧΑΡΙΝ',
+							],
+							''
+						),
+					});
+					return;
+				}
 				await route.fulfill({
 					json: {
 						'@context': 'http://iiif.io/api/presentation/3/context.json',
 						id: url,
 						type: 'Manifest',
-						label: { en: ['Codex Tutorial (Folios 1r–1v)'] },
+						label: { en: ['Codex Tutorial (Folios 1r–2r)'] },
 						items: [
 							{ folio: '1r', img: 'folio-1r.svg' },
 							{ folio: '1v', img: 'folio-1v.svg' },
+							{ folio: '2r', img: 'folio-2r.svg' },
 						].map((item, idx) => ({
 							id: `${url}/canvas/${idx + 1}`,
 							type: 'Canvas',
@@ -1112,64 +1107,46 @@ const SCENES: SceneDefinition[] = [
 			await director.installOverlay();
 			markVideoStart();
 
-			await director.setCaption(
-				'Step 1',
-				'Open the side-by-side Image Workspace from the toolbar'
-			);
-			const page1Line = page.locator('[data-page-name="1r"] .line-content').first();
-			const page2Line = page.locator('[data-page-name="1v"] .line-content').first();
-			await director.placeCaretAtLineEnd(page1Line);
+			await director.setCaption('Step 1', 'Open the manuscript images from the toolbar');
 			await director.click(
-				page.getByRole('button', { name: 'Image Workspace', exact: true }),
-				{
-					afterMs: 700,
-				}
+				page.getByRole('button', { name: 'Manuscript images', exact: true }),
+				{ afterMs: 700 }
 			);
 
 			await director.setCaption(
 				'Step 2',
-				'Load images from a IIIF Manifest URL, Image URLs, or INTF JSON'
+				'Enter a GA number, a IIIF manifest link, or image links'
 			);
 			await director.fill(
-				page.getByPlaceholder('https://example.org/iiif/manifest.json'),
+				page.getByLabel('Where are the images?'),
 				`${origin}/__tutorial-iiif/manifest.json`,
 				{ delay: 18 }
 			);
-			await director.click(page.getByRole('button', { name: 'Load manifest', exact: true }), {
+			await director.click(page.getByRole('button', { name: 'Add images', exact: true }), {
 				afterMs: 1200,
 			});
 
-			await director.setCaption('Step 3', 'Link active transcription page 1r to Canvas 1');
-			await director.click(
-				page.getByRole('button', { name: 'Link active page to current canvas' }),
-				{
-					afterMs: 800,
-				}
-			);
+			await director.setCaption('Step 3', 'Go to an image to bring up its page');
+			await director.click(page.getByRole('button', { name: 'Next image', exact: true }), {
+				afterMs: 900,
+			});
 
-			await director.setCaption('Step 4', 'Advance to Folio 1v and link page 1v to Canvas 2');
-			await page.getByRole('button', { name: 'Next Canvas', exact: true }).press('Enter');
-			await director.pause(700);
-			await director.placeCaretAtLineEnd(page2Line);
-			await director.click(
-				page.getByRole('button', { name: 'Link active page to current canvas' }),
-				{
-					afterMs: 850,
-				}
+			await director.setCaption('Step 4', 'Click into a page to bring up its image');
+			await director.placeCaretAtLineEnd(
+				page.locator('[data-page-name="1r"] .line-content').first()
 			);
+			await director.pause(900);
+			await capturePoster();
 
 			await director.setCaption(
 				'Step 5',
-				'Collapse the sidebar and click between pages to navigate images in sync'
+				'Go to an image without a page and type to start it'
 			);
-			const collapseSidebar = page.locator('button[title="Collapse sidebar"]').first();
-			if (await collapseSidebar.isVisible().catch(() => false)) {
-				await director.click(collapseSidebar, { afterMs: 700 });
-			}
-			await director.placeCaretAtLineEnd(page1Line);
-			await director.pause(950);
-			await capturePoster();
-			await director.placeCaretAtLineEnd(page2Line);
+			const nextImage = page.getByRole('button', { name: 'Next image', exact: true });
+			await director.click(nextImage, { afterMs: 500 });
+			await director.click(nextImage, { afterMs: 700 });
+			await director.click(page.getByLabel('First line of the new page'));
+			await director.typeIntoFocused('εν δυναμει κατα πνευμα');
 			await director.pause(1100);
 		},
 	},
@@ -1300,11 +1277,10 @@ async function recordScene(
 			size: VIEWPORT,
 		},
 	});
-	await context.addInitScript((welcomeKey: string) => {
-		window.localStorage.setItem(welcomeKey, 'true');
+	await context.addInitScript(() => {
 		window.localStorage.setItem('theme', 'majuscule');
 		document.documentElement.setAttribute('data-theme', 'majuscule');
-	}, WELCOME_SKIPPED_KEY);
+	});
 
 	const page = await context.newPage();
 	const videoStartEpoch = Date.now();

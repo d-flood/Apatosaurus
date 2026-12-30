@@ -235,7 +235,7 @@
 		{:else if current?.error}
 			<div class="alert alert-error m-3 text-sm" role="alert">{current.error}</div>
 		{:else}
-			<p class="flex h-full items-center justify-center gap-2 text-sm text-base-content/60">
+			<p class="flex h-full items-center justify-center gap-2 text-sm text-muted">
 				<span class="loading loading-spinner loading-sm"></span>
 				Drawing the graph...
 			</p>

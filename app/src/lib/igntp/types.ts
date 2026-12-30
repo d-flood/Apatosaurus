@@ -4,7 +4,7 @@ export interface IgntpCatalogEntry {
 	path: string;
 	title: string;
 	siglum: string;
-	duplicateKey: string;
+	matchKeys: string[];
 	isSupported: boolean;
 	unsupportedReason?: string;
 }

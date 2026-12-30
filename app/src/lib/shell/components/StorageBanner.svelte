@@ -88,7 +88,7 @@
 					· {banner.kind === 'signed-out' ? 'Signed out' : 'Reconnect account'}. Sync is
 					paused.
 				{:else}
-					· This browser only
+					{affected.length === 1 ? 'is' : 'are'} saved only in this browser.
 				{/if}
 			</p>
 			{#if 'account' in banner}
@@ -108,7 +108,7 @@
 						>Choose projects to sync</button
 					>
 				{:else}
-					<a class="btn btn-sm btn-outline" href={resolve('/data')}>Storage options</a>
+					<a class="btn btn-sm btn-outline" href={resolve('/data')}>Keep a copy</a>
 				{/if}
 				<button
 					class="btn btn-sm btn-ghost max-sm:btn-square"

@@ -69,7 +69,7 @@
 			<textarea class="textarea min-h-24" bind:value={textDraft}></textarea>
 		</label>
 	{:else if textContent === null}
-		<div class="rounded bg-base-200 p-3 text-xs text-base-content/70">
+		<div class="rounded-box bg-base-200 p-3 text-xs text-muted">
 			Nested content. Only attributes are editable here.
 		</div>
 	{/if}

@@ -11,8 +11,8 @@
 
 <main class="mx-auto max-w-5xl px-4 py-8">
 	<header class="mb-8">
-		<h1 class="font-serif text-4xl font-bold tracking-tight">Tutorials</h1>
-		<p class="mt-3 max-w-2xl leading-relaxed text-base-content/70">
+		<h1 class="heading-page">Tutorials</h1>
+		<p class="mt-3 max-w-2xl leading-relaxed text-muted">
 			Short video walkthroughs, each paired with written steps. Open a lesson here, or beside
 			your work from the editor’s Tutorials button.
 		</p>
@@ -25,12 +25,12 @@
 				0
 			)}
 			<section>
-				<p class="text-xs font-semibold uppercase tracking-wide text-base-content/45">
-					{section.lessons.length} lessons · {Math.round(totalSeconds / 60)} min of video
-				</p>
-				<h2 class="font-serif text-2xl font-semibold">{section.title}</h2>
-				<p class="mt-2 max-w-3xl text-sm leading-relaxed text-base-content/70">
+				<h2 class="heading-section">{section.title}</h2>
+				<p class="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
 					{section.description}
+				</p>
+				<p class="text-muted mt-1 text-sm">
+					{section.lessons.length} lessons · {Math.round(totalSeconds / 60)} min of video
 				</p>
 
 				<ol
@@ -56,24 +56,20 @@
 									class="hidden aspect-video w-36 shrink-0 rounded-field border border-base-300/60 object-cover object-top sm:block"
 								/>
 								<div class="min-w-0 flex-1">
-									<h3
-										class="font-serif text-lg font-semibold leading-snug group-hover:text-primary"
-									>
+									<h3 class="heading-panel group-hover:text-primary">
 										{lesson.title}
 									</h3>
-									<p class="mt-1 text-sm leading-relaxed text-base-content/65">
+									<p class="mt-1 text-sm leading-relaxed text-muted">
 										{lesson.summary}
 									</p>
-									<p
-										class="mt-1.5 flex items-center gap-1.5 text-xs text-base-content/50"
-									>
+									<p class="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
 										<Play size={10} weight="fill" aria-hidden="true" />
 										{lesson.durationSeconds} sec · {lesson.steps.length} steps
 									</p>
 								</div>
 								<ArrowRight
 									size={18}
-									class="hidden shrink-0 text-base-content/30 group-hover:text-primary sm:block"
+									class="hidden shrink-0 text-muted group-hover:text-primary sm:block"
 									aria-hidden="true"
 								/>
 							</a>
@@ -84,7 +80,7 @@
 		{/each}
 	</div>
 
-	<p class="mt-8 text-sm text-base-content/50">
+	<p class="mt-8 text-sm text-muted">
 		Collation, CBGM, and backup &amp; sync tutorials are coming next.
 	</p>
 </main>

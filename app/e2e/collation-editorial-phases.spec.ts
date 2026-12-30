@@ -1,11 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { placeCaretAtLineEnd } from './editor-helpers';
-
-const TEI_FIXTURE_PATH = fileURLToPath(
-	new URL('../src/lib/tei/NT_GRC_P118_Rom.xml', import.meta.url)
-);
+import { addTeiTranscription, collateSharedVerse, placeCaretAtLineEnd } from './editor-helpers';
 
 test.setTimeout(180_000);
 
@@ -52,7 +47,7 @@ test('phase navigation follows history, undo, and Continue from saved setup', as
 		.getByRole('link', { name: 'Setup', exact: true })
 		.click();
 	await expect(page).toHaveURL(/\/setup$/);
-	await page.getByRole('button', { name: 'Proceed to Alignment' }).click();
+	await page.getByRole('button', { name: 'Go to alignment' }).click();
 	await expect(page).toHaveURL(/\/alignment$/);
 	const realign = page.getByRole('button', { name: 'Re-align', exact: true });
 	await expect(realign).toBeVisible();
@@ -313,8 +308,9 @@ test('the local stemma has one tabstop and supports keyboard source decisions', 
 	await expect(page.getByText('Saved locally', { exact: true })).toBeVisible();
 	await createAndCommitWitness(page, projectId, 'Stemma Gamma', 'SC', 'βητα');
 	await page.goto(alignmentUrl.replace(/alignment$/, 'setup'));
-	await page.getByRole('button', { name: 'Rebuild Verse Index' }).click();
-	await expect(page.getByText('Rebuilt verse index for 3 transcriptions.')).toBeVisible({
+	await page.getByText('Same verse under another number').click();
+	await page.getByRole('button', { name: 'Read verse numbers again' }).click();
+	await expect(page.getByText('Read the verses of 3 transcriptions.')).toBeVisible({
 		timeout: 30_000,
 	});
 	await page.getByRole('link', { name: /Alignment$/ }).click();
@@ -376,7 +372,7 @@ async function createProject(page: Page, name: string): Promise<string> {
 	await create.click();
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
 	await expect(page.getByRole('heading', { name })).toBeVisible();
-	const href = await page.getByRole('link', { name: 'New Transcription' }).getAttribute('href');
+	const href = await page.getByRole('link', { name: 'New transcription' }).getAttribute('href');
 	const projectId = new URL(href!, page.url()).searchParams.get('projectId');
 	if (!projectId) throw new Error('New transcription link did not identify the project.');
 	return projectId;
@@ -398,19 +394,7 @@ async function createAndCommitWitness(
 	siglum: string,
 	marker: string
 ): Promise<void> {
-	await page.goto(`/transcription/new?projectId=${projectId}`);
-	await expect(page.getByRole('combobox', { name: 'Project*' })).toHaveValue(projectId);
-	await page.getByRole('button', { name: 'Import TEI' }).click();
-	await page.locator('input[type="file"][accept*="xml"]').setInputFiles(TEI_FIXTURE_PATH);
-	await expect(page.getByText(/Imported NT_GRC_P118_Rom\.xml/)).toBeVisible();
-	await page.locator('input[name="title"]').fill(title);
-	await page.locator('input[name="siglum"]').fill(siglum);
-	await page.locator('input[name="transcriber"]').fill('E2E Editor');
-	await page.locator('input[name="repository"]').fill('E2E Library');
-	await page.locator('input[name="settlement"]').fill('Test City');
-	await page.locator('input[name="language"]').fill('Greek');
-	await page.getByRole('button', { name: 'Create Transcription' }).click();
-	await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 });
+	await addTeiTranscription(page, projectId, title, siglum);
 
 	const line = page.locator('.line-content').filter({ hasText: /\S/ }).first();
 	await placeCaretAtLineEnd(line);
@@ -430,28 +414,10 @@ async function createCollation(
 	projectId: string,
 	options?: { segmentation?: boolean }
 ): Promise<void> {
-	await page.goto(`/collation/new?projectId=${projectId}`);
-	await expect(page.getByRole('heading', { name: 'Textual Scope' })).toBeVisible();
-	await expect(page.getByText('Loading verses...')).not.toBeVisible({ timeout: 30_000 });
-	await page.getByRole('button', { name: 'Rebuild Verse Index' }).click();
-	await expect(page.getByText('Rebuilt verse index for 2 transcriptions.')).toBeVisible({
-		timeout: 30_000,
-	});
-	const verseSelector = page.locator('section', {
-		has: page.getByRole('heading', { name: 'Verse Selector' }),
-	});
-	const verse = verseSelector.getByRole('button', { name: /Rom 15:.*2 witness sources/ }).first();
-	await expect(verse).toBeVisible();
-	await verse.click();
-	await expect(page.getByText('Loading witnesses...')).not.toBeVisible({ timeout: 30_000 });
-	await expect(page.locator('tbody tr')).toHaveCount(2, { timeout: 30_000 });
-	await page.getByRole('textbox', { name: /Segment name/ }).fill('Romans 15:26');
 	if (options?.segmentation === false) {
-		await page.getByRole('checkbox', { name: /CollateX segmentation/ }).uncheck();
+		await page.goto(`/projects/${projectId}/settings`);
+		await page.getByRole('checkbox', { name: /Join matching words/ }).uncheck();
+		await expect(page.getByText('Saving project settings')).toHaveCount(0);
 	}
-	const proceed = page.getByRole('button', { name: 'Proceed to Alignment' });
-	await expect(proceed).toBeEnabled();
-	await proceed.click();
-	await expect(page).toHaveURL(/\/alignment$/, { timeout: 30_000 });
-	await expect(page.getByRole('button', { name: 'Re-align', exact: true })).toBeVisible();
+	await collateSharedVerse(page, projectId);
 }

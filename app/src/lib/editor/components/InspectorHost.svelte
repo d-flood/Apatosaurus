@@ -22,7 +22,7 @@
 	]}
 >
 	<div class="inspector-host-header">
-		<h3 class="inspector-host-title">{title}</h3>
+		<h3 class="heading-panel">{title}</h3>
 		<button
 			type="button"
 			class="btn btn-sm btn-circle btn-ghost"
@@ -32,7 +32,7 @@
 			<X size={16} />
 		</button>
 	</div>
-	<div class="inspector-host-body">
+	<div class="inspector-host-body text-sm">
 		{@render children?.()}
 	</div>
 </div>
@@ -64,7 +64,7 @@
 		margin-top: 0.75rem;
 		max-height: min(24rem, 70vh);
 		border: 1px solid color-mix(in srgb, var(--color-base-content) 10%, transparent);
-		border-radius: 0.75rem;
+		border-radius: var(--radius-box);
 		transform: translateY(0.5rem);
 		opacity: 0;
 		pointer-events: none;
@@ -89,13 +89,7 @@
 		flex-shrink: 0;
 	}
 
-	:global(.inspector-host-title) {
-		font-size: 0.875rem;
-		font-weight: 700;
-	}
-
 	:global(.inspector-host-body) {
-		font-size: 0.875rem;
 		overflow-y: auto;
 		padding: 0.75rem 1rem 1rem;
 		flex: 1;

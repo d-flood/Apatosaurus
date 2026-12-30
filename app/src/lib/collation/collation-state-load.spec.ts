@@ -1269,15 +1269,8 @@ describe('collationState artifact-first persistence', () => {
 	it('delegates projection writes to semantic document persistence', async () => {
 		const collationState = await importState();
 		collationState.reset();
-		await collationState.selectProject('proj-1');
-		await vi.advanceTimersByTimeAsync(801);
-		vi.clearAllMocks();
-
-		const collationId = await collationState.createNewCollation(
-			'Romans 1:1',
-			'Romans 1:1',
-			'Romans 1:1'
-		);
+		const collationId = 'col-1';
+		await collationState.loadCollationById(collationId);
 		vi.clearAllMocks();
 
 		collationState.selectedVerse = {
@@ -1342,15 +1335,8 @@ describe('collationState artifact-first persistence', () => {
 	it('persists the semantic document when the collation is saved in Review', async () => {
 		const collationState = await importState();
 		collationState.reset();
-		await collationState.selectProject('proj-1');
-		await vi.advanceTimersByTimeAsync(801);
-		vi.clearAllMocks();
-
-		const collationId = await collationState.createNewCollation(
-			'Romans 1:1',
-			'Romans 1:1',
-			'Romans 1:1'
-		);
+		const collationId = 'col-1';
+		await collationState.loadCollationById(collationId);
 		vi.clearAllMocks();
 
 		collationState.selectedVerse = {
@@ -1565,26 +1551,6 @@ describe('collationState artifact-first persistence', () => {
 		async function settle() {
 			await vi.advanceTimersByTimeAsync(2000);
 		}
-
-		it('writes once on Proceed after creating, even with a setup edit pending', async () => {
-			const state = await importState();
-			state.reset();
-			await state.selectProject('proj-1');
-			state.setWitnesses([makeWitness('A', 'και θεος', true), makeWitness('B', 'και λογος')]);
-			await vi.advanceTimersByTimeAsync(400);
-			vi.clearAllMocks();
-			createCollation.mockResolvedValue('col-new');
-
-			await state.createNewCollation('Romans 1:1', 'Romans 1:1', 'Romans 1:1');
-			await vi.advanceTimersByTimeAsync(800);
-			state.setPhase('alignment');
-			await state.flushPendingSave();
-			await settle();
-
-			expect(createCollation).toHaveBeenCalledOnce();
-			expect(saveCollationArtifact).toHaveBeenCalledOnce();
-			expect(getCollationVersionStatus).not.toHaveBeenCalled();
-		});
 
 		it.each(COLLATION_PHASES)('writes nothing when opened at %s', async phase => {
 			writeCollationViewState('col-1', {
@@ -2071,7 +2037,10 @@ describe('collationState artifact-first persistence', () => {
 					projectId: 'proj-1',
 					projectName: 'Project 1',
 					segment: { id: 'seg-u', name: 'Romans 1:4', members: ['Romans 1:4'] },
-					witnesses: [makeWitness('A', 'alpha gamma', true), makeWitness('B', 'beta delta')],
+					witnesses: [
+						makeWitness('A', 'alpha gamma', true),
+						makeWitness('B', 'beta delta'),
+					],
 					rules: [],
 					ignoreWordBreaks: false,
 					lowercase: false,

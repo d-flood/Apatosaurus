@@ -878,7 +878,7 @@ async function createFixtureTranscription(): Promise<void> {
 		settlement: 'City',
 		language: 'grc',
 	});
-	await writeWorkingTranscriptionSnapshot(harness.db, 'tx-1', '2026-07-04T00:00:00.000Z', {
+	await writeWorkingTranscriptionSnapshot(harness.db, 'tx-1', {
 		backend,
 	});
 }

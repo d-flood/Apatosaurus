@@ -573,9 +573,9 @@
 	<div class="alert alert-error text-sm">{error}</div>
 {/if}
 
-<div class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md">
+<div class="rounded-box border border-base-300 bg-base-100 p-4">
 	<div class="mb-3 flex items-center justify-between">
-		<h2 class="font-serif text-lg font-semibold">Project Details</h2>
+		<h2 class="heading-section">Details</h2>
 		{#if isSavingMetadata}
 			<span class="loading loading-spinner loading-xs"></span>
 		{/if}
@@ -584,13 +584,13 @@
 	<div class="grid gap-3">
 		<label class="grid gap-1">
 			<div class="label pb-1">
-				<span class="text-muted text-xs text-muted">Name</span>
+				<span class="text-sm">Name</span>
 			</div>
 			<input type="text" class="input w-full" bind:value={nameDraft} />
 		</label>
 		<label class="grid gap-1">
 			<div class="label pb-1">
-				<span class="text-muted text-xs text-muted">Description</span>
+				<span class="text-sm">Description</span>
 			</div>
 			<textarea
 				class="textarea min-h-24 w-full"
@@ -608,17 +608,53 @@
 				disabled={isSavingMetadata || !metadataDirty}
 				onclick={saveMetadata}
 			>
-				Save Details
+				Save details
 			</button>
 		</div>
 	</div>
 </div>
 
+<section class="rounded-box border border-base-300 bg-base-100 p-4">
+	<h2 class="heading-section mb-2">How texts are compared</h2>
+	<ProjectCollationSettingsEditor
+		rules={projectRules}
+		{lowercase}
+		{ignoreWordBreaks}
+		{ignorePunctuation}
+		{suppliedTextMode}
+		{segmentation}
+		onAddRule={addRule}
+		onRemoveRule={removeRule}
+		onToggleRule={toggleRule}
+		onSetRuleType={setRuleType}
+		onSetLowercase={setLowercase}
+		onSetIgnoreWordBreaks={setIgnoreWordBreaks}
+		onSetIgnorePunctuation={setIgnorePunctuation}
+		onSetSuppliedTextMode={setSuppliedTextMode}
+		onSetSegmentation={setSegmentation}
+	/>
+</section>
+
+<section class="rounded-box border border-base-300 bg-base-100 p-4">
+	<h2 class="heading-section mb-2">Correctors</h2>
+	<ProjectTranscriptionsEditor
+		{allTranscriptions}
+		{selectedTranscriptionIds}
+		isLoading={isLoadingProjectTranscriptions || isLoadingTranscriptions}
+		isSaving={isSavingSettings}
+		getTreatment={getProjectTranscriptionTreatment}
+		isHandIncluded={isProjectTranscriptionHandIncluded}
+		setTreatment={setProjectTranscriptionTreatment}
+		setHandIncluded={setProjectTranscriptionHandIncluded}
+		setAllTreatments={setAllProjectTranscriptionTreatments}
+	/>
+</section>
+
 <section
-	class="space-y-3 rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md"
+	class="space-y-3 rounded-box border border-base-300 bg-base-100 p-4"
 	aria-label="Manual witnesses"
 >
-	<h2 class="font-serif text-lg font-semibold">Manual witnesses</h2>
+	<h2 class="heading-section">Manual witnesses</h2>
 	<form
 		class="flex flex-wrap items-end gap-2"
 		onsubmit={event => {
@@ -687,10 +723,10 @@
 </section>
 
 <section
-	class="space-y-3 rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md"
+	class="space-y-3 rounded-box border border-base-300 bg-base-100 p-4"
 	aria-label="Reading tags"
 >
-	<h2 class="font-serif text-lg font-semibold">Reading tags</h2>
+	<h2 class="heading-section">Reading tags</h2>
 	<form
 		class="flex flex-wrap items-end gap-2"
 		onsubmit={event => {
@@ -718,24 +754,6 @@
 	</ul>
 </section>
 
-<ProjectCollationSettingsEditor
-	rules={projectRules}
-	{lowercase}
-	{ignoreWordBreaks}
-	{ignorePunctuation}
-	{suppliedTextMode}
-	{segmentation}
-	onAddRule={addRule}
-	onRemoveRule={removeRule}
-	onToggleRule={toggleRule}
-	onSetRuleType={setRuleType}
-	onSetLowercase={setLowercase}
-	onSetIgnoreWordBreaks={setIgnoreWordBreaks}
-	onSetIgnorePunctuation={setIgnorePunctuation}
-	onSetSuppliedTextMode={setSuppliedTextMode}
-	onSetSegmentation={setSegmentation}
-/>
-
 <ProjectReadingTypesEditor
 	{projectId}
 	readingTypes={projectReadingTypes}
@@ -743,20 +761,7 @@
 	onRemoveReadingType={removeReadingType}
 />
 
-<ProjectTranscriptionsEditor
-	{allTranscriptions}
-	{selectedTranscriptionIds}
-	isLoading={isLoadingProjectTranscriptions || isLoadingTranscriptions}
-	isSaving={isSavingSettings}
-	getTreatment={getProjectTranscriptionTreatment}
-	isHandIncluded={isProjectTranscriptionHandIncluded}
-	setTreatment={setProjectTranscriptionTreatment}
-	setHandIncluded={setProjectTranscriptionHandIncluded}
-	setAllTreatments={setAllProjectTranscriptionTreatments}
-/>
-
 <ProjectTranscriptionVersionsPanel
-	projectId={openProject.id}
 	statuses={projectTranscriptionStatuses}
 	isLoading={isLoadingStatuses || isLoadingProjectTranscriptions}
 	onRefreshTranscription={handleRequestRefresh}

@@ -2,7 +2,6 @@ import { createDocumentSession } from './document-session.svelte';
 import { createCommandHistory } from './command-history.svelte';
 import { saveProjectSettings } from './save-project-settings';
 import {
-	createCollation,
 	getCollationVersionStatus,
 	getProject,
 	getProjectTranscriptionIds,
@@ -12,6 +11,7 @@ import {
 	listTranscriptionVersions,
 } from '$lib/db/client';
 import { coerceTranscriptionDocument } from '$lib/transcription/content';
+import { getPreferredTranscriptionLabel } from '$lib/transcription/display';
 import {
 	deserializeAlignmentColumns,
 	serializeAlignmentColumns,
@@ -672,12 +672,6 @@ function createCollationState() {
 		markUnsaved();
 	}
 
-	async function clearProjectSelection(): Promise<void> {
-		resetSetupSelections();
-		await hydrateProjectContext(null);
-		markUnsaved();
-	}
-
 	function prepareWitnesses(configs: WitnessConfig[]): WitnessConfig[] {
 		const present = new Set(witnesses.map(witness => witness.witnessId));
 		return ensureBaseTextSelection(
@@ -1172,8 +1166,7 @@ function createCollationState() {
 	async function prepareVersionWitnesses(
 		transcriptionId: string,
 		versionId: string,
-		members: string[],
-		fallbackSiglum: string
+		members: string[]
 	): Promise<PreparedWitness[] | null> {
 		const loaded = await loadCommittedTranscriptionCheckpointPayload(
 			transcriptionId,
@@ -1181,6 +1174,12 @@ function createCollationState() {
 		);
 		const document = coerceTranscriptionDocument(loaded.payload.content_json);
 		if (!document) return null;
+		const siglum =
+			witnesses.find(
+				witness =>
+					witness.transcriptionId === transcriptionId && witness.kind !== 'corrector'
+			)?.siglum ||
+			getPreferredTranscriptionLabel({ document, siglum: loaded.payload.siglum });
 		const preparedWitnesses: PreparedWitness[] = [];
 		const memberByTranscription = new Map<string, string>();
 		for (const member of new Set(members)) {
@@ -1188,7 +1187,7 @@ function createCollationState() {
 				document,
 				verseIdentifier: member,
 				transcriptionId,
-				siglum: loaded.payload.siglum || fallbackSiglum,
+				siglum,
 				source: { kind: 'version', transcriptionId, versionId: loaded.id },
 				options: { ignoreWordBreaks },
 			});
@@ -1229,12 +1228,7 @@ function createCollationState() {
 		const expectedTranscriptionId = witness.transcriptionId;
 
 		const preparedWitnesses = versionId
-			? await prepareVersionWitnesses(
-					expectedTranscriptionId,
-					versionId,
-					expectedMembers,
-					witness.siglum
-				)
+			? await prepareVersionWitnesses(expectedTranscriptionId, versionId, expectedMembers)
 			: await prepareCurrentWitnesses(expectedTranscriptionId, expectedMembers);
 		const currentSegment = segment;
 		if (
@@ -3673,43 +3667,6 @@ function createCollationState() {
 		markUnsaved();
 	}
 
-	async function createNewCollation(
-		title: string,
-		segmentName: string,
-		memberIdentifier = segmentMember()
-	): Promise<string> {
-		if (!projectId) {
-			throw new Error('A project must be selected before creating a collation.');
-		}
-		if (!segmentName.trim()) throw new Error('Collation segment name is required.');
-		const memberIdentifiers = segment?.members.length
-			? [...new Set(segment.members)]
-			: memberIdentifier
-				? [memberIdentifier]
-				: [];
-		if (memberIdentifiers.length === 0)
-			throw new Error('Collation segment member is required.');
-		const nextSegment: CollationSegment = {
-			id: segment?.id ?? crypto.randomUUID(),
-			name: segmentName,
-			members: memberIdentifiers,
-		};
-		segment = nextSegment;
-		const now = new Date().toISOString();
-		const id = await createCollation({
-			id: crypto.randomUUID(),
-			projectId,
-			title,
-			verseIdentifier: segmentName,
-			segment: nextSegment,
-			now,
-		});
-		collationId = id;
-		session.reset();
-		session.setDirty(false);
-		return id;
-	}
-
 	async function loadCollationById(
 		id: string,
 		options: { preferredPhase?: CollationPhase } = {}
@@ -3988,7 +3945,6 @@ function createCollationState() {
 		setPhase,
 		nextPhase,
 		selectProject,
-		clearProjectSelection,
 		setWitnesses,
 		wouldRealign,
 		isManualSiglum,
@@ -4113,7 +4069,6 @@ function createCollationState() {
 		undo,
 		redo,
 		reset,
-		createNewCollation,
 		loadCollationById,
 		reloadCollation,
 		flushPendingSave,

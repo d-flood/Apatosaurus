@@ -12,7 +12,7 @@
 	color-scheme: 'light';
 	--color-base-100: oklch(100% 0 0);
 	--color-base-200: oklch(98% 0.016 73.684);
-	--color-base-300: oklch(95% 0.038 75.164);
+	--color-base-300: oklch(91% 0.04 75.164);
 	--color-base-content: oklch(40% 0.123 38.172);
 	--color-primary: oklch(55% 0.195 38.402);
 	--color-primary-content: oklch(95% 0.038 75.164);
@@ -24,17 +24,17 @@
 	--color-neutral-content: oklch(47% 0.157 37.304);
 	--color-info: oklch(50% 0.12 250);
 	--color-info-content: oklch(92% 0.03 250);
-	--color-success: oklch(55% 0.12 145);
-	--color-success-content: oklch(95% 0.03 145);
-	--color-warning: oklch(68% 0.155 75);
-	--color-warning-content: oklch(30% 0.07 75);
+	--color-success: oklch(50% 0.12 145);
+	--color-success-content: oklch(97% 0.03 145);
+	--color-warning: oklch(53% 0.115 70);
+	--color-warning-content: oklch(98% 0.02 75);
 	--color-error: oklch(50% 0.213 27.518);
 	--color-error-content: oklch(93% 0.04 27);
 	--radius-selector: 0.5rem;
 	--radius-field: 0.5rem;
 	--radius-box: 0.5rem;
 	--size-selector: 0.25rem;
-	--size-field: 0.21875rem;
+	--size-field: 0.25rem;
 	--border: 1.5px;
 	--depth: 1;
 	--noise: 0;
@@ -49,8 +49,8 @@
 	--color-base-200: oklch(27% 0.041 260.031);
 	--color-base-300: oklch(37% 0.044 257.287);
 	--color-base-content: oklch(86% 0.022 252.894);
-	--color-primary: oklch(55% 0.195 38.402);
-	--color-primary-content: oklch(95% 0.038 75.164);
+	--color-primary: oklch(70% 0.17 42);
+	--color-primary-content: oklch(20% 0.05 38);
 	--color-secondary: oklch(82% 0.06 210);
 	--color-secondary-content: oklch(25% 0.04 210);
 	--color-accent: oklch(26% 0.079 36.259);
@@ -69,7 +69,7 @@
 	--radius-field: 0.5rem;
 	--radius-box: 0.5rem;
 	--size-selector: 0.25rem;
-	--size-field: 0.21875rem;
+	--size-field: 0.25rem;
 	--border: 1.5px;
 	--depth: 0;
 	--noise: 0;
@@ -79,11 +79,47 @@
 	color: color-mix(in oklab, var(--color-base-content) 78%, var(--color-base-100));
 }
 
+@utility heading-page {
+	@apply font-serif text-2xl font-semibold tracking-tight sm:text-3xl;
+}
+
+@utility heading-section {
+	@apply font-serif text-xl font-semibold;
+}
+
+@utility heading-panel {
+	@apply font-serif text-base font-semibold;
+}
+
+@utility nav-label {
+	@apply font-serif text-base font-medium;
+}
+
+@layer utilities {
+	/* Inherits the surface's text color so disabled buttons stay legible on colored panels. */
+	:where(.btn:disabled, .btn-disabled) {
+		color: inherit;
+		opacity: 0.65;
+	}
+
+	:where(.btn:disabled, .btn-disabled):where(:not(.btn-ghost, .btn-link)) {
+		background-color: color-mix(in oklab, currentColor 15%, transparent);
+	}
+
+	.label,
+	.tab:not(.tab-active),
+	.table :where(thead) {
+		@apply text-muted;
+	}
+}
+
 @custom-variant dark (&:is([data-theme=minuscule], [data-theme=minuscule] *));
 
 @theme {
-	--font-serif: 'Lora-Regular', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-	--font-greek: 'GentiumAlt Regular', 'serif';
+	--font-serif: 'Lora', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+	--font-greek: 'GentiumAlt Regular', serif;
+	--text-2xs: 0.6875rem;
+	--text-2xs--line-height: calc(0.875 / 0.6875);
 }
 
 @font-face {
@@ -96,12 +132,9 @@
 }
 
 @font-face {
-	font-family: 'Lora-Regular';
-	src:
-		url('../static/fonts/Lora/fonts/Lora-Regular.woff2') format('woff2'),
-		url('../static/fonts/Lora/fonts/Lora-Regular.woff') format('woff'),
-		url('../static/fonts/Lora/fonts/Lora-Regular.ttf') format('truetype');
-	font-weight: 400;
+	font-family: 'Lora';
+	src: url('../static/fonts/Lora/fonts/Lora-Variable.woff2') format('woff2');
+	font-weight: 400 700;
 	font-display: swap;
 	font-style: normal;
 }
@@ -231,12 +264,12 @@
 .tei-inline-badge {
 	margin-inline: 0.125rem;
 	padding: 0.125rem;
-	@apply inline-flex items-center rounded-md align-middle leading-none;
+	@apply inline-flex items-center rounded-selector align-middle leading-none;
 }
 
 .tei-inline-badge-shell {
 	margin-inline: 0.125rem;
-	@apply inline-flex items-center rounded-md align-middle;
+	@apply inline-flex items-center rounded-selector align-middle;
 }
 
 .tei-inline-badge-shell > .tei-inline-badge {
@@ -345,9 +378,4 @@
 
 .correction-editor-input .line-break-marker {
 	@apply text-secondary text-xs font-bold;
-}
-
-.osd-background,
-.osd-background .openseadragon-container {
-	@apply bg-transparent;
 }

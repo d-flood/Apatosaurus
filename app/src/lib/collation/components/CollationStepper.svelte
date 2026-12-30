@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { collationState, type CollationPhase } from '$lib/collation/collation-state.svelte';
 
 	const steps: { phase: CollationPhase; label: string }[] = [
@@ -9,11 +10,9 @@
 		{ phase: 'review', label: 'Review' },
 	];
 
-	function phaseHref(stepPhase: CollationPhase): string {
-		if (collationState.collationId) {
-			return `/collation/${collationState.collationId}/${stepPhase}`;
-		}
-		return stepPhase === 'setup' ? '/collation/new' : '#';
+	function phaseHref(phase: CollationPhase): string {
+		const id = collationState.collationId;
+		return id ? resolve('/collation/[id]/[phase]', { id, phase }) : '#';
 	}
 </script>
 
@@ -29,7 +28,7 @@
 		<a
 			href={phaseHref(step.phase)}
 			aria-label={step.label}
-			class="group flex items-center gap-1 sm:gap-2 px-1 sm:px-3 py-2 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+			class="group flex items-center gap-1 sm:gap-2 px-1 sm:px-3 py-2 rounded-field transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
 			class:bg-primary={current}
 			class:text-primary-content={current}
 			class:hover:bg-base-200={!current && navigable}
@@ -47,7 +46,7 @@
 			<div
 				class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 shrink-0 {current
 					? 'bg-primary-content text-primary'
-					: 'bg-base-300 text-base-content/60'}"
+					: 'bg-base-300 text-muted'}"
 			>
 				{i + 1}
 			</div>

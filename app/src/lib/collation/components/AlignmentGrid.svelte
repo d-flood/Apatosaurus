@@ -786,7 +786,7 @@
 					<thead>
 						<tr>
 							<th
-								class="sticky left-0 z-20 bg-base-200 px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted border-r-2 border-b border-base-300 min-w-[180px]"
+								class="sticky left-0 z-20 bg-base-200 px-3 py-2 text-left text-sm font-semibold border-r-2 border-b border-base-300 min-w-[180px]"
 							>
 								Witnesses
 							</th>
@@ -823,9 +823,9 @@
 							{@const rowIndex = row.representativeRowIndex}
 							<tr class="group">
 								<td
-									class="sticky left-0 z-10 bg-base-200 px-3 py-1.5 font-mono text-xs font-bold text-base-content/70 border-r-2 border-b border-base-300 align-top {row.representativeId ===
+									class="sticky left-0 z-10 bg-base-200 px-3 py-1.5 font-mono text-xs font-bold border-r-2 border-b border-base-300 align-top {row.representativeId ===
 									baseWitnessId
-										? 'bg-info/20 text-info-content'
+										? 'bg-info/20'
 										: ''}"
 								>
 									<div
@@ -863,7 +863,7 @@
 										{/each}
 										{#if row.representativeId === baseWitnessId}
 											<span
-												class="rounded-full border border-info/30 bg-info/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-info-content/80"
+												class="rounded-full border border-info bg-base-100 px-2 py-0.5"
 											>
 												Base
 											</span>
@@ -872,7 +872,7 @@
 									{#if collapsibleWitnessRows[row.id]}
 										<button
 											type="button"
-											class="mt-1 text-[10px] font-semibold uppercase tracking-wider text-primary/80 hover:text-primary"
+											class="mt-1 text-xs font-semibold text-primary hover:underline"
 											onclick={() => toggleWitnessRowExpansion(row.id)}
 										>
 											{#if expandedWitnessRows[row.id]}
@@ -911,7 +911,7 @@
 												representativeId
 											)}
 											{#if diffSegments.length === 0}
-												<span class="text-[10px]">&mdash;</span>
+												<span class="text-xs">&mdash;</span>
 											{:else}
 												<span class="diff-inline">
 													{#each diffSegments as segment, segmentIdx}
@@ -924,7 +924,7 @@
 												</span>
 											{/if}
 										{:else if cell?.isOmission}
-											<span class="text-[10px]">&mdash;</span>
+											<span class="text-xs">&mdash;</span>
 										{:else}
 											<span class="inline-flex items-center gap-1">
 												<span class="whitespace-pre show-unclear">
@@ -958,9 +958,7 @@
 			<div
 				class="w-80 shrink-0 overflow-y-auto bg-base-200/40 rounded-box border border-base-300/40 p-3"
 			>
-				<h3 class="text-sm font-bold tracking-tight text-base-content/80 mb-3">
-					Regularization Rules
-				</h3>
+				<h3 class="heading-panel mb-3">Regularization Rules</h3>
 				<p class="sr-only">
 					Rules apply in order: preprocessing, project rules, then verse rules.
 				</p>
@@ -1226,7 +1224,7 @@
 	>
 		<button
 			type="button"
-			class="w-full text-left px-3 py-1.5 text-sm hover:bg-base-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+			class="w-full text-left px-3 py-1.5 text-sm hover:bg-base-200 disabled:opacity-65 disabled:cursor-not-allowed flex items-center gap-2"
 			disabled={!canSplitContextColumn}
 			onclick={() => {
 				if (canSplitContextColumn) collationState.splitColumn(contextMenu!.columnId);
@@ -1239,7 +1237,7 @@
 		{#if contextMenu.witnessId}
 			<button
 				type="button"
-				class="w-full text-left px-3 py-1.5 text-sm hover:bg-base-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+				class="w-full text-left px-3 py-1.5 text-sm hover:bg-base-200 disabled:opacity-65 disabled:cursor-not-allowed flex items-center gap-2"
 				disabled={!canShiftContextLeft}
 				onclick={() => {
 					if (canShiftContextLeft) {
@@ -1257,7 +1255,7 @@
 			</button>
 			<button
 				type="button"
-				class="w-full text-left px-3 py-1.5 text-sm hover:bg-base-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+				class="w-full text-left px-3 py-1.5 text-sm hover:bg-base-200 disabled:opacity-65 disabled:cursor-not-allowed flex items-center gap-2"
 				disabled={!canShiftContextRight}
 				onclick={() => {
 					if (canShiftContextRight) {

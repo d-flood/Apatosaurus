@@ -16,15 +16,14 @@
 				{index + 1}
 			</span>
 			<div class="min-w-0">
-				<svelte:element this={heading} class="font-serif text-lg font-semibold leading-7">
+				<svelte:element this={heading} class="heading-panel leading-7">
 					{step.title}
 				</svelte:element>
-				<p class="mt-1 text-sm leading-relaxed text-base-content/75">{step.body}</p>
+				<p class="mt-1 text-sm leading-relaxed text-muted">{step.body}</p>
 				{#if step.tip}
-					<p
-						class="mt-3 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-base-content/65"
-					>
-						<span class="font-semibold text-base-content">Tip</span> — {step.tip}
+					<p class="mt-3 rounded-box bg-base-200 px-3 py-2 text-sm leading-relaxed">
+						<span class="font-semibold text-base-content">Tip:</span>
+						{step.tip}
 					</p>
 				{/if}
 			</div>

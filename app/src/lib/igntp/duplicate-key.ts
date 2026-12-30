@@ -1,14 +1,17 @@
-interface DuplicateKeySource {
+interface MatchSource {
 	siglum?: string | null;
+	shelfmark?: string | null;
 	title?: string | null;
 }
 
-export function normalizeTranscriptionDuplicateValue(value: string): string {
-	return value.trim().toLocaleLowerCase();
+// Includes the shelfmark because earlier imports saved it as the siglum.
+export function buildTranscriptionMatchKeys(source: MatchSource): string[] {
+	const title = normalize(source.title);
+	const names = [normalize(source.siglum), normalize(source.shelfmark)].filter(Boolean);
+	if (!names.length) return title ? [title] : [];
+	return [...new Set(names)].map(name => `${name}|${title}`);
 }
 
-export function buildTranscriptionDuplicateKey(source: DuplicateKeySource): string | null {
-	const candidate = source.siglum?.trim() || source.title?.trim() || '';
-	if (!candidate) return null;
-	return normalizeTranscriptionDuplicateValue(candidate);
+function normalize(value: string | null | undefined): string {
+	return (value ?? '').trim().toLocaleLowerCase();
 }

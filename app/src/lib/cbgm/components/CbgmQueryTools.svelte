@@ -92,7 +92,7 @@
 {#if opened?.error}
 	<div class="alert alert-error text-sm" role="alert">{opened.error}</div>
 {:else if !queries}
-	<p class="flex items-center gap-2 text-sm text-base-content/60">
+	<p class="flex items-center gap-2 text-sm text-muted">
 		<span class="loading loading-spinner loading-sm"></span>
 		Opening the analysis...
 	</p>

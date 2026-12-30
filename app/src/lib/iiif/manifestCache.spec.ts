@@ -7,8 +7,8 @@ import { cacheManifest } from '$lib/db/repositories/iiif-manifest-cache';
 import { MemoryStoreBackend } from '$lib/storage/memory-store-backend.spec-support';
 import { createLocalDbTestHarness, type LocalDbTestHarness } from '$lib/testing/local-db-harness';
 
-import { buildExternalImageManifest } from './externalImageManifest';
 import { restoreCachedManifest } from './manifestCache';
+import { buildSyntheticManifest } from './syntheticManifest';
 
 let harness: LocalDbTestHarness;
 
@@ -66,17 +66,18 @@ describe('IIIF workspace manifest cache', () => {
 	it('rebuilds a synthetic manifest from its stored canvases without fetching', async () => {
 		const manifestUrl = 'urn:apatopwa:iiif:external-images:0a1b2c3d';
 		const canvasId = `${manifestUrl}/canvas/1`;
-		const manifestJson = buildExternalImageManifest({
+		const manifestJson = buildSyntheticManifest({
 			manifestUrl,
-			images: [
+			label: 'External images (1)',
+			canvases: [
 				{
-					url: 'https://images.example.org/1.jpg',
+					canvas_id: canvasId,
+					label: '1',
 					width: 1200,
 					height: 1600,
-					label: '1',
-					canvasId,
-					annotationPageId: `${canvasId}/page/1`,
-					annotationId: `${canvasId}/painting/1`,
+					image_url: 'https://images.example.org/1.jpg',
+					thumbnail_url: null,
+					metadata: [],
 				},
 			],
 		});

@@ -32,10 +32,11 @@
 		jumpToNode,
 		portal,
 	} from '../editor-dom';
-	import { onMount } from 'svelte';
+	import { mount, onMount, unmount, untrack } from 'svelte';
 	import AbbreviationPanel from './AbbreviationPanel.svelte';
 	import BubbleMenu from './BubbleMenu.svelte';
 	import EditorToolbar from './EditorToolbar.svelte';
+	import PageDraftCard from './PageDraftCard.svelte';
 	import InspectorHost from './InspectorHost.svelte';
 	import {
 		buildEditorNoteAttrs,
@@ -61,6 +62,7 @@
 	} from '../pageFormwork';
 	import { buildPlainTextFormWorkContent } from '../formworkContent';
 	import { createDefaultMarginaliaAttrs } from '../marginalia';
+	import { pageDraftPlugin, pagePosition, placePageDraft } from '../page-draft';
 	import CorrectionWorkspace from './CorrectionWorkspace.svelte';
 	import StatusBar from './StatusBar.svelte';
 	import TeiNodeInspector, { getNodeLabel } from './TeiNodeInspector.svelte';
@@ -82,7 +84,12 @@
 		removeCorrectionMark,
 		type TextMarkTarget,
 	} from '../editorInteractions';
-	import type { TranscriptionSelectionQuote } from '$lib/iiif/types';
+	import type {
+		PageDraft,
+		PageImage,
+		PageRef,
+		TranscriptionSelectionQuote,
+	} from '$lib/iiif/types';
 	import type { ReferenceEditionCatalogEntry } from '$lib/reference-editions/catalog';
 	import type { ParsedReferenceEdition } from '$lib/reference-editions/source';
 	import { insertReferenceEditionRange } from '$lib/reference-editions/insertion';
@@ -103,6 +110,8 @@
 		iiifWorkspaceOpen = false,
 		toolbarTarget = null,
 		statusBarTarget = null,
+		pageDraft = null,
+		onPairPage,
 		scrollToPageRequest = null,
 		scrollToVerseRequest = null,
 		readOnly = false,
@@ -117,13 +126,16 @@
 			updatedAt: string
 		) => void;
 		onPagesChange?: (pages: PageEditorMetadata[]) => void;
-		onActivePageChange?: (page: PageEditorMetadata | null) => void;
+		/** `moved` is false when the text changed around a caret that stayed put. */
+		onActivePageChange?: (page: PageEditorMetadata | null, moved: boolean) => void;
 		onTextSelectionChange?: (selection: TranscriptionSelectionQuote | null) => void;
 		onReferenceEditionsUsedChange?: (editionIds: string[]) => void;
 		onToggleIiifWorkspace?: () => void;
 		iiifWorkspaceOpen?: boolean;
 		toolbarTarget?: HTMLElement | null;
 		statusBarTarget?: HTMLElement | null;
+		pageDraft?: PageDraft | null;
+		onPairPage?: (page: PageRef, image: PageImage) => void;
 		scrollToPageRequest?: { pageId: string; token: number } | null;
 		scrollToVerseRequest?: {
 			book: string;
@@ -285,11 +297,6 @@
 		return activePage;
 	}
 
-	function updateActivePageSelection(editor: Editor | null) {
-		const activePage = getActivePageMetadata(editor);
-		onActivePageChange?.(activePage);
-	}
-
 	function updateSelectedTeiNode(editor: Editor | null) {
 		selectedTeiNode = getSelectedInspectorNode(editor, DEFAULT_INSPECTOR_CARRIER_TYPES);
 		syncInspectorPanel();
@@ -382,14 +389,10 @@
 			const margin = 48;
 			if (rect.bottom > visibleBottom - margin) {
 				const scrollBy = rect.bottom - (visibleBottom - margin);
-				const scrollContainer = transcriptionElement?.closest<HTMLElement>(
-					'[data-transcription-scroll-container]'
-				);
-				if (scrollContainer) {
-					scrollContainer.scrollBy({ top: scrollBy, behavior: 'smooth' });
-				} else {
-					window.scrollBy({ top: scrollBy, behavior: 'smooth' });
-				}
+				getVerticalScrollHost(selectedElement).scrollBy({
+					top: scrollBy,
+					behavior: 'smooth',
+				});
 			}
 		});
 	}
@@ -608,18 +611,19 @@
 					if (pageCountChanged) hasPage = checkForPages(editor);
 					debouncedAutosave();
 				}
-				if (transaction !== selectionUpdatedBy) updateSelectionDerivedState(editor);
+				if (transaction !== selectionUpdatedBy) updateSelectionDerivedState(editor, false);
 			});
 
-			editor.on('selectionUpdate', ({ transaction }: { transaction: unknown }) => {
+			editor.on('selectionUpdate', ({ transaction }: { transaction: any }) => {
 				selectionUpdatedBy = transaction;
-				updateSelectionDerivedState(editor);
+				updateSelectionDerivedState(editor, !transaction.docChanged);
 			});
 
 			hasPage = checkForPages(editor);
 			unconfirmedVerseCount = countUnconfirmedVerses(editor);
 			rebuildPageList();
-			updateSelectionDerivedState(editor);
+			updateSelectionDerivedState(editor, true);
+			editor.registerPlugin(pageDraftPlugin(renderPageDraft));
 
 			const handleVisibilityChange = () => {
 				if (document.visibilityState === 'hidden') {
@@ -829,56 +833,116 @@
 		return state.doc.content.size;
 	}
 
-	function insertPageNode(editor: Editor, pageJson: Record<string, any>) {
+	function insertPageNode(
+		editor: Editor,
+		insertAt: number,
+		attrs: { pageId: string; pageName: string | null },
+		columns: Array<{ zone?: string; text?: string }>
+	) {
 		const { state, view } = editor;
-		const insertAt = pageInsertPosition(state);
-		const pageNode = state.schema.nodeFromJSON(pageJson);
+		const pageNode = state.schema.nodeFromJSON({
+			type: 'page',
+			attrs,
+			content: columns.map(({ zone, text }) => ({
+				type: 'column',
+				attrs: { columnId: createEditorNodeId('col'), ...(zone && { zone }) },
+				content: [
+					{
+						type: 'line',
+						attrs: { lineId: createEditorNodeId('line') },
+						...(text && { content: [{ type: 'text', text }] }),
+					},
+				],
+			})),
+		});
 		const tr = state.tr.insert(insertAt, pageNode);
-		tr.setSelection(TextSelection.near(tr.doc.resolve(insertAt + 3)));
+		const caret = insertAt + 3 + (columns[0].text?.length ?? 0);
+		tr.setSelection(TextSelection.near(tr.doc.resolve(caret), -1));
 		view.dispatch(tr);
 
 		hasPage = true;
-		editor.commands.focus();
+		// TipTap's focus command waits a frame, which would lose a letter typed meanwhile.
+		view.focus();
+	}
+
+	function insertNamedPage(columns: Array<{ zone?: string }>) {
+		const editor = editorState.editor;
+		if (!editor || pageNameExists(pageName)) return;
+		insertPageNode(
+			editor,
+			pageInsertPosition(editor.state),
+			{ pageId: createEditorPageId(), pageName: pageName || null },
+			columns
+		);
 		pageName = '';
 	}
 
-	function insertPage() {
-		const editor = editorState.editor;
-		if (!editor || pageNameExists(pageName)) return;
+	const insertPage = () => insertNamedPage([{}]);
+	const insertFramedPage = () =>
+		insertNamedPage(['top', 'left', 'right', 'bottom', 'center'].map(zone => ({ zone })));
 
-		insertPageNode(editor, {
-			type: 'page',
-			attrs: { pageId: createEditorPageId(), pageName: pageName || null },
-			content: [
-				{
-					type: 'column',
-					attrs: { columnId: createEditorNodeId('col') },
-					content: [
-						{
-							type: 'line',
-							attrs: { lineId: createEditorNodeId('line') },
-						},
-					],
+	const FIRST_PAGE: PageDraft = {
+		image: null,
+		index: 0,
+		name: '1r',
+		pagesWithoutImage: [],
+		reveal: false,
+	};
+	const shownDraft = $derived(readOnly ? null : (pageDraft ?? (hasPage ? null : FIRST_PAGE)));
+
+	function renderPageDraft(host: HTMLElement) {
+		const card = mount(PageDraftCard, {
+			target: host,
+			props: {
+				get draft() {
+					return shownDraft ?? FIRST_PAGE;
 				},
-			],
+				isNameTaken: name => pageNameExists(name),
+				onStart: startDraftedPage,
+				onUsePage: pageId => {
+					const page = pages.find(candidate => candidate.pageId === pageId);
+					if (page && shownDraft?.image) onPairPage?.(page, shownDraft.image);
+				},
+			},
 		});
+		return () => void unmount(card);
 	}
 
-	function insertFramedPage() {
+	function startDraftedPage(name: string, text: string, pasted: boolean) {
 		const editor = editorState.editor;
-		if (!editor || pageNameExists(pageName)) return;
+		const draft = shownDraft;
+		if (!editor || !draft) return;
+		const page = { pageId: createEditorPageId(), pageName: name || null };
+		insertPageNode(editor, pagePosition(editor.state.doc, draft.index), page, [
+			{ text: pasted ? '' : text },
+		]);
+		if (pasted && text) editor.view.pasteText(text);
+		if (draft.image) onPairPage?.({ ...page, pageOrder: draft.index + 1 }, draft.image);
+	}
 
-		const zones = ['top', 'left', 'right', 'bottom', 'center'] as const;
-		const columns = zones.map(zone => ({
-			type: 'column',
-			attrs: { zone, columnId: createEditorNodeId('col') },
-			content: [{ type: 'line', attrs: { lineId: createEditorNodeId('line') } }],
-		}));
+	$effect(() => {
+		const editor = editorState.editor;
+		const index = shownDraft?.index ?? null;
+		if (editor) editor.view.dispatch(placePageDraft(editor.state, index));
+	});
 
-		insertPageNode(editor, {
-			type: 'page',
-			attrs: { pageId: createEditorPageId(), pageName: pageName || null },
-			content: columns,
+	const revealedImage = $derived(shownDraft?.reveal ? shownDraft.image?.canvas.canvasId : null);
+
+	$effect(() => {
+		if (!revealedImage) return;
+		const frame = requestAnimationFrame(() => {
+			const card = transcriptionElement?.querySelector<HTMLElement>('[data-page-draft]');
+			if (card) scrollToPageNode(card);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+
+	function scrollToPageNode(node: HTMLElement) {
+		jumpScroll?.abort();
+		jumpScroll = jumpToNode(node, getVerticalScrollHost(node), {
+			behavior: 'smooth',
+			block: 'start',
+			offset: (toolbarTarget?.parentElement?.getBoundingClientRect().height ?? 96) + 24,
 		});
 	}
 
@@ -932,9 +996,9 @@
 		return result;
 	}
 
-	function updateSelectionDerivedState(editor: Editor | null) {
+	function updateSelectionDerivedState(editor: Editor | null, moved: boolean) {
 		cursorPosition = getCurrentCursorPosition();
-		updateActivePageSelection(editor);
+		onActivePageChange?.(getActivePageMetadata(editor), moved);
 		updateSelectedTeiNode(editor);
 		updateSelectedTextQuote(editor);
 	}
@@ -1119,25 +1183,31 @@
 		updateSelectedTeiNode(editorState.editor);
 	}
 
+	// ProseMirror leaves the browser's caret behind while unfocused, then ignores a click on that spot.
+	function moveBrowserCaret({ view }: Editor) {
+		const focused = document.activeElement;
+		if (view.hasFocus()) return;
+		view.focus();
+		if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+	}
+
 	$effect(() => {
 		if (!scrollToPageRequest || scrollToPageRequest.token === lastScrollToPageToken) {
 			return;
 		}
 		lastScrollToPageToken = scrollToPageRequest.token;
+		const { pageId } = scrollToPageRequest;
+		const editor = editorState.editor;
+		const page = editor && findPageById(editor.state.doc, pageId);
+		if (page && untrack(() => getActivePageMetadata(editor)?.pageId) !== pageId) {
+			editor.commands.setTextSelection(page.pos + 3);
+			moveBrowserCaret(editor);
+		}
 		requestAnimationFrame(() => {
 			const pageNodes =
 				transcriptionElement?.querySelectorAll<HTMLElement>('[data-page-id]') || [];
-			const target = Array.from(pageNodes).find(
-				node => node.dataset.pageId === scrollToPageRequest.pageId
-			);
-			if (!target) return;
-
-			jumpScroll?.abort();
-			jumpScroll = jumpToNode(target, getVerticalScrollHost(target), {
-				behavior: 'smooth',
-				block: 'center',
-				offset: 24,
-			});
+			const target = Array.from(pageNodes).find(node => node.dataset.pageId === pageId);
+			if (target) scrollToPageNode(target);
 		});
 	});
 

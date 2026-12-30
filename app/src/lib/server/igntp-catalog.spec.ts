@@ -56,7 +56,7 @@ describe('buildIgntpCatalog', () => {
 			path: 'Acts_Greek_transcriptions/NT_GRC_03_Acts.xml',
 			title: 'Acts witness 03',
 			siglum: '03',
-			duplicateKey: '03',
+			matchKeys: ['03|acts witness 03', 'ms 03|acts witness 03'],
 			isSupported: true,
 		});
 	});
@@ -68,12 +68,12 @@ function buildTeiXml(title: string, siglum: string): string {
 	<teiHeader>
 		<fileDesc>
 			<titleStmt>
-				<title type="document">${title}</title>
+				<title type="document" n="${siglum}">${title}</title>
 			</titleStmt>
 			<sourceDesc>
 				<msDesc>
 					<msIdentifier>
-						<idno>${siglum}</idno>
+						<idno>MS ${siglum}</idno>
 					</msIdentifier>
 				</msDesc>
 			</sourceDesc>

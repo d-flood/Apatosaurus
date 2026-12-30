@@ -59,12 +59,12 @@
 	const cardClass = $derived(
 		variant === 'popover'
 			? 'rounded-box bg-primary/15 border border-primary/25 p-3'
-			: 'rounded border border-base-300 bg-base-200/70 p-3'
+			: 'rounded-box border border-base-300 bg-base-200/70 p-3'
 	);
 	const previewClass = $derived(
 		variant === 'popover'
-			? 'mt-2 rounded bg-base-100 p-2 text-sm correction-display font-greek show-lacunose show-unclear show-abbreviation'
-			: 'mt-2 rounded bg-base-200 p-2 text-sm correction-display font-greek show-lacunose show-unclear show-abbreviation'
+			? 'mt-2 rounded-box bg-base-100 p-2 text-sm correction-display font-greek show-lacunose show-unclear show-abbreviation'
+			: 'mt-2 rounded-box bg-base-200 p-2 text-sm correction-display font-greek show-lacunose show-unclear show-abbreviation'
 	);
 
 	function initDrafts() {
@@ -172,7 +172,7 @@
 			<div>
 				<h4 class="text-sm font-semibold">{title}</h4>
 				{#if description}
-					<p class="text-xs text-base-content/70">{description}</p>
+					<p class="text-xs text-muted">{description}</p>
 				{/if}
 			</div>
 			<div class="badge badge-warning badge-sm">
@@ -241,11 +241,11 @@
 	{#if tempCorrections.length > 0}
 		<div class="space-y-2">
 			{#each tempCorrections as correction, index}
-				<div class="rounded border border-base-300 bg-base-100 p-3">
+				<div class="rounded-box border border-base-300 bg-base-100 p-3">
 					<div class="flex items-start justify-between gap-3">
 						<div>
 							<div class="text-sm font-semibold">{correction.hand}</div>
-							<div class="text-xs text-base-content/65">
+							<div class="text-xs text-muted">
 								{[correction.type, correction.position]
 									.filter(Boolean)
 									.join(' | ') || 'No extra metadata'}

@@ -215,7 +215,7 @@
 </script>
 
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">Storage accounts</h2>
+	<h2 class="heading-section">Storage accounts</h2>
 	<p class="mt-1 text-sm text-base-content/80">
 		Signing in opens projects from connected folders. Browser-only projects stay here until you
 		start syncing them.
@@ -273,7 +273,7 @@
 		</ul>
 	{/if}
 	{#if cloudLocations.length > 0}
-		<h3 class="mt-5 text-sm font-semibold">Locations</h3>
+		<h3 class="heading-panel mt-5">Locations</h3>
 		<p class="sr-only">Projects already in a location download to this device.</p>
 		<ul class="mt-1 divide-y divide-base-300/60">
 			{#each cloudLocations as location (location.id)}
@@ -301,7 +301,7 @@
 	</div>
 </section>
 <section class="rounded-box border border-base-300/60 bg-base-100 p-5 shadow-sm">
-	<h2 class="font-serif text-xl font-semibold">Folder on this computer</h2>
+	<h2 class="heading-section">Folder on this computer</h2>
 	<p class="mt-2 text-sm">
 		Choose a folder to sync files outside this browser. Selecting it again restores projects
 		removed from this device. Anyone with access to the folder can read its files.
@@ -356,7 +356,7 @@
 	oncancel={event => isSigningOut && event.preventDefault()}
 >
 	<form class="modal-box w-full max-w-md space-y-3" onsubmit={confirmSignOut}>
-		<h3 class="font-serif text-lg font-bold">Sign out of {signingOutAccount?.email}</h3>
+		<h3 class="heading-section">Sign out of {signingOutAccount?.email}</h3>
 		<p class="text-sm text-base-content/80">What should happen to this account's projects?</p>
 		<label class="flex cursor-pointer items-start gap-3">
 			<input
@@ -416,7 +416,7 @@
 	oncancel={event => isAddingTeam && event.preventDefault()}
 >
 	<form class="modal-box w-full max-w-lg space-y-3" onsubmit={confirmTeamLocation}>
-		<h3 class="font-serif text-lg font-bold">Add team location</h3>
+		<h3 class="heading-section">Add team location</h3>
 		{#if teamAccounts.length > 1}
 			<label class="block text-sm font-medium" for="team-account">Account</label>
 			<select

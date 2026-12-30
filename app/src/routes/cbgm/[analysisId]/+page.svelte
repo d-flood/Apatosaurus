@@ -112,11 +112,11 @@
 		<div>
 			<a
 				href={resolve('/projects/[id]/cbgm', { id: analysis.project_id })}
-				class="link link-hover text-xs text-base-content/55"
+				class="link link-hover text-xs text-muted"
 			>
 				CBGM analyses
 			</a>
-			<h1 class="break-words font-serif text-xl font-semibold">{analysis.name}</h1>
+			<h1 class="heading-section break-words">{analysis.name}</h1>
 		</div>
 
 		<div class="flex flex-wrap items-center gap-1.5">
@@ -127,7 +127,7 @@
 				>{globalStemmaLabel(analysis.global_stemma)}</span
 			>
 			{#if analysis.computing_device}
-				<span class="text-xs text-base-content/60">
+				<span class="text-xs text-muted">
 					by {analysis.computing_device.author_name}
 				</span>
 			{/if}
@@ -141,11 +141,11 @@
 
 		<dl class="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
 			<div class="flex flex-wrap gap-x-2">
-				<dt class="text-base-content/55">Frozen</dt>
+				<dt class="text-muted">Frozen</dt>
 				<dd>{formatAnalysisTime(analysis.inputs_frozen_at)}</dd>
 			</div>
 			<div class="flex flex-wrap gap-x-2">
-				<dt class="text-base-content/55">Completed</dt>
+				<dt class="text-muted">Completed</dt>
 				<dd>{formatAnalysisTime(analysis.completed_at)}</dd>
 			</div>
 		</dl>
@@ -165,7 +165,7 @@
 		>
 			{#each settingsSummary as item (item.label)}
 				<div class="flex min-w-0 flex-wrap gap-x-2">
-					<dt class="text-base-content/55">{item.label}</dt>
+					<dt class="text-muted">{item.label}</dt>
 					<dd class="min-w-0 break-words">{item.value}</dd>
 				</div>
 			{/each}
@@ -176,11 +176,11 @@
 		class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md"
 		aria-labelledby="cbgm-tools-heading"
 	>
-		<h2 id="cbgm-tools-heading" class="mb-3 font-serif text-lg font-semibold">Tools</h2>
+		<h2 id="cbgm-tools-heading" class="heading-panel mb-3">Tools</h2>
 		{#if analysis.coherence === 'awaiting-import'}
-			<p class="text-sm text-base-content/55">Tools open once native results are imported.</p>
+			<p class="text-sm text-muted">Tools open once native results are imported.</p>
 		{:else if analysis.coherence !== 'ready'}
-			<p class="text-sm text-base-content/55">Tools open once coherence is ready.</p>
+			<p class="text-sm text-muted">Tools open once coherence is ready.</p>
 		{:else}
 			{#key analysis.id}
 				<CbgmQueryTools {analysis} />
@@ -192,9 +192,7 @@
 		class="rounded-box border border-base-300/50 bg-base-100 p-4 shadow-md"
 		aria-labelledby="cbgm-native-heading"
 	>
-		<h2 id="cbgm-native-heading" class="mb-3 font-serif text-lg font-semibold">
-			Native open-cbgm
-		</h2>
+		<h2 id="cbgm-native-heading" class="heading-panel mb-3">Native open-cbgm</h2>
 		{#key analysis.id}
 			<CbgmNativeActions {analysis} />
 		{/key}

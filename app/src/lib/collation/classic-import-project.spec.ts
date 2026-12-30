@@ -54,12 +54,6 @@ const { db } = vi.hoisted(() => ({
 vi.mock('$lib/db/client', () => db);
 vi.stubGlobal('DOMParser', DOMParser);
 
-const defaults = {
-	transcriber: 'Editor',
-	repository: 'Library',
-	settlement: 'Cambridge',
-	language: 'Greek',
-};
 const fixture = readFileSync(new URL('./__fixtures__/classic/core.xml', import.meta.url), 'utf8');
 let saved: CollationDocument[];
 let records: Array<{ id: string; siglum: string; content_json: string }>;
@@ -161,7 +155,6 @@ describe('classic import into a project', () => {
 			source,
 			baseSiglum: 'A',
 			title: 'Classic base',
-			defaults,
 		});
 		expect(db.createTranscription).toHaveBeenCalledOnce();
 		expect(saved.map(document => document.setup.segment.members)).toEqual([
@@ -218,7 +211,6 @@ describe('classic import into a project', () => {
 			source: parseClassicCollationExport(fixture),
 			baseSiglum: 'A',
 			title: 'Classic base',
-			defaults,
 		});
 		expect((await db.getProject()).collationSettings.manualWitnesses).toEqual([
 			existing,
@@ -242,7 +234,6 @@ describe('classic import into a project', () => {
 				source: parseClassicCollationExport(fixture),
 				baseSiglum: 'B',
 				title: 'Base',
-				defaults,
 			})
 		).rejects.toThrow('agrees');
 		expect(db.createTranscription).not.toHaveBeenCalled();
@@ -260,7 +251,6 @@ it('persists imported vocabulary and tags and reloads editorial decisions', asyn
 		source: parseClassicCollationExport(xml),
 		baseSiglum: 'A',
 		title: 'Editorial base',
-		defaults,
 	});
 	expect(await collationState.loadCollationById(saved[0].meta.collationId!)).toBe(true);
 	expect(collationState.getReadingTypeVocabulary().map(type => type.label)).toEqual(
@@ -292,7 +282,6 @@ it('saves a dismissed import note without losing the remaining notes', async () 
 		source: parseClassicCollationExport(xml),
 		baseSiglum: 'A',
 		title: 'Labels base',
-		defaults,
 	});
 	expect(await collationState.loadCollationById(saved[0].meta.collationId!)).toBe(true);
 	const notes = collationState.importNotes.map(note => ({ ...note }));
@@ -312,7 +301,6 @@ it('keeps classic sections, order, notes and descriptions with the imported coll
 		source: parseClassicCollationExport(xml),
 		baseSiglum: 'A',
 		title: 'RP',
-		defaults,
 	});
 	expect(
 		db.updateCollationMetadata.mock.calls.map(([input]) => [
@@ -395,7 +383,6 @@ it('gathers classic base verses from the persisted transcription', async () => {
 			source: parseClassicCollationExport(fixture),
 			baseSiglum: 'A',
 			title: 'Classic base',
-			defaults,
 		});
 		expect(saved.map(document => document.setup.segment.members)).toEqual([
 			['Acts_1.1'],
@@ -414,7 +401,6 @@ it('writes imported collations as TEI-canonical collations', async () => {
 		source,
 		baseSiglum: 'A',
 		title: 'Classic base',
-		defaults,
 	});
 	const harness = createLocalDbTestHarness();
 	const storeOptions = { backend: new MemoryStoreBackend() };
@@ -493,7 +479,6 @@ it('keeps an existing project description', async () => {
 		source: parseClassicCollationExport(xml),
 		baseSiglum: 'A',
 		title: 'RP',
-		defaults,
 	});
 	expect((await db.getProject()).description).toBe('Mine');
 });

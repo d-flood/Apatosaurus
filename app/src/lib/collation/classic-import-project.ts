@@ -9,11 +9,7 @@ import {
 	updateCollationMetadata,
 	updateProjectMetadata,
 } from '$lib/db/client';
-import {
-	createTranscriptionRecord,
-	listMissingRequiredTranscriptionFields,
-} from '$lib/transcription/create-transcription';
-import type { LocalTeiImportDefaults } from '$lib/transcription/local-tei-import';
+import { createTranscriptionRecord } from '$lib/transcription/create-transcription';
 import { COLLATION_DOCUMENT_ARTIFACT_TYPE, serializeCollationDocument } from './collation-document';
 import { gatherWitnessesForSegment, prepareWitnessesFromDocument } from './collation-runner';
 import { parseProjectCollationSettings } from './project-settings';
@@ -32,13 +28,10 @@ export async function importClassicCollationProject(input: {
 	source: ClassicCollationExport;
 	baseSiglum: string;
 	title: string;
-	defaults: LocalTeiImportDefaults;
 	absentAsNonAttestation?: boolean;
 }): Promise<void> {
 	const baseSiglum = input.baseSiglum.trim();
-	const metadata = { ...input.defaults, title: input.title.trim(), siglum: baseSiglum };
-	const missing = listMissingRequiredTranscriptionFields(metadata);
-	if (missing.length) throw new Error(`Missing required metadata: ${missing.join(', ')}.`);
+	if (!baseSiglum) throw new Error('Name the base text.');
 	if (
 		input.source.witnesses.includes(baseSiglum) &&
 		!classicBaseSiglumCandidates(input.source).includes(baseSiglum)
@@ -96,7 +89,8 @@ export async function importClassicCollationProject(input: {
 	try {
 		transcriptionId = await createTranscriptionRecord({
 			projectId: project.id,
-			...metadata,
+			title: input.title,
+			siglum: baseSiglum,
 			document,
 		});
 		const documents = [];
