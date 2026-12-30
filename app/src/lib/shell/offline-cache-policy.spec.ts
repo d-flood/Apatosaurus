@@ -88,15 +88,10 @@ describe('offline cache policy', () => {
 			classifyRequest(new URL('https://images.test/page.jpg'), origin, 'image', manifest)
 		).toBe('bypass');
 		expect(
-			classifyRequest(
-				new URL('/tutorials/transcription/pages-columns-lines.webm', origin),
-				origin,
-				'video',
-				{
-					...manifest,
-					files: [...manifest.files, '/tutorials/transcription/pages-columns-lines.webm'],
-				}
-			)
+			classifyRequest(new URL('/media/clip.webm', origin), origin, 'video', {
+				...manifest,
+				files: [...manifest.files, '/media/clip.webm'],
+			})
 		).toBe('bypass');
 	});
 

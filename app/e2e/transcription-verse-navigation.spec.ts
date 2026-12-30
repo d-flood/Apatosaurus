@@ -19,7 +19,7 @@ test('Go To changes verse without remounting the editor', async ({ page }) => {
 		.toBe(identifier.split(':').at(-1));
 	await expect(page.locator('.tiptap[data-probe="1"]')).toBeVisible();
 	await page.setViewportSize({ width: 390, height: 844 });
-	const toggle = page.getByRole('button', { name: 'Versions, verse and tutorials' });
+	const toggle = page.getByRole('button', { name: 'Versions and verse' });
 	await toggle.click();
 	const last = await options.last().getAttribute('value');
 	if (!last) throw new Error('Missing final verse');

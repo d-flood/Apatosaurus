@@ -53,8 +53,6 @@
 	import { findGaNumber } from '$lib/tei/witness-names';
 	import type { PageEditorMetadata } from '$lib/editor/pageFormwork';
 	import TranscriptionEditor from '$lib/editor/components/TranscriptionEditor.svelte';
-	import TranscriptionHelpDrawer from '$lib/tutorials/components/TranscriptionHelpDrawer.svelte';
-	import BookOpenText from 'phosphor-svelte/lib/BookOpenText';
 	import CheckCircle from 'phosphor-svelte/lib/CheckCircle';
 	import Warning from 'phosphor-svelte/lib/Warning';
 	import type { DocumentFileProblemListing } from '$lib/db/repositories/document-refresh';
@@ -95,7 +93,6 @@
 	let copyId = $state<string>();
 	let loadToken = 0;
 	let iiifWorkspaceOpen = $state(false);
-	let helpDrawerOpen = $state(false);
 	let editorPages = $state<PageEditorMetadata[]>([]);
 	let pageFocus = $state.raw<PageFocus | null>(null);
 	let selectedTranscriptionQuote = $state<TranscriptionSelectionQuote | null>(null);
@@ -569,7 +566,7 @@
 		class={[
 			'mx-auto max-w-450 px-2 sm:px-4',
 			iiifWorkspaceOpen
-				? 'flex h-[calc(100dvh-5rem)] flex-col gap-3 py-2 lg:flex-row'
+				? 'flex h-[calc(100dvh-var(--header-height))] flex-col gap-3 py-2 lg:flex-row'
 				: 'pb-28',
 		]}
 	>
@@ -666,7 +663,7 @@
 							aria-controls="editor-options"
 							aria-expanded={optionsOpen}
 							onclick={() => (optionsOpen = !optionsOpen)}
-							>Versions, verse and tutorials<span
+							>Versions and verse<span
 								aria-hidden="true"
 								class="size-2 rotate-45 border-r-2 border-b-2 mr-1"
 								class:rotate-225={optionsOpen}
@@ -733,15 +730,6 @@
 								>
 									Go To
 								</button>
-								<button
-									type="button"
-									class="btn btn-sm btn-outline gap-1.5"
-									onclick={() => (helpDrawerOpen = true)}
-									aria-label="Open Transcription Tutorials"
-								>
-									<BookOpenText size={16} aria-hidden="true" />
-									<span>Tutorials</span>
-								</button>
 							</form>
 							{#if goToVerseIdentifier.trim() && !selectedVerse}
 								<p id="verse-hint" class="mt-1 text-sm text-muted" role="status">
@@ -792,5 +780,4 @@
 			{/key}
 		</div>
 	</div>
-	<TranscriptionHelpDrawer open={helpDrawerOpen} onClose={() => (helpDrawerOpen = false)} />
 {/if}

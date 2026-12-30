@@ -59,7 +59,7 @@
 
 	const currentSection = $derived(
 		page.url.pathname.match(
-			/^\/(?:projects\/[^/]+\/)?(transcription|collation|cbgm|tutorials)s?(?:\/|$)/
+			/^\/(?:projects\/[^/]+\/)?(transcription|collation|cbgm)s?(?:\/|$)/
 		)?.[1]
 	);
 
@@ -140,7 +140,7 @@
 {/snippet}
 
 {#snippet sectionLinks()}
-	{#each [{ section: 'transcription', label: 'Transcriptions', href: projectTargets.transcriptions }, { section: 'collation', label: 'Collations', href: projectTargets.collations }, { section: 'cbgm', label: 'CBGM', href: cbgmTarget }, { section: 'tutorials', label: 'Tutorials', href: resolve('/tutorials') }] as link (link.section)}
+	{#each [{ section: 'transcription', label: 'Transcriptions', href: projectTargets.transcriptions }, { section: 'collation', label: 'Collations', href: projectTargets.collations }, { section: 'cbgm', label: 'CBGM', href: cbgmTarget }] as link (link.section)}
 		<li>
 			<a
 				href={link.href}

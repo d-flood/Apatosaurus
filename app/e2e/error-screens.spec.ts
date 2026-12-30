@@ -59,9 +59,9 @@ test('a crashed page keeps the navbar working', async ({ page }) => {
 
 	await page
 		.getByRole('navigation', { name: 'Primary' })
-		.getByRole('link', { name: 'Tutorials' })
+		.getByRole('link', { name: 'Transcriptions' })
 		.click();
-	await expect(page).toHaveURL('/tutorials');
+	await expect(page).toHaveURL('/projects');
 	await expect(page.getByRole('heading', { name: 'This page stopped working' })).toHaveCount(0);
 	await expect(page.getByRole('main')).toBeVisible();
 });

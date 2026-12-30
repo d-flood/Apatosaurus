@@ -18,6 +18,7 @@
 
 	let { children } = $props();
 
+	let headerHeight = $state(0);
 	let resetCrashedPage: (() => void) | null = null;
 
 	afterNavigate(() => {
@@ -59,26 +60,28 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<Navbar />
-<StorageBanner />
+<div bind:offsetHeight={headerHeight}>
+	<Navbar />
+	<StorageBanner />
 
-{#if signInCompletion.error}
-	<div class="mx-auto max-w-5xl px-4 pt-4">
-		<div class="alert alert-error alert-vertical text-sm sm:alert-horizontal" role="alert">
-			<div class="w-full flex-1 space-y-3">
-				<p>{signInCompletion.error}</p>
-				<div class="max-w-md"><StorageSignInButtons size="sm" /></div>
+	{#if signInCompletion.error}
+		<div class="mx-auto max-w-5xl px-4 pt-4">
+			<div class="alert alert-error alert-vertical text-sm sm:alert-horizontal" role="alert">
+				<div class="w-full flex-1 space-y-3">
+					<p>{signInCompletion.error}</p>
+					<div class="max-w-md"><StorageSignInButtons size="sm" /></div>
+				</div>
+				<button
+					type="button"
+					class="btn btn-ghost btn-xs"
+					onclick={() => signInCompletion.dismissError()}>Dismiss</button
+				>
 			</div>
-			<button
-				type="button"
-				class="btn btn-ghost btn-xs"
-				onclick={() => signInCompletion.dismissError()}>Dismiss</button
-			>
 		</div>
-	</div>
-{/if}
+	{/if}
+</div>
 
-<div>
+<div style:--header-height="{headerHeight}px">
 	<svelte:boundary onerror={handlePageCrash}>
 		{@render children?.()}
 		{#snippet failed(error)}
