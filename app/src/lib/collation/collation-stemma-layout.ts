@@ -1,10 +1,12 @@
 import { sourceReadingIdOf, type StemmaTreeNode } from './collation-stemma';
 
-const NODE_WIDTH = 132;
-const NODE_HEIGHT = 56;
+const NODE_WIDTH = 152;
+const NODE_HEIGHT = 52;
 const COLUMN_GAP = 24;
-const ROW_GAP = 64;
+const ROW_GAP = 56;
 const PADDING = 16;
+const ARROW_LENGTH = 7;
+const ARROW_HALF_WIDTH = 4.5;
 
 interface StemmaLayoutNode {
 	id: string;
@@ -27,63 +29,78 @@ export interface StemmaLayout {
 	bounds: { width: number; height: number };
 }
 
-/** Nodes below priors; cycles land in a trailing row. */
-function assignRows(nodes: StemmaTreeNode[]): string[][] {
+/** Centers each prior over its posteriors; cycles land in a trailing row. */
+function placeNodes(nodes: StemmaTreeNode[]): Map<string, StemmaLayoutNode> {
 	const present = new Set(nodes.map(node => node.readingId));
-	const sourceOf = new Map(
-		nodes.map(node => {
-			const source = sourceReadingIdOf(node);
-			return [node.readingId, source && present.has(source) ? source : null] as const;
-		})
-	);
-
-	const rowOf = new Map<string, number>();
+	const roots: string[] = [];
+	const posteriorsOf = new Map<string, string[]>();
 	for (const node of nodes) {
-		if (sourceOf.get(node.readingId) === null) rowOf.set(node.readingId, 0);
-	}
-	let placed = rowOf.size;
-	for (let depth = 0; placed < nodes.length; depth += 1) {
-		let progressed = false;
-		for (const node of nodes) {
-			if (rowOf.has(node.readingId)) continue;
-			const source = sourceOf.get(node.readingId);
-			if (source === null || source === undefined) continue;
-			const sourceRow = rowOf.get(source);
-			if (sourceRow === undefined) continue;
-			rowOf.set(node.readingId, sourceRow + 1);
-			placed += 1;
-			progressed = true;
+		const source = sourceReadingIdOf(node);
+		if (source && present.has(source)) {
+			posteriorsOf.set(source, [...(posteriorsOf.get(source) ?? []), node.readingId]);
+		} else {
+			roots.push(node.readingId);
 		}
-		if (!progressed) break;
 	}
 
-	const rows: string[][] = [];
-	const push = (row: number, id: string) => {
-		while (rows.length <= row) rows.push([]);
-		rows[row].push(id);
-	};
-	for (const node of nodes) {
-		const row = rowOf.get(node.readingId);
-		if (row !== undefined) push(row, node.readingId);
-	}
-	const unplaced = nodes.filter(node => !rowOf.has(node.readingId));
-	for (const node of unplaced) push(rows.length === 0 ? 0 : rows.length, node.readingId);
+	const placed = new Map<string, StemmaLayoutNode>();
+	let rowCount = 0;
 
-	for (let row = 1; row < rows.length; row += 1) {
-		const parentOrder = new Map(rows[row - 1].map((id, index) => [id, index] as const));
-		const originalOrder = new Map(rows[row].map((id, index) => [id, index] as const));
-		rows[row].sort((a, b) => {
-			const parentA = parentOrder.get(sourceOf.get(a) ?? '') ?? Number.MAX_SAFE_INTEGER;
-			const parentB = parentOrder.get(sourceOf.get(b) ?? '') ?? Number.MAX_SAFE_INTEGER;
-			if (parentA !== parentB) return parentA - parentB;
-			return (originalOrder.get(a) ?? 0) - (originalOrder.get(b) ?? 0);
+	function placeAt(id: string, x: number, row: number) {
+		placed.set(id, {
+			id,
+			x,
+			y: PADDING + row * (NODE_HEIGHT + ROW_GAP),
+			width: NODE_WIDTH,
+			height: NODE_HEIGHT,
 		});
+		rowCount = Math.max(rowCount, row + 1);
 	}
-	return rows;
+
+	/** Returns the subtree's right edge. */
+	function placeSubtree(id: string, left: number, row: number): number {
+		const posteriors = posteriorsOf.get(id) ?? [];
+		if (posteriors.length === 0) {
+			placeAt(id, left, row);
+			return left + NODE_WIDTH;
+		}
+		const right = placeSiblings(posteriors, left, row + 1);
+		const first = placed.get(posteriors[0])!;
+		const last = placed.get(posteriors[posteriors.length - 1])!;
+		placeAt(id, (first.x + last.x) / 2, row);
+		return right;
+	}
+
+	function placeSiblings(ids: string[], left: number, row: number): number {
+		let right = left - COLUMN_GAP;
+		for (const id of ids) right = placeSubtree(id, right + COLUMN_GAP, row);
+		return right;
+	}
+
+	placeSiblings(roots, PADDING, 0);
+
+	const trailingRow = rowCount;
+	nodes
+		.filter(node => !placed.has(node.readingId))
+		.forEach((node, index) =>
+			placeAt(node.readingId, PADDING + index * (NODE_WIDTH + COLUMN_GAP), trailingRow)
+		);
+	return placed;
 }
 
-function rowWidth(count: number): number {
-	return count * NODE_WIDTH + Math.max(0, count - 1) * COLUMN_GAP;
+/** Draws head and line as one path so they share a stroke and meet at the tip. */
+function arcPath(prior: StemmaLayoutNode, posterior: StemmaLayoutNode): string {
+	const x1 = prior.x + prior.width / 2;
+	const y1 = prior.y + prior.height;
+	const x2 = posterior.x + posterior.width / 2;
+	const y2 = posterior.y;
+	const headTop = y2 - ARROW_LENGTH;
+	const bend = Math.max(ROW_GAP / 2, (headTop - y1) / 2);
+	return [
+		`M ${x2 - ARROW_HALF_WIDTH} ${headTop} L ${x2} ${y2} L ${x2 + ARROW_HALF_WIDTH} ${headTop}`,
+		`M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${headTop - bend}, ${x2} ${headTop}`,
+		`L ${x2} ${y2}`,
+	].join(' ');
 }
 
 export function layoutLocalStemma(nodes: StemmaTreeNode[]): StemmaLayout {
@@ -91,22 +108,7 @@ export function layoutLocalStemma(nodes: StemmaTreeNode[]): StemmaLayout {
 		return { nodes: [], arcs: [], bounds: { width: 0, height: 0 } };
 	}
 
-	const rows = assignRows(nodes);
-	const widest = Math.max(...rows.map(row => rowWidth(row.length)));
-	const placed = new Map<string, StemmaLayoutNode>();
-	rows.forEach((row, rowIndex) => {
-		const left = PADDING + Math.round((widest - rowWidth(row.length)) / 2);
-		row.forEach((id, columnIndex) => {
-			placed.set(id, {
-				id,
-				x: left + columnIndex * (NODE_WIDTH + COLUMN_GAP),
-				y: PADDING + rowIndex * (NODE_HEIGHT + ROW_GAP),
-				width: NODE_WIDTH,
-				height: NODE_HEIGHT,
-			});
-		});
-	});
-
+	const placed = placeNodes(nodes);
 	const arcs: StemmaLayoutArc[] = [];
 	for (const node of nodes) {
 		const from = sourceReadingIdOf(node);
@@ -114,27 +116,23 @@ export function layoutLocalStemma(nodes: StemmaTreeNode[]): StemmaLayout {
 		const prior = placed.get(from);
 		const posterior = placed.get(node.readingId);
 		if (!prior || !posterior) continue;
-		const x1 = prior.x + prior.width / 2;
-		const y1 = prior.y + prior.height;
-		const x2 = posterior.x + posterior.width / 2;
-		const y2 = posterior.y;
-		const bend = Math.max(ROW_GAP / 2, (y2 - y1) / 2);
 		arcs.push({
 			id: `${from}->${node.readingId}`,
 			from,
 			to: node.readingId,
-			path: `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - bend}, ${x2} ${y2}`,
+			path: arcPath(prior, posterior),
 		});
 	}
 
+	const boxes = [...placed.values()];
 	return {
 		nodes: nodes
 			.map(node => placed.get(node.readingId))
 			.filter((node): node is StemmaLayoutNode => node !== undefined),
 		arcs,
 		bounds: {
-			width: widest + PADDING * 2,
-			height: rows.length * NODE_HEIGHT + (rows.length - 1) * ROW_GAP + PADDING * 2,
+			width: Math.max(...boxes.map(box => box.x + box.width)) + PADDING,
+			height: Math.max(...boxes.map(box => box.y + box.height)) + PADDING,
 		},
 	};
 }

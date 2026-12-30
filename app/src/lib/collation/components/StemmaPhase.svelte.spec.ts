@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import { collateToAlignmentSnapshot } from '$lib/collation/collation-adapter';
 import { collationState, type WitnessConfig } from '$lib/collation/collation-state.svelte';
 import type { WitnessSourceToken } from '$lib/collation/collation-types';
+import '../../../app.css';
 import StemmaPhase from './StemmaPhase.svelte';
 
 function tokens(content: string): WitnessSourceToken[] {

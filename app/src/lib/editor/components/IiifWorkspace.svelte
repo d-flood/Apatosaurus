@@ -442,7 +442,7 @@
 			showViewingMode: false,
 			showStructures: false,
 		},
-		gallery: { open: window.matchMedia('(min-width: 40rem)').matches },
+		gallery: { open: window.matchMedia('(min-width: 40rem)').matches, size: 150 },
 		annotations: { open: false, visible: true, position: 'right', width: '20rem' },
 		information: { position: 'right' },
 		plugins: { 'annotation-editor': { visible: true, open: false, position: 'right' } },

@@ -69,12 +69,12 @@
 	const SOURCE_STATES = {
 		derived: {
 			label: 'Derived',
-			classes: 'border-base-content/40 bg-base-content/10 text-base-content',
+			classes: 'border-base-content/40 bg-base-100 text-base-content',
 			stroke: 'text-muted',
 		},
 		root: {
 			label: 'Root',
-			classes: 'border-base-content/40 bg-base-content/10 text-base-content',
+			classes: 'border-base-content/40 bg-base-100 text-base-content',
 			stroke: 'text-muted',
 		},
 		unclear: {
@@ -84,7 +84,7 @@
 		},
 		undecided: {
 			label: 'Undecided',
-			classes: 'border-dashed border-base-content/30 bg-base-100 text-muted',
+			classes: 'border-dashed border-base-content/50 text-muted',
 			stroke: 'text-base-content/30',
 		},
 		violation: {
@@ -740,7 +740,7 @@
 					</div>
 				{:else}
 					<div
-						class="relative"
+						class="relative mx-auto"
 						role="group"
 						aria-label="Local stemma{selectedUnitLabel === null
 							? ''
@@ -757,29 +757,15 @@
 							class="pointer-events-none absolute inset-0 block"
 							aria-hidden="true"
 						>
-							<defs>
-								<marker
-									id="stemma-arrowhead"
-									markerWidth="10"
-									markerHeight="7"
-									refX="10"
-									refY="3.5"
-									orient="auto"
-									fill="currentColor"
-									class="text-muted"
-								>
-									<polygon points="0 0, 10 3.5, 0 7" />
-								</marker>
-							</defs>
-
 							{#each layout.arcs as arc (arc.id)}
 								<path
 									d={arc.path}
 									fill="none"
 									stroke="currentColor"
-									class="text-base-content/30"
-									stroke-width="2"
-									marker-end="url(#stemma-arrowhead)"
+									class="text-base-content/60"
+									stroke-width="1.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
 								/>
 							{/each}
 						</svg>
@@ -789,17 +775,19 @@
 							{#if node}
 								{@const state = stateOf(node)}
 								{@const isDropTarget = dropTargetReadingId === node.readingId}
+								{@const sigla = node.witnessIds
+									.map(collationState.getWitnessSiglum)
+									.join(', ')}
 								<button
 									use:registerNodeButton={node.readingId}
 									type="button"
 									draggable="true"
 									tabindex={activeFocusedNodeId === node.readingId ? 0 : -1}
 									aria-label={describeNode(node)}
-									class="absolute overflow-hidden rounded-field border bg-base-100 px-1 py-1 text-center shadow-sm outline-offset-2 transition-colors cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-primary {SOURCE_STATES[
+									title={`${readingSummary(node)}\n${sigla}`}
+									class="absolute flex overflow-hidden rounded-field border text-left outline-offset-2 transition-colors cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-primary {SOURCE_STATES[
 										state
-									].classes} {node.isLemma
-										? 'ring-1 ring-primary ring-inset'
-										: ''} {isDropTarget
+									].classes} {isDropTarget
 										? 'ring-2 ring-success ring-offset-2 ring-offset-base-200'
 										: ''} {liftedReadingId === node.readingId
 										? 'opacity-60 ring-2 ring-primary'
@@ -814,35 +802,32 @@
 									ondragend={handleDragEnd}
 								>
 									<span
-										class="flex items-baseline justify-center gap-1.5 font-mono text-2xs text-muted"
+										class="flex min-w-9 shrink-0 items-center justify-center px-1.5 text-lg font-semibold {node.isLemma
+											? 'bg-primary text-primary-content'
+											: ''}"
 									>
-										<span class="truncate">
-											{node.label}
-											{state === 'undecided'
-												? ' · ?'
-												: state === 'unclear'
-													? ' · unclear'
-													: state === 'violation'
-														? ' · conflict'
-														: state === 'root'
-															? ' · root'
-															: ' · derived'}
-										</span>
-										{#if node.isLemma}<span class="text-primary">lemma</span
-											>{/if}
+										{node.label}
 									</span>
 									<span
-										class="block truncate font-greek text-xs text-base-content"
+										class="flex min-w-0 flex-1 flex-col justify-center pr-2 {node.isLemma
+											? 'pl-2'
+											: ''}"
 									>
-										{truncate(readingSummary(node), 14)}
-									</span>
-									<span class="block truncate font-mono text-2xs text-muted">
-										{truncate(
-											node.witnessIds
-												.map(collationState.getWitnessSiglum)
-												.join(', '),
-											20
-										)}
+										<span class="flex items-baseline gap-1.5">
+											<span
+												class="min-w-0 flex-1 truncate font-greek text-base leading-snug text-base-content"
+											>
+												{readingSummary(node)}
+											</span>
+											{#if state === 'unclear' || state === 'violation'}
+												<span class="shrink-0 text-2xs">
+													{state === 'unclear' ? 'unclear' : 'conflict'}
+												</span>
+											{/if}
+										</span>
+										<span class="truncate font-mono text-2xs text-muted">
+											{sigla}
+										</span>
 									</span>
 								</button>
 							{/if}
@@ -872,7 +857,7 @@
 			<div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted">
 				<span class="inline-flex items-center gap-1">
 					<span
-						class="inline-block h-3 w-3 rounded border border-dashed border-base-content/40"
+						class="inline-block h-3 w-3 rounded border border-dashed border-base-content/50"
 					></span>
 					Undecided &mdash; not yet considered
 				</span>
@@ -883,7 +868,7 @@
 				</span>
 				<span class="inline-flex items-center gap-1">
 					<span
-						class="inline-block h-3 w-3 rounded border border-base-content/50 bg-base-content/10"
+						class="inline-block h-3 w-3 rounded border border-base-content/40 bg-base-100"
 					></span>
 					Derived &mdash; from a named prior reading
 				</span>
@@ -893,7 +878,7 @@
 					Conflicting sources
 				</span>
 				<span class="inline-flex items-center gap-1">
-					<span class="inline-block h-3 w-3 rounded border border-primary"></span>
+					<span class="inline-block h-3 w-3 rounded bg-primary"></span>
 					Lemma &mdash; marked independently of its source
 				</span>
 				<span class="text-base-content/20">|</span>

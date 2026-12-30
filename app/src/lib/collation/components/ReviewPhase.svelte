@@ -432,8 +432,10 @@
 										d={arc.path}
 										fill="none"
 										stroke="currentColor"
-										class="text-muted"
-										stroke-width="2"
+										class="text-base-content/60"
+										stroke-width="1.5"
+										stroke-linecap="round"
+										stroke-linejoin="round"
 									/>
 								{/each}
 								{#each item.layout.nodes as node (node.id)}
@@ -443,14 +445,6 @@
 									{@const text = entry?.isOmission
 										? 'om.'
 										: stripBreakMarkers(entry?.text ?? '')}
-									<rect
-										x={node.x}
-										y={node.y}
-										width={node.width}
-										height={node.height}
-										rx="4"
-										class="fill-base-200 stroke-base-content/40"
-									/>
 									<foreignObject
 										x={node.x}
 										y={node.y}
@@ -458,12 +452,18 @@
 										height={node.height}
 									>
 										<div
-											class="flex h-full items-center gap-2.5 px-3.5 text-base-content"
+											class="flex h-full overflow-hidden rounded-field border border-base-content/40 bg-base-100 text-base-content"
 											title={`${entry?.label} ${text}`}
 										>
-											<span class="text-lg font-semibold">{entry?.label}</span
+											<span
+												class="flex min-w-9 shrink-0 items-center justify-center px-1.5 text-lg font-semibold {entry?.isLemma
+													? 'bg-primary text-primary-content'
+													: ''}">{entry?.label}</span
 											>
-											<span class="truncate font-greek text-base">{text}</span
+											<span
+												class="min-w-0 self-center truncate pr-2 font-greek text-base {entry?.isLemma
+													? 'pl-2'
+													: ''}">{text}</span
 											>
 										</div>
 									</foreignObject>

@@ -146,6 +146,20 @@ describe('layoutLocalStemma', () => {
 		).toBe(true);
 	});
 
+	it('centers a prior reading over its own posteriors, clear of unrelated roots', () => {
+		const [a, b, c, d, e] = chainReadings();
+		const nodes = projectLocalStemma(
+			[a, b, c, d, e],
+			[arc(c.id, b.id), arc(c.id, d.id), arc(a.id, e.id)],
+			a.id
+		).nodes;
+		const xOf = new Map(layoutLocalStemma(nodes).nodes.map(node => [node.id, node.x]));
+
+		expect(xOf.get(e.id)).toBe(xOf.get(a.id));
+		expect(xOf.get(c.id)).toBe((xOf.get(b.id)! + xOf.get(d.id)!) / 2);
+		expect(xOf.get(b.id)).toBeGreaterThan(xOf.get(e.id)!);
+	});
+
 	it('still places readings an arc cycle left without a root', () => {
 		const readings = chainReadings();
 		const nodes = projectLocalStemma(
