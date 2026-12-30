@@ -4,7 +4,7 @@
 	let { getActions, close }: { getActions: () => ImageAction[]; close: () => void } = $props();
 </script>
 
-<ul class="tri-menu tri-menu-surface wide">
+<ul class="tri-menu tri-menu-surface" style="max-width: 15rem">
 	{#each getActions() as { icon: Icon, label, run } (label)}
 		<li>
 			<button

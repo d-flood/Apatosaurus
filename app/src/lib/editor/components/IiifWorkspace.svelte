@@ -402,7 +402,6 @@
 	});
 
 	const plugins = [
-		createImageOptionsPlugin(() => imageActions),
 		createAnnotationEditorPlugin({
 			adapter: new AppAnnotationAdapter(
 				() => transcriptionId,
@@ -423,6 +422,7 @@
 				invalidate => viewerState?.subscribe(invalidate) || (() => {})
 			) as AnnotationEditorExtension,
 		}),
+		createImageOptionsPlugin(() => imageActions),
 	];
 
 	const viewerConfig = {

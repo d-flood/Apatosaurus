@@ -138,6 +138,10 @@
 	font-style: normal;
 	font-weight: bold;
 	src: url('../static/fonts/GentiumPlus/GentiumPlus-Bold.woff2') format('woff2');
+	/* Match Gentium Alt's metrics so nomina sacra overlines sit at the same height in both weights. */
+	ascent-override: 85.9%;
+	descent-override: 27.6%;
+	line-gap-override: 0%;
 }
 
 @font-face {
