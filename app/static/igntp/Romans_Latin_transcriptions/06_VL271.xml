@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [ 
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL271"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Romans in VL 271</title>
+				<title type="document" n="271">VL 271</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="06">Romans</title>
+				<title type="short" level="m" xml:lang="en" n="06">Rom.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2014-07-31">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>30.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>Spain</country>
+ 							<settlement>Toledo</settlement>
+								<repository>Biblioteca del Cabildo</repository>
+									<idno>35-6</idno>
+ 						<altIdentifier type="VL">
+							<idno>271</idno>
+						</altIdentifier>
+						</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from digitised blank and white microfilm. This transcription includes all corrections, page layout information, formatting and abbreviations. All punctuation has been transcribed as a full stop. Word divisions correspond to the Vulgate base text. The transcriber was Hugh Houghton in July 2014. </p> <p>This single lection is Old Latin in affiliation.</p> <p>The plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="1" when="2016-11-30">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P169r-VL271" n="169r" type="folio"/>
+<cb xml:id="P169rC1-VL271" n="1"/>
+<lb xml:id="P169rC1L1-VL271" n="1"/><div n="B06" type="book"><div n="B06K8" type="chapter"><ab n="B06K8V22"><fw type="lectTitle"><w>ep<ex>is</ex>t<ex>o</ex>la</w><w>pauli</w><w>ap<ex>o</ex>st<ex>o</ex>li</w><w>ad</w><w>romanos</w></fw>
+<lb xml:id="P169rC1L2-VL271" n="2"/><fw type="lectTitle"><w><hi rend="cap3">F</hi>r<ex>atre</ex>s</w></fw><w>scim<ex>u</ex>s</w><w>quod</w><w>omnis</w><w>creatura</w><w>ingemescit</w>
+<lb xml:id="P169rC1L3-VL271" n="3"/><w>et</w><w>condolet</w><w>usq<ex>ue</ex></w><w>adhuc</w><pc>.</pc></ab><ab n="B06K8V23"><w>non</w><w>solum</w><w>au<ex>te</ex>m</w><w>illi</w><pc>.</pc><w>sed</w>
+<lb xml:id="P169rC1L4-VL271" n="4"/><w>et</w><w>nos</w><w>ipsi</w><w>qui</w><w>primitias</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>abem<ex>u</ex>s</w><pc>.</pc><w>et</w><w>ipsi</w><w>intra</w>
+<lb xml:id="P169rC1L5-VL271" n="5"/><w>nos</w><w>gemim<ex>u</ex>s</w><w>expectantes</w><w>redemptionem</w><w>corporis</w>
+<lb xml:id="P169rC1L6-VL271" n="6"/><w>n<ex>ost</ex>ri</w><pc>.</pc></ab><ab n="B06K8V24"><w>spe</w><w>enim</w><w>salui</w><w>facti</w><w>sum<ex>u</ex>s</w><pc>.</pc><w>Spes</w><w>autem</w><w>q<ex>uae</ex></w>
+<lb xml:id="P169rC1L7-VL271" n="7"/><w>uidetur</w><w>non</w><w>est</w><w>spes</w><pc>.</pc><w>quod</w><w>enim</w><w>uidet</w><w>quis</w><w>quid</w>
+<lb xml:id="P169rC1L8-VL271" n="8"/><w>sperat</w><pc>.</pc></ab><ab n="B06K8V25"><w>Si</w><w>enim</w><w>quod</w><app><rdg type="orig" hand="firsthand"><w>et</w><w>quid</w></rdg><rdg type="corr" hand="corrector"><w>non</w></rdg></app><w>uidem<ex>u</ex>s</w><w>speramus</w><pc>.</pc><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><w>p<ex>er</ex></w><w>patientiam</w><w>expectam<supplied reason="lacuna/illegible">us</supplied></w></rdg></app>
+<lb xml:id="P169rC1L9-VL271" n="9" rend="hang"/></ab><ab n="B06K8V26"><w>Similiter</w><w>au<ex>te</ex>m</w><w>et</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>adiubat</w><w>infirmitatem</w><w>nostre</w>
+<lb xml:id="P169rC1L10-VL271" n="10"/><w>orationis</w><pc>.</pc><w>nam</w><w>quid</w><w>orem<ex>u</ex>s</w><w>sicut</w><w>oportet</w><w>nescim<ex>u</ex>s</w><pc>.</pc>
+<lb xml:id="P169rC1L11-VL271" n="11"/><w>sed</w><w>ipse</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>potulat</w><w>pro</w><w>nobis</w><w>gemitib<ex>u</ex>s</w><w>inenarra
+<lb break="no" xml:id="P169rC1L12-VL271" n="12"/>bilib<ex>u</ex>s</w><w>q<ex>uae</ex></w><w>uerbis</w><w>exprimi</w><w>non</w><w>possunt</w><pc>.</pc>
+<lb xml:id="P169rC1L13-VL271" n="13" rend="hang"/></ab><ab n="B06K8V27"><w>Qui</w><w>au<ex>te</ex>m</w><w>scrutatur</w><w>corda</w><w>scit</w><w>quid</w><w>desideret</w>
+<lb xml:id="P169rC1L14-VL271" n="14"/><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>quia</w><w>secundum</w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w></rdg></app><w>interpellat</w><w>pro</w><w>s<ex>an</ex>c<ex>t</ex>is</w><pc>.</pc><w>A<ex>me</ex>n</w><pc>.</pc></ab></div></div></body></text></TEI>

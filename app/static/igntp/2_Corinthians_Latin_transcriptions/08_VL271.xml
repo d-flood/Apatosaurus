@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL271"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 2 Corinthians in VL 271</title>
+				<title type="document" n="271">VL 271</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="08">2 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="08">2 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2017-05-11">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+						<country>Spain</country>
+							<settlement>Toledo</settlement>
+								<repository>Biblioteca del Cabildo</repository>
+									<idno>35-6</idno>
+								<msName xml:lang="en">Liber misticus</msName>
+						<altIdentifier type="VL">
+							<idno>271</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from scanned black-and-white microfilm. This transcription includes all corrections, page layout information, formatting, abbreviations and digraphs. Unless otherwise indicated, word divisions correspond to the Vulgate base text. The transcriber was Hugh Houghton in May 2017.</p> <p>There is one 2Cor reading in VL 262; fol 156v-157r (img 160), 2Cor 4:5-5:1. Indicated as 'corintios prima'! The corrections are mostly towards a non-Vg text.</p><p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P156v-VL271" n="156v" type="folio"/>
+<cb xml:id="P156vC1-VL271" n="1"/>
+<lb xml:id="P156vC1L1-VL271" n="1"/><div n="B08" type="book"><div n="B08K4" type="chapter"><ab n="B08K4V5"><fw type="lectTitle"><w>ep<ex>i</ex>stola</w><w>pauli</w><w>ap<ex>o</ex>st<ex>o</ex>li</w><w>ad</w><w>corinteos</w><w>prima</w><pc>:</pc></fw>
+<lb xml:id="P156vC1L2-VL271" n="2" rend="hang"/><fw type="lectTitle"><w>Fr<ex>atre</ex>s</w><pc>·</pc></fw><w>non</w><w>nosmet</w><w>ipsos</w><app><rdg type="orig" hand="firsthand"><w>predicamus</w></rdg><rdg type="corr" hand="corrector"><w>conmendamus</w></rdg></app><pc>·</pc><w>sed</w><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">dnm</hi></abbr></w>
+<lb xml:id="P156vC1L3-VL271" n="3"/><w>n<ex>ost</ex>r<ex>u</ex>m</w><pc>·</pc><w>Nos</w><w>au<ex>te</ex>m</w><w>conseruos</w><w>u<ex>est</ex>ros</w><w>p<ex>er</ex></w><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><pc>:</pc>
+<lb xml:id="P156vC1L4-VL271" n="4" rend="hang"/></ab><ab n="B08K4V6"><w>Q<ex>uo</ex>n<ex>ia</ex>m</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>qui</w><w>dixit</w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><w>de</w><w>tenebris</w><w>lumen</w><w>splendescere</w><w>inluxit</w></rdg></app><w>in</w><w>cordib<ex>u</ex>s</w><w>n<ex>ost</ex>ris</w><w>ad</w><w>inluminationem</w>
+<lb xml:id="P156vC1L5-VL271" n="5"/><w>scientie</w><w>claritatis</w><w>dei</w><w>in</w><w>facie<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><pc>:</pc>
+<lb xml:id="P156vC1L6-VL271" n="6" rend="hang"/></ab><ab n="B08K4V7"><w>Abemus</w><w>au<ex>te</ex>m</w><w>tesaur<ex>um</ex></w><w>istum</w><w>in</w><w>uasis</w><w>fictilib<ex>u</ex>s</w>
+<lb xml:id="P156vC1L7-VL271" n="7"/><w>ut</w><w>sublimitas</w><w>sit</w><app><rdg type="orig" hand="firsthand"><w>uirtus</w></rdg><rdg type="corr" hand="corrector"><w>uirtutis</w></rdg></app><w>dei</w><pc>·</pc><w>et</w><w>non</w><w>ex</w><w>nob<ex>is</ex></w>
+<lb xml:id="P156vC1L8-VL271" n="8"/></ab><ab n="B08K4V8"><w>in</w><w>om<ex>n</ex>ib<ex>us</ex></w><w>tribulationem</w><w>patimur</w><pc>·</pc><w>sed</w><w>non</w>
+<lb xml:id="P156vC1L9-VL271" n="9"/><w>angustiamur</w><pc>:</pc><app><rdg type="orig" hand="firsthand"><w>Adperamur</w></rdg><rdg type="corr" hand="corrector"><w>Aporiamur</w></rdg></app><pc>·</pc><w>sed</w><w>non</w><w>distitui
+<lb break="no" xml:id="P156vC1L10-VL271" n="10"/>mur</w><pc>:</pc></ab><ab n="B08K4V9"><w>Persecutionem</w><w>patimur</w><pc>·</pc><w>sed</w><w>non</w><app><rdg type="orig" hand="firsthand"><w>dere
+<lb break="no" xml:id="P156vC1L11-VL271" n="11"/>linquimur</w></rdg><rdg type="corr" hand="corrector"><w>reliquimur</w></rdg></app><pc>:</pc><w>Deicimur</w><pc>·</pc><w>sed</w><w>non</w><w>perimus</w><pc>:</pc>
+<lb xml:id="P156vC1L12-VL271" n="12" rend="hang"/></ab><ab n="B08K4V10"><w>Semp<ex>er</ex></w><w>mortificationem</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>in</w><app><rdg type="orig" hand="firsthand"><w>cordib<ex>u</ex>s</w><w>n<ex>ost</ex>ris</w></rdg><rdg type="corr" hand="corrector"><w>corpore</w><w>n<ex>ost</ex>ro</w></rdg></app><w>circu<ex>m</ex>
+<lb break="no" xml:id="P156vC1L13-VL271" n="13"/>ferentes</w><pc>·</pc><w>ut</w><w>et</w><w>uita</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>in</w><w>corporib<ex>u</ex>s</w><w>manifes
+<lb break="no" xml:id="P156vC1L14-VL271" n="14"/>tetur</w><pc>:</pc></ab><ab n="B08K4V11"><w>Semp<ex>er</ex></w><w>nos</w><w>qui</w><w>uibimus</w><w>in</w><w>morte</w>
+<lb xml:id="P156vC1L15-VL271" n="15"/><w>tradimur</w><pc>:</pc><w>Propter</w><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><w>ut</w><w>hec</w><w>uita</w><note type="editorial">There is a mark of abbreviation or possibly an 'm' after 'uita'</note><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w>
+<lb xml:id="P156vC1L16-VL271" n="16"/><w>manifestetur</w><w>in</w><w>carne</w><w>n<ex>ost</ex>ra</w><w>mortali</w></ab><ab n="B08K4V12"><w>ergo</w>
+<lb xml:id="P156vC1L17-VL271" n="17"/><w>mors</w><w>in</w><w>nobis</w><w>operatur</w><w>uitam</w><w>au<ex>te</ex>m</w><w>in</w>
+<lb xml:id="P156vC1L18-VL271" n="18"/><w>uobis</w><pc>:</pc></ab><ab n="B08K4V13"><w>Abentes</w><w>au<ex>te</ex>m</w><w>eundem</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><w>fidei</w>
+<lb xml:id="P156vC1L19-VL271" n="19"/><w>sicut</w><w>scribtum</w><w>est</w><pc>:</pc><w>Credidi</w><w>propter</w><w>quod</w>
+<lb xml:id="P156vC1L20-VL271" n="20"/><w>locutus</w><w>sum</w><pc>·</pc><w>et</w><w>nos</w><w>credim<ex>u</ex>s</w><pc>·</pc><w>propter</w>
+<pb xml:id="P157r-VL271" n="157r" type="folio"/>
+<cb xml:id="P157rC1-VL271" n="1"/>
+<lb xml:id="P157rC1L1-VL271" n="1"/><w>quod</w><w>et</w><w>loquimur</w><pc>·</pc></ab><ab n="B08K4V14"><w>scientes</w><w>q<ex>uo</ex>n<ex>ia</ex>m</w><w>qui</w><w>suscitabit</w>
+<lb xml:id="P157rC1L2-VL271" n="2"/><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><pc>·</pc><w>et</w><w>nos</w><w>cum</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>suscitabit</w><pc>·</pc><w>et</w><app><rdg type="orig" hand="firsthand"><w>consti
+<lb break="no" xml:id="P157rC1L3-VL271" n="3"/>tuit</w></rdg><rdg type="corr" hand="corrector"><w>constituet</w></rdg></app><w>uobiscum</w></ab><ab n="B08K4V15"><w>omn<ex>i</ex>a</w><w>enim</w><w>propter</w><w>uos</w>
+<lb xml:id="P157rC1L4-VL271" n="4"/><w>ut</w><w>gratiam</w><w>abundans</w><w>p<ex>er</ex></w><w>multos</w><w>gratiar<ex>um</ex></w>
+<lb xml:id="P157rC1L5-VL271" n="5"/><w>actio</w><w>alium</w><w>det</w><w>in</w><w>gl<ex>ori</ex>a</w><w>dei</w></ab><ab n="B08K4V16"><w>propter</w><w>quod</w>
+<lb xml:id="P157rC1L6-VL271" n="6"/><w>non</w><w>deficimur</w><pc>:</pc><w>Sed</w><w>licet</w><w>his</w><w>qui</w><w>foris</w><w>est</w>
+<lb xml:id="P157rC1L7-VL271" n="7"/><w>n<ex>o</ex>s<ex>te</ex>r</w><w>homo</w><w>cor<ex>um</ex></w><w>pater</w><w>his</w><w>qui</w><w>intus</w><w>est</w>
+<lb xml:id="P157rC1L8-VL271" n="8"/><w>renouatur</w><w>de</w><w>die</w><w>in</w><w>die</w><pc>:</pc></ab><ab n="B08K4V17"><w>Id</w><w>enim</w><w>quod</w>
+<lb xml:id="P157rC1L9-VL271" n="9"/><w>presenti</w><w>operatur</w><w>in</w><w>nobis</w><pc>·</pc></ab><ab n="B08K4V18"><w>non</w><w>contemplat<ex>u</ex>r</w>
+<lb xml:id="P157rC1L10-VL271" n="10"/><w>nobis</w><w>q<ex>ue</ex></w><w>uidetur</w><pc>·</pc><w>sed</w><w>q<ex>ue</ex></w><w>non</w><w>uidentur</w><pc>:</pc>
+<lb xml:id="P157rC1L11-VL271" n="11" rend="hang"/><w>Que</w><w>enim</w><w>uidentur</w><w>temporalia</w><w>sunt</w><pc>·</pc><w>q<ex>ue</ex></w><w>non</w>
+<lb xml:id="P157rC1L12-VL271" n="12"/><w>uidentur</w><w>eterna</w><w>sunt</w><pc>:</pc></ab></div><div n="B08K5" type="chapter"><ab n="B08K5V1"><w>Scim<ex>u</ex>s</w><w>enim</w><w>q<ex>uo</ex>n<ex>ia</ex>m</w>
+<lb xml:id="P157rC1L13-VL271" n="13"/><w>si</w><w>terrestris</w><w>dom<ex>u</ex>s</w><w>n<ex>ost</ex>ra</w><app><rdg type="orig" hand="firsthand"><w>ui<ex>u</ex>s</w><w>abitationis</w></rdg><rdg type="corr" hand="corrector"><w>hui<ex>u</ex>s</w><w>habitationis</w></rdg></app><w>dissol
+<lb break="no" xml:id="P157rC1L14-VL271" n="14"/>bantur</w><w>quod</w><w>edificationem</w><w>ex</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><app><rdg type="orig" hand="firsthand"><w>auem<ex>u</ex>s</w></rdg><rdg type="corr" hand="corrector"><w>abem<ex>u</ex>s</w></rdg></app>
+<lb xml:id="P157rC1L15-VL271" n="15"/><w>domum</w><w>non</w><w>manufacta</w><pc>·</pc><w>sed</w><w>eterna</w><w>in</w>
+<lb xml:id="P157rC1L16-VL271" n="16"/><w>celis</w><pc>:</pc><fw type="lectTitle"><w>am<ex>en</ex></w></fw></ab></div></div></body></text></TEI>

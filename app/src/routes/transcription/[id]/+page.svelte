@@ -7,6 +7,7 @@
 		getProjectTranscriptionStatusForOwnedTranscription,
 		getTranscription,
 		listDocumentFileProblems,
+		listPageCanvasLinks,
 		listTranscriptionVersions,
 		loadTranscriptionVersionContent,
 		replaceTranscriptionCurrent,
@@ -39,10 +40,15 @@
 	} from '$lib/shell/components/VersionControls.svelte';
 	import { compareTranscriptions, formatTranscriptionPart } from '$lib/shell/version-compare';
 	import TranscriptionLineage from '$lib/transcription/components/TranscriptionLineage.svelte';
+	import ReadStatus from '$lib/htr/components/ReadStatus.svelte';
+	import { loadLocate, type Locate } from '$lib/htr/finder';
+	import { ImageReads } from '$lib/htr/image-reads.svelte';
+	import { htrAccess } from '$lib/htr/service.svelte';
 	import { parseGaNumber } from '$lib/iiif/intf';
-	import { pageCanvasLinkInput } from '$lib/iiif/linking';
+	import { isSameImage, newPageIndex, pageCanvasLinkInput } from '$lib/iiif/linking';
 	import { imagePopupChannel, type ImagePopupChannel } from '$lib/iiif/popup-sync';
 	import type {
+		ImageReading,
 		ImageView,
 		PageDraft,
 		PageFocus,
@@ -74,6 +80,7 @@
 	};
 	type TranscriptionEditorHandle = {
 		flushPendingAutosave: () => Promise<boolean>;
+		insertReading: (reading: ImageReading, index: number, locate: Locate) => PageRef[];
 	};
 
 	let transcription = $state<TranscriptionRecord | null>(null);
@@ -374,10 +381,6 @@
 		});
 	}
 
-	function isSameImage(a: PageImage | null | undefined, b: PageImage | null) {
-		return a?.source.id === b?.source.id && a?.canvas.canvasId === b?.canvas.canvasId;
-	}
-
 	const visibleDraft = $derived(
 		pairingImage && isSameImage(pageDraft?.image, pairingImage) ? null : pageDraft
 	);
@@ -387,20 +390,52 @@
 		pageDraft = draft;
 	}
 
-	async function pairPage(page: PageRef, image: PageImage) {
+	const pairPage = (page: PageRef, image: PageImage) => pairPages([page], image);
+
+	async function pairPages(pages: PageRef[], image: PageImage) {
 		pairingImage = image;
 		pairingFailure = null;
 		try {
 			await flushEditor();
-			await savePageCanvasLinks([
-				pageCanvasLinkInput(transcriptionId, image.source, { page, canvas: image.canvas }),
-			]);
+			await savePageCanvasLinks(
+				pages.map(page =>
+					pageCanvasLinkInput(transcriptionId, image.source, {
+						page,
+						canvas: image.canvas,
+					})
+				)
+			);
 		} catch (cause) {
 			pairingImage = null;
 			const reason = cause instanceof Error ? cause.message : '';
-			pairingFailure = `${page.pageName || 'The page'} was not paired with its image. ${reason}`;
+			pairingFailure = `${pages[0]?.pageName || 'The page'} was not paired with its image. ${reason}`;
 		}
 	}
+
+	async function addReading(reading: ImageReading) {
+		const { source, canvas } = reading.image;
+		const [locate, links] = await Promise.all([
+			loadLocate(),
+			listPageCanvasLinks(transcriptionId),
+		]);
+		if (fileProblem) throw new Error('Saving is blocked, so its text was not added.');
+		if (!transcriptionEditorRef) throw new Error('The editor is closed.');
+		const index = newPageIndex(
+			editorPages,
+			links.filter(link => link.manifestSourceId === source.id),
+			canvas
+		);
+		const pages = transcriptionEditorRef.insertReading(reading, index, locate);
+		await pairPages(pages, reading.image);
+		await flushEditor();
+		if (imageView?.canvasId === canvas.canvasId) handleRequestPageJump(pages[0].pageId);
+	}
+
+	const imageReads = new ImageReads(transcriptionId, addReading);
+
+	$effect(() => {
+		if (transcriptionEditorRef && htrAccess.token) untrack(() => imageReads.resume());
+	});
 
 	function handleActivePage(page: PageEditorMetadata | null, moved: boolean) {
 		if (!page) pageFocus = null;
@@ -444,6 +479,9 @@
 			gaNumber,
 			title: transcriptionTitle,
 			view: untrack(() => imageView),
+			readOnly: fileProblem !== null,
+			reads: imageReads.progress,
+			readNotice: imageReads.notice,
 		});
 	}
 
@@ -453,6 +491,8 @@
 		if (message?.type === 'popup-ready') sendStateToPopup();
 		else if (message?.type === 'popup-view') imageView = message.view;
 		else if (message?.type === 'popup-draft') handleDraftChange(message.draft);
+		else if (message?.type === 'popup-read') imageReads.start(message.request);
+		else if (message?.type === 'popup-dismiss-read') imageReads.dismiss(message.ref);
 		else if (message?.type === 'popup-page-jump') handleRequestPageJump(message.pageId);
 		else if (message?.type === 'popup-closed') handlePopupClosed();
 	}
@@ -470,6 +510,7 @@
 		return () => {
 			window.removeEventListener('message', handleWindowMessage);
 			window.clearInterval(timer);
+			imageReads.close();
 		};
 	});
 
@@ -580,6 +621,10 @@
 					{gaNumber}
 					initialView={imageView}
 					onPageJump={handleRequestPageJump}
+					reads={imageReads.progress}
+					readNotice={imageReads.notice}
+					onRead={fileProblem ? undefined : request => imageReads.start(request)}
+					onDismissRead={ref => imageReads.dismiss(ref)}
 					onDraftChange={handleDraftChange}
 					onViewChange={view => (imageView = view)}
 					onPopOut={handlePopOutViewer}
@@ -644,6 +689,13 @@
 				{#key `${presenceProjectId}/${presenceDocumentId}`}
 					<EditingNotice projectId={presenceProjectId} documentId={presenceDocumentId} />
 				{/key}
+			{/if}
+
+			{#if !iiifWorkspaceOpen && !imagePopup}
+				<ReadStatus
+					reads={imageReads.progress}
+					onDismiss={ref => imageReads.dismiss(ref)}
+				/>
 			{/if}
 
 			{#if pairingFailure}

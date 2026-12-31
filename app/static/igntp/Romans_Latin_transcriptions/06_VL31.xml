@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL31"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Romans in VL 31</title>
+				<title type="document" n="31">VL 31</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="06">Romans</title>
+				<title type="short" level="m" xml:lang="en" n="06">Rom.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2013-08-31">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+				<respStmt><resp when="2013-12-20">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>30.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+						<country>Italy</country>
+ 							<settlement>Milano</settlement>
+								<repository>Biblioteca Ambrosiana</repository>
+									<idno>T. 27 sup</idno>
+							<msName xml:lang="la"></msName>
+						<altIdentifier type="VL">
+							<idno>31</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, reproducing the text provided by Lambot in his article from 1931 (North Italian Services of the Eleventh Century), but does not reproduce either the capitalisation of characters or the punctuation.The lineation corresponds to Lambot's edition. The transcriber was Christina Kreinecker in August 2013 and the transcription was proofread against the same source by Hugh Houghton in December 2013.</p> <p>The proofread plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="2" when="2018-04-26">Duplicate ab element removed by Hugh Houghton.</change>
+			<change n="1" when="2016-11-30">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P14r-VL31" n="14r" type="folio"/>
+<cb xml:id="P14rC1-VL31" n="1"/>
+<lb xml:id="P14rC1L1-VL31" n="1"/><div n="B06" type="book"><div n="B06K10" type="chapter"><ab n="B06K10V13"><fw type="lectTitle"><w>lectio</w><w>epistolae</w><w>ad</w><w>romanos</w></fw>
+<lb xml:id="P14rC1L2-VL31" n="2"/><w>fratres</w><w>quicumque</w><w>inuocauerit</w><w>nomen</w><w>domini</w><w>saluus</w>
+<lb xml:id="P14rC1L3-VL31" n="3"/><w>erit</w></ab><ab n="B06K10V14"><w>quomodo</w><w>ergo</w><w>inuocabunt</w><w>in</w><w>quem</w><w>non</w><w>crediderunt</w>
+<lb xml:id="P14rC1L4-VL31" n="4"/><w>aut</w><w>quomodo</w><w>credent</w><w>ei</w><w>quem</w><w>non</w><w>audierunt</w><w>quomodo</w>
+<lb xml:id="P14rC1L5-VL31" n="5"/><w>autem</w><w>audient</w><w>sine</w><w>praedicante</w></ab><ab n="B06K10V15"><w>quomodo</w><w>uero</w><w>praedi
+<lb break="no" xml:id="P14rC1L6-VL31" n="6"/>cabunt</w><w>nisi</w><w>mittantur</w><w>sicut</w><w>scriptum</w><w>est</w><w>quam</w>
+<pb xml:id="P14v-VL31" n="14v" type="folio"/>
+<cb xml:id="P14vC1-VL31" n="1"/>
+<lb xml:id="P14vC1L1-VL31" n="1"/><w>speciosi</w><w>pedes</w><w>euangelizantium</w><w>pacem</w><w>euangelizantium</w><w>bona</w>
+<lb xml:id="P14vC1L2-VL31" n="2"/></ab><ab n="B06K10V16"><w>sed</w><w>non</w><w>omnes</w><w>obediunt</w><w>euangelio</w><w>esaias</w><w>autem</w><w>dicit</w>
+<lb xml:id="P14vC1L3-VL31" n="3"/><w>domine</w><w>quis</w><w>credidit</w><w>auditui</w><w>nostro</w></ab><ab n="B06K10V17"><w>ergo</w><w>fides</w><w>ex</w><w>auditu</w>
+<lb xml:id="P14vC1L4-VL31" n="4"/><w>auditus</w><w>autem</w><w>per</w><w>uerbum</w><w>Christi</w></ab></div></div></body></text></TEI>

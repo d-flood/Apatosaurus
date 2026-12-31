@@ -93,4 +93,40 @@ describe('IgntpImportPanel', () => {
 		expect(onImport).toHaveBeenCalledOnce();
 		expect(onImport).toHaveBeenCalledWith([catalog.groups[0].entries[1]]);
 	});
+
+	it('keeps books closed until they are opened or searched, and open while selecting', async () => {
+		const [romans] = catalog.groups;
+		const view = render(IgntpImportPanel, {
+			catalog: {
+				...catalog,
+				groups: [
+					romans,
+					{
+						name: 'John_Greek_transcriptions',
+						entries: [
+							{
+								...romans.entries[0],
+								path: 'John_Greek_transcriptions/04_05.xml',
+								fileName: '04_05.xml',
+								title: 'GA 05 (John)',
+							},
+						],
+					},
+				],
+			},
+			onImport: vi.fn(),
+		});
+
+		const john = browserPage.getByLabelText('04_05.xml');
+		await expect.element(john).not.toBeVisible();
+		await browserPage.getByText('John Greek').click();
+		await expect.element(john).toBeVisible();
+		await browserPage.getByRole('button', { name: 'Select all 1' }).click();
+		await expect.element(john).toBeChecked();
+		await view.rerender({ importedKeys: ['02'] });
+		await new Promise(resolve => setTimeout(resolve, 500));
+		await expect.element(john).toBeVisible();
+		await browserPage.getByLabelText('Search the IGNTP library').fill('romans');
+		await expect.element(browserPage.getByLabelText('NT_GRC_01_Rom.xml')).toBeVisible();
+	});
 });

@@ -21,6 +21,7 @@
 	import {
 		createColumnSplitTransaction,
 		prepareManuscriptDocumentEntry,
+		setLineWrapped,
 	} from '$lib/editor/structure';
 	import { Editor } from '@tiptap/core';
 	import { NodeSelection, TextSelection, type EditorState } from '@tiptap/pm/state';
@@ -85,6 +86,7 @@
 		type TextMarkTarget,
 	} from '../editorInteractions';
 	import type {
+		ImageReading,
 		PageDraft,
 		PageImage,
 		PageRef,
@@ -92,6 +94,12 @@
 	} from '$lib/iiif/types';
 	import type { ReferenceEditionCatalogEntry } from '$lib/reference-editions/catalog';
 	import type { ParsedReferenceEdition } from '$lib/reference-editions/source';
+	import { suggestPageName } from '$lib/iiif/linking';
+	import type { Locate } from '$lib/htr/finder';
+	import { buildReadColumns, SCHOLIA, type VerseContext } from '$lib/htr/read-page';
+	import { buildSurface, readSurfaces, withSurfaces, type PageSurfaces } from '$lib/htr/zones';
+	import { UNCONFIRMED_SEED_META } from '../schema/marks';
+	import { milestoneContextAt } from '../schema/transcription-index';
 	import { insertReferenceEditionRange } from '$lib/reference-editions/insertion';
 	import ReferenceEditionPicker from './ReferenceEditionPicker.svelte';
 
@@ -175,6 +183,7 @@
 	let canonicalDocument = $state<StoredTranscriptionDocument>(EMPTY_TRANSCRIPTION_DOC);
 	let unconfirmedVerseCount = $state(0);
 	let referenceEditionPickerOpen = $state(false);
+	let surfaces: PageSurfaces = new Map();
 	let pendingReferenceEditionsUsed: string[] | null = null;
 	let pendingReferenceEditionAttributions: Record<string, string> | null = null;
 
@@ -578,6 +587,7 @@
 				coerceTranscriptionDocument(transcription.content_json) ??
 				EMPTY_TRANSCRIPTION_DOC;
 			canonicalDocument = initialDocument;
+			surfaces = readSurfaces(initialDocument);
 			const initialPm = toProseMirror(initialDocument) as any;
 			const repairResult = prepareManuscriptDocumentEntry(initialPm);
 			if (repairResult.repaired && repairResult.issues.length > 0) {
@@ -795,8 +805,7 @@
 			}
 		});
 		if (lineNode && linePos !== null) {
-			const newWrapped = !lineNode.attrs.wrapped;
-			const newAttrs = { ...lineNode.attrs, wrapped: newWrapped };
+			const newAttrs = setLineWrapped(lineNode.attrs, !lineNode.attrs.wrapped);
 			const tr = state.tr.setNodeMarkup(linePos, null, newAttrs);
 			view.dispatch(tr);
 		}
@@ -920,6 +929,67 @@
 		if (draft.image) onPairPage?.({ ...page, pageOrder: draft.index + 1 }, draft.image);
 	}
 
+	/** Leaves the caret alone, because a reading can arrive while the scholar types elsewhere. */
+	export function insertReading(
+		{ image, reading }: ImageReading,
+		index: number,
+		locate: Locate
+	): PageRef[] {
+		const editor = editorState.editor;
+		if (!editor) throw new Error('The editor is not ready.');
+		const { state, view } = editor;
+		const insertAt = pagePosition(state.doc, index);
+		const takenNames = pages.flatMap(page => page.pageName ?? []);
+		const lastScholion = new Map<string, number>();
+		state.doc.descendants(({ type, attrs }) => {
+			if (type.name !== 'verse' || attrs.book !== SCHOLIA) return;
+			const highest = lastScholion.get(attrs.chapter) ?? 0;
+			lastScholion.set(attrs.chapter, Math.max(highest, Number(attrs.verse) || 0));
+		});
+		const nextScholion = (chapter: string) => {
+			const next = (lastScholion.get(chapter) ?? 0) + 1;
+			lastScholion.set(chapter, next);
+			return String(next);
+		};
+
+		let previousName = pages[index - 1]?.pageName ?? null;
+		let before: VerseContext = milestoneContextAt(state, insertAt);
+		const tr = state.tr;
+		let position = insertAt;
+		const added = reading.pages.map((readPage, offset): PageRef => {
+			const pageId = createEditorPageId();
+			const pageName =
+				suggestPageName(image.canvas.canvasLabel, previousName, takenNames) || null;
+			if (pageName) takenNames.push(pageName);
+			previousName = pageName;
+			const content = buildReadColumns(readPage, {
+				pageId,
+				locate,
+				before,
+				nextScholion,
+			});
+			const page = state.schema.nodeFromJSON({
+				type: 'page',
+				attrs: { pageId, pageName },
+				content,
+			});
+			page.descendants(({ type, attrs }) => {
+				if (type.name === 'verse') before = attrs;
+			});
+			tr.insert(position, page);
+			position += page.nodeSize;
+			surfaces.set(pageId, buildSurface(pageId, image.canvas.canvasId, reading, readPage));
+			return { pageId, pageName, pageOrder: index + offset + 1 };
+		});
+		view.dispatch(
+			tr
+				.setMeta(UNCONFIRMED_SEED_META, true)
+				// Inserting into an empty document looks like replacing all of it.
+				.setMeta('allowFullDocumentReplacement', true)
+		);
+		return added;
+	}
+
 	$effect(() => {
 		const editor = editorState.editor;
 		const index = shownDraft?.index ?? null;
@@ -1010,7 +1080,10 @@
 	function withCanonicalFields(
 		editorDocument: StoredTranscriptionDocument
 	): StoredTranscriptionDocument {
-		const mergedDocument = mergeWithCanonicalDocument(canonicalDocument, editorDocument);
+		const mergedDocument = withSurfaces(
+			mergeWithCanonicalDocument(canonicalDocument, editorDocument),
+			surfaces
+		);
 		return pendingReferenceEditionsUsed
 			? {
 					...mergedDocument,

@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL32"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 1 Corinthians in VL 32</title>
+				<title type="document" n="32">VL 32</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="07">1 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="07">1 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2013-08-11">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+	<respStmt><resp when="2014-11-20">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+						<country>Germany</country>
+ 							<settlement>Wolfenbüttel</settlement>
+								<repository>Herzog-August-Bibliothek</repository>
+									<idno>Weißenburg 76</idno>
+							<msName xml:lang="la">Lectionarium Guelferbytanus</msName>
+							<msName xml:lang="en">Wolfenbuttel Lectionary</msName>
+						<altIdentifier type="VL">
+							<idno>32</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, using the edition of Dold (Abermals neue Fragmente des Salzburger Kurzsakramentars, 1936). Bold letters at the beginning of lines indicate ekthesis, italic print represents reconstruction (often Vulgate text) where the text is fragmentary and does not indicate that this was "the most likely" text or any of that sort, it is simply a "filling text" (cf. p. XX-XXI in Dold). Smaller written "m"-characters in Dold's article are interpreted as an overline and are therefore transcribed as (m) (cf. p. CVIII in Dold's article where he mentions the presence of such overlines though not how he is presenting them in this transcription).Unless otherwise indicated, word divisions correspond to the Vulgate base text.On p. LXXXVI Dold says that in most of the Pauline Epistles the text follows the Vulgate version (mostly the one that is attested in W [= Wordsworth-White edition 1889sq. of the NT Vulgate]). But there are also "many" instances in which - "occasionally" - there are "surprising reminiscences" of old Latin versions of the Pauline text.</p> <p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P90r-VL32" n="90r" type="folio"/>
+<cb xml:id="P90rC1-VL32" n="1"/>
+<lb xml:id="P90rC1L1-VL32" n="1"/><note type="editorial">Old folio 7rQ.(q); Page 62 in Dold.</note>
+<lb xml:id="P90rC1L2-VL32" n="2" rend="hang"/><div n="B07" type="book"><div n="B07K7" type="chapter"><ab n="B07K7V25"><w>De</w><w>uirgenibus</w><w>praecept<supplied reason="illegible">um</supplied></w><w><supplied reason="illegible"><abbr type="nomSac">dni</abbr></supplied></w><w><supplied reason="illegible">non</supplied></w><w><supplied reason="illegible">habeo</supplied></w><w>consilium</w>
+<lb xml:id="P90rC1L3-VL32" n="3"/><w>autem</w><w>do</w><w>tamquam</w><w>misericordiam</w><w>consecutus</w><w>a</w><w><abbr type="nomSac">dno</abbr></w>
+<lb xml:id="P90rC1L4-VL32" n="4"/><w>ut</w><w>sim</w><w>fidelis</w></ab><ab n="B07K7V26"><w>Existimo</w><w>ergo</w><w>hoc</w><w><supplied reason="illegible">bonum</supplied></w><w>esse</w><w>propter</w>
+<lb xml:id="P90rC1L5-VL32" n="5"/><w>instantem</w><w>necessitatem</w><w>quon<supplied reason="illegible">iam</supplied></w><w><supplied reason="illegible">bonum</supplied></w><w><supplied reason="illegible">e</supplied>st</w><w>homini</w>
+<lb xml:id="P90rC1L6-VL32" n="6"/><w>sic</w><w>esse</w></ab><ab n="B07K7V27"><w>Alligatus</w><w>es</w><w>uxori</w><w>n<supplied reason="illegible">o</supplied>li</w><w>quaerere</w><w>solutionem</w>
+<lb xml:id="P90rC1L7-VL32" n="7"/><w>solutus</w><w>es</w><w>ab</w><w>uxore</w><w>noli</w><w>quaere<supplied reason="illegible">re</supplied></w><w><supplied reason="illegible">uxorem</supplied></w></ab><ab n="B07K7V28"><w>Si</w><w>aute<ex>m</ex></w>
+<lb xml:id="P90rC1L8-VL32" n="8"/><w>acceperis</w><w>uxorem</w><w><supplied reason="illegible">non</supplied></w><w>peccasti</w><w>Et</w><w>si</w><w>nubserit</w><w>uirgo</w>
+<lb xml:id="P90rC1L9-VL32" n="9"/><w>non</w><w>peccabit</w><pc>·</pc><w>tribulationem</w><w>tamen</w><w>carnis</w><w>habebunt</w>
+<lb xml:id="P90rC1L10-VL32" n="10"/><w>huiusmodi</w><pc>·</pc><w>ego</w><w>autem</w><w>uobis</w><w>parco</w>
+<pb xml:id="P90v-VL32" n="90v" type="folio"/>
+<cb xml:id="P90vC1-VL32" n="1"/>
+<lb xml:id="P90vC1L1-VL32" n="1"/><note type="editorial">Old folio 7vQ.(q); Page 62 in Dold.</note>
+<lb xml:id="P90vC1L2-VL32" n="2" rend="hang"/></ab><ab n="B07K7V29"><w>Hoc</w><w>itaque</w><w>dico</w><w>fratres</w><w>tempus</w><w>breue</w><w>est</w><w>reliquu<ex>m</ex></w>
+<lb xml:id="P90vC1L3-VL32" n="3"/><w>est</w><w>ut</w><w>qui</w><w>habent</w><w>uxores</w><w>tamquam</w><w>non</w><w>habentes</w>
+<lb xml:id="P90vC1L4-VL32" n="4"/><w>sint</w></ab><ab n="B07K7V30"><w>Et</w><w>qui</w><w>flent</w><w>tamquam</w><w>non</w><w>flentes</w><pc>·</pc><w>Et</w><w>qui</w><w>gau
+<lb break="no" xml:id="P90vC1L5-VL32" n="5"/>dent</w><w>tamquam</w><w>non</w><w>gaudentes</w><pc>·</pc><w>Et</w><w>qui</w><w>emunt</w><w>tamqua<ex>m</ex></w>
+<lb xml:id="P90vC1L6-VL32" n="6"/><w>non</w><w>possidentes</w></ab><ab n="B07K7V31"><w>Et</w><w>qui</w><w>utuntur</w><w>hoc</w><w>mundo</w><w>ta<ex>m</ex>qua<ex>m</ex></w>
+<lb xml:id="P90vC1L7-VL32" n="7"/><w>non</w><w>utantur</w><w>Praeterit</w><w>enim</w><w>figura</w><w>huius</w><w>mundi</w>
+<lb xml:id="P90vC1L8-VL32" n="8" rend="hang"/></ab><ab n="B07K7V32"><w>Uolo</w><w>autem</w><w>uos</w><w>sine</w><w>sollicitudine</w><w>esse</w><pc>·</pc><w>qui</w><w>sene</w><w>uxore</w>
+<lb xml:id="P90vC1L9-VL32" n="9"/><w>est</w><w>sollicitus</w><w>est</w><w>quae</w><w><abbr type="nomSac">dni</abbr></w><w>sunt</w><w>quomodo</w><w>placeat</w><w><abbr type="nomSac">do</abbr></w><pc>·</pc>
+<lb xml:id="P90vC1L10-VL32" n="10" rend="hang"/></ab><ab n="B07K7V33"><w>Qui</w><w>autem</w><w>cum</w><w>uxore</w><w>est</w><w>sollicitus</w><w>est</w><w>quae</w><w>sunt</w>
+<lb xml:id="P90vC1L11-VL32" n="11"/><w>mundi</w><w>quomodo</w><w>placeat</w><w>uxori</w></ab><ab n="B07K7V34"><w>Et</w><w>uirgo</w><w>quae</w><w>innup
+<lb break="no" xml:id="P90vC1L12-VL32" n="12"/>ta</w><w>est</w><w>cogitat</w><w>quae</w><w><abbr type="nomSac">dns</abbr></w><w>sunt</w><w>ut</w><w>sit</w><w>s<ex>an</ex>c<ex>t</ex>a</w><w>et</w><w>corpore</w><w>et</w><w><abbr type="nomSac">spu</abbr></w>
+<lb xml:id="P90vC1L13-VL32" n="13" rend="hang"/><w>Quae</w><w>autem</w><w>nupta</w><w>est</w><w>cogitat</w><w>quae</w><w>sunt</w><w>mundi</w>
+<lb xml:id="P90vC1L14-VL32" n="14"/><w>quomodo</w><w>placeat</w><w>uiro</w></ab><ab n="B07K7V35"><w>Porro</w><w>hoc</w><w>ad</w><w>utilitatem</w>
+<lb xml:id="P90vC1L15-VL32" n="15"/><w>uestram</w><w>dico</w><pc>·</pc><w>non</w><w>ut</w><w>laqueum</w><w>uobis</w><w>iniciam</w>
+<lb xml:id="P90vC1L16-VL32" n="16"/><w>sed</w><w>ad</w><w>id</w><w>quod</w><w>honestum</w><w>est</w><pc>·</pc></ab><ab n="B07K7V36"><w>Si</w><w>quis</w><w>autem</w><w>turpem</w>
+<lb xml:id="P90vC1L17-VL32" n="17"/><w>se</w><w>uideri</w><w>existimat</w><w>super</w><w>uirgine</w><w>sua</w><w>quod</w><w>sit</w>
+<lb xml:id="P90vC1L18-VL32" n="18"/><w>superadulta</w><w>et</w><w>ita</w><w>oportet</w><w>fieri</w><w>quod</w><w>uult</w><w>faciat</w>
+<lb xml:id="P90vC1L19-VL32" n="19"/><w>non</w><w>peccat</w><w>si</w><w>nubat</w><pc>·</pc></ab><ab n="B07K7V37"><w>Nam</w><w>qui</w><w>statuit</w><w>in</w><w>corde</w><w>suo</w>
+<lb xml:id="P90vC1L20-VL32" n="20"/><w>firmus</w><w>non</w><w>habens</w><w>necessitatem</w><w>potestatem</w><w>aute<ex>m</ex></w>
+<lb xml:id="P90vC1L21-VL32" n="21"/><w>habet</w><w>suae</w><w>uoluntatis</w><w>et</w><w>hoc</w><w>iudicauit</w><w>in</w><w>corde</w><w>suo</w>
+<lb xml:id="P90vC1L22-VL32" n="22"/><w>seruare</w><w>uirginem</w><w>suam</w><w>bene</w><w>facit</w></ab><ab n="B07K7V38"><w>Igitur</w><w>et</w><w>qui</w><w>ma
+<lb break="no" xml:id="P90vC1L23-VL32" n="23"/>trimonio</w><w>iungit</w><w>uirginem</w><w>suam</w><w>bene</w><w>facit</w>
+<lb xml:id="P90vC1L24-VL32" n="24"/><w>et</w><w>qui</w><w>non</w><w>iungit</w><w>melius</w><w>facit</w>
+<pb xml:id="P89v-VL32" n="89v" type="folio"/>
+<cb xml:id="P89vC1-VL32" n="1"/>
+<lb xml:id="P89vC1L1-VL32" n="1"/><note type="editorial">Old folio 6rQ.(q); Page 61 in Dold.</note>
+<lb xml:id="P89vC1L2-VL32" n="2"/></ab></div><div n="B07K15" type="chapter"><ab n="B07K15V51"><w>Fratres</w>
+<lb xml:id="P89vC1L3-VL32" n="3" rend="hang"/><w>Omnes</w><w>quidem</w><w>resurgimus</w><w>sed</w><w>non</w><w>omnes</w><w>inmu
+<lb break="no" xml:id="P89vC1L4-VL32" n="4"/>tabimur</w><pc>·</pc></ab><ab n="B07K15V52"><w>In</w><w>momento</w><w>in</w><w>hictu</w><w>oculi</w><pc>·</pc><w>in</w><w>nouissima</w>
+<lb xml:id="P89vC1L5-VL32" n="5"/><w>tuba</w><w>canit</w><w>enim</w><w>et</w><w>mortui</w><w>resurgent</w><w>incorrupti</w>
+<lb xml:id="P89vC1L6-VL32" n="6" rend="hang"/><w>Et</w><w>nos</w><w>inmutabimur</w><pc>·</pc></ab><ab n="B07K15V53"><w>Oportet</w><w>enim</w><w>corruptibile</w><w>hoc</w>
+<lb xml:id="P89vC1L7-VL32" n="7"/><app><rdg type="orig" hand="firsthand"><w>induire</w></rdg><rdg type="corr" hand="corrector"><w>induiere</w></rdg></app><w>incorruptellam</w><w>et</w><w>mortale</w><w>hoc</w><w>induere</w><w>in<hi rend="displaced-under">mortalitatem</hi></w>
+<pb xml:id="P89r-VL32" n="89r" type="folio"/>
+<cb xml:id="P89rC1-VL32" n="1"/>
+<lb xml:id="P89rC1L1-VL32" n="1"/><note type="editorial">Old folio 6vQ.(q); Page 61 in Dold.</note>
+<lb xml:id="P89rC1L2-VL32" n="2" rend="hang"/></ab><ab n="B07K15V54"><w>Cum</w><w>autem</w><w>mortale</w><w>hoc</w><w>induerit</w><w>immortalitatem</w>
+<lb xml:id="P89rC1L3-VL32" n="3"/><w>tunc</w><w>fiet</w><w>sermo</w><w>qui</w><w>scriptus</w><w>est</w><w>absorta</w><w>est</w><w>mors</w><w>in</w><w>uic
+<lb break="no" xml:id="P89rC1L4-VL32" n="4"/>toria</w><pc>·</pc></ab><ab n="B07K15V55"><w>Ubi</w><w>est</w><w>mors</w><w>uictoria</w><w>tua</w><pc>·</pc><w>ubi</w><w>est</w><w>mors</w><w>stimulus</w>
+<lb xml:id="P89rC1L5-VL32" n="5"/><w>tuus</w></ab><ab n="B07K15V56"><w>Stimulus</w><w>autem</w><w>mortis</w><w>peccatum</w><w>est</w><pc>·</pc><w>uirtus</w>
+<lb xml:id="P89rC1L6-VL32" n="6"/><w>uero</w><w>peccati</w><w>lex</w><pc>·</pc></ab><ab n="B07K15V57"><w><abbr type="nomSac">Do</abbr></w><w>autem</w><w>gratias</w><w>qui</w><w>dedit</w><w>nobis</w>
+<lb xml:id="P89rC1L7-VL32" n="7"/><w>uictoriam</w><w>per</w><w><abbr type="nomSac">dnm</abbr></w><w>nostrum</w><w><abbr type="nomSac">ihm</abbr></w><w><abbr type="nomSac">xpm</abbr></w><pc>·</pc></ab><ab n="B07K15V58"><w>Hitaque</w><w>fratres</w>
+<lb xml:id="P89rC1L8-VL32" n="8"/><w>mei</w><w>delecti</w><w>Stabiles</w><w>estote</w><w>et</w><w>immobiles</w><w>abundantes</w>
+<lb xml:id="P89rC1L9-VL32" n="9"/><w>in</w><w>opere</w><w><abbr type="nomSac">dni</abbr></w><w>semper</w><w>scientes</w><w>quod</w><w>labor</w><w>uester</w>
+<lb xml:id="P89rC1L10-VL32" n="10" rend="indent"/><w>non</w><w>est</w><w>inanis</w><w>in</w><w><abbr type="nomSac">dno</abbr></w></ab></div></div></body></text></TEI>

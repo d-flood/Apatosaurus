@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL86"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 1 Corinthians in VL 86</title>
+				<title type="document" n="86">VL 86</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="07">1 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="07">1 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2012-04-05">Transcribed by</resp><name type="person">Rosalind MacLachlan</name></respStmt>
+				<respStmt><resp when="2013-10-07">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>Italy</country>
+ 							<settlement>Monza</settlement>
+								<repository>Bibliotheca Capitolare</repository>
+									<idno>i-2/9</idno>
+						<altIdentifier type="VL">
+							<idno>86</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from the edition by H.J. Frede (Altlateinische Paulus-Handschriften, AGLB 4). This transcription features line layout, unclear letters, abbreviations and corrections, which have been transcribed from the edition. Frede also includes chapter numbers in the right margin. Page numeration is to the manuscript. Word divisions have been brought into correspondence with the Vulgate base text. The transcriber was Rosalind MacLachlan in April 2012 and the transcription was proofread against the same source by Hugh Houghton in October 2013.</p> <p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P39v-VL86" n="39v" type="folio"/>
+<cb xml:id="P39vC1-VL86" n="1"/>
+<lb xml:id="P39vC1L1-VL86" n="1"/><note type="editorial">Text is preceded on folio by Prologue and 12 Capitula to 1 Cor.</note>
+<lb xml:id="P39vC1L2-VL86" n="2" rend="hang"/><div n="B07" type="book"><div n="B07K1" type="chapter"><ab n="B07K1V1"><w>Paulus</w><w>uocatus</w><w>apostolus</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>per</w><w>uoluntatem</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>et</w><w>sostenes</w>
+<lb xml:id="P39vC1L3-VL86" n="3"/><w>frater</w></ab><ab n="B07K1V2"><w>ecclęsię</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>sanctificatis</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>quae</w><w>est</w><w>corinthi</w>
+<lb xml:id="P39vC1L4-VL86" n="4"/><w>uocatis</w><w>s<ex>an</ex>c<ex>t</ex>is</w><w>cum</w><w>omnibus</w><w>qui</w><w>inuocant</w><w>nomen</w><w><abbr type="nomSac"><hi rend="overline">dni</hi></abbr></w><w>n<ex>ost</ex>ri</w>
+<lb xml:id="P39vC1L5-VL86" n="5"/><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w>in</w><w>omni</w><w>loco</w><w>ipsorum</w><w>et</w><w>n<ex>ost</ex>ro</w><pc>·</pc></ab><ab n="B07K1V3"><w>Gratia</w><w>uobis</w><w>et</w><w>pax</w><w>a</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w>
+<lb xml:id="P39vC1L6-VL86" n="6"/><w>patre</w><w>n<ex>ost</ex>ro</w><w>et</w><w><abbr type="nomSac"><hi rend="overline">dno</hi></abbr></w><w>n<ex>ost</ex>ro</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>·</pc></ab><ab n="B07K1V4"><w>Gratias</w><w>ago</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><w>meo</w><w>semper</w>
+<lb xml:id="P39vC1L7-VL86" n="7"/><w>pro</w><w>uobis</w><w>in</w><w>gratia</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>quę</w><w>data</w><w>est</w><w>uobis</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>·</pc></ab><ab n="B07K1V5"><app><rdg type="orig" hand="firsthand"><w>q<ex>uonia</ex>m</w></rdg><rdg type="corr" hand="corrector"><w>quia</w></rdg></app><w>in</w><w>omnib<ex>us</ex></w></ab></div></div></body></text></TEI>

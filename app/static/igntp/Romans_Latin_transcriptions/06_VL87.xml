@@ -1,0 +1,137 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL87"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Romans in VL 87</title>
+				<title type="document" n="87">VL 87</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="06">Romans</title>
+				<title type="short" level="m" xml:lang="en" n="06">Rom.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2013-08-30">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+				<respStmt><resp when="2014-05-31">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>30.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>France</country>
+ 							<settlement>Sélestat (Schlettstadt)</settlement>
+								<repository>Bibliothèque Humaniste</repository>
+									<idno>1B</idno>
+						<altIdentifier type="VL">
+							<idno>87</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from scanned black and white images of the manuscript. This transcription includes all corrections, page layout information, formatting, punctuation, abbreviations, digraphs and rubrication (but not rubricated punctuation). Word divisions correspond to the Vulgate base text. The transcriber was Christina Kreinecker in August 2013; the transcription was proofread against online colour images at <ptr target="http://bhnumerique.ville-selestat.fr/bhnum/player/index.html?id=MS01B"/> by Hugh Houghton in May 2014.</p> <p>The manuscript is a lectionary which only contains two lections from Romans 11-12.</p> <p>The proofread plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="1" when="2016-11-30">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader>
+
+<text xml:lang="lat"><body>
+<pb xml:id="P1r-VL87" n="1r" type="folio"/>
+<cb xml:id="P1rC1-VL87" n="1"/>
+<lb xml:id="P1rC1L1-VL87" n="1"/><div n="B06" type="book"><div n="B06K11" type="chapter"><ab n="B06K11V30">
+<lb xml:id="P1rC1L2-VL87" n="2"/><gap reason="lacuna" unit="char" extent="unknown"/><w><supplied reason="lacuna/illegible">con</supplied>
+<lb break="no" xml:id="P1rC1L3-VL87" n="3"/>se<unclear>c</unclear><supplied reason="lacuna/illegible">uti</supplied></w><w><supplied reason="lacuna/illegible">estis</supplied></w><w><supplied reason="lacuna/illegible">propter</supplied></w><w><supplied reason="lacuna/illegible">illorum</supplied></w><w><supplied reason="lacuna/illegible">in</supplied>
+<lb break="no" xml:id="P1rC1L4-VL87" n="4"/>oboe<supplied reason="lacuna/illegible">dientiam</supplied></w></ab><ab n="B06K11V31"><w><supplied reason="lacuna/illegible">ita</supplied></w><w><supplied reason="lacuna/illegible">et</supplied></w><w><supplied reason="lacuna/illegible">isti</supplied></w><w><supplied reason="lacuna/illegible">nunc</supplied></w>
+<lb xml:id="P1rC1L5-VL87" n="5"/><w>non</w><w>c<supplied reason="lacuna/illegible">rediderunt</supplied></w><w><supplied reason="lacuna/illegible">in</supplied></w><w><supplied reason="lacuna/illegible">uestram</supplied></w><w><supplied reason="lacuna/illegible">mi</supplied>
+<lb break="no" xml:id="P1rC1L6-VL87" n="6"/>seri<unclear>c</unclear><supplied reason="lacuna/illegible">ordiam</supplied></w><w><supplied reason="lacuna/illegible">ut</supplied></w><w><supplied reason="lacuna/illegible">et</supplied></w><w><supplied reason="lacuna/illegible">ipsi</supplied></w><w><supplied reason="lacuna/illegible">miseri</supplied>
+<lb break="no" xml:id="P1rC1L7-VL87" n="7"/>cord<unclear>i</unclear><supplied reason="lacuna/illegible">am</supplied></w><w><supplied reason="lacuna/illegible">consequantur</supplied></w></ab><ab n="B06K11V32"><w><supplied reason="lacuna/illegible">conclu</supplied>
+<lb break="no" xml:id="P1rC1L8-VL87" n="8"/>sit</w><w>en<supplied reason="lacuna/illegible">im</supplied></w><w><abbr type="nomSac"><supplied reason="lacuna/illegible"><hi rend="overline">ds</hi></supplied></abbr></w><w><supplied reason="lacuna/illegible">omnia</supplied></w><w><supplied reason="lacuna/illegible">in</supplied></w><w><supplied reason="lacuna/illegible">incredulita</supplied>
+<lb break="no" xml:id="P1rC1L9-VL87" n="9"/>tem</w><w>u<supplied reason="lacuna/illegible">t</supplied></w><w><supplied reason="lacuna/illegible">omnium</supplied></w><w><supplied reason="lacuna/illegible">misereatur</supplied></w>
+<lb xml:id="P1rC1L10-VL87" n="10"/></ab><ab n="B06K11V33"><w>o</w><w>alt<supplied reason="lacuna/illegible">itudo</supplied></w><w><supplied reason="lacuna/illegible">diuitiarum</supplied></w><w><supplied reason="lacuna/illegible">sapien</supplied>
+<lb break="no" xml:id="P1rC1L11-VL87" n="11"/>tiae</w><gap reason="lacuna" unit="line" extent="unknown"/>
+<lb xml:id="P1rC1L12-VL87" n="12"/><w>ta</w><gap reason="lacuna" unit="line" extent="unknown"/>
+<lb xml:id="P1rC1L13-VL87" n="13"/><w>u</w><gap reason="lacuna" unit="line" extent="unknown"/>
+<lb xml:id="P1rC1L14-VL87" n="14"/><w>en</w><gap reason="lacuna" unit="line" extent="unknown"/>
+<pb xml:id="P7r-VL87" n="7r" type="folio"/>
+<cb xml:id="P7rC1-VL87" n="1"/>
+<lb xml:id="P7rC1L1-VL87" n="1"/><note type="editorial">The first seven lines of this page are another lection</note>
+<lb xml:id="P7rC1L2-VL87" n="2"/>
+<lb xml:id="P7rC1L3-VL87" n="3"/>
+<lb xml:id="P7rC1L4-VL87" n="4"/>
+<lb xml:id="P7rC1L5-VL87" n="5"/>
+<lb xml:id="P7rC1L6-VL87" n="6"/>
+<lb xml:id="P7rC1L7-VL87" n="7"/>
+<lb xml:id="P7rC1L8-VL87" n="8"/></ab></div><div n="B06K12" type="chapter"><ab><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">caput</hi></w><w><hi rend="rubric">quinquagesimi</hi></w>
+<lb xml:id="P7rC1L9-VL87" n="9"/><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">romanos</hi></w></ab><ab n="B06K12V1"><w><hi rend="rubric">F</hi><ex>ratres</ex></w><w><hi rend="cap2"><hi rend="rubric">O</hi></hi>bsecro</w><w>itaque</w>
+<lb xml:id="P7rC1L10-VL87" n="10"/><w>uos</w><w>f<ex>ratres</ex></w><w>per</w><app><rdg type="orig" hand="firsthand"><w>misericor</w></rdg><rdg type="corr" hand="corrector"><w>misericortia</w></rdg></app><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>ut</w><w>exibe
+<lb break="no" xml:id="P7rC1L11-VL87" n="11"/>atis</w><w>corpora</w><w>uestra</w><w>ostiam</w><w>ui
+<lb break="no" xml:id="P7rC1L12-VL87" n="12"/>uam</w><w>s<ex>an</ex>c<ex>t</ex>am</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><w>placentem</w><pc>,</pc><w>ratio
+<lb break="no" xml:id="P7rC1L13-VL87" n="13"/>nabile</w><w>obsequium</w><w>uestrum</w><pc>❧</pc>
+<lb xml:id="P7rC1L14-VL87" n="14"/></ab><ab n="B06K12V2"><w>et</w><w>nolite</w><w>confirmare</w><w>uhic</w><w>se<unclear>cu</unclear>
+<lb break="no" xml:id="P7rC1L15-VL87" n="15"/>lo</w><pc>,</pc><w>sed</w><w>reformamini</w><w>in</w><w>nouita
+<lb break="no" xml:id="P7rC1L16-VL87" n="16"/>te</w><w>sensus</w><w>uestri</w><pc>❧</pc><w>ut</w><w>probe
+<lb break="no" xml:id="P7rC1L17-VL87" n="17"/>tis</w><w>quę</w><w>sit</w><w>uolontas</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>bona</w><w>et</w>
+<lb xml:id="P7rC1L18-VL87" n="18"/><w>placens</w><w>perfecta</w></ab><ab n="B06K12V3"><w>dico</w><w>enim</w><w>per</w>
+<lb xml:id="P7rC1L19-VL87" n="19"/><w>gratiam</w><w>quę</w><w>data</w><w>est</w><w>mihi</w><w>omni
+<lb break="no" xml:id="P7rC1L20-VL87" n="20"/>bus</w><w>qui</w><w>sunt</w><w>inter</w><w>uos</w><w>non</w><w>plus</w>
+<lb xml:id="P7rC1L21-VL87" n="21"/><w>sapere</w><w>quam</w><w>oportit</w><w>sapere</w><pc>❧</pc>
+<lb xml:id="P7rC1L22-VL87" n="22"/><w>sed</w><w>sapere</w><w>ad</w><w>pudicitia</w><w>unicui
+<lb break="no" xml:id="P7rC1L23-VL87" n="23"/>que</w><w>sicut</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>diuisit</w><w>mensura<ex>m</ex></w>
+<lb xml:id="P7rC1L24-VL87" n="24"/><w>fidęi</w><pc>❧</pc></ab><ab n="B06K12V4"><w>sicut</w><w>enim</w><w>in</w><w>uno</w><w>corpo<hi rend="displaced-under">re</hi></w>
+<pb xml:id="P7v-VL87" n="7v" type="folio"/>
+<cb xml:id="P7vC1-VL87" n="1"/>
+<lb xml:id="P7vC1L1-VL87" n="1"/><w>multa</w><w>membra</w><w>habemus</w><pc>,</pc><w>omnia</w>
+<lb xml:id="P7vC1L2-VL87" n="2"/><w>autem</w><w>membra</w><w>non</w><w>eundem</w>
+<lb xml:id="P7vC1L3-VL87" n="3"/><w>actum</w><w>habent</w><pc>,</pc></ab><ab n="B06K12V5"><w>ita</w><w>multi</w><w>unu<ex>m</ex></w>
+<lb xml:id="P7vC1L4-VL87" n="4"/><w>corpus</w><w>somus</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>❧</pc><w>singuli</w>
+<lb xml:id="P7vC1L5-VL87" n="5"/><w>autem</w><w>alter</w><w>alterius</w><w>membra</w>
+<lb xml:id="P7vC1L6-VL87" n="6"/><pc>❧</pc></ab><ab n="B06K12V6"><w>habentes</w><w>autem</w><w>donatione<ex>m</ex></w>
+<lb xml:id="P7vC1L7-VL87" n="7"/><w>secundum</w><w>gratiam</w><w>quę</w><w>data</w><w>es<supplied reason="lacuna/illegible">t</supplied></w>
+<lb xml:id="P7vC1L8-VL87" n="8"/><w>nobis</w><w>di<hi rend="lig">ff</hi>erentes</w><w>siue</w><w>prophitiam</w>
+<lb xml:id="P7vC1L9-VL87" n="9"/><w>secundum</w><w>rationem</w><w>fidei</w><pc>,</pc></ab><ab n="B06K12V7"><w>siue</w>
+<lb xml:id="P7vC1L10-VL87" n="10"/><w>ministerio</w><w>in</w><w>ministrando</w><pc>,</pc><w>si
+<lb break="no" xml:id="P7vC1L11-VL87" n="11"/>ue</w><w>qui</w><w>docit</w><w>in</w><w>doctrina</w><pc>❧</pc></ab><ab n="B06K12V8"><w>qui</w>
+<lb xml:id="P7vC1L12-VL87" n="12"/><w>exurtatur</w><w>in</w><w>exortando</w><pc>,</pc><w>qui</w>
+<lb xml:id="P7vC1L13-VL87" n="13"/><w>tribuit</w><w>in</w><w>simplicitate</w><pc>,</pc><w>qui</w>
+<lb xml:id="P7vC1L14-VL87" n="14"/><w>pręest</w><w>in</w><w>so<hi rend="lig">ll</hi>icitudine</w><w>qui</w><w>mi
+<lb break="no" xml:id="P7vC1L15-VL87" n="15"/>seretur</w><w>in</w><w>hilaritate</w></ab><ab n="B06K12V9"><w>dilec
+<lb break="no" xml:id="P7vC1L16-VL87" n="16"/>tio</w><w>sine</w><w>simolatione</w><w>odientes</w>
+<lb xml:id="P7vC1L17-VL87" n="17"/><w>malum</w><w>adherentes</w><w>bonu<ex>m</ex></w><pc>❧</pc>
+<lb xml:id="P7vC1L18-VL87" n="18"/></ab><ab n="B06K12V10"><w>caritatem</w><w>fraternitatis</w><pc>,</pc>
+<lb xml:id="P7vC1L19-VL87" n="19"/><w>inuicem</w><w>diligentes</w><pc>❧</pc><w>honore<ex>m</ex></w>
+<lb xml:id="P7vC1L20-VL87" n="20"/><w>inuicem</w><w>pręueuientes</w><pc>,</pc></ab><ab n="B06K12V11"><w>so<hi rend="lig">ll</hi>ici
+<lb break="no" xml:id="P7vC1L21-VL87" n="21"/>tudine</w><w>non</w><w>pigri</w><pc>❧</pc><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>ferue<ex>n</ex>
+<lb break="no" xml:id="P7vC1L22-VL87" n="22"/>tes</w><w><abbr type="nomSac"><hi rend="overline">dno</hi></abbr></w><w>seruientes</w><pc>,</pc></ab><ab n="B06K12V12"><w>spe</w><w>gau
+<lb break="no" xml:id="P7vC1L23-VL87" n="23"/>dentes</w><w>in</w><w>tribulationem</w>
+<lb xml:id="P7vC1L24-VL87" n="24"/><w>patientes</w><pc>❧</pc><w>orationi</w><w>instantes</w>
+<pb xml:id="P8r-VL87" n="8r" type="folio"/>
+<cb xml:id="P8rC1-VL87" n="1"/>
+<lb xml:id="P8rC1L1-VL87" n="1"/></ab><ab n="B06K12V13"><w>necessitatibus</w><w>s<ex>an</ex>c<ex>t</ex>orum</w><w>commu
+<lb break="no" xml:id="P8rC1L2-VL87" n="2"/>nicantes</w><pc>,</pc><w>hospitalitate</w><w>secta<ex>n</ex>
+<lb break="no" xml:id="P8rC1L3-VL87" n="3"/>tes</w><pc>❧</pc></ab><ab n="B06K12V14"><w>benedicite</w><w>persequentib<ex>us</ex></w>
+<lb xml:id="P8rC1L4-VL87" n="4"/><w>uos</w><pc>,</pc><w>benedicite</w><w>et</w><w>nolite</w><w>ma
+<lb break="no" xml:id="P8rC1L5-VL87" n="5"/>ledicere</w><pc>❧</pc></ab><ab n="B06K12V15"><w>gaudere</w><w>cum</w><w>gau
+<lb break="no" xml:id="P8rC1L6-VL87" n="6"/>dentibus</w><pc>,</pc><w>flere</w><w>cum</w><w>flenti
+<lb break="no" xml:id="P8rC1L7-VL87" n="7"/>bus</w><pc>❧</pc></ab><ab n="B06K12V16"><w>id</w><w>ipsum</w><w>inuicem</w><w>sentien
+<lb break="no" xml:id="P8rC1L8-VL87" n="8"/>tes</w><pc>,</pc><w>non</w><w>alta</w><w>sapientes</w><pc>,</pc><w>sed</w>
+<lb xml:id="P8rC1L9-VL87" n="9"/><w>humilibus</w><w>consequentes</w><pc>❧</pc>
+<lb xml:id="P8rC1L10-VL87" n="10"/><note type="editorial">Another lection follows.</note></ab></div></div></body></text></TEI>

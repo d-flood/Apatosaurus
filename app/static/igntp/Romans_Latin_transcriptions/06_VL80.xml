@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [ 
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL80"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Romans in VL 80</title>
+				<title type="document" n="80">VL 80</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="06">Romans</title>
+				<title type="short" level="m" xml:lang="en" n="06">Rom.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2013-06-30">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<respStmt><resp when="2013-12-20">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>30.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>Germany</country>
+ 							<settlement>Heidelberg</settlement>
+								<repository>Universitätsbibliothek</repository>
+									<idno>Heid. HS 1334</idno>
+						<altIdentifier type="VL">
+							<idno>80</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, reproducing that in Sillib's article, with page layout information. He mentions two corrections and two digraphs in his text and also refers to nomina sacra, all of which have been reintroduced to the transcription. The transcriber was Hugh Houghton in June 2013, who proofread the transcription in December 2013.</p> <p>The proofread plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="2" when="2018-4-24">Removal of erroneous lac tag in 5:14 by Hugh Houghton.</change>
+			<change n="1" when="2016-11-30">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P1r-VL80" n="1r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w><supplied reason="illegible">ad</supplied></w><w>Romanos</w></fw></seg>
+<cb xml:id="P1rC1-VL80" n="1"/>
+<lb xml:id="P1rC1L1-VL80" n="1"/><div n="B06" type="book"><div n="B06K5" type="chapter"><ab n="B06K5V14"><gap reason="lacuna" unit="char" extent="unknown"/><w>ue<supplied reason="illegible">run</supplied>t</w>
+<lb xml:id="P1rC1L2-VL80" n="2"/><w>in</w><w>similitudine<supplied reason="illegible">m</supplied></w>
+<lb xml:id="P1rC1L3-VL80" n="3"/><w>pr<supplied reason="illegible">ae</supplied>uaricatio
+<lb break="no" xml:id="P1rC1L4-VL80" n="4"/>nis</w><w>ade</w><app><rdg type="orig" hand="firsthand"><gap extent="3-4" unit="char" reason="illegible"/></rdg><rdg type="corr" hand="corrector"><w>qui</w></rdg></app><w>est</w>
+<lb xml:id="P1rC1L5-VL80" n="5"/><w>forma</w><w>futuri</w>
+<lb xml:id="P1rC1L6-VL80" n="6"/></ab><ab n="B06K5V15"><w>sed</w><w>non</w><w>sicut</w><w>de
+<lb break="no" xml:id="P1rC1L7-VL80" n="7"/>lictum</w><w>ita</w><w>et</w>
+<lb xml:id="P1rC1L8-VL80" n="8"/><w>donum</w>
+<lb xml:id="P1rC1L9-VL80" n="9"/><w>si</w><w>enim</w><w>unius</w><w>de
+<lb break="no" xml:id="P1rC1L10-VL80" n="10"/>licto</w><w>multi</w>
+<lb xml:id="P1rC1L11-VL80" n="11"/><w>mortui</w><w>sunt</w>
+<lb xml:id="P1rC1L12-VL80" n="12"/><w><supplied reason="illegible">mult</supplied>o</w><w>magis</w>
+<lb xml:id="P1rC1L13-VL80" n="13"/><gap reason="lacuna" unit="char" extent="unknown"/></ab><ab n="B06K5V16"><gap reason="lacuna" unit="line" extent="unknown"/>
+<cb xml:id="P1rC2-VL80" n="2"/>
+<lb xml:id="P1rC2L1-VL80" n="1"/><w>ex</w><w>multis</w><w>de
+<lb break="no" xml:id="P1rC2L2-VL80" n="2"/>lictis</w><w>in</w><w>iusti
+<lb break="no" xml:id="P1rC2L3-VL80" n="3"/>ficationem</w>
+<lb xml:id="P1rC2L4-VL80" n="4"/></ab><ab n="B06K5V17"><w>si</w><w>enim</w><w>in</w><w>unius</w>
+<lb xml:id="P1rC2L5-VL80" n="5"/><w>delicto</w><w>mors</w>
+<lb xml:id="P1rC2L6-VL80" n="6"/><w>regnauit</w><w>per</w>
+<lb xml:id="P1rC2L7-VL80" n="7"/><w>unum</w>
+<lb xml:id="P1rC2L8-VL80" n="8"/><w>multo</w><w>magis</w>
+<lb xml:id="P1rC2L9-VL80" n="9"/><w>abundantia<supplied reason="illegible">m</supplied></w>
+<lb xml:id="P1rC2L10-VL80" n="10"/><w>gratiae</w><w>et</w><w>do
+<lb break="no" xml:id="P1rC2L11-VL80" n="11"/><supplied reason="illegible">n</supplied>ationis</w><w>et</w><w>i<hi rend="lig">us</hi>
+<lb break="no" xml:id="P1rC2L12-VL80" n="12"/>titie</w><w>accipien<supplied reason="illegible">tes</supplied></w>
+<lb xml:id="P1rC2L13-VL80" n="13"/><gap reason="lacuna" unit="line" extent="unknown"/>
+<pb xml:id="P1v-VL80" n="1v" type="folio"/>
+<cb xml:id="P1vC1-VL80" n="1"/>
+<lb xml:id="P1vC1L1-VL80" n="1"/></ab><ab n="B06K5V19"><w>sicut</w><w>enim</w><w><supplied reason="illegible">per</supplied></w><w><supplied reason="illegible">in</supplied>
+<lb break="no" xml:id="P1vC1L2-VL80" n="2"/>oboedi<supplied reason="illegible">entiam</supplied></w>
+<lb xml:id="P1vC1L3-VL80" n="3"/><w>unius</w><w><supplied reason="illegible">hominis</supplied></w>
+<lb xml:id="P1vC1L4-VL80" n="4"/><w>peccato<supplied reason="illegible">res</supplied></w><w><supplied reason="illegible">con</supplied>
+<lb break="no" xml:id="P1vC1L5-VL80" n="5"/><supplied reason="illegible">s</supplied>tituti</w><w><supplied reason="illegible">sunt</supplied></w>
+<lb xml:id="P1vC1L6-VL80" n="6"/><w>mult<supplied reason="illegible">i</supplied></w>
+<lb xml:id="P1vC1L7-VL80" n="7"/><w>ita</w><w>et</w><w>per</w><w><supplied reason="illegible">unius</supplied></w>
+<lb xml:id="P1vC1L8-VL80" n="8"/><w>oboeditio<supplied reason="illegible">nem</supplied></w>
+<lb xml:id="P1vC1L9-VL80" n="9"/><w>iusti</w>
+<lb xml:id="P1vC1L10-VL80" n="10"/><app><rdg type="orig" hand="firsthand"><gap extent="11-13" unit="char" reason="illegible"/></rdg><rdg type="corr" hand="corrector"><w>constituunt<hi rend="lig">ur</hi></w></rdg></app>
+<lb xml:id="P1vC1L11-VL80" n="11"/><w>multi</w>
+<lb xml:id="P1vC1L12-VL80" n="12"/></ab><ab n="B06K5V20"><w>lex</w><w>autem</w><w>s<supplied reason="illegible">u</supplied>bin
+<lb break="no" xml:id="P1vC1L13-VL80" n="13"/><gap reason="lacuna" unit="char" extent="unknown"/><supplied reason="illegible"/><supplied reason="illegible"/></w></ab><ab n="B06K5V21"><gap reason="lacuna" unit="line" extent="unknown"/>
+<cb xml:id="P1vC2-VL80" n="2"/>
+<lb xml:id="P1vC2L1-VL80" n="1"/><w>nam</w>
+<lb xml:id="P1vC2L2-VL80" n="2"/><w>per</w><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w>
+<lb xml:id="P1vC2L3-VL80" n="3"/><w><abbr type="nomSac"><hi rend="overline">dnm</hi></abbr></w><w>nostrum</w>
+<lb xml:id="P1vC2L4-VL80" n="4"/></ab></div><div n="B06K6" type="chapter"><ab n="B06K6V1"><w>quid</w><w>ergo</w><w>dice
+<lb break="no" xml:id="P1vC2L5-VL80" n="5"/>mus</w>
+<lb xml:id="P1vC2L6-VL80" n="6"/><w>permanebimus</w>
+<lb xml:id="P1vC2L7-VL80" n="7"/><w>in</w><w>peccato</w>
+<lb xml:id="P1vC2L8-VL80" n="8"/><w>ut</w><w>gratia</w>
+<lb xml:id="P1vC2L9-VL80" n="9"/><w>abundet</w>
+<lb xml:id="P1vC2L10-VL80" n="10"/></ab><ab n="B06K6V2"><w>absit</w>
+<lb xml:id="P1vC2L11-VL80" n="11"/><w>si</w><w>enim</w><w>mor<supplied reason="illegible">tui</supplied></w>
+<lb xml:id="P1vC2L12-VL80" n="12"/><w>su<supplied reason="illegible">mus</supplied></w><w><supplied reason="illegible">peccato</supplied></w>
+<lb xml:id="P1vC2L13-VL80" n="13"/><gap reason="lacuna" unit="char" extent="unknown"/></ab></div></div></body></text></TEI>

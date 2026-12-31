@@ -112,7 +112,7 @@ export async function mountTranscriptionEditor(
 		},
 	}) as Record<string, any>;
 
-	await waitFor(() => container.querySelector('.ProseMirror .page'));
+	await waitFor(() => container.querySelector('.ProseMirror .page, [data-page-draft]'));
 	let disposed = false;
 	return {
 		container,

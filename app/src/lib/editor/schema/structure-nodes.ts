@@ -1,6 +1,7 @@
 import {
 	createEmptyLineInsertTransaction,
 	createLineSplitTransaction,
+	setLineWrapped,
 } from '$lib/editor/structure';
 import { Node } from '@tiptap/core';
 import { parseJsonAttr } from './node-views';
@@ -279,8 +280,13 @@ export const Line = Node.create({
 					}
 				});
 				if (lineNode && linePos !== null) {
-					const newWrapped = !lineNode.attrs.wrapped;
-					editor.chain().updateAttributes('line', { wrapped: newWrapped }).run();
+					editor
+						.chain()
+						.updateAttributes(
+							'line',
+							setLineWrapped(lineNode.attrs, !lineNode.attrs.wrapped)
+						)
+						.run();
 					return true;
 				}
 				return false;

@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL84"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 1 Corinthians in VL 84</title>
+				<title type="document" n="84">VL 84</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="07">1 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="07">1 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2012-03-20">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+				<respStmt><resp when="2017-04-10">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>Vatican</country>
+ 							<settlement>Vatican City</settlement>
+								<repository>Biblioteca Apostolica Vaticana</repository>
+									<idno>Reg. lat. 9, foll. 2-3</idno>
+						<altIdentifier type="VL">
+							<idno>84</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from black and white images of the manuscript (multiple images of each page with different exposures), which were checked against the edition by Alban Dold, "Die im Codex Vat. Reg. Lat. 9 vorgeheftete Liste paulinischer Lesungen für die Messfeier" (Texte und Arbeiten 1.35) Beuron, 1944. Only the 1 Corinthians lections have been transcribed in this file, numbers 4, 11, 20, 22, 23, 24, 36, 37, 40, 48, 56, 59, 60, 64 in Dold. This transcription includes all corrections, page layout information, formatting, punctuation, abbreviations, digraphs and rubrication. The transcriber was Christina Kreinecker in March 2012. The transcription was proofread against new online colour images from the Vatican plus the editions above by Hugh Houghton.</p> <p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="2" when="2018-08-13">Correction to 11:23 by Hugh Houghton, as noted during collation.</change>
+			<change n="1" when="2018-06-01">ab for 12:2 added by Hugh Houghton.</change>
+			<change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P1r-VL84" n="1r" type="folio"/>
+<cb xml:id="P1rC1-VL84" n="1"/>
+<lb xml:id="P1rC1L1-VL84" n="1" rend="hang"/><note type="editorial">There are several lectionary headings before the first from 1Cor starts.</note><div n="B07" type="book"><div n="B07K3" type="chapter"><ab n="B07K3V1"><fw type="lectTitle"><w><hi rend="rubric">Innocentorum</hi></w><w><hi rend="rubric">{{|L</hi></w><w><hi rend="rubric">14|}}</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">corinthios</hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P1rC1L2-VL84" n="2"/><w>F<ex>ratres</ex></w><w>non</w><w>potui</w><w>uobis</w>
+<lb xml:id="P1rC1L3-VL84" n="3" rend="indent"/><w>loqui</w>
+<lb xml:id="P1rC1L4-VL84" n="4" rend="hang"/><note type="editorial">There are several lectionary headings before the next quotation from 1Cor starts.</note></ab></div><div n="B07K8" type="chapter"><ab n="B07K8V4"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">kal<ex>endas</ex></hi></w><w><hi rend="rubric">ianuarias</hi></w><w><hi rend="rubric">{{|L</hi></w><w><hi rend="rubric">25|}}</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">corinthios</hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P1rC1L5-VL84" n="5"/><w>F<ex>ratres</ex></w><w>de</w><w>escis</w><w>quae</w>
+<lb xml:id="P1rC1L6-VL84" n="6"/><w>idolis</w><w>immola<hi rend="lig">nt</hi><hi rend="lig">ur</hi></w>
+<cb xml:id="P1rC2-VL84" n="2"/>
+<lb xml:id="P1rC2L1-VL84" n="1" rend="hang"/><note type="editorial">There are several lectionary headings before the next quotation from 1Cor starts.</note></ab></div><div n="B07K7" type="chapter"><ab n="B07K7V25"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>ae</hi></w><w><hi rend="rubric">agnen</hi></w><w><hi rend="rubric">{{|L</hi></w><w><hi rend="rubric">10|}}</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">corinthios</hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P1rC2L2-VL84" n="2"/><w>F<ex>ratres</ex></w><w>de</w><w>uirginib<ex>us</ex></w>
+<lb xml:id="P1rC2L3-VL84" n="3"/><w>praecept<ex>u</ex>m</w><pc>·</pc><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w>
+<pb xml:id="P1v-VL84" n="1v" type="folio"/>
+<cb xml:id="P1vC1-VL84" n="1"/>
+<lb xml:id="P1vC1L1-VL84" n="1" rend="hang"/></ab></div><div n="B07K1" type="chapter"><ab n="B07K1V26"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">domi<ex>nica</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">iiii</hi></abbr></hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">cor<ex>inthios</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P1vC1L2-VL84" n="2"/><w>Fr<ex>atres</ex></w><w>uidete</w><w>uoca
+<lb break="no" xml:id="P1vC1L3-VL84" n="3"/>tionem</w><w>uestra<ex>m</ex></w>
+<lb xml:id="P1vC1L4-VL84" n="4" rend="hang"/></ab></div><div n="B07K11" type="chapter"><ab n="B07K11V23"><note type="editorial">There is one lectionary heading before the next quotation from 1Cor starts.</note><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">cina</hi></w><w><hi rend="rubric"><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">cor<ex>inthios</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P1vC1L5-VL84" n="5"/><w>Fr<ex>atres</ex></w><w>ego</w><w>accipi</w><w>a</w><w><abbr type="nomSac">d<hi rend="overline">no</hi></abbr></w>
+<lb xml:id="P1vC1L6-VL84" n="6" rend="hang"/></ab></div><div n="B07K10" type="chapter"><ab n="B07K10V1"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">uigiliis</hi></w><w><hi rend="rubric">paschae</hi></w><w>{{|L</w><w>21|}}</w><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">i</hi></abbr></w></fw>
+<lb xml:id="P1vC1L7-VL84" n="7" rend="hang"/><w>Fr<ex>atres</ex></w><w>nolo</w><w>uos</w><w>igno
+<lb break="no" xml:id="P1vC1L8-VL84" n="8"/>rare</w><w>quod</w><w>pat<ex>res</ex></w>
+<lb xml:id="P1vC1L9-VL84" n="9" rend="hang"/></ab></div><div n="B07K5" type="chapter"><ab n="B07K5V6"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">sollemnitate</hi></w><w><hi rend="rubric">pas<ex>chae</ex></hi></w><w>{{|L</w><w>25|}}</w><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">i</hi></abbr></w></fw>
+<lb xml:id="P1vC1L10-VL84" n="10" rend="hang"/><w>Fr<ex>atres</ex></w><w>nescitis</w><w>quia</w>
+<lb xml:id="P1vC1L11-VL84" n="11"/><w>modicum</w><w>firm<ex>entum</ex></w>
+<pb xml:id="P2r-VL84" n="2r" type="folio"/>
+<cb xml:id="P2rC1-VL84" n="1"/>
+<lb xml:id="P2rC1L1-VL84" n="1" rend="hang"/><note type="editorial">There are several lectionary headings before the next quotation from 1Cor starts.</note></ab></div><div n="B07K2" type="chapter"><ab n="B07K2V10"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">uigiliis</hi></w><w><hi rend="rubric">pentecosten</hi></w><w><hi rend="rubric">{{|L</hi></w><w><hi rend="rubric">6|}}</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">corinthios</hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P2rC1L2-VL84" n="2" rend="hang"/><w>Fr<ex>atres</ex></w><w>nobis</w><w>reuelauit</w>
+<lb xml:id="P2rC1L3-VL84" n="3"/><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><w>per</w><w><abbr type="nomSac">s<hi rend="overline">pm</hi></abbr></w><w>suum</w>
+<lb xml:id="P2rC1L4-VL84" n="4" rend="hang"/></ab></div><div n="B07K12" type="chapter"><ab n="B07K12V1"><fw type="lectTitle"><w>In</w><w>pentecosten</w><w>{{|L</w><w>10|}}</w><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">i</hi></abbr></w></fw>
+<lb xml:id="P2rC1L5-VL84" n="5" rend="hang"/><w>Fr<ex>atres</ex></w><w>nolo</w><w>uos</w><w>ignorare</w>
+<lb xml:id="P2rC1L6-VL84" n="6"/></ab><ab n="B07K12V2"><w>scitis</w><w>q<ex>uo</ex>n<ex>ia</ex>m</w><w>ge<hi rend="lig">nt</hi><ex>es</ex></w>
+<lb xml:id="P2rC1L7-VL84" n="7" rend="hang"/><note type="editorial">There are several lectionary headings before the next quotation from 1Cor starts.</note></ab></div><div n="B07K3" type="chapter"><ab n="B07K3V16"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">dedicatione</hi></w><w><hi rend="rubric">saluat<ex>oris</ex></hi></w><w>{{|L</w><w>21|}}</w><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">I</hi></abbr></w></fw>
+<lb xml:id="P2rC1L8-VL84" n="8" rend="hang"/><w>Fr<ex>atres</ex></w><w>nescitis</w><w>quia</w><w>tem
+<lb break="no" xml:id="P2rC1L9-VL84" n="9"/>plum</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>es<supplied reason="illegible">tis</supplied></w>
+<cb xml:id="P2rC2-VL84" n="2"/>
+<lb xml:id="P2rC2L1-VL84" n="1" rend="hang"/><note type="editorial">There are several lectionary headings before the next quotation from 1Cor starts.</note></ab></div><div n="B07K15" type="chapter"><ab n="B07K15V1"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>i</hi></w><w><hi rend="rubric">thomae</hi></w><w><hi rend="rubric">apos<ex>toli</ex></hi></w><w>{{|L</w><w>13|}}</w><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">i</hi></abbr></w></fw>
+<lb xml:id="P2rC2L2-VL84" n="2" rend="hang"/><w>Fr<ex>atres</ex></w><w>notum</w><w>uobis</w><w>fa
+<lb break="no" xml:id="P2rC2L3-VL84" n="3"/>cio</w><w>euang<ex>elium</ex></w>
+<pb xml:id="P2v-VL84" n="2v" type="folio"/>
+<cb xml:id="P2vC1-VL84" n="1"/>
+<lb xml:id="P2vC1L1-VL84" n="1" rend="hang"/><note type="editorial">There are several lectionary headings before the next quotation from 1Cor starts.</note></ab></div><div n="B07K9" type="chapter"><ab n="B07K9V7"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>i</hi></w><w><hi rend="rubric">mame</hi></w><pc>·</pc><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">cor<ex>inthios</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P2vC1L2-VL84" n="2"/><w>Fr<ex>atres</ex></w><w>quis</w><w>militat</w>
+<lb xml:id="P2vC1L3-VL84" n="3"/><w>suis</w><w>stipendiis</w>
+<lb xml:id="P2vC1L4-VL84" n="4"/><note type="editorial">There are several lectionary headings before the next quotation from 1Cor starts.</note></ab></div><div n="B07K9" type="chapter"><ab n="B07K9V24"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>i</hi></w><w><hi rend="rubric">gibriani</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">cor<ex>inthios</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P2vC1L5-VL84" n="5"/><w>Fr<ex>atres</ex></w><w>scitis</w><w>quia</w><w>qui</w>
+<lb xml:id="P2vC1L6-VL84" n="6"/><w>in</w><w>stadio</w><w>suo</w>
+<lb xml:id="P2vC1L7-VL84" n="7" rend="hang"/></ab></div><div n="B07K7" type="chapter"><ab n="B07K7V25"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>e</hi></w><w><hi rend="rubric">aeufimiae</hi></w><w>{{|L</w><w>20|}}</w><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">i</hi></abbr></w></fw>
+<lb xml:id="P2vC1L8-VL84" n="8" rend="hang"/><w>Fr<ex>atres</ex></w><w>de</w><w>uirginib<ex>us</ex></w><w>prae<ex>ceptum</ex></w>
+<cb xml:id="P2vC2-VL84" n="2"/>
+<lb xml:id="P2vC2L1-VL84" n="1" rend="hang"/><note type="local">There is one lectionary heading before the next quotation from 1Cor starts.</note></ab></div><div n="B07K14" type="chapter"><ab n="B07K14V4"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>i</hi></w><w><hi rend="rubric">romani</hi></w><pc>·</pc><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">cor<ex>inthios</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w></fw>
+<lb xml:id="P2vC2L2-VL84" n="2"/><w><hi rend="rubric">Fr<ex>atres</ex></hi></w><w><hi rend="rubric">qui</hi></w><w><hi rend="rubric">loquitur</hi></w>
+<lb xml:id="P2vC2L3-VL84" n="3"/><w><hi rend="rubric">linguis</hi></w><w><hi rend="rubric">semet<ex>ipsum</ex></hi></w></ab></div></div></body></text></TEI>

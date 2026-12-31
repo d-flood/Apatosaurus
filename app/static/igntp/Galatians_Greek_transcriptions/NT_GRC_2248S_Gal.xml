@@ -1,0 +1,237 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title>A transcription of Galatians in 2248S</title>
+                <title type="document" n="2248S" key="32248">GA 2248S</title>
+                <title type="collection" level="s" xml:lang="en">The New Testament</title>
+                <title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+                <title type="work" level="m" n="Gal" xml:lang="en">The Epistle to the
+                    Galatians</title>
+                <title type="short" level="m" n="Gal" xml:lang="en">Galatians</title>
+                <respStmt>
+                    <resp>Created by</resp>
+                    <name type="org">The International Greek New Testament Project</name>
+                </respStmt>
+                <respStmt>
+                    <resp>Transcribed by</resp>
+                    <name type="person">Amy Myshrall</name>
+                </respStmt>
+                <respStmt>
+                    <resp>Transcribed by</resp>
+                    <name type="person">Joey McCollum</name>
+                </respStmt>
+                <respStmt>
+                    <resp>Reconciled by</resp>
+                    <name type="person">Amy Myshrall</name>
+                </respStmt>
+                <sponsor><name type="org">The Institute for Textual Scholarship and Electronic
+                        Editing</name></sponsor>
+            </titleStmt>
+            <editionStmt>
+                <edition n="1.1">Version 1.1, created on <date>11.4.2018</date>, archived on the University of Birmingham eData repository on <date>13.5.2024</date>.</edition>
+            </editionStmt>
+            <publicationStmt>
+                <publisher><name type="org">The Institute for Textual Scholarship and Electronic
+                        Editing</name><name type="org">University of Birmingham</name></publisher>
+        <date>13.5.2024</date>
+                <availability>
+                    <p>Licensed under a Creative Commons Attribution 4.0 International License (CC
+                        BY 4.0): available for re-use provided attribution is made to the original
+                        creators (the IGNTP and any named participants) and an indication is given
+                        of any changes made. See further <ptr target="https://creativecommons.org/licenses/by/4.0/"/>.</p>
+                </availability>
+            </publicationStmt>
+            <sourceDesc>
+                <msDesc>
+                    <msIdentifier>
+                        <country>Israel</country><settlement>Jerusalem</settlement><repository>Greek Orthodox Patriarchate</repository><idno>Saba 149</idno><altIdentifier type="GA">
+                            <idno>2248S</idno>
+                        </altIdentifier>
+                        <altIdentifier type="Liste">
+                            <idno>32248</idno>
+                        </altIdentifier>
+                    </msIdentifier>
+                </msDesc>
+                <listWit>
+                    <witness xml:id="firsthand"/>
+                    <witness xml:id="corrector"/>
+                </listWit>
+            </sourceDesc>
+        </fileDesc>
+        <encodingDesc n="1.6">
+            <projectDesc>
+                <p>This transcription was made by the International Greek New Testament Project in
+                    its work towards the Editio Critica Maior.</p>
+            </projectDesc>
+            <editorialDecl>
+                <p>This transcription was produced using the online transcription editor developed
+                    by the Center for Digital Humanities at the University of Trier as part of the
+                    Workspace for Collaborative Editing Project between 2010 and 2013 and made
+                    available for use by the Institute for Textual Scholarship and Electronic
+                    Editing and the University of Birmingham.</p>
+                <p>The XML specifications used are version 1.6 of the IGNTP Guidelines available at
+                        <ptr target="http://epapers.bham.ac.uk/4301/"/></p>
+            </editorialDecl>
+            <variantEncoding method="parallel-segmentation" location="internal"/>
+        </encodingDesc>
+        <revisionDesc>
+                <change n="1" when="2020-10-15">Renamed as S by Hugh Houghton.</change>
+            <change n="0" when="2018-04-11">1.22 Inferred page gap added by acm 11.4.18. by Amy
+                Myshrall</change>
+        </revisionDesc>
+    </teiHeader>
+    <text xml:lang="grc">
+        <body>
+            <pb n="178r" type="folio" xml:id="P178r-2248S"/>
+            <cb n="P178rC1-2248S"/>
+            <lb n="P178rC1L-2248S"/>
+            <div type="book" n="Gal">
+                <div type="chapter" n="Gal.1">
+                    <ab n="Gal.1.22"><note type="editorial">This is a
+                            supplement of one leaf to GA2248.</note><gap reason="inferredPage"/><gap reason="lacuna" unit="verse" extent="part"/><w>της</w><w>ιουδαιας</w><w>ταις</w><w>εν</w><w><abbr type="nomSac"><hi rend="overline">χω</hi></abbr></w></ab>
+                    <ab n="Gal.1.23"><w>μονον</w><w>ακουοντες</w><w>ησαν</w><w>οτι</w><app>
+                            <rdg type="orig" hand="firsthand"/>
+                            <rdg type="corr" hand="corrector"><w>ο</w></rdg>
+                        </app><w>διωκων</w><w>ημας</w><w>ποτε</w><w>νυν</w><w>ευαγγελιζεται</w>
+                        <lb n="P178rC1L-2248S"/><w>την</w><w>πιστι</w><w>ην</w><w>ποτε</w><w>επορθει</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P178rC1L-2248S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.1.24"><w>και</w><w>εδοξαζον</w><w>εν</w><w>εμοι</w><w>τον</w><w><abbr type="nomSac"><hi rend="overline">θν</hi></abbr></w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P178rC1L-2248S"/></ab>
+                </div>
+                <div type="chapter" n="Gal.2">
+                    <ab n="Gal.2.1"><w>επειτα</w><w>δια</w><w>δεκατεσσαρων</w><w>ετων</w><w>παλιν</w><w>ανεβην</w><w>εις</w><w>ιεροσολυμα</w><w>μετα</w><w>βαρναβα</w><w>συ
+                                <lb n="P178rC1L-2248S" break="no"/>μπαραλαβων</w><w>και</w><w>τιτον</w></ab>
+                    <ab n="Gal.2.2"><w>ανεβην</w><w>δε</w><w>κατα</w><w>αποκαλυψιν</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P178rC1L-2248S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note><w>και</w><w>α <lb n="P178rC1L-2248S" break="no"/>νεθεμην</w><w>αυτοις</w><w>το</w><w>ευαγγελιον</w><w>ο</w><w>κηρυσσω</w><w>εν</w><w>τοις</w><w>εθνεσι</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P178rC1L-2248S"/><note type="commentary">Untranscribed commentary
+                            text within the
+                            line</note><w>κατ</w><w>ιδιαν</w><w>δε</w><w>τοις</w><w>δοκουσι</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P178rC1L-2248S"/><w>μη</w><w>πως</w><w>εις</w><w>κενον</w><w>τρεχων</w><w>η</w><w>εδραμον</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <pb n="178v" type="folio" xml:id="P178v-2248S"/>
+                        <cb n="P178vC1-2248S"/>
+                        <lb n="P178vC1L-2248S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.2.3"><w>αλλ</w><w>ουδε</w><w>τιτος</w><w>ο</w><w>συν</w><w>εμοι</w><w>ελλην</w><w>ων</w><w>η
+                                <lb n="P178vC1L-2248S" break="no"/>ναγκασθη</w><w>περιτμηθηναι</w><note type="commentary">Untranscribed
+                            commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P178vC1L-2248S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.2.4"><w>δια</w><w>τους</w><w>παρεισακ <lb n="P178vC1L-2248S" break="no"/>τους</w><w>ψευδαδελφους</w><w>οιτινες</w><w>παρεισηλθον</w><w>κατασκοπησαι</w><w>την</w><w>ελευθεριαν</w><w>ημων</w><w>ην</w>
+                        <lb n="P178vC1L-2248S"/><w>εχομεν</w><w>εν</w><w><abbr type="nomSac"><hi rend="overline">χω</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ιυ</hi></abbr></w><w>ινα</w><w>ημας</w><w>καταδουλωσωνται</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P178vC1L-2248S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.2.5"><w>οις</w><w>ουδε</w><w>προς</w><w>ωραν</w><w>ειξαμεν</w><w>τη</w><w>υποταγη</w><w>ινα</w>
+                        <lb n="P178vC1L-2248S"/><w>η</w><w>αληθεια</w><w>του</w><w>ευαγγελιου</w><w>διαμεινη</w><w>προς</w><w>υμας</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P178vC1L-2248S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.2.6"><w>απο</w><w>δε</w><w>των</w><w>δοκουντων</w><w>ειναι</w>
+                        <lb n="P178vC1L-2248S"/><w>τι</w><w>οποιοι</w><w>ποτε</w><w>ησαν</w><w>ουδεν</w><w>μοι</w><w>διαφερει</w><w>προσωπον</w><w><abbr type="nomSac"><hi rend="overline">θς</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ανου</hi></abbr></w><w>ου</w><w>λαμβανει</w>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note><note type="editorial">Supplement
+                            ends here.</note><gap reason="witnessEnd"/></ab>
+                </div>
+            </div>
+        </body>
+    </text>
+</TEI>

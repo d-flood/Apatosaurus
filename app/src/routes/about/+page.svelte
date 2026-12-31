@@ -20,10 +20,7 @@
 	<section class="rounded-box border border-base-300 bg-base-100 p-6 shadow-sm">
 		<h2 class="heading-section">Transcription Editor</h2>
 		<ul class="mt-3 list-inside list-disc space-y-1 text-sm leading-relaxed text-muted">
-			<li>
-				Import and export TEI, with over a hundred IGNTP transcriptions available for
-				testing.
-			</li>
+			<li>Import and export TEI, with over a thousand IGNTP transcriptions ready to add.</li>
 			<li>Support for framed catena and commentary transcriptions.</li>
 			<li>Rich-text editing with IIIF image integration.</li>
 			<li>

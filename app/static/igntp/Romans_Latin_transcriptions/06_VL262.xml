@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [ 
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL262"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Romans in VL 262</title>
+				<title type="document" n="262">VL 262</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="06">Romans</title>
+				<title type="short" level="m" xml:lang="en" n="06">Rom.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2014-07-31">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>30.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>Spain</country>
+ 							<settlement>Toledo</settlement>
+								<repository>Biblioteca del Cabildo</repository>
+									<idno>35-5</idno>
+ 						<altIdentifier type="VL">
+							<idno>262</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from digitised blank and white microfilm. This transcription includes all corrections, page layout information, formatting and abbreviations. All punctuation has been transcribed as a full stop. Word divisions correspond to the Vulgate base text. The transcriber was Hugh Houghton in July 2014. </p> <p>By and large, this lectionary offers a Vulgate text with a couple of OL readings. There are several omissions and poor orthography.</p> <p>The plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="1" when="2016-11-30">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P178v-VL262" n="178v" type="folio"/>
+<cb xml:id="P178vC2-VL262" n="2"/>
+<lb xml:id="P178vC2L1-VL262" n="1"/><div n="B06" type="book"><div n="B06K6" type="chapter"><ab n="B06K6V1"><fw type="lectTitle"><w>Fr<ex>atres</ex></w></fw><w>quid</w><w>ergo</w><w>fu<unclear>iss</unclear>
+<lb break="no" xml:id="P178vC2L2-VL262" n="2"/>emus</w><pc>.</pc><w>permanebi
+<lb break="no" xml:id="P178vC2L3-VL262" n="3"/>mus</w><w>in</w><w>peccato</w><pc>.</pc><w>ut</w>
+<lb xml:id="P178vC2L4-VL262" n="4"/><w>gra<ex>tia</ex></w><w>abundet</w><pc>.</pc></ab><ab n="B06K6V2"><w>absit</w><pc>.</pc>
+<pb xml:id="P179r-VL262" n="179r" type="folio"/>
+<cb xml:id="P179rC1-VL262" n="1"/>
+<lb xml:id="P179rC1L1-VL262" n="1" rend="hang"/><w>Qui</w><w>enim</w><w>mortui</w><w>sum<ex>u</ex>s</w>
+<lb xml:id="P179rC1L2-VL262" n="2"/><w>peccato</w><pc>.</pc><w>quomodo</w>
+<lb xml:id="P179rC1L3-VL262" n="3"/><w>aduc</w><w>uibemus</w><w>in</w><w>illo</w><pc>.</pc>
+<lb xml:id="P179rC1L4-VL262" n="4" rend="hang"/></ab><ab n="B06K6V3"><w>Ad</w><w>ignoratis</w><pc>.</pc><w>q<ex>uonia</ex>m</w><w>q<ex>ui</ex>cu<ex>m</ex>
+<lb break="no" xml:id="P179rC1L5-VL262" n="5"/>q<ex>ue</ex></w><w>babtizati</w><w>sumus</w>
+<lb xml:id="P179rC1L6-VL262" n="6"/><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>.</pc><w>in</w><w>morte</w>
+<lb xml:id="P179rC1L7-VL262" n="7"/><w>ipsius</w><w>babtizati</w><w>su
+<lb break="no" xml:id="P179rC1L8-VL262" n="8"/>mus</w><pc>.</pc></ab><ab n="B06K6V4"><w>Co<ex>n</ex>sepulti</w><w>enim</w>
+<lb xml:id="P179rC1L9-VL262" n="9"/><w>sum<ex>us</ex></w><w>cu<ex>m</ex></w><w>illo</w><pc>.</pc><w>p<ex>er</ex></w><w>babtis
+<lb break="no" xml:id="P179rC1L10-VL262" n="10"/>mu<ex>m</ex></w><w>in</w><w>mortem</w><pc>.</pc><w>ut</w><w>co<ex>m</ex>
+<lb break="no" xml:id="P179rC1L11-VL262" n="11"/>modo</w><w>surrexit</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w>
+<lb xml:id="P179rC1L12-VL262" n="12"/><w>a</w><w>mortuis</w><w>p<ex>er</ex></w><w>gl<ex>ori</ex>am</w>
+<lb xml:id="P179rC1L13-VL262" n="13"/><w>patris</w><pc>.</pc><w>et</w><w>nos</w><w>in</w><w>no
+<lb break="no" xml:id="P179rC1L14-VL262" n="14"/>bitate</w><w>a<ex>m</ex>bulemus</w><pc>.</pc>
+<lb xml:id="P179rC1L15-VL262" n="15" rend="hang"/></ab><ab n="B06K6V5"><w>Si</w><w>enim</w><w>co<ex>n</ex>pla<ex>n</ex>tati</w>
+<lb xml:id="P179rC1L16-VL262" n="16"/><w>facti</w><w>sum<ex>u</ex>s</w><w>similitu
+<lb break="no" xml:id="P179rC1L17-VL262" n="17"/>dini</w><w>morti</w><w>eius</w><pc>.</pc><w>sim<ex>ul</ex></w>
+<lb xml:id="P179rC1L18-VL262" n="18"/><w>et</w><w>resurrectionis</w><w>eri
+<lb break="no" xml:id="P179rC1L19-VL262" n="19"/>m<ex>us</ex></w></ab><ab n="B06K6V6"><w>oc</w><w>sientes</w><w>q<ex>ui</ex>a</w><w>ue
+<lb break="no" xml:id="P179rC1L20-VL262" n="20"/>tus</w><w>omo</w><w>n<ex>o</ex>s<ex>te</ex>r</w><w>simul</w>
+<lb xml:id="P179rC1L21-VL262" n="21"/><w>crucifixus</w><w>est</w><w>ut</w>
+<lb xml:id="P179rC1L22-VL262" n="22"/><w>de<unclear>s</unclear>truatur</w><w>corpus</w>
+<lb xml:id="P179rC1L23-VL262" n="23"/><w>peccati</w><w>ut</w><w>ultra</w>
+<lb xml:id="P179rC1L24-VL262" n="24"/><w>no<ex>n</ex></w><w>seruiam<ex>u</ex>s</w><w>peccato</w><pc>.</pc>
+<lb xml:id="P179rC1L25-VL262" n="25" rend="hang"/></ab><ab n="B06K6V7"><w>Quid</w><w>eni<ex>m</ex></w><w>mortuus</w><w>est</w>
+<cb xml:id="P179rC2-VL262" n="2"/>
+<lb xml:id="P179rC2L1-VL262" n="1"/><w>iustificatus</w><w>est</w>
+<lb xml:id="P179rC2L2-VL262" n="2"/><w>a</w><w>peccato</w><pc>.</pc></ab><ab n="B06K6V8"><w>Si</w><w>au<ex>te</ex>m</w>
+<lb xml:id="P179rC2L3-VL262" n="3"/><w>mortui</w><w>sum<ex>u</ex>s</w><w>cu<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w>
+<lb xml:id="P179rC2L4-VL262" n="4"/><w>credim<ex>u</ex>s</w><w>q<ex>ui</ex>a</w><w>simul</w><w>e
+<lb break="no" xml:id="P179rC2L5-VL262" n="5"/>tia<ex>m</ex></w><w>uibimus</w><w>cu<ex>m</ex></w><w>illo</w>
+<lb xml:id="P179rC2L6-VL262" n="6" rend="hang"/></ab><ab n="B06K6V9"><w>Sientes</w><w>quod</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w>sur
+<lb break="no" xml:id="P179rC2L7-VL262" n="7"/>gens</w><w>a</w><w>mortuis</w><w>iam</w>
+<lb xml:id="P179rC2L8-VL262" n="8"/><w>no<ex>n</ex></w><w>moritur</w><w>mors</w><w>illi</w>
+<lb xml:id="P179rC2L9-VL262" n="9"/><w>ultra</w><w>no<ex>n</ex></w><w>d<ex>omi</ex>nabitur</w><pc>.</pc>
+<lb xml:id="P179rC2L10-VL262" n="10" rend="hang"/></ab><ab n="B06K6V10"><w>Quod</w><w>enim</w><w>mortuus</w><w>est</w>
+<lb xml:id="P179rC2L11-VL262" n="11"/><w>peccato</w><pc>.</pc><w>mortuu<ex>s</ex></w><w>semel</w>
+<lb xml:id="P179rC2L12-VL262" n="12" rend="hang"/><w>Quod</w><w>au<ex>te</ex>m</w><w>uibit</w><w>uib<unclear>e</unclear>t</w>
+<lb xml:id="P179rC2L13-VL262" n="13"/><w>deo</w><pc>.</pc></ab><ab n="B06K6V11"><w>Ita</w><w>et</w><w>uos</w><w>exis
+<lb break="no" xml:id="P179rC2L14-VL262" n="14"/>timate</w><w>uos</w><w>q<ex>ui</ex>dem</w><w>es
+<lb break="no" xml:id="P179rC2L15-VL262" n="15"/>se</w><w>peccato</w><w>uibentes</w>
+<lb xml:id="P179rC2L16-VL262" n="16"/><w>au<ex>te</ex>m</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><w><unclear>in</unclear></w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">dno</hi></abbr></w><w><hi rend="displaced-under">n<ex>ost</ex>ro</hi></w><pc>.</pc></ab></div></div></body></text></TEI>

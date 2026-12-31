@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL251"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 2 Corinthians in VL 251 (Luxeuil Lectionary)</title>
+				<title type="document" n="251">VL 251</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="08">2 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="08">2 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2013-07-15">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<respStmt><resp when="2017-11-29">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>France</country>
+ 							<settlement>Paris</settlement>
+								<repository>Bibliothèque nationale de France</repository>
+									<idno>latin 9427</idno>
+							<msName xml:lang="la">Lectionarium Luxoviense</msName>
+ <msName xml:lang="en">Luxeuil Lectionary</msName>
+						<altIdentifier type="VL">
+							<idno>251</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, initially from the edition of Salmon, by Hugh Houghton on 15 July 2013. It was then proofread based on online colour images at <ptr target="http://gallica.bnf.fr/ark:/12148/btv1b84516388"/> by Hugh Houghton on 29 November 2017. This proofread transcription includes all page layout information, formatting, punctuation, abbreviations and digraphs. There are no corrections.</p> <p>There is one 2 Cor lection: 2 Cor 6:2-15 (no. 27, p.77)The text is Vulgate with very minor variants. The parchment is sometimes of poor quality and gaps have been left by the copyist to avoid imperfections in the writing surface.All punctuation is transcribed by the mid-dot.</p><p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P93r-VL251" n="93r" type="folio"/>
+<cb xml:id="P93rC1-VL251" n="1"/>
+<lb xml:id="P93rC1L1-VL251" n="1"/><div n="B08" type="book"><div n="B08K6" type="chapter"><ab n="B08K6V2"><fw type="lectTitle"><w>epist<ex>ula</ex></w><w>pauli</w><w>apos<ex>toli</ex></w><w>ad</w><w>corinth<ex>ios</ex></w></fw>
+<lb xml:id="P93rC1L2-VL251" n="2"/><fw type="lectTitle"><w><hi rend="rubric"><hi rend="cap12">F</hi></hi>RATRES</w></fw><w><hi rend="rubric"><hi rend="cap3">E</hi>CCE</hi></w><w><hi rend="rubric">NUNC</hi></w>
+<lb xml:id="P93rC1L3-VL251" n="3"/><note type="editorial">The next four lines are largely illegible due, apparently, to water damage: although it is possible to make out where the lines end, the text follows the reading of the edition except where some of the illegible text is actually discernable on the images.</note><w>tempus</w><w>accep<supplied reason="illegible">t</supplied>a<supplied reason="illegible">bile</supplied></w><w>ecce</w><w>nunc</w><w>dies</w><w>salutis</w><pc>·</pc>
+<lb xml:id="P93rC1L4-VL251" n="4"/></ab><ab n="B08K6V3"><w><supplied reason="illegible">nemini</supplied></w><w>dantes</w><w>ullam</w><w>offensionem</w><w>ut</w><w>non</w>
+<lb xml:id="P93rC1L5-VL251" n="5"/><w>uitup<supplied reason="illegible">eretur</supplied></w><w>ministerium</w><w>nostrum</w><pc>·</pc></ab><ab n="B08K6V4"><w>sed</w><w><supplied reason="illegible">in</supplied></w><w><supplied reason="illegible">omnibus</supplied></w>
+<lb xml:id="P93rC1L6-VL251" n="6"/><w>exhibeamus</w><w>nosmet</w><w>ipsos</w><w>sicut</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>ministros</w><pc>·</pc>
+<pb xml:id="P93v-VL251" n="93v" type="folio"/>
+<cb xml:id="P93vC1-VL251" n="1"/>
+<lb xml:id="P93vC1L1-VL251" n="1"/><note type="editorial">This page is much better preserved, although the parchment is still damaged in places.</note><w>in</w><w>multa</w><w>pacientia</w><pc>·</pc><w>in</w><w>tribulacionib<ex>us</ex></w><pc>·</pc><w>in</w><w>neces
+<lb break="no" xml:id="P93vC1L2-VL251" n="2"/>sitatibus</w><pc>·</pc><w>in</w><w>angustiis</w><pc>·</pc></ab><ab n="B08K6V5"><w>in</w><w>plagis</w><pc>·</pc><w>in</w><w>carceribus</w><pc>·</pc>
+<lb xml:id="P93vC1L3-VL251" n="3"/><w>in</w><w>seditionibus</w><pc>·</pc><w>in</w><w>laboribus</w><pc>·</pc><w>in</w><w>uigiliis</w><pc>·</pc><w>in</w>
+<lb xml:id="P93vC1L4-VL251" n="4"/><w>ieiuniis</w><pc>·</pc></ab><ab n="B08K6V6"><w>in</w><w>castitate</w><pc>·</pc><w>in</w><w>scientia</w><pc>·</pc><w>in</w><w>longa
+<lb break="no" xml:id="P93vC1L5-VL251" n="5"/>nimitate</w><pc>·</pc><w>in</w><w>suauitate</w><pc>·</pc><w>in</w><w><abbr type="nomSac">s<hi rend="overline">p</hi>u</abbr></w><w>s<ex>an</ex>c<ex>t</ex>o</w><pc>·</pc><w>in</w><w>carita
+<lb break="no" xml:id="P93vC1L6-VL251" n="6"/>te</w><w>non</w><w>ficta</w><pc>·</pc></ab><ab n="B08K6V7"><w>in</w><w>uerbo</w><w>ueritatis</w><pc>·</pc><w>in</w><w>uirtute</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>·</pc>
+<lb xml:id="P93vC1L7-VL251" n="7"/><w>per</w><w>arma</w><w>iustitiae</w><w>a</w><w>dextris</w><w>et</w><w>a</w><w>sinistris</w><pc>·</pc></ab><ab n="B08K6V8"><w>per</w>
+<lb xml:id="P93vC1L8-VL251" n="8"/><w>gloriam</w><w>et</w><w>ignobilitatem</w><pc>·</pc><w>per</w><w>infa<supplied reason="illegible">mi</supplied>a<supplied reason="illegible">m</supplied></w><pc>·</pc><w>et</w><w>bo
+<lb break="no" xml:id="P93vC1L9-VL251" n="9"/>nam</w><w>famam</w><pc>·</pc><w>ut</w><w>seductores</w><w>et</w><w>ue<supplied reason="illegible">races</supplied></w><pc>·</pc></ab><ab n="B08K6V9"><w>sicut</w>
+<lb xml:id="P93vC1L10-VL251" n="10"/><w>qui</w><w>ignoti</w><w>et</w><w>cogniti</w><pc>·</pc><w>quasi</w><w>morientes</w><pc>·</pc><w>et</w><w>ecce</w>
+<lb xml:id="P93vC1L11-VL251" n="11"/><w>uiuimus</w><pc>·</pc><w>ut</w><w>castigati</w><pc>·</pc><w>et</w><w>non</w><w>mortificati</w><pc>·</pc>
+<lb xml:id="P93vC1L12-VL251" n="12"/></ab><ab n="B08K6V10"><w>quasi</w><w>trist<unclear>i</unclear>s</w><note type="editorial">The edition has 'tristes' but the MS looks more like 'tristis'</note><pc>·</pc><w>semper</w><w>autem</w><w>gaudentes</w><pc>·</pc><w>sicut</w>
+<lb xml:id="P93vC1L13-VL251" n="13"/><w>egentes</w><pc>·</pc><w>multos</w><w>autem</w><w>locupletantes</w><pc>·</pc>
+<lb xml:id="P93vC1L14-VL251" n="14"/><note type="editorial">There is a note in the left margin: "usq(ue) hic ·"</note><w>tamquam</w><w>nihil</w><w>habentes</w><pc>·</pc><w>et</w><w>omnia</w><w>possidentes</w><pc>·</pc>
+<lb xml:id="P93vC1L15-VL251" n="15"/></ab><ab n="B08K6V11"><w><hi rend="rubric">O</hi>s</w><w>nostrum</w><w>patet</w><w>ad</w><w>uos</w><w>o</w><w>corinthii</w><pc>·</pc><w>cor</w>
+<lb xml:id="P93vC1L16-VL251" n="16"/><w>nostrum</w><w>dilatatum</w><w>est</w><pc>·</pc></ab><ab n="B08K6V12"><w>non</w><w>angustiamini</w>
+<lb xml:id="P93vC1L17-VL251" n="17"/><w>in</w><w>nobis</w><pc>·</pc><w>angustiamini</w><w>autem</w><pc>·</pc><w>in</w><w>uisceribus</w><w>uestris</w><pc>·</pc>
+<lb xml:id="P93vC1L18-VL251" n="18"/></ab><ab n="B08K6V13"><w>eandem</w><w>autem</w><w>habentes</w><w>remunerationem</w><pc>·</pc><w>tam
+<lb break="no" xml:id="P93vC1L19-VL251" n="19"/>quam</w><w>filiis</w><w>dico</w><pc>·</pc><w>dilitamini</w><w><supplied reason="illegible">et</supplied></w><w>uos</w><pc>·</pc></ab><ab n="B08K6V14"><w>et</w><w>nolite</w>
+<lb xml:id="P93vC1L20-VL251" n="20"/><w>iugum</w><w>ducere</w><w>cum</w><w>infidelibus</w><pc>·</pc><w>quae</w><w>enim</w><w>par
+<lb break="no" xml:id="P93vC1L21-VL251" n="21"/>ticipacio</w><w>iustitiae</w><w>cum</w><w>iniquitate</w><w>aut</w><w>quae</w>
+<lb xml:id="P93vC1L22-VL251" n="22"/><w>societas</w><w>luce</w><w>ad</w><w>tenebras</w><pc>·</pc></ab><ab n="B08K6V15"><w>quae</w><w>autem</w><w>conuen<hi rend="displaced-under">tio</hi></w><w><hi rend="displaced-under"><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></hi></w><gap reason="lacuna" unit="char" extent="unknown"/><note type="editorial">A page is missing: fol. 94r opens in the middle of Jeremiah 31:34.</note></ab></div></div></body></text></TEI>

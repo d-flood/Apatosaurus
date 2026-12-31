@@ -24,7 +24,12 @@
 			signal: AbortSignal.timeout(20_000),
 		});
 		if (!response.ok) throw new Error(`This file did not load (${response.status}).`);
-		return prepareTeiImport(await response.text(), entry);
+		const prepared = prepareTeiImport(await response.text(), entry);
+		return {
+			...prepared,
+			matchKeys: entry.matchKeys,
+			metadata: { ...prepared.metadata, title: entry.title },
+		};
 	}
 </script>
 

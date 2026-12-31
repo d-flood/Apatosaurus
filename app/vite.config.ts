@@ -100,7 +100,7 @@ export default defineConfig({
 		proxy: authProxy,
 	},
 	optimizeDeps: {
-		exclude: ['@sqlite.org/sqlite-wasm'],
+		exclude: ['@sqlite.org/sqlite-wasm', 'greek-nt-finder'],
 		// Pre-bundle all deps; mid-run discovery aborts dynamic imports in Chromium.
 		include: [
 			'@apatosaurus/open-cbgm-wasm',
@@ -169,6 +169,7 @@ export default defineConfig({
 			'phosphor-svelte/lib/Hash',
 			'phosphor-svelte/lib/Image',
 			'phosphor-svelte/lib/Info',
+			'phosphor-svelte/lib/Key',
 			'phosphor-svelte/lib/Lightning',
 			'phosphor-svelte/lib/LinkBreak',
 			'phosphor-svelte/lib/LinkSimple',

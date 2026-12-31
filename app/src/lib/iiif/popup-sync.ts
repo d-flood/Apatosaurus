@@ -1,5 +1,12 @@
 import type { PageEditorMetadata } from '$lib/editor/pageFormwork';
-import type { ImageView, PageDraft, PageFocus, TranscriptionSelectionQuote } from './types';
+import type { ReadNotice, ReadProgress } from '$lib/htr/image-reads.svelte';
+import type {
+	ImageToRead,
+	ImageView,
+	PageDraft,
+	PageFocus,
+	TranscriptionSelectionQuote,
+} from './types';
 
 export type ImagePopupMessage =
 	| {
@@ -10,10 +17,15 @@ export type ImagePopupMessage =
 			gaNumber: string | null;
 			title: string;
 			view: ImageView | null;
+			readOnly: boolean;
+			reads: ReadProgress[];
+			readNotice: ReadNotice | null;
 	  }
 	| { type: 'popup-ready' }
 	| { type: 'popup-view'; view: ImageView | null }
 	| { type: 'popup-draft'; draft: PageDraft | null }
+	| { type: 'popup-read'; request: ImageToRead }
+	| { type: 'popup-dismiss-read'; ref: string }
 	| { type: 'popup-page-jump'; pageId: string }
 	| { type: 'popup-closed' };
 

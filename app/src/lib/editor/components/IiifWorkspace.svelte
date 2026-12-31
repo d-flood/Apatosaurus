@@ -7,6 +7,7 @@
 	} from '@triiiceratops/plugin-annotation-editor';
 	import ArrowsOutSimple from 'phosphor-svelte/lib/ArrowsOutSimple';
 	import Image from 'phosphor-svelte/lib/Image';
+	import Key from 'phosphor-svelte/lib/Key';
 	import LinkBreak from 'phosphor-svelte/lib/LinkBreak';
 	import LinkSimple from 'phosphor-svelte/lib/LinkSimple';
 	import Plus from 'phosphor-svelte/lib/Plus';
@@ -25,8 +26,12 @@
 		savePageCanvasLinks,
 		subscribeLocalDbInvalidations,
 	} from '$lib/db/client';
+	import HtrTokenForm from '$lib/htr/components/HtrTokenForm.svelte';
+	import ReadStatus from '$lib/htr/components/ReadStatus.svelte';
+	import type { ReadNotice, ReadProgress } from '$lib/htr/image-reads.svelte';
+	import { forgetHtrToken, htrAccess } from '$lib/htr/service.svelte';
 	import { AppAnnotationAdapter } from '$lib/iiif/AppAnnotationAdapter';
-	import { labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
+	import { canvasImageUrls, labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
 	import IntfSignInForm from '$lib/iiif/components/IntfSignInForm.svelte';
 	import RestrictedImagePrompt from '$lib/iiif/components/RestrictedImagePrompt.svelte';
 	import { fetchManifest, loadImageSource } from '$lib/iiif/image-sources';
@@ -34,6 +39,7 @@
 	import { restrictedImageDocId } from '$lib/iiif/intf';
 	import { intfSession, signOutOfIntf } from '$lib/iiif/intf-session.svelte';
 	import {
+		isSameImage,
 		matchPagesToImages,
 		newPageIndex,
 		pageCanvasLinkInput,
@@ -46,11 +52,13 @@
 	import { createTranscriptionAnnotationExtension } from '$lib/iiif/transcriptionAnnotationExtension';
 	import type {
 		CanvasRef,
+		ImageToRead,
 		ImageView,
 		ManifestSourceSummary,
 		PageCanvasLink,
 		PageDraft,
 		PageFocus,
+		PageImage,
 		PageRef,
 		TranscriptionSelectionQuote,
 	} from '$lib/iiif/types';
@@ -68,6 +76,10 @@
 		gaNumber = null,
 		initialView = null,
 		onPageJump,
+		reads,
+		readNotice,
+		onRead,
+		onDismissRead,
 		onDraftChange,
 		onViewChange,
 		onPopOut,
@@ -80,6 +92,11 @@
 		gaNumber?: string | null;
 		initialView?: ImageView | null;
 		onPageJump: (pageId: string) => void;
+		reads: ReadProgress[];
+		readNotice: ReadNotice | null;
+		/** Without it, images cannot be read. */
+		onRead?: (request: ImageToRead) => void;
+		onDismissRead: (ref: string) => void;
 		onDraftChange: (draft: PageDraft | null) => void;
 		onViewChange: (view: ImageView | null) => void;
 		onPopOut?: () => void;
@@ -94,6 +111,8 @@
 	let adding = $state(false);
 	let signingIn = $state(false);
 	let signInBusy = $state(false);
+	let enteringToken = $state<'to read' | 'to save' | null>(null);
+	let tokenBusy = $state(false);
 	let wantsAnotherPage = $state(false);
 	let notice = $state.raw<{ text: string; tone: 'info' | 'error'; undo?: () => void } | null>(
 		null
@@ -116,6 +135,14 @@
 			canvasOfPage(pageFocus?.pageId) ??
 			canvases[0] ??
 			null
+	);
+	const shownImage = $derived<PageImage | null>(
+		source && canvas
+			? { source: { id: source.id, manifestUrl: source.manifestUrl }, canvas }
+			: null
+	);
+	const isReadingShownImage = $derived(
+		reads.some(read => read.state !== 'failed' && isSameImage(read.image, shownImage))
 	);
 	const linkedPages = $derived(
 		pages.filter(page =>
@@ -167,14 +194,14 @@
 		return paired < 0 ? following : following.slice(0, paired);
 	});
 	const draft = $derived.by((): PageDraft | null => {
-		if (!loaded || adding || !source || !canvas) return null;
+		if (!loaded || adding || !shownImage) return null;
 		if (linkedPages.length && !wantsAnotherPage) return null;
-		const index = newPageIndex(pages, sourceLinks, canvas);
+		const index = newPageIndex(pages, sourceLinks, shownImage.canvas);
 		return {
-			image: { source: { id: source.id, manifestUrl: source.manifestUrl }, canvas },
+			image: shownImage,
 			index,
 			name: suggestPageName(
-				canvas.canvasLabel,
+				shownImage.canvas.canvasLabel,
 				pages[index - 1]?.pageName ?? null,
 				pages.flatMap(page => page.pageName ?? [])
 			),
@@ -363,6 +390,24 @@
 		});
 	}
 
+	function readShownImage() {
+		if (!htrAccess.token) {
+			enteringToken = 'to read';
+			return;
+		}
+		if (!shownImage || !labelledManifest) return;
+		notice = null;
+		onRead?.({
+			image: shownImage,
+			urls: canvasImageUrls(labelledManifest, shownImage.canvas.canvasId),
+		});
+	}
+
+	const readNoticeRef = $derived(readNotice?.ref);
+	$effect(() => {
+		if (readNoticeRef) notice = { tone: 'info', text: untrack(() => readNotice!.text) };
+	});
+
 	function removeSource() {
 		return attempt(async () => {
 			if (!source) return;
@@ -445,6 +490,14 @@
 			intfSession.hash
 				? { icon: SignOut, label: 'Sign out of INTF', run: signOut }
 				: { icon: SignIn, label: 'Sign in to INTF…', run: () => (signingIn = true) },
+			{
+				icon: Key,
+				label: htrAccess.token ? 'Change reading token…' : 'Add reading token…',
+				run: () => (enteringToken = 'to save'),
+			},
+			...(htrAccess.token
+				? [{ icon: Trash, label: 'Remove reading token', run: forgetHtrToken }]
+				: []),
 		];
 	});
 
@@ -571,6 +624,15 @@
 					{/if}
 				{:else}
 					<p class="text-muted">No page yet. Type in the empty page to start it.</p>
+					{#if onRead && !restrictedDocId}
+						<button
+							type="button"
+							class="btn btn-soft btn-xs"
+							title="Transcribes Greek minuscule"
+							disabled={isReadingShownImage}
+							onclick={readShownImage}>Read this image</button
+						>
+					{/if}
 					{#if focusedPage && pagesWithoutImage.includes(focusedPage)}
 						<button
 							type="button"
@@ -588,6 +650,8 @@
 				{/each}
 			{/if}
 		</div>
+
+		<ReadStatus {reads} onDismiss={onDismissRead} />
 
 		{#if notice}
 			<div
@@ -649,6 +713,21 @@
 			bind:busy={signInBusy}
 			onSignedIn={() => (signingIn = false)}
 			onCancel={() => (signingIn = false)}
+		/>
+	</SourceDialog>
+{/if}
+
+{#if enteringToken}
+	<SourceDialog label="Reading token" busy={tokenBusy} close={() => (enteringToken = null)}>
+		<h2 class="heading-section mb-3">Read manuscript images</h2>
+		<HtrTokenForm
+			bind:busy={tokenBusy}
+			onAccepted={() => {
+				const reads = enteringToken === 'to read';
+				enteringToken = null;
+				if (reads) void readShownImage();
+			}}
+			onCancel={() => (enteringToken = null)}
 		/>
 	</SourceDialog>
 {/if}

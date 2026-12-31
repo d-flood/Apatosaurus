@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { SvelteSet } from 'svelte/reactivity';
+
 	import type { IgntpCatalog, IgntpCatalogEntry } from '$lib/igntp/types';
 
 	interface Props {
@@ -19,6 +21,7 @@
 	let query = $state('');
 	let reviewing = $state(false);
 	let selectedPaths = $state.raw(new Set<string>());
+	const openGroups = new SvelteSet<string>();
 
 	const importedKeySet = $derived(new Set(importedKeys));
 	const selected = $derived(
@@ -36,6 +39,7 @@
 			}))
 			.filter(group => group.entries.length > 0)
 	);
+	const openAll = $derived(reviewing || !!query.trim() || shownGroups.length === 1);
 
 	function matchesQuery(entry: IgntpCatalogEntry): boolean {
 		const wanted = query.trim().toLocaleLowerCase();
@@ -50,6 +54,12 @@
 
 	function isImportable(entry: IgntpCatalogEntry): boolean {
 		return entry.isSupported && !isAlreadyImported(entry);
+	}
+
+	function toggleGroup(name: string, open: boolean) {
+		if (openAll) return;
+		if (open) openGroups.add(name);
+		else openGroups.delete(name);
 	}
 
 	function select(entries: IgntpCatalogEntry[], checked: boolean) {
@@ -85,9 +95,17 @@
 		{@const importable = group.entries.filter(isImportable)}
 		{@const allSelected =
 			importable.length > 0 && importable.every(entry => selectedPaths.has(entry.path))}
-		<section class="space-y-2">
-			<div class="flex flex-wrap items-center justify-between gap-2">
-				<h2 class="heading-section">{group.name}</h2>
+		<details
+			class="collapse-arrow collapse border border-base-300 bg-base-100"
+			bind:open={
+				() => openAll || openGroups.has(group.name), open => toggleGroup(group.name, open)
+			}
+		>
+			<summary class="collapse-title">
+				<h2 class="heading-section inline">{group.name}</h2>
+				<span class="text-muted ml-2 text-sm">{group.entries.length}</span>
+			</summary>
+			<div class="collapse-content space-y-2">
 				<button
 					type="button"
 					class="btn btn-sm btn-ghost"
@@ -96,43 +114,43 @@
 				>
 					{allSelected ? 'Clear these' : `Select all ${importable.length}`}
 				</button>
+				<ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+					{#each group.entries as entry (entry.path)}
+						{@const importedAlready = isAlreadyImported(entry)}
+						<li>
+							<label
+								class={[
+									'flex items-center gap-3 px-4 py-2.5',
+									isImportable(entry) && 'cursor-pointer hover:bg-base-200',
+								]}
+							>
+								<input
+									type="checkbox"
+									class="checkbox checkbox-sm"
+									checked={selectedPaths.has(entry.path) && isImportable(entry)}
+									disabled={disabled || isImporting || !isImportable(entry)}
+									onchange={event => select([entry], event.currentTarget.checked)}
+								/>
+								<span class="w-20 shrink-0 font-semibold">{entry.siglum}</span>
+								<span class="min-w-0 flex-1">
+									{entry.title}
+									<span class="text-muted block text-sm break-all"
+										>{entry.fileName}</span
+									>
+								</span>
+								{#if importedAlready}
+									<span class="text-muted text-sm">Already here</span>
+								{:else if !entry.isSupported}
+									<span class="text-sm"
+										>{entry.unsupportedReason ?? 'Unsupported'}</span
+									>
+								{/if}
+							</label>
+						</li>
+					{/each}
+				</ul>
 			</div>
-			<ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
-				{#each group.entries as entry (entry.path)}
-					{@const importedAlready = isAlreadyImported(entry)}
-					<li>
-						<label
-							class={[
-								'flex items-center gap-3 px-4 py-2.5',
-								isImportable(entry) && 'cursor-pointer hover:bg-base-200',
-							]}
-						>
-							<input
-								type="checkbox"
-								class="checkbox checkbox-sm"
-								checked={selectedPaths.has(entry.path) && isImportable(entry)}
-								disabled={disabled || isImporting || !isImportable(entry)}
-								onchange={event => select([entry], event.currentTarget.checked)}
-							/>
-							<span class="w-20 shrink-0 font-semibold">{entry.siglum}</span>
-							<span class="min-w-0 flex-1">
-								{entry.title}
-								<span class="text-muted block text-sm break-all"
-									>{entry.fileName}</span
-								>
-							</span>
-							{#if importedAlready}
-								<span class="text-muted text-sm">Already here</span>
-							{:else if !entry.isSupported}
-								<span class="text-sm"
-									>{entry.unsupportedReason ?? 'Unsupported'}</span
-								>
-							{/if}
-						</label>
-					</li>
-				{/each}
-			</ul>
-		</section>
+		</details>
 	{:else}
 		<p class="rounded-box bg-base-200 px-4 py-8 text-center">
 			{reviewing ? 'Nothing selected.' : 'No transcription matches this search.'}

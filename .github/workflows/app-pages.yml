@@ -8,6 +8,7 @@ on:
       - "app/**"
       - "collatex"
       - "collatex/collatex-tsport/**"
+      - "greek-nt-finder"
       - "packages/tei-transcription/**"
       - "packages/open-cbgm-wasm/**"
       - "package.json"

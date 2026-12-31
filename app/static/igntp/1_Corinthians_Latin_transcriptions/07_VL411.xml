@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL411"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 1 Corinthians in VL 411</title>
+				<title type="document" n="411">VL 411</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="07">1 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="07">1 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2014-10-27">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+						<country>United Kingdom</country>
+							<settlement>London</settlement>
+								<repository>British Library</repository>
+									<idno>Add. MS 30851</idno>
+						<altIdentifier type="VL">
+							<idno>271</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from the manuscript itself in London on 27 October 2014. scanned black-and-white microfilm. This transcription includes all corrections, page layout information, abbreviations, formatting and rubrication. The text is identical to Fröhlich's introduction.</p> <p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P172v-VL411" n="172v" type="folio"/>
+<cb xml:id="P172vC1-VL411" n="1"/>
+<lb xml:id="P172vC1L1-VL411" n="1"/><note type="editorial">The 1 Cor. lection is preceded by a lection from Lamentations 2.15</note>
+<lb xml:id="P172vC1L2-VL411" n="2"/>
+<lb xml:id="P172vC1L3-VL411" n="3" rend="hang"/><div n="B07" type="book"><div n="B07K16" type="chapter"><ab n="B07K16V13"><fw type="lectTitle"><w><hi rend="rubric">Ep<ex>isto</ex>la</hi></w><w><hi rend="rubric">pauli</hi></w><w><hi rend="rubric">ap<ex>o</ex>st<ex>o</ex>li</hi></w><pc>·</pc><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">corintios</hi></w><pc>·</pc><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr>a</hi></w><pc>·</pc></fw>
+<lb xml:id="P172vC1L4-VL411" n="4" rend="hang"/><w><hi rend="cap3"><hi rend="rubric">F</hi></hi>r<ex>atre</ex>s</w><pc>.</pc><w>uigilate</w><w>et</w><w>orate</w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><w>et</w></rdg></app><w>state</w>
+<lb xml:id="P172vC1L5-VL411" n="5"/><w>in</w><w>fide</w><space unit="char" extent="2"/><w>uiriliter</w><w>agite</w>
+<lb xml:id="P172vC1L6-VL411" n="6"/><w>et</w><w>confortamini</w><pc>·</pc></ab><ab n="B07K16V14"><w>Om<ex>ni</ex>a</w><w>u<ex>e</ex>s<ex>tr</ex>a</w>
+<lb xml:id="P172vC1L7-VL411" n="7"/><w>in</w><w>karitate</w><w>fiant</w><pc>·</pc></ab></div></div></body></text></TEI>

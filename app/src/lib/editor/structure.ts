@@ -56,6 +56,13 @@ export function getChangedRanges(
 	return ranges;
 }
 
+/** TEI takes a line's `break` from its own attributes when it has any, so both must agree. */
+export function setLineWrapped(attrs: JsonNode, wrapped: boolean): JsonNode {
+	if (!Object.keys(attrs.teiAttrs ?? {}).length) return { ...attrs, wrapped };
+	const { break: _, ...teiAttrs } = attrs.teiAttrs;
+	return { ...attrs, wrapped, teiAttrs: wrapped ? { ...teiAttrs, break: 'no' } : teiAttrs };
+}
+
 let generatedNodeIdCount = 0;
 
 function createStableEditorNodeId(prefix: string): string {
@@ -679,9 +686,8 @@ export function createLineSplitTransaction(state: EditorState): Transaction | nu
 	);
 	const secondLine = currentLine.type.create(
 		{
-			...currentLine.attrs,
+			...setLineWrapped(currentLine.attrs, false),
 			lineId: createStableEditorNodeId('line'),
-			wrapped: false,
 			'paragraph-start': false,
 		},
 		currentLine.content.cut(afterOffset, currentLine.content.size)
@@ -745,9 +751,8 @@ export function createEmptyLineInsertTransaction(state: EditorState): Transactio
 	const preservedLine = currentLine.type.create({ ...currentLine.attrs }, currentLine.content);
 	const insertedLine = currentLine.type.create(
 		{
-			...currentLine.attrs,
+			...setLineWrapped(currentLine.attrs, false),
 			lineId: createStableEditorNodeId('line'),
-			wrapped: false,
 			'paragraph-start': false,
 		},
 		currentLine.content.cut(0, 0)

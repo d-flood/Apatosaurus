@@ -1,3 +1,5 @@
+import type { HtrReading } from '$lib/htr/service.svelte';
+
 export interface PageRef {
 	pageId: string;
 	pageName: string | null;
@@ -71,6 +73,18 @@ export interface PageDraft {
 	name: string;
 	pagesWithoutImage: PageRef[];
 	reveal: boolean;
+}
+
+/** An image to send to the reading service, with the links where a full-size copy may be found. */
+export interface ImageToRead {
+	image: PageImage;
+	urls: string[];
+}
+
+/** What the reading service found in an image. */
+export interface ImageReading {
+	image: PageImage;
+	reading: HtrReading;
 }
 
 export interface PageCanvasLink {

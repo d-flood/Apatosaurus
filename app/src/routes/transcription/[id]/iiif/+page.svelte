@@ -51,6 +51,10 @@
 			gaNumber={main.gaNumber}
 			initialView={main.view}
 			onPageJump={pageId => send({ type: 'popup-page-jump', pageId })}
+			reads={main.reads}
+			readNotice={main.readNotice}
+			onRead={main.readOnly ? undefined : request => send({ type: 'popup-read', request })}
+			onDismissRead={ref => send({ type: 'popup-dismiss-read', ref })}
 			onDraftChange={draft => send({ type: 'popup-draft', draft })}
 			onViewChange={view => send({ type: 'popup-view', view })}
 		/>

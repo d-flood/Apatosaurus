@@ -1,0 +1,179 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [ 
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL251"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Romans in VL 251 (Luxeuil Lectionary)</title>
+				<title type="document" n="251">VL 251</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="06">Romans</title>
+				<title type="short" level="m" xml:lang="en" n="06">Rom.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2013-07-31">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<respStmt><resp when="2017-05-31">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>30.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>France</country>
+ 							<settlement>Paris</settlement>
+								<repository>Bibliothèque nationale de France</repository>
+									<idno>latin 9427</idno>
+							<msName xml:lang="la">Lectionarium Luxoviense</msName>
+ <msName xml:lang="en">Luxeuil Lectionary</msName>
+						<altIdentifier type="VL">
+							<idno>251</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, initially from the edition of Salmon, by Hugh Houghton in July 2013. It was then proofread based on online colour images at <ptr target="http://gallica.bnf.fr/ark:/12148/btv1b84516388"/> by Hugh Houghton in May 2014. This proofread transcription includes all corrections, page layout information, formatting, punctuation, abbreviations and digraphs (none).</p> <p>The Romans lections are 6:3–11 (XLI p.115); 7:24–8:4 (XVI); 8:15–27 (LXIII); 10:15–17 (LXXXI); 15:17–29 (LXXX)</p> <p>The proofread plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="1" when="2016-11-30">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P129v-VL251" n="129v" type="folio"/>
+<cb xml:id="P129vC1-VL251" n="1"/>
+<lb xml:id="P129vC1L1-VL251" n="1"/><div n="B06" type="book"><div n="B06K6" type="chapter"><ab n="B06K6V3"><fw type="lectTitle"><w><hi rend="rubric">epis<ex>tula</ex></hi></w><w><hi rend="rubric">pauli</hi></w><w><hi rend="rubric">apos<ex>toli</ex></hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">rom<ex>anos</ex></hi></w></fw>
+<lb xml:id="P129vC1L2-VL251" n="2"/><fw type="lectTitle"><w><hi rend="rubric"><hi rend="cap21">F</hi>RATRES</hi></w><pc>·</pc></fw><w>AN</w><w>IGNORATIS</w><pc>·</pc>
+<lb xml:id="P129vC1L3-VL251" n="3"/><w>quia</w><w>quicumque</w><w>baptizati</w><w>sumus</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>:</pc><w>in</w>
+<lb xml:id="P129vC1L4-VL251" n="4"/><space unit="char" extent="7"/><w>morte</w><w>ipsius</w><w>baptizati</w><w>sumus</w><pc>·</pc></ab><ab n="B06K6V4"><w>Consepul
+<lb break="no" xml:id="P129vC1L5-VL251" n="5"/>ti</w><w>enim</w><w>sumus</w><w>cum</w><w>illo</w><w>per</w><w>baptismum</w>
+<lb xml:id="P129vC1L6-VL251" n="6"/><w>in</w><w>mortem</w><pc>·</pc><w>ut</w><w>quomodo</w><w>surrexit</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w>a</w><w>mortuis</w>
+<lb xml:id="P129vC1L7-VL251" n="7"/><w>per</w><w>gloriam</w><w>patris</w><pc>·</pc><w>ita</w><w>et</w><w>nos</w><pc>·</pc><w>in</w><w>nouitate</w><w>uitae</w><w>am
+<lb break="no" xml:id="P129vC1L8-VL251" n="8"/>bulemus</w><pc>,</pc></ab><ab n="B06K6V5"><w>Si</w><w>enim</w><w>conplantati</w><w>facti</w><w>sumus</w><pc>:</pc><w>similitudi
+<lb break="no" xml:id="P129vC1L9-VL251" n="9"/>ni</w><w>mortis</w><w>eius</w><pc>.</pc><w>simul</w><w>et</w><w>resurrectiones</w><w>erimus</w><pc>,</pc></ab><ab n="B06K6V6"><w>hoc</w>
+<lb xml:id="P129vC1L10-VL251" n="10"/><w>scientes</w><pc>.</pc><w>quia</w><w>uetus</w><w>homo</w><w>noster</w><w>simul</w><w>crucifixus</w>
+<lb xml:id="P129vC1L11-VL251" n="11"/><w>est</w><pc>.</pc><w>ut</w><w>destruatur</w><w>corpus</w><w>peccati</w><pc>·</pc><w>ut</w><w>ultra</w><pc>·</pc><w>non</w>
+<lb xml:id="P129vC1L12-VL251" n="12"/><w>seruiamus</w><w>peccato</w><pc>,</pc></ab><ab n="B06K6V7"><w>Qui</w><w>enim</w><w>mortuos</w><w>est</w><pc>·</pc><w>iustifi
+<lb break="no" xml:id="P129vC1L13-VL251" n="13"/>catus</w><w>est</w><w>a</w><w>peccato</w><pc>,</pc><space unit="char" extent="1"/></ab><ab n="B06K6V8"><w>Si</w><w>autem</w><w>mortui</w><w>sumus</w><w>cum</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>·</pc>
+<lb xml:id="P129vC1L14-VL251" n="14"/><w>credimus</w><pc>·</pc><w>quia</w><w>simul</w><w>etiam</w><w>uiuemus</w><w>cum</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>,</pc></ab><ab n="B06K6V9"><w>Sci
+<lb break="no" xml:id="P129vC1L15-VL251" n="15"/>entes</w><pc>·</pc><w>quod</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w>surgens</w><w>a</w><w>mortuis</w><pc>·</pc><w>Iam</w><w>non</w><w>moritur</w><pc>·</pc>
+<lb xml:id="P129vC1L16-VL251" n="16"/><w>mors</w><w>illi</w><w>ultra</w><pc>·</pc><w>non</w><w>dominabitur</w><pc>,</pc></ab><ab n="B06K6V10"><w>Quod</w><w>enim</w><w>mor
+<lb break="no" xml:id="P129vC1L17-VL251" n="17"/>tuus</w><w>est</w><pc>·</pc><w>peccato</w><pc>·</pc><w>mortuus</w><w>est</w><w>semel</w><pc>,</pc><w>Quod</w><w>autem</w>
+<lb xml:id="P129vC1L18-VL251" n="18"/><w>uiuit</w><pc>·</pc><w>uiuit</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><pc>·</pc></ab><ab n="B06K6V11"><w>Ita</w><w>et</w><w>uos</w><pc>,</pc><w>existimate</w><w>uos</w><w>mortuos</w>
+<pb xml:id="P130r-VL251" n="130r" type="folio"/>
+<cb xml:id="P130rC1-VL251" n="1"/>
+<lb xml:id="P130rC1L1-VL251" n="1"/><w>quidem</w><w>esse</w><w>peccato</w><pc>·</pc><w>uiuentes</w><w>autem</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><pc>·</pc><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>.</pc>
+<lb xml:id="P130rC1L2-VL251" n="2"/><w><abbr type="nomSac"><hi rend="overline">dno</hi></abbr></w><w>nostro</w><pc>,</pc>
+<pb xml:id="P29v-VL251" n="29v" type="folio"/>
+<cb xml:id="P29vC1-VL251" n="1"/>
+<lb xml:id="P29vC1L1-VL251" n="1"/></ab></div><div n="B06K7" type="chapter"><ab n="B06K7V24"><fw type="lectTitle"><w>LEC<ex>TIO</ex></w><w>IN</w><w>FESTI<ex>UITATE</ex></w><w>S<ex>AN</ex>C<ex>T</ex>AE</w><w>GENOVEVAE</w><w>VIRG<ex>INIS</ex></w></fw>
+<lb xml:id="P29vC1L2-VL251" n="2"/><fw type="lectTitle"><w><hi rend="rubric">epis<ex>tula</ex></hi></w><w><hi rend="rubric">pauli</hi></w><w><hi rend="rubric">apos<ex>toli</ex></hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">rom<ex>anos</ex></hi></w></fw>
+<lb xml:id="P29vC1L3-VL251" n="3"/><fw type="lectTitle"><w><hi rend="rubric"><hi rend="cap17">F</hi>RATRES</hi></w><pc>·</pc></fw><w>INFILEX</w><w>EGO</w><w>HOMO</w>
+<lb xml:id="P29vC1L4-VL251" n="4"/><space unit="char" extent="5"/><w>quis</w><w>me</w><w>liberauit</w><pc>·</pc><w>de</w><w>corpore</w><w>mortis</w>
+<lb xml:id="P29vC1L5-VL251" n="5"/><w>huius</w><pc>,</pc></ab><ab n="B06K7V25"><w>gracia</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>·</pc><w>per</w><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">dnm</hi></abbr></w>
+<lb xml:id="P29vC1L6-VL251" n="6"/><w>nostrum</w><pc>,</pc><w>Igitur</w><w>ego</w><w>ipse</w><w>mente</w><w>seruio</w><w>legi</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>·</pc>
+<lb xml:id="P29vC1L7-VL251" n="7"/><w>carne</w><w>autem</w><w>legi</w><w>peccati</w><pc>·</pc></ab></div><div n="B06K8" type="chapter"><ab n="B06K8V1"><w>nihil</w><w>ergo</w><w>nunc</w><w>dam
+<lb break="no" xml:id="P29vC1L8-VL251" n="8"/>nationis</w><w>est</w><w>his</w><w>qui</w><w>sunt</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>·</pc><w>qui</w><w>non</w><w>se
+<lb break="no" xml:id="P29vC1L9-VL251" n="9"/>cundum</w><w>carnem</w><w>ambulant</w><pc>,</pc></ab><ab n="B06K8V2"><w>lex</w><w>enim</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>uitae</w>
+<lb xml:id="P29vC1L10-VL251" n="10"/><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>·</pc><w>liberauit</w><w>me</w><w>a</w><w>lege</w><w>peccati</w><w>et</w><w>mortis</w>
+<lb xml:id="P29vC1L11-VL251" n="11"/></ab><ab n="B06K8V3"><w>nam</w><w>quod</w><w>inpossebile</w><w>erat</w><w>legis</w><pc>:</pc><w>in</w><w>quo</w><w>infirma
+<lb break="no" xml:id="P29vC1L12-VL251" n="12"/>batur</w><w>per</w><w>carnem</w><pc>.</pc><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>filium</w><w>suum</w><w>mittens</w><w>in</w><w>si
+<lb break="no" xml:id="P29vC1L13-VL251" n="13"/>militudinem</w><w>carnes</w><w>peccati</w><pc>·</pc><w>et</w><w>de</w><w>peccato</w><pc>·</pc><w>dam
+<lb break="no" xml:id="P29vC1L14-VL251" n="14"/>nauit</w><w>peccatum</w><w>in</w><w>carne</w><pc>·</pc></ab><ab n="B06K8V4"><w>ut</w><w>iustificatio</w><w>legis</w>
+<lb xml:id="P29vC1L15-VL251" n="15"/><w>impleretur</w><w>in</w><w>nobis</w><pc>·</pc><w>qui</w><w>non</w><w>secundum</w><w>carnem</w>
+<pb xml:id="P30r-VL251" n="30r" type="folio"/>
+<cb xml:id="P30rC1-VL251" n="1"/>
+<lb xml:id="P30rC1L1-VL251" n="1"/><w>ambulamus</w><pc>.</pc><w>sed</w><w>secundum</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><pc>·</pc><w>per</w><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">dnm</hi></abbr></w><w>nostrum</w>
+<pb xml:id="P211r-VL251" n="211r" type="folio"/>
+<cb xml:id="P211rC1-VL251" n="1"/>
+<lb xml:id="P211rC1L1-VL251" n="1"/></ab><ab n="B06K8V15"><fw type="lectTitle"><w><hi rend="rubric">epis<ex>tula</ex></hi></w><w><hi rend="rubric">pauli</hi></w><w><hi rend="rubric">apos<ex>toli</ex></hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">romanos</hi></w></fw>
+<lb xml:id="P211rC1L2-VL251" n="2"/><fw type="lectTitle"><w><hi rend="rubric"><hi rend="cap11">F</hi>RATRES</hi></w><pc>·</pc></fw><w>NON</w><w>ENIM</w><w>ACCEPES
+<lb break="no" xml:id="P211rC1L3-VL251" n="3"/>tis</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><w>seruitutis</w><w>iterum</w><w>in</w><w>timore</w><pc>·</pc><w>sed</w>
+<lb xml:id="P211rC1L4-VL251" n="4"/><w>accepistis</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><w>adoptionis</w><w>filiorum</w>
+<lb xml:id="P211rC1L5-VL251" n="5"/><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>·</pc><w>in</w><w>quo</w><w>clamamus</w><pc>·</pc><w>abba</w><w>pater</w><pc>,</pc></ab><ab n="B06K8V16"><w>ipse</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w>
+<lb xml:id="P211rC1L6-VL251" n="6"/><w>testimonium</w><w>reddet</w><w><abbr type="nomSac"><hi rend="overline">spui</hi></abbr></w><w>nostro</w><pc>·</pc><w>quod</w><w>sumus</w><w><hi rend="displaced-under">filii</hi></w><w><hi rend="displaced-under"><abbr type="nomSac"><hi rend="overline">di</hi></abbr></hi></w><pc>,</pc>
+<pb xml:id="P211v-VL251" n="211v" type="folio"/>
+<cb xml:id="P211vC1-VL251" n="1"/>
+<lb xml:id="P211vC1L1-VL251" n="1"/></ab><ab n="B06K8V17"><w>si</w><w>autem</w><w>filii</w><w>et</w><w>heredes</w><pc>·</pc><w>heredes</w><w>quidem</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>·</pc><w>cohere
+<lb break="no" xml:id="P211vC1L2-VL251" n="2"/>des</w><w>autem</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><pc>,</pc><w>si</w><w>tamen</w><w>conpatimur</w><pc>·</pc><w>ut</w><w>et</w>
+<lb xml:id="P211vC1L3-VL251" n="3"/><w>glorificemur</w><pc>,</pc></ab><ab n="B06K8V18"><w>existimo</w><w>enim</w><w>quod</w><w>non</w><w>sunt</w>
+<lb xml:id="P211vC1L4-VL251" n="4"/><w>condigne</w><w>passionis</w><w>huius</w><w>temporis</w><w>ad</w><w>futuram</w><w>glo
+<lb break="no" xml:id="P211vC1L5-VL251" n="5"/>riam</w><pc>·</pc><w>quae</w><w>reuelabitur</w><w>in</w><w>nobis</w><pc>,</pc><space unit="char" extent="2"/></ab><ab n="B06K8V19"><w>Nam</w><w>ex
+<lb break="no" xml:id="P211vC1L6-VL251" n="6"/>pectacio</w><w>creaturae</w><pc>.</pc><w>reuelationem</w><w>filiorum</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w>
+<lb xml:id="P211vC1L7-VL251" n="7"/><w>expectat</w><pc>,</pc></ab><ab n="B06K8V20"><w>uanitati</w><w>autem</w><w>creatura</w><w>subiec
+<lb break="no" xml:id="P211vC1L8-VL251" n="8"/>ta</w><w>est</w><w>non</w><w>uolens</w><pc>.</pc><w>sed</w><w>propter</w><w>eum</w><w>qui</w><w>subiecit</w>
+<lb xml:id="P211vC1L9-VL251" n="9"/><w>eam</w><w>in</w><w>spem</w><pc>·</pc></ab><ab n="B06K8V21"><w>quia</w><w>et</w><w>ipsa</w><w>creatura</w><w>liberabitur</w>
+<lb xml:id="P211vC1L10-VL251" n="10"/><w>a</w><w>seruitute</w><w>corruptionis</w><pc>·</pc><w>in</w><w>libertatem</w><w>gloriae</w>
+<lb xml:id="P211vC1L11-VL251" n="11"/><w>filiorum</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>·</pc></ab><ab n="B06K8V22"><w>Scimus</w><w>enim</w><w>quod</w><w>omnes</w><w>creatu
+<lb break="no" xml:id="P211vC1L12-VL251" n="12"/>ra</w><w>ingemiscit</w><w>et</w><w>parturit</w><pc>,</pc><w>usque</w><w>adhuc</w><pc>,</pc>
+<lb xml:id="P211vC1L13-VL251" n="13"/></ab><ab n="B06K8V23"><w>non</w><w>solum</w><w>autem</w><w>illa</w><pc>·</pc><w>sed</w><w>et</w><w>nos</w><w>ipsi</w><w>primicias</w>
+<lb xml:id="P211vC1L14-VL251" n="14"/><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>habentes</w><pc>·</pc><w>et</w><w>ipsi</w><w>intra</w><w>nos</w><w>gemimus</w><w>ad
+<lb break="no" xml:id="P211vC1L15-VL251" n="15"/>optionem</w><w>filiorum</w><pc>·</pc><w>expectantes</w><w>redempti
+<lb break="no" xml:id="P211vC1L16-VL251" n="16"/>onem</w><pc>.</pc><w>corporis</w><w>nostri</w><pc>,</pc></ab><ab n="B06K8V24"><w>spe</w><w>enim</w><w>salui</w><w>facti</w>
+<lb xml:id="P211vC1L17-VL251" n="17"/><w>sumus</w><pc>·</pc><w>spes</w><w>autem</w><w>quae</w><w>uidetur</w><w>non</w>
+<lb xml:id="P211vC1L18-VL251" n="18"/><w>est</w><w>spes</w><pc>,</pc><w>nam</w><w>quod</w><w>uidet</w><w>quis</w><pc>·</pc><w>quid</w><w>spe
+<lb break="no" xml:id="P211vC1L19-VL251" n="19"/>rat</w><pc>,</pc></ab><ab n="B06K8V25"><w>Si</w><w>autem</w><w>quod</w><w>non</w><w>uidemus</w><w>speramus</w><pc>·</pc>
+<lb xml:id="P211vC1L20-VL251" n="20"/><w>per</w><w>pacientiam</w><w>expectamus</w><pc>,</pc></ab><ab n="B06K8V26"><w>Similiter</w>
+<lb xml:id="P211vC1L21-VL251" n="21"/><w>autem</w><w>et</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><pc>,</pc><w>adiuuat</w><w>infirmitatem</w><w>nostra<ex>m</ex></w><pc>,</pc>
+<lb xml:id="P211vC1L22-VL251" n="22"/><w>nam</w><w>quid</w><w>oremus</w><pc>,</pc><w>sicut</w><w>oportet</w><w>nescimus</w><pc>,</pc>
+<pb xml:id="P212r-VL251" n="212r" type="folio"/>
+<cb xml:id="P212rC1-VL251" n="1"/>
+<lb xml:id="P212rC1L1-VL251" n="1"/><w>sed</w><w>ipse</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>postulat</w><w>pro</w><w>nobis</w><pc>·</pc><w>gemitibus</w><w>in
+<lb break="no" xml:id="P212rC1L2-VL251" n="2"/>enarrabilibus</w><pc>,</pc></ab><ab n="B06K8V27"><w>qui</w><w>autem</w><w>scrutatur</w><w>corda</w><pc>·</pc>
+<lb xml:id="P212rC1L3-VL251" n="3"/><w>scit</w><w>quid</w><w>desideret</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><pc>·</pc><w>quia</w><w>secundum</w><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w>
+<lb xml:id="P212rC1L4-VL251" n="4"/><w>postulat</w><w>pro</w><w>sanctis</w><pc>,</pc>
+<pb xml:id="P248v-VL251" n="248v" type="folio"/>
+<cb xml:id="P248vC1-VL251" n="1"/>
+<lb xml:id="P248vC1L1-VL251" n="1"/></ab></div><div n="B06K10" type="chapter"><ab n="B06K10V15"><fw type="lectTitle"><w><hi rend="rubric">epis<ex>tula</ex></hi></w><w><hi rend="rubric">pauli</hi></w><w><hi rend="rubric">apos<ex>toli</ex></hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">rom<ex>anos</ex></hi></w></fw>
+<lb xml:id="P248vC1L2-VL251" n="2"/><fw type="lectTitle"><w><hi rend="rubric"><hi rend="cap10">F</hi>RATRES</hi></w><pc>·</pc></fw><w>QUAM</w><w>SPECIOSI</w><w>PEDES</w>
+<lb xml:id="P248vC1L3-VL251" n="3"/><w>euangelizantium</w><w>pacem</w><pc>.</pc><w>e<unclear>uang</unclear>elizan
+<lb break="no" xml:id="P248vC1L4-VL251" n="4"/>tium</w><w>bona</w><pc>.</pc></ab><ab n="B06K10V16"><w>sed</w><w>non</w><w>omnes</w><w>oboediunt</w><w>euang
+<lb break="no" xml:id="P248vC1L5-VL251" n="5"/>elium</w><pc>·</pc><w>esaias</w><w>enim</w><w>dicit</w><pc>,</pc><w><abbr type="nomSac"><hi rend="overline">dne</hi></abbr></w><pc>·</pc><w>quis</w><w>credidit</w><w>au
+<lb break="no" xml:id="P248vC1L6-VL251" n="6"/>ditui</w><w>nostro</w><pc>,</pc></ab><ab n="B06K10V17"><w>ergo</w><w>fides</w><w><unclear>ex</unclear></w><w><unclear>auditu</unclear></w><pc><unclear>.</unclear></pc><w><unclear>auditus</unclear></w><w><unclear>autem</unclear></w><gap reason="lacuna" unit="line" extent="unknown"/>
+<pb xml:id="P243v-VL251" n="243v" type="folio"/>
+<cb xml:id="P243vC1-VL251" n="1"/>
+<lb xml:id="P243vC1L1-VL251" n="1"/></ab></div><div n="B06K15" type="chapter"><ab n="B06K15V17"><fw type="lectTitle"><w><hi rend="rubric">LEGENDA</hi></w><w><hi rend="rubric">DE</hi></w><w><hi rend="rubric">REDEUNDEO</hi></w><w><hi rend="rubric">INTENERIS</hi></w></fw>
+<lb xml:id="P243vC1L2-VL251" n="2"/><fw type="lectTitle"><w><hi rend="rubric">epis<ex>tula</ex></hi></w><w><hi rend="rubric">pauli</hi></w><w><hi rend="rubric">apos<ex>toli</ex></hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">rom<ex>anos</ex></hi></w></fw>
+<lb xml:id="P243vC1L3-VL251" n="3"/><fw type="lectTitle"><w><hi rend="rubric"><hi rend="cap7">F</hi>RATRES</hi></w></fw><space unit="char" extent="2"/><w>Habeo</w><w>gloriam</w><pc>.</pc><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>ad</w><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w><pc>,</pc>
+<lb xml:id="P243vC1L4-VL251" n="4"/></ab><ab n="B06K15V18"><w>non</w><w>enim</w><w>audeo</w><w>aliquid</w><w>loqui</w><w>eorum</w><pc>·</pc><w>quae</w><w>per</w><w>me</w>
+<lb xml:id="P243vC1L5-VL251" n="5"/><w>non</w><w>effecit</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><pc>.</pc><w>in</w><w>oboedientia</w><w>gentium</w><w>uerbo</w>
+<pb xml:id="P244r-VL251" n="244r" type="folio"/>
+<cb xml:id="P244rC1-VL251" n="1"/>
+<lb xml:id="P244rC1L1-VL251" n="1"/><w>et</w><w>factis</w><pc>·</pc></ab><ab n="B06K15V19"><w>in</w><w>uirtute</w><w>signor<ex>u</ex>m</w><w>et</w><w>prodigiorum</w><pc>·</pc><w>in</w><w>uir
+<lb break="no" xml:id="P244rC1L2-VL251" n="2"/>tute</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>sancti</w><pc>·</pc><w>ita</w><w>ut</w><w>ab</w><w>hierusalem</w><w>per</w><w>circuitu</w><w>usque</w>
+<lb xml:id="P244rC1L3-VL251" n="3"/><w>ad</w><w>illyricum</w><pc>.</pc><w>repleuerim</w><w>euangelium</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>,</pc></ab><ab n="B06K15V20"><app><rdg type="orig" hand="firsthand"><w>si</w></rdg><rdg type="corr" hand="corrector"><w>sic</w></rdg></app><w>autem</w>
+<lb xml:id="P244rC1L4-VL251" n="4"/><w>hoc</w><w>praedicaui</w><w>euangelium</w><pc>·</pc><w>non</w><w>ubi</w><w>nominatus</w><w>est</w>
+<lb xml:id="P244rC1L5-VL251" n="5"/><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><pc>·</pc><w>ne</w><w>supra</w><w>alienum</w><w>fundamentum</w><w>aedifica
+<lb break="no" xml:id="P244rC1L6-VL251" n="6"/>rem</w><pc>·</pc></ab><ab n="B06K15V21"><w>Sed</w><w>sicut</w><w>scriptum</w><w>est</w><pc>,</pc><w>quibus</w><w>non</w><w>est</w><w>adnunci
+<lb break="no" xml:id="P244rC1L7-VL251" n="7"/>atum</w><w>de</w><w>eo</w><w>uidebunt</w><pc>·</pc><w>et</w><w>qui</w><w>non</w><w>audierunt</w><w>intel
+<lb break="no" xml:id="P244rC1L8-VL251" n="8"/>legent</w><pc>.</pc></ab><ab n="B06K15V22"><w>propter</w><w>quod</w><w>et</w><w>inpediebar</w><w>plurimum</w>
+<lb xml:id="P244rC1L9-VL251" n="9"/><w>uenire</w><w>ad</w><w>uos</w><pc>.</pc></ab><ab n="B06K15V23"><w>nunc</w><w>uero</w><w>ulterius</w><w>locum</w><w>non</w><w>habens</w>
+<lb xml:id="P244rC1L10-VL251" n="10"/><w>in</w><w>regionib<ex>us</ex></w><pc>·</pc><w>cupiditatem</w><w>autem</w><w>habens</w><w>ueniendi</w>
+<lb xml:id="P244rC1L11-VL251" n="11"/><w>ad</w><w>uos</w><pc>·</pc><w>ex</w><w>multis</w><w>iam</w><w>praecidentib<ex>us</ex></w><w>annis</w><pc>·</pc></ab><ab n="B06K15V24"><w>cum</w><w>in</w><w>spa
+<lb break="no" xml:id="P244rC1L12-VL251" n="12"/>nia</w><w>proficisci</w><w>coepero</w><pc>,</pc><w>quod</w><w>praeteriens</w><w>uidea<ex>m</ex></w>
+<lb xml:id="P244rC1L13-VL251" n="13"/><w>uos</w><pc>·</pc><w>et</w><w>a</w><w>uobis</w><w>deducar</w><w>illuc</w><pc>·</pc><w>si</w><w>uobis</w><w>primum</w><w>ex</w><w>par
+<lb break="no" xml:id="P244rC1L14-VL251" n="14"/>te</w><w>fruitus</w><w>fuero</w><pc>,</pc></ab><ab n="B06K15V25"><w>nunc</w><w>igitur</w><w>proficiscar</w><w>in</w><w>hierusalem</w>
+<lb xml:id="P244rC1L15-VL251" n="15"/><w>ministrare</w><w>s<ex>an</ex>c<ex>t</ex>is</w><pc>,</pc></ab><ab n="B06K15V26"><w>probauerunt</w><w>enim</w><w>macedonia</w>
+<lb xml:id="P244rC1L16-VL251" n="16"/><w>et</w><w>achaia</w><pc>·</pc><w>conlacionem</w><w>aliquam</w><w>facere</w><w>in</w><w>pauperes</w>
+<lb xml:id="P244rC1L17-VL251" n="17"/><w>s<ex>an</ex>c<ex>t</ex>orum</w><pc>·</pc><w>qui</w><w>sunt</w><w>in</w><w>hierusalem</w><pc>,</pc></ab><ab n="B06K15V27"><w>placuit</w><w>enim</w><w>eis</w><pc>·</pc>
+<lb xml:id="P244rC1L18-VL251" n="18"/><w>et</w><w>debetores</w><w>sunt</w><w>eorum</w><pc>,</pc><w>nam</w><w>si</w><w>spiritalium</w><w>eor<ex>u</ex>m</w>
+<lb xml:id="P244rC1L19-VL251" n="19"/><w>participes</w><w>facti</w><w>sunt</w><w>gentil<supplied reason="lacuna/illegible">e</supplied>s</w><w>debent</w><w>et</w><w>in</w><w>car
+<lb break="no" xml:id="P244rC1L20-VL251" n="20"/>nalibus</w><pc>·</pc><w>ministrare</w><w>eis</w><pc>,</pc></ab><ab n="B06K15V28"><w>hoc</w><w>igitur</w><w>cum</w><w>consumma
+<lb break="no" xml:id="P244rC1L21-VL251" n="21"/>uero</w><pc>:</pc><w>et</w><w>adsignauero</w><w>eis</w><w>fructum</w><w>hunc</w><pc>·</pc><w>proficiscar</w>
+<lb xml:id="P244rC1L22-VL251" n="22"/><w>per</w><w>uos</w><w>in</w><w>hispaniam</w><pc>,</pc></ab><ab n="B06K15V29"><w>spero</w><w>autem</w><pc>·</pc><w>quoniam</w><w>ueniens</w>
+<lb xml:id="P244rC1L23-VL251" n="23"/><w>ad</w><w>uos</w><pc>·</pc><w>in</w><w>abundantia</w><w>benedictionis</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w>ueniam</w><pc>·</pc><pc>,</pc></ab></div></div></body></text></TEI>

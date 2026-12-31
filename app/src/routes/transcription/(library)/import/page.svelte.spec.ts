@@ -41,6 +41,7 @@ it('waits for the chosen project and rechecks duplicates before fetching XML', a
 	const projects = page.getByRole('combobox', { name: 'Add to project' });
 	const witness = page.getByRole('checkbox', { name: 'NT_GRC_P118_Rom.xml' });
 	await expect.element(projects).toHaveValue('one');
+	await page.getByRole('searchbox', { name: 'Search the IGNTP library' }).fill('P118');
 	await expect.element(witness).toBeDisabled();
 	await projects.selectOptions('two');
 	await expect.element(witness).toBeEnabled();

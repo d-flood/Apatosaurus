@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL84"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 2 Corinthians in VL 84</title>
+				<title type="document" n="84">VL 84</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="08">2 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="08">2 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2012-03-20">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+				<respStmt><resp when="2017-04-10">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>Vatican</country>
+ 							<settlement>Vatican City</settlement>
+								<repository>Biblioteca Apostolica Vaticana</repository>
+									<idno>Reg. lat. 9, foll. 2-3</idno>
+						<altIdentifier type="VL">
+							<idno>84</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from the edition by Alban Dold, "Die im Codex Vat. Reg. Lat. 9 vorgeheftete Liste paulinischer Lesungen für die Messfeier" (Texte und Arbeiten 1.35) Beuron, 1944. Only the 2 Corinthians lections have been transcribed in this file, numbers 8, 14, 16, 17, 35, 38, 47, 54 in Dold. This transcription includes all page layout information, formatting, punctuation, abbreviations, digraphs and rubrication. There are no corrections. The transcription was proofread against new online colour images from the Vatican plus the edition above.</p> <p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="1" when="2018-06-19">Correction of 6:12 to 6:2 on fol. 1v by Hugh Houghton.</change><change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P1r-VL84" n="1r" type="folio"/>
+<cb xml:id="P1rC1-VL84" n="1"/>
+<lb xml:id="P1rC1L28-VL84" n="28" rend="hang"/><note type="editorial">There are several lectionary headings before the first from 2Cor starts.</note><div n="B08" type="book"><div n="B08K4" type="chapter"><ab n="B08K4V6"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">uigiliis</hi></w><w><hi rend="rubric">epiphaniae</hi></w>
+<lb xml:id="P1rC1L29-VL84" n="29"/><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">corinthios</hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">ii</hi></abbr></hi></w></fw>
+<lb xml:id="P1rC1L2-VL84" n="30"/><w>F<ex>ratres</ex></w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>qui</w><w>dixit</w>
+<cb xml:id="P1rC2-VL84" n="2"/>
+<lb xml:id="P1rC2L1-VL84" n="1"/><w>de</w><w>tenebris</w><w>lumen</w>
+<lb xml:id="P1rC2L20-VL84" n="20" rend="hang"/><note type="editorial">There are several lectionary headings before the next from 2Cor starts.</note></ab></div><div n="B08K10" type="chapter"><ab n="B08K10V15"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>ae</hi></w><w><hi rend="rubric">agathe</hi></w><note type="editorial">Dold reads agathae</note>
+<lb xml:id="P1rC2L21-VL84" n="21"/><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">corinth<supplied reason="illegible">ios</supplied></hi></w><w><hi rend="rubric"><abbr type="num"><supplied reason="illegible"><hi rend="overline">ii</hi></supplied></abbr></hi></w></fw>
+<lb xml:id="P1rC2L22-VL84" n="22"/><w>F<ex>ratres</ex></w><w>spem</w><w>habentes</w>
+<lb xml:id="P1rC2L23-VL84" n="23"/><w>crescent<supplied reason="illegible">es</supplied></w>
+<lb xml:id="P1rC2L28-VL84" n="28" rend="hang"/><note type="local">There is one lectionary heading before the next quotation from 2Cor starts.</note></ab></div><div n="B08K6" type="chapter"><ab n="B08K6V12"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">caput</hi></w><w><hi rend="rubric">sexag<ex>esime</ex></hi></w>
+<lb xml:id="P1rC2L29-VL84" n="29"/><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">corinthios</hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">ii</hi></abbr></hi></w></fw>
+<lb xml:id="P1rC2L30-VL84" n="30" rend="hang"/><w>Fr<ex>atres</ex></w><w>non</w><w>angustamini</w>
+<pb xml:id="P1v-VL84" n="1v" type="folio"/>
+<cb xml:id="P1vC1-VL84" n="1"/>
+<lb xml:id="P1vC1L1-VL84" n="1" rend="hang"/></ab></div><div n="B08K6" type="chapter"><ab n="B08K6V2"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">caput</hi></w><w><hi rend="rubric">sexag<ex>esime</ex></hi></w>
+<lb xml:id="P1vC1L2-VL84" n="2"/><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">co<ex>ri</ex>nth<supplied reason="illegible">ios</supplied></hi></w><w><hi rend="rubric"><abbr type="num"><supplied reason="illegible"><hi rend="overline">ii</hi></supplied></abbr></hi></w></fw>
+<lb xml:id="P1vC1L3-VL84" n="3"/><w>Fr<ex>atres</ex></w><w>ecce</w><w>nunc</w><w>tem
+<lb break="no" xml:id="P1vC1L4-VL84" n="4"/>pus</w><w>acceptabile</w>
+<pb xml:id="P2r-VL84" n="2r" type="folio"/>
+<cb xml:id="P2rC1-VL84" n="1"/>
+<lb xml:id="P2rC1L2-VL84" n="2" rend="hang"/><note type="editorial">There are several lectionary headings before the next quotation from 2Cor starts.</note></ab></div><div n="B08K7" type="chapter"><ab n="B08K7V4"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">laetinia</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">cor<ex>inthios</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">ii</hi></abbr></hi></w></fw>
+<lb xml:id="P2rC1L3-VL84" n="3"/><w>Fr<ex>atres</ex></w><w>multa</w><w>mihi</w>
+<lb xml:id="P2rC1L4-VL84" n="4"/><w>liuertas</w><w>ad</w><w>uos</w>
+<lb xml:id="P2rC1L13-VL84" n="13" rend="hang"/><note type="editorial">There are two lectionary headings before the next quotation from 2Cor starts.</note></ab></div><div n="B08K1" type="chapter"><ab n="B08K1V3"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>i</hi></w><w><hi rend="rubric">eleutheri</hi></w>
+<lb xml:id="P2rC1L14-VL84" n="14"/><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">ii</hi></abbr></w></fw>
+<lb xml:id="P2rC1L15-VL84" n="15" rend="hang"/><w>Fr<ex>atres</ex></w><w>benedictus</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w>
+<lb xml:id="P2rC1L16-VL84" n="16"/><w>et</w><w>pater</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><w>n<ex>ostr</ex>i</w>
+<cb xml:id="P2rC2-VL84" n="2"/>
+<lb xml:id="P2rC2L8-VL84" n="8" rend="hang"/><note type="editorial">There are several lectionary headings before the next quotation from 2Cor starts.</note></ab></div><div n="B08K11" type="chapter"><ab n="B08K11V19"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>or<ex>um</ex></hi></w><w><hi rend="rubric">petri</hi></w><w><hi rend="rubric">et</hi></w><w><hi rend="rubric">pauli</hi></w>
+<lb xml:id="P2rC2L9-VL84" n="9"/><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">ii</hi></abbr></w></fw>
+<lb xml:id="P2rC2L10-VL84" n="10" rend="hang"/><w>Fr<ex>atres</ex></w><w>libenter</w><w>suffer<ex>tis</ex></w>
+<lb xml:id="P2rC2L11-VL84" n="11" rend="indent"/><w>insipientes</w><note type="editorial">There are several lectionary headings before the next quotation from 2Cor starts.</note>
+<pb xml:id="P2v-VL84" n="2v" type="folio"/>
+<cb xml:id="P2vC1-VL84" n="1"/>
+<lb xml:id="P2vC1L1-VL84" n="1" rend="hang"/></ab></div><div n="B08K9" type="chapter"><ab n="B08K9V6"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>i</hi></w><w><hi rend="rubric">laurenti</hi></w>
+<lb xml:id="P2vC1L2-VL84" n="2"/><w>ad</w><w>corinthios</w><w><abbr type="num"><hi rend="overline">ii</hi></abbr></w></fw>
+<lb xml:id="P2vC1L3-VL84" n="3" rend="hang"/><w>Fr<ex>atres</ex></w><w>hoc</w><w>dico</w><w>quia</w>
+<lb xml:id="P2vC1L4-VL84" n="4"/><w>qui</w><w>parcit</w><note type="editorial">The evidence is insufficient to justify Dold's reconstruction of 'parciter'; the following verb could have been translated as a participle</note></ab></div></div></body></text></TEI>

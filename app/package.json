@@ -71,6 +71,7 @@
 		"@triiiceratops/plugin-sdk": "1.0.3",
 		"collatex-tsport": "file:../collatex/collatex-tsport",
 		"fflate": "0.8.2",
+		"greek-nt-finder": "workspace:*",
 		"kysely": "^0.28.8",
 		"lucide-svelte": "^1.0.1",
 		"nanoid": "^5.1.11",

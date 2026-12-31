@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [ 
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL84"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Galatians in VL 84</title>
+				<title type="document" n="84">VL 84</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="09">Galatians</title>
+				<title type="short" level="m" xml:lang="en" n="09">galatians</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2012-03-30">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+				<respStmt><resp when="2012-04-31">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>9.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>Vatican</country>
+ 							<settlement>Vatican City</settlement>
+								<repository>Biblioteca Apostolica Vaticana</repository>
+									<idno>Reg. lat. 9, foll. 2-3</idno>
+						<altIdentifier type="VL">
+							<idno>84</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from black and white images of the manuscript (multiple images of each page with different exposures), which were checked against the edition by Alban Dold, "Die im Codex Vat. Reg. Lat. 9 vorgeheftete Liste paulinischer Lesungen für die Messfeier" (Texte und Arbeiten 1.35) Beuron, 1944. This transcription includes all corrections, page layout information, formatting, punctuation, abbreviations, digraphs and rubrication. The transcriber was Christina Kreinecker in March 2012 and the transcription was proofread against the same source by Hugh Houghton in April 2012.</p> <p>The current pagination of the manuscript (2-3) has been followed, rather than Dold's number of the bifolium as 1-2. Numbers 2, 5, 19, 26, 45, 67 contain titles for readings from Galatians. In Dold, italic text expands abbreviations, while text in bold simply appears to mark non-standard orthography in the manuscript.</p> <p>The proofread plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="1" when="2016-11-07">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader><text xml:lang="lat"><body>
+<pb xml:id="P2r-VL84" n="2r" type="folio"/>
+<cb xml:id="P2rC1-VL84" n="1"/>
+<lb xml:id="P2rC1L1-VL84" n="1"/><note type="editorial">The first lectionary title is from Romans</note>
+<lb xml:id="P2rC1L2-VL84" n="2" rend="hang"/><div n="B09" type="book"><div n="B09K4" type="chapter"><ab n="B09K4V1"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">natalem</hi></w><w><hi rend="rubric"><abbr type="nomSac"><hi rend="overline">dni</hi></abbr></hi></w></fw>
+<lb xml:id="P2rC1L3-VL84" n="3"/><fw type="lectTitle"><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">missa</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">galatas</hi></w></fw>
+<lb xml:id="P2rC1L4-VL84" n="4"/><w>Dico</w><w>autem</w><w>quam
+<lb break="no" xml:id="P2rC1L5-VL84" n="5"/>dio</w><w>heres</w>
+<lb xml:id="P2rC1L6-VL84" n="6"/><note type="editorial">There are two more lectionary titles</note>
+<lb xml:id="P2rC1L7-VL84" n="7" rend="hang"/></ab></div><div n="B09K2" type="chapter"><ab n="B09K2V9"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>i</hi></w><w><hi rend="rubric">iacobi</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">gala<ex>tas</ex></hi></w></fw>
+<lb xml:id="P2rC1L8-VL84" n="8"/><w>F<ex>ratres</ex></w><w>petrus</w><w>et</w><w>iaco
+<lb break="no" xml:id="P2rC1L9-VL84" n="9"/>bus</w><w>et</w><w>iohannis</w>
+<cb xml:id="P2rC2-VL84" n="2"/>
+<lb xml:id="P2rC2L1-VL84" n="1"/><note type="editorial">There are no Galatians lections in this column</note>
+<pb xml:id="P2v-VL84" n="2v" type="folio"/>
+<cb xml:id="P2vC1-VL84" n="1"/>
+<lb xml:id="P2vC1L1-VL84" n="1"/><note type="editorial">There are two lectionary titles earlier in this column</note>
+<lb xml:id="P2vC1L2-VL84" n="2" rend="hang"/></ab></div><div n="B09K6" type="chapter"><ab n="B09K6V7"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">domi<ex>nica</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">iii</hi></abbr></hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">galat<unclear>as</unclear></hi></w></fw>
+<lb xml:id="P2vC1L3-VL84" n="3"/><w>Fr<ex>atres</ex></w><pc>·</pc><w>nolite</w><w>erra
+<lb break="no" xml:id="P2vC1L4-VL84" n="4"/>re</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>autem</w>
+<cb xml:id="P2vC2-VL84" n="2"/>
+<lb xml:id="P2vC2L1-VL84" n="1" rend="hang"/><fw type="lectTitle"><w><hi rend="rubric">tertia</hi></w><w><hi rend="rubric">feria</hi></w><w><hi rend="rubric">in</hi></w><w><hi rend="rubric">albas</hi></w></fw>
+<lb xml:id="P2vC2L2-VL84" n="2"/><fw type="lectTitle"><w>ad</w><w>galatas</w></fw>
+<lb xml:id="P2vC2L3-VL84" n="3" rend="hang"/></ab></div><div n="B09K3" type="chapter"><ab n="B09K3V27"><w>Fr<ex>atres</ex></w><w>quicumq<ex>ue</ex></w><w>enim</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w>
+<pb xml:id="P3r-VL84" n="3r" type="folio"/>
+<cb xml:id="P3rC1-VL84" n="1"/>
+<lb xml:id="P3rC1L1-VL84" n="1"/><note type="editorial">There are no Galatians lections in this column</note>
+<cb xml:id="P3rC2-VL84" n="2"/>
+<lb xml:id="P3rC2L1-VL84" n="1" rend="hang"/></ab></div><div n="B09K4" type="chapter"><ab n="B09K4V12"><fw type="lectTitle"><w><hi rend="rubric">In</hi></w><w><hi rend="rubric">uigilia</hi></w><w><hi rend="rubric">s<ex>an</ex>c<ex>t</ex>i</hi></w><w><hi rend="rubric">ioh<ex>annis</ex></hi></w><w><hi rend="rubric"><supplied reason="illegible">b</supplied>ap<ex>tistae</ex></hi></w></fw>
+<lb xml:id="P3rC2L2-VL84" n="2"/><fw type="lectTitle"><w>ad</w><w>galatas</w></fw>
+<lb xml:id="P3rC2L3-VL84" n="3" rend="hang"/><w>Fr<ex>atres</ex></w><w>obsecro</w><w>uos</w><w>nihil</w>
+<lb xml:id="P3rC2L4-VL84" n="4"/><w>me</w><w>lesistis</w>
+<pb xml:id="P3v-VL84" n="3v" type="folio"/>
+<cb xml:id="P3vC1-VL84" n="1"/>
+<lb xml:id="P3vC1L1-VL84" n="1"/><note type="editorial">There are no Galatians lections in this column</note>
+<cb xml:id="P3vC2-VL84" n="2"/>
+<lb xml:id="P3vC2L1-VL84" n="1"/><note type="editorial">There are four lectionary titles earlier in this column</note>
+<lb xml:id="P3vC2L2-VL84" n="2" rend="hang"/></ab></div><div n="B09K3" type="chapter"><ab n="B09K3V11"><fw type="lectTitle"><w><hi rend="rubric">domin<ex>ica</ex></hi></w><w><hi rend="rubric"><abbr type="num"><hi rend="overline">i</hi></abbr></hi></w><w><hi rend="rubric">de</hi></w><app><rdg type="orig" hand="firsthand"><w><hi rend="rubric">adueno</hi></w></rdg><rdg type="corr" hand="corrector"><w><hi rend="rubric">aduento</hi></w></rdg></app></fw>
+<lb xml:id="P3vC2L3-VL84" n="3" rend="indent"/><fw type="lectTitle"><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">galatas</hi></w></fw>
+<lb xml:id="P3vC2L4-VL84" n="4" rend="hang"/><w>Fr<ex>atres</ex></w><w>q<ex>uo</ex>n<ex>ia</ex>m</w><w>in</w><w>lege</w><w>nemo</w><w>iusti<ex>ficatur</ex></w><note type="editorial">We have followed Dold's reading iusti(ficatur); the edge of the page is slightly obscured in our images</note></ab></div></div></body></text></TEI>

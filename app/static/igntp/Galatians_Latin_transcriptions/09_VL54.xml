@@ -1,0 +1,482 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL54"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Galatians in VL54</title>
+				<title type="document" n="54">VL 54</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="09">Galatians</title>
+				<title type="short" level="m" xml:lang="en" n="09">galatians</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2011-12-20">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+				<respStmt><resp when="2012-05-30">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>9.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>France</country>
+ 							<settlement>Paris</settlement>
+								<repository>Bibliothèque nationale de France</repository>
+									<idno>lat. 321</idno>
+						<altIdentifier type="VL">
+							<idno>54</idno>
+						</altIdentifier>
+						<altIdentifier type="Gregory-Aland">
+							<idno>p</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from black and white digitised microfilm provided by the BnF. Colour images are now available at <ptr target="http://gallica.bnf.fr/ark:/12148/btv1b8442902q/"/>. This transcription includes all corrections, page layout information, formatting, punctuation, abbreviations, digraphs. Rubrication is indicated only for larger letters. Word divisions have been made to correspond to the Vulgate base text. The transcriber was Christina Kreinecker in December 2011 and the transcription was proofread against the same source by Hugh Houghton in May 2012.</p> <p>The pdf-images are black in the gutter, and the beginning of certain lines in column 1 of the recto is obscured. A long thin stroke at the end of the line usually indicates divisions of words and it is only rarely missing, as for example in Gal 4:23 car|ne(m).The combination of characters "er" tends to be abbreviated.</p> <p>The proofread plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="1" when="2016-11-07">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader><text xml:lang="lat">
+	<body>
+<pb xml:id="P168r-VL54" n="168r" type="folio"/>
+<cb xml:id="P168rC1-VL54" n="1"/>
+<lb xml:id="P168rC1L1-VL54" n="1"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>Ad</w><w>Galatas</w></fw></seg>
+<lb xml:id="P168rC1L2-VL54" n="2"/><div n="B09" type="book"><div type="incipit" n="B09incipit"><ab><note type="editorial">Column 1 contains the end of 2Cor and the Argumentum of Galatians</note>
+<lb xml:id="P168rC1L3-VL54" n="3"/><w><hi rend="rubric">Incipit</hi></w>
+<lb xml:id="P168rC1L4-VL54" n="4"/><w><hi rend="rubric"><unclear>e</unclear>p<ex>isto</ex>la</hi></w><w><hi rend="rubric">ad</hi></w><w><hi rend="rubric">galatas</hi></w><pc>.</pc><pc>¶</pc><pc>.</pc>
+
+<cb xml:id="P168rC2-VL54" n="2"/>
+<lb xml:id="P168rC2L1-VL54" n="1"/></ab></div><div n="B09K1" type="chapter"><ab n="B09K1V1"><w><hi rend="cap13"><hi rend="rubric">P</hi></hi>aulus</w><w>ap<ex>osto</ex>l<ex>u</ex>s</w><w>no<ex>n</ex></w><w>ab</w>
+<lb xml:id="P168rC2L2-VL54" n="2"/><w>hominib<ex>us</ex></w><pc>.</pc><w>neq<ex>ue</ex></w>
+<lb xml:id="P168rC2L3-VL54" n="3"/><w>p<ex>er</ex></w><w>homine<ex>m</ex></w><pc>.</pc><w>s<ex>ed</ex></w><w>p<ex>er</ex></w>
+<lb xml:id="P168rC2L4-VL54" n="4"/><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><w><ex rend="₇">et</ex></w>
+<lb xml:id="P168rC2L5-VL54" n="5"/><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w><w>patre<ex>m</ex></w><w>qui</w>
+<lb xml:id="P168rC2L6-VL54" n="6"/><w>suscitauit</w><w>eu<ex>m</ex></w>
+<lb xml:id="P168rC2L7-VL54" n="7"/><w>a</w><w>mortuis</w></ab><ab n="B09K1V2"><w><ex rend="₇">et</ex></w><w>q<ex>u</ex>i</w>
+<lb xml:id="P168rC2L8-VL54" n="8"/><w>mecum</w><w>s<ex>un</ex>t</w><w>om<ex>ne</ex>s</w><w>fr<ex>atr</ex>es</w><pc>:</pc><w>ec
+<lb break="no" xml:id="P168rC2L9-VL54" n="9"/>cl<ex>es</ex>iis</w><w>galatie</w><pc>.</pc></ab><ab n="B09K1V3"><w>gr<ex>ati</ex>a</w><w>uobis</w><w><ex rend="₇">et</ex></w>
+<lb xml:id="P168rC2L10-VL54" n="10"/><w>pax</w><w>a</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><w>patre</w><w>n<ex>ost</ex>ro</w><w><ex rend="₇">et</ex></w><w><abbr type="nomSac"><hi rend="overline">dno</hi></abbr></w>
+<lb xml:id="P168rC2L11-VL54" n="11"/><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>:</pc></ab><ab n="B09K1V4"><w>q<ex>u</ex>i</w><w>dedit</w><w>semet</w><w>ip
+<lb break="no" xml:id="P168rC2L12-VL54" n="12"/>su<ex>m</ex></w><w>p<ex>ro</ex></w><w>pec<ex>c</ex>atis</w><w>n<ex>ost</ex>ris</w><w>ut</w><w>eripe
+<lb break="no" xml:id="P168rC2L13-VL54" n="13"/>ret</w><w>nos</w><w>de</w><w>p<ex>rae</ex>senti</w><w>s<ex>e</ex>c<ex>u</ex>lo</w>
+<lb xml:id="P168rC2L14-VL54" n="14"/><w>nequam</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><app><rdg type="orig" hand="firsthand"><w>uolu<ex>n</ex>ttate<ex>m</ex></w></rdg><rdg type="corr" hand="corrector"><w>uolu<ex>n</ex>tate<ex>m</ex></w></rdg></app><w>dei</w><w><ex rend="₇">et</ex></w>
+<lb xml:id="P168rC2L15-VL54" n="15"/><w>patris</w><w>n<ex>ost</ex>ri</w><pc>:</pc></ab><ab n="B09K1V5"><w>cui</w><w>e<ex>st</ex></w><w>gl<ex>ori</ex>a</w><w>in</w><w>s<ex>e</ex>c<ex>u</ex>la</w><w>s<ex>e</ex>c
+<lb break="no" xml:id="P168rC2L16-VL54" n="16"/><ex>u</ex>lor<ex>um</ex></w><w>a<ex>men</ex></w><pc>.</pc><note type="editorial">This verse is finished in blank space at the end of the following line</note></ab><ab n="B09K1V6"><w><hi rend="cap2"><hi rend="rubric">M</hi></hi><ex>i</ex>ror</w><w>q<ex>uo</ex>d</w><w>sic</w><w>ta<ex>m</ex></w><w>cito</w><w>tra<ex>n</ex>s
+<lb break="no" xml:id="P168rC2L17-VL54" n="17"/>ferimini</w><w>ab</w><w>eo</w><w>q<ex>u</ex>i</w><w>uos</w><w>uocauit</w>
+<lb xml:id="P168rC2L18-VL54" n="18"/><w>in</w><w>gr<ex>ati</ex>am</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w>in</w><w>aliut</w><w>euu<ex>an</ex>g<ex>e</ex>l<ex>iu</ex>m</w><pc>:</pc>
+<lb xml:id="P168rC2L19-VL54" n="19"/></ab><ab n="B09K1V7"><w>q<ex>uo</ex>d</w><w>no<ex>n</ex></w><w>e<ex>st</ex></w><w>aliud</w><pc>.</pc><w>nisi</w><w>s<ex>unt</ex></w><w>ali<ex>qu</ex>i</w><w>q<ex>u</ex>i</w><w>uos</w><w>co<ex>n</ex>
+<lb break="no" xml:id="P168rC2L20-VL54" n="20"/>turba<ex>n</ex>t</w><w><ex rend="₇">et</ex></w><w>uolunt</w><w>co<ex>n</ex>u<ex>er</ex>tere</w><w>euu<ex>an</ex>
+<lb break="no" xml:id="P168rC2L21-VL54" n="21"/>g<ex>e</ex>l<ex>iu</ex>m</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><pc>.</pc></ab><ab n="B09K1V8"><w>S<ex>ed</ex></w><w>licet</w><w>nos</w><w>aut</w><w>ang<ex>e</ex>l<ex>u</ex>s</w>
+<lb xml:id="P168rC2L22-VL54" n="22"/><w>de</w><w>celo</w><w>euuang<ex>e</ex>lizet</w><w>uob<ex>is</ex></w><w>p<ex>re</ex>terqua<ex>m</ex></w>
+<lb xml:id="P168rC2L23-VL54" n="23"/><w>q<ex>uo</ex>d</w><w>euua<ex>n</ex>g<ex>e</ex>lizauim<ex>us</ex></w><pc>.</pc><w>uobis</w><pc>:</pc><w>anate
+<lb break="no" xml:id="P168rC2L24-VL54" n="24"/>ma</w><app><rdg type="orig" hand="firsthand"><w>scit</w></rdg><rdg type="corr" hand="corrector"><w>sit</w></rdg></app><pc>.</pc></ab><ab n="B09K1V9"><w>Sic<ex>ut</ex></w><w>p<ex>re</ex>dixim<ex>us</ex></w><w><ex rend="₇">et</ex></w><w>nu<ex>n</ex>c</w><w>it<ex>er</ex>u<ex>m</ex></w>
+<lb xml:id="P168rC2L25-VL54" n="25"/><w>dico</w><pc>:</pc><w>si</w><w>q<ex>u</ex>is</w><w>uobis</w><w>euuang<ex>e</ex>lizau<ex>er</ex>it</w>
+<lb xml:id="P168rC2L26-VL54" n="26"/><w>p<ex>re</ex>ter</w><w>id</w><w>q<ex>uo</ex>d</w><w><ex rend="₇">et</ex></w><w>accepistis</w><pc>.</pc><w>anathe
+<lb break="no" xml:id="P168rC2L27-VL54" n="27"/>ma</w><pc>.</pc><w>sit</w><pc>.</pc></ab><ab n="B09K1V10"><seg type="margin" subtype="lineright"><num type="chapNum"><w>iii</w><pc>.</pc></num></seg><w><hi rend="cap2"><hi rend="rubric">M</hi></hi>odo</w><w>enim</w>
+<lb xml:id="P168rC2L28-VL54" n="28"/><w>hominib<ex>us</ex></w><w>suadeo</w><w>an</w><w>deo</w><pc>:</pc><w>aut</w><w>q<ex>ue</ex>ro</w>
+<lb xml:id="P168rC2L29-VL54" n="29"/><w>ho<ex>m</ex>inib<ex>us</ex></w><pc>.</pc><w>plac<ex>er</ex>e</w><pc>:</pc><w>Si</w><w>adhuc</w><w>homi
+<lb break="no" xml:id="P168rC2L30-VL54" n="30"/>nib<ex>us</ex></w><w>placere<ex>m</ex></w><pc>:</pc><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w>seruus</w><w>n<ex>on</ex></w><w>e<ex>ss</ex>em</w><pc>.</pc>
+<pb xml:id="P168v-VL54" n="168v" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>Ad</w><w>Gala</w></fw></seg>
+<cb xml:id="P168vC1-VL54" n="1"/>
+<lb xml:id="P168vC1L1-VL54" n="1" rend="hang"/></ab><ab n="B09K1V11"><seg type="margin" subtype="lineright"><num type="chapNum"><w>iiii</w><pc>·</pc></num></seg><w><hi rend="cap2"><hi rend="rubric">N</hi></hi>otu<ex>m</ex></w><w>eni<ex>m</ex></w><w>uob<ex>is</ex></w><w>facio</w>
+<lb xml:id="P168vC1L2-VL54" n="2"/><w>fr<ex>atre</ex>s</w><pc>:</pc><w>euu<ex>an</ex>g<ex>e</ex>l<ex>iu</ex>m</w><w>q<ex>uo</ex>d</w><w>euu<unclear>ange</unclear>lizatu<ex>m</ex></w><w>e<ex>st</ex></w>
+<lb xml:id="P168vC1L3-VL54" n="3"/><w>a</w><w>me</w><pc>:</pc><w>q<ex>u</ex>ia</w><w>no<ex>n</ex></w><w>e<ex>st</ex></w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>ho<ex>m</ex>ine<ex>m</ex></w><pc>.</pc></ab><ab n="B09K1V12"><w>Neq<ex>ue</ex></w>
+<lb xml:id="P168vC1L4-VL54" n="4"/><w>eni<ex>m</ex></w><w>ego</w><w>ab</w><w>omine</w><w>haccepi</w><w>illut</w><w>ne
+<lb break="no" xml:id="P168vC1L5-VL54" n="5"/>q<ex>ue</ex></w><w>didici</w><pc>:</pc><w>s<ex>ed</ex></w><w>p<ex>er</ex></w><w>reuelatione<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">x<ex>p</ex>i</hi></abbr></w><pc>.</pc>
+<lb xml:id="P168vC1L6-VL54" n="6"/></ab><ab n="B09K1V13"><seg type="margin" subtype="lineright"><num type="chapNum"><w>v</w><pc>.</pc></num></seg><w><hi rend="cap2"><hi rend="rubric">A</hi></hi>udistis</w><w>eni<ex>m</ex></w><w>co<ex>n</ex>u<ex>er</ex>satio
+<lb break="no" xml:id="P168vC1L7-VL54" n="7"/>ne<ex>m</ex></w><w>mea<ex>m</ex></w><w>aliqua<ex>n</ex>do</w><w>in</w><w>iudais
+<lb break="no" xml:id="P168vC1L8-VL54" n="8"/>mo</w><w>q<ex>uonia</ex>m</w><w>supra</w><w>modu<ex>m</ex></w><w>p<ex>er</ex>sequebar</w>
+<lb xml:id="P168vC1L9-VL54" n="9"/><w>eccl<ex>esi</ex>am</w><w>dei</w><w><ex rend="₇">et</ex></w><w>expugnaba<ex>m</ex></w><w>illa<ex>m</ex></w><pc>:</pc>
+<lb xml:id="P168vC1L10-VL54" n="10"/></ab><ab n="B09K1V14"><w><ex rend="₇">et</ex></w><w>p<ex>ro</ex>ficieba<ex>m</ex></w><w>in</w><w>iudaismo</w><w>supra</w>
+<lb xml:id="P168vC1L11-VL54" n="11"/><w>multos</w><w>coetaneos</w><w>m<ex>e</ex>os</w><w>in</w><w>gen<ex>er</ex>e</w>
+<lb xml:id="P168vC1L12-VL54" n="12"/><w>meo</w><w>abu<ex>n</ex>danci<ex>us</ex></w><pc>.</pc><w>emulator</w><w>existe<ex>n</ex>s</w>
+<lb xml:id="P168vC1L13-VL54" n="13"/><w>paternar<ex>um</ex></w><w>m<ex>e</ex>ar<ex>um</ex></w><w>tradicionu<ex>m</ex></w></ab><ab n="B09K1V15"><w><unclear>Cu<ex>m</ex></unclear></w>
+<lb xml:id="P168vC1L14-VL54" n="14"/><w>aut<ex>em</ex></w><w>placuit</w><w>ei</w><w>q<ex>u</ex>i</w><w>me</w><w>segregauit</w>
+<lb xml:id="P168vC1L15-VL54" n="15"/><w>de</w><w>ut<ex>er</ex>o</w><w>matris</w><w>męę</w><w><ex rend="₇">et</ex></w><w>uocau<ex>it</ex></w><w>p<ex>er</ex></w>
+<lb xml:id="P168vC1L16-VL54" n="16"/><w>gr<ex>ati</ex>am</w><w>sua<ex>m</ex></w></ab><ab n="B09K1V16"><w>ut</w><w>reuelaret</w><w>filiu<ex>m</ex></w><w>suu<ex>m</ex></w>
+<lb xml:id="P168vC1L17-VL54" n="17"/><w>i<ex>n</ex></w><w>me</w><w>ut</w><w>euua<ex>n</ex>gelizare<ex>m</ex></w><w>illu<ex>m</ex></w><w>in</w><w>ie<ex>n</ex>
+<lb break="no" xml:id="P168vC1L18-VL54" n="18"/>tib<ex>us</ex></w><note type="local">sic</note><pc>.</pc><w>co<ex>n</ex>tinuo</w><w>no<ex>n</ex></w><w>adq<ex>u</ex>ieui</w><w>carni</w><w><ex rend="₇">et</ex></w>
+<lb xml:id="P168vC1L19-VL54" n="19"/><w>sang<ex>u</ex>ini</w><pc>.</pc></ab><ab n="B09K1V17"><w>neq<ex>ue</ex></w><w>ueni</w><w>hyerosoli<ex>m</ex>ma<ex>m</ex></w>
+<lb xml:id="P168vC1L20-VL54" n="20"/><w>ad</w><w>antecessoros</w><w>m<ex>e</ex>os</w><w>ap<ex>osto</ex>los</w><pc>.</pc><w>s<ex>ed</ex></w><w>abii</w>
+<lb xml:id="P168vC1L21-VL54" n="21"/><w>in</w><w>arabia<ex>m</ex></w><pc>.</pc><w><ex rend="₇">et</ex></w><w>it<ex>er</ex>um</w><w>reu<ex>er</ex>sus</w><w>su<ex>m</ex></w><w>da
+<lb break="no" xml:id="P168vC1L22-VL54" n="22"/>mascu<ex>m</ex></w></ab><ab n="B09K1V18"><w><hi rend="cap3"><hi rend="rubric">D</hi></hi>e<supplied reason="illegible">i</supplied><ex>n</ex>de</w><note type="editorial">There may be a correction in the middle of 'deinde', which is normally written as two words in this manuscript</note><w>post</w><w>a<ex>n</ex>nos</w><pc>¶</pc>
+<lb xml:id="P168vC1L23-VL54" n="23"/><w>tres</w><pc>:</pc><w>ueni</w><w>iherosoli<ex>m</ex>ma<ex>m</ex></w><w>uid<ex>er</ex>e</w>
+<lb xml:id="P168vC1L24-VL54" n="24"/><w>petru<ex>m</ex></w><pc>.</pc><w><ex rend="₇">et</ex></w><w>ma<ex>n</ex>si</w><w>aput</w><w>eu<ex>m</ex></w><w>dieb<ex>us</ex></w><w>q<ex>u</ex>in
+<lb break="no" xml:id="P168vC1L25-VL54" n="25"/>deci<ex>m</ex></w><pc>.</pc></ab><ab n="B09K1V19"><w>Aliu<ex>m</ex></w><w>aut<ex>em</ex></w><w>ap<ex>osto</ex>loru<ex>m</ex></w><w>uidi</w><w>nemi
+<lb break="no" xml:id="P168vC1L26-VL54" n="26"/>ne<ex>m</ex></w><pc>:</pc><w>nisi</w><w>iacobu<ex>m</ex></w><w>fr<ex>atre</ex>m</w><w><abbr type="nomSac"><hi rend="overline">dni</hi></abbr></w><pc>.</pc></ab><ab n="B09K1V20"><w>Que</w>
+<lb xml:id="P168vC1L27-VL54" n="27"/><w>aut<ex>em</ex></w><w>scribo</w><w>uob<ex>is</ex></w><pc>:</pc><w>ecce</w><w>cora<ex>m</ex></w><w>deo</w><w>q<ex>u</ex>ia</w>
+<lb xml:id="P168vC1L28-VL54" n="28"/><w>no<ex>n</ex></w><w>m<ex>en</ex>tior</w><pc>.</pc></ab><ab n="B09K1V21"><w>Deinde</w><w>ueni</w><w>in</w><w>par
+<lb break="no" xml:id="P168vC1L29-VL54" n="29"/>tes</w><w>sirie</w><w><ex rend="₇">et</ex></w><w>cilicie</w><pc>.</pc></ab><ab n="B09K1V22"><w>Eram</w><w>a<ex>u</ex>t<ex>em</ex></w><w>igno
+<lb break="no" xml:id="P168vC1L30-VL54" n="30"/>tus</w><w>facie</w><w>eccl<ex>es</ex>iis</w><w>iudęę</w><w>q<ex>ue</ex></w><w>erant</w><w>in</w>
+<cb xml:id="P168vC2-VL54" n="2"/>
+<lb xml:id="P168vC2L1-VL54" n="1"/><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>.</pc></ab><ab n="B09K1V23"><w>Tantu<ex>m</ex></w><w>aut<ex>em</ex></w><w>auditu<ex>m</ex></w><w>abebant</w><pc>:</pc>
+<lb xml:id="P168vC2L2-VL54" n="2"/><w>q<ex>uonia</ex>m</w><w>qui</w><w>p<ex>er</ex>sequebat<ex>ur</ex></w><w>nos</w><w>aliqua<ex>n</ex>do</w><pc>.</pc>
+<lb xml:id="P168vC2L3-VL54" n="3"/><app><rdg type="orig" hand="firsthand"><w>expugnabat</w></rdg><rdg type="corr" hand="corrector"></rdg></app><w>nu<ex>n</ex>c</w><w>aut<ex>em</ex></w><w>euua<ex>n</ex>g<ex>e</ex>lizat</w>
+<lb xml:id="P168vC2L4-VL54" n="4"/><w>fide<ex>m</ex></w><w>qua<ex>m</ex></w><w>aliqua<ex>n</ex>do</w><w>expugnabat</w><pc>.</pc></ab><ab n="B09K1V24"><w><ex rend="₇">et</ex></w>
+<lb xml:id="P168vC2L5-VL54" n="5"/><w>in</w><w>me</w><w>gl<ex>or</ex>ificaba<ex>n</ex>t</w><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w><pc>.</pc><pc>¶</pc>
+<lb xml:id="P168vC2L6-VL54" n="6" rend="hang"/></ab></div><div n="B09K2" type="chapter"><ab n="B09K2V1"><w><hi rend="cap2"><hi rend="rubric">D</hi></hi>einde</w><w>post</w><w>annos</w><w>quatuorde
+<lb break="no" xml:id="P168vC2L7-VL54" n="7"/>cim</w><pc>:</pc><w>iter<ex>um</ex></w><w>ascendi</w><w>hyerosolima<ex>m</ex></w>
+<lb xml:id="P168vC2L8-VL54" n="8"/><w>cu<ex>m</ex></w><w>barnaba</w><w>assumto</w><w><ex rend="₇">et</ex></w><w>thyto</w><pc>.</pc></ab><ab n="B09K2V2"><w>As
+<lb break="no" xml:id="P168vC2L9-VL54" n="9"/>cendi</w><w>aut<ex>em</ex></w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>reuelatione<ex>m</ex></w><w><ex rend="₇">et</ex></w><w>c<ex>on</ex>
+<lb break="no" xml:id="P168vC2L10-VL54" n="10"/>tuli</w><w>cu<ex>m</ex></w><w>illis</w><w>euu<ex>an</ex>g<ex>e</ex>liu<ex>m</ex></w><w>q<ex>uo</ex>d</w><w>p<ex>re</ex>dico</w><w>i<ex>n</ex></w><w>ien
+<lb break="no" xml:id="P168vC2L11-VL54" n="11"/>tib<ex>us</ex></w><pc>.</pc><w>Seorsu<ex>m</ex></w><w>aut<ex>em</ex></w><w>his</w><w>qui</w><w>uidebant<ex>ur</ex></w>
+<lb xml:id="P168vC2L12-VL54" n="12"/><w>aliquit</w><w>e<ex>ss</ex>e</w><pc>:</pc><w>ne</w><w>forte</w><w>in</w><w>uacuu<ex>m</ex></w><w>c<ex>ur</ex>re
+<lb break="no" xml:id="P168vC2L13-VL54" n="13"/>re<ex>m</ex></w><w>aut</w><w>cucurrissem</w><pc>.</pc></ab><ab n="B09K2V3"><w>S<ex>ed</ex></w><w>neq<ex>ue</ex></w><w>titus</w>
+<lb xml:id="P168vC2L14-VL54" n="14"/><w>q<ex>u</ex>i</w><w>mecu<ex>m</ex></w><w>erat</w><w>cu<ex>m</ex></w><w>ę<ex>ss</ex>ęt</w><w>gentilis</w><pc>.</pc><w>co<ex>n</ex>
+<lb break="no" xml:id="P168vC2L15-VL54" n="15"/>pulsus</w><w>e<ex>st</ex></w><w>circu<ex>m</ex>cidi</w><pc>.</pc></ab><ab n="B09K2V4"><w>P<ex>ro</ex>pter</w><w>introduc
+<lb break="no" xml:id="P168vC2L16-VL54" n="16"/>tos</w><w>aut<ex>em</ex></w><w>falsos</w><w>fr<ex>atr</ex>es</w><pc>.</pc><w>q<ex>u</ex>i</w><w>subintroier<ex>unt</ex></w><w>ex
+<lb break="no" xml:id="P168vC2L17-VL54" n="17"/>plorare</w><w>libertate<ex>m</ex></w><w>n<ex>ost</ex>ram</w><w>qua<ex>m</ex></w><w>abem<ex>us</ex></w>
+<lb xml:id="P168vC2L18-VL54" n="18"/><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>:</pc><w>ut</w><w>nos</w><w>i<ex>n</ex></w><w>seruitute<ex>m</ex></w><w>re
+<lb break="no" xml:id="P168vC2L19-VL54" n="19"/>dig<ex>er</ex>ent</w><pc>.</pc></ab><ab n="B09K2V5"><w>Quib<ex>us</ex></w><w>neq<ex>ue</ex></w><w>ad</w><w>ora<ex>m</ex></w><w>cessim<ex>us</ex></w>
+<lb xml:id="P168vC2L20-VL54" n="20"/><w>subieccioni</w><pc>:</pc><w>ut</w><w>u<ex>er</ex>itas</w><w>euu<ex>an</ex>g<ex>e</ex>lii</w><w>p<ex>er</ex>
+<lb break="no" xml:id="P168vC2L21-VL54" n="21"/>maneat</w><w>ap<ex>ut</ex></w><w>uos</w><pc>.</pc></ab><ab n="B09K2V6"><w>Ab</w><w>his</w><w>aut<ex>em</ex></w><w>q<ex>u</ex>i</w><w>ui
+<lb break="no" xml:id="P168vC2L22-VL54" n="22"/>debant<ex>ur</ex></w><w>e<ex>ss</ex>e</w><w>aliq<ex>u</ex>it</w><pc>:</pc><w>quales</w><w>aliqua<ex>n</ex>do</w>
+<lb xml:id="P168vC2L23-VL54" n="23"/><w>fu<ex>er</ex>int</w><w>nichil</w><w>m<ex>e</ex>a</w><w>interest</w><pc>.</pc><num type="chapNum"><w>vii</w><pc>·</pc></num>
+<lb xml:id="P168vC2L24-VL54" n="24"/><w><hi rend="cap2"><hi rend="rubric">D</hi></hi>eus</w><w>p<ex>er</ex>sona<ex>m</ex></w><w>ho<ex>m</ex>inis</w><w>no<ex>n</ex></w><w>accip<ex>it</ex></w><pc>.</pc><w>Mic
+<lb break="no" xml:id="P168vC2L25-VL54" n="25"/>hi</w><w>eni<ex>m</ex></w><w>q<ex>u</ex>i</w><w>uidebant<ex>ur</ex></w><w>e<ex>ss</ex>e</w><w>aliq<ex>u</ex>it</w><pc>.</pc><w>ni
+<lb break="no" xml:id="P168vC2L26-VL54" n="26"/>chil</w><w>co<ex>n</ex>tuler<ex>unt</ex></w><pc>.</pc></ab><ab n="B09K2V7"><w>S<ex>ed</ex></w><w>e</w><w>co<ex>n</ex>tra</w><w>cu<ex>m</ex></w><w>uidi<unclear>s</unclear>
+<lb break="no" xml:id="P168vC2L27-VL54" n="27"/>sent</w><app><rdg type="orig" hand="firsthand"><w>m<ex>ih</ex>i</w></rdg><rdg type="corr" hand="corrector"></rdg></app><w>q<ex>uo</ex>d</w><w>creditu<ex>m</ex></w><w>e<ex>st</ex></w><w>m<ex>ih</ex>i</w><pc>·</pc><w>euu<ex>an</ex>g<ex>e</ex>liu<ex>m</ex></w>
+<lb xml:id="P168vC2L28-VL54" n="28"/><w>pr<ex>e</ex>pucii</w><w>sic<ex>ut</ex></w><w>petro</w><w>circu<ex>m</ex>cisionis</w><pc>.</pc></ab><ab n="B09K2V8"><w>Qui</w>
+<lb xml:id="P168vC2L29-VL54" n="29"/><w>eni<ex>m</ex></w><w>op<ex>er</ex>atus</w><w>e<ex>st</ex></w><w>petro</w><w>i<ex>n</ex></w><w>apostolatu<ex>m</ex></w><app><rdg type="orig" hand="firsthand"><w>cir
+<lb break="no" xml:id="P168vC2L30-VL54" n="30"/>cu<ex>m</ex>sionis</w></rdg><rdg type="corr" hand="corrector"><w>circu<ex>m</ex>cisionis</w></rdg></app><w>op<ex>er</ex>atus</w><w>e<ex>st</ex></w><w><ex rend="₇">et</ex></w><w>m<ex>ih</ex>i</w><w>inter</w><w>gen
+<pb xml:id="P169r-VL54" n="169r" type="folio" break="no"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>tas</w></fw></seg>
+<cb xml:id="P169rC1-VL54" n="1"/>
+<lb xml:id="P169rC1L1-VL54" n="1"/>tes</w><pc>:</pc></ab><ab n="B09K2V9"><w><ex rend="₇">et</ex></w><w>cu<ex>m</ex></w><w>cognouisse<ex>n</ex>t</w><pc>.</pc><w>gr<ex>ati</ex>am</w><w>q<ex>ue</ex></w><w>data</w><pc>·</pc>
+<lb xml:id="P169rC1L2-VL54" n="2"/><w>e<ex>st</ex></w><w>michi</w><pc>.</pc><w>iacobus</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>chephas</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>ioh<ex>ann</ex>es</w>
+<lb xml:id="P169rC1L3-VL54" n="3"/><w>q<ex>u</ex>i</w><w>uidebant<ex>ur</ex></w><w>colu<ex>m</ex>pne</w><w>ę<ex>ss</ex>ę</w><w>dextras</w><w>de
+<lb break="no" xml:id="P169rC1L4-VL54" n="4"/>der<ex>unt</ex></w><w>michi</w><w><ex rend="₇">et</ex></w><w>barnabe</w><w>societate<ex>m</ex></w><pc>.</pc><w>ut</w>
+<lb xml:id="P169rC1L5-VL54" n="5"/><w>nos</w><w>in</w><w>gentes</w><w>ipsi</w><w>a<ex>u</ex>t<ex>em</ex></w><w>i<ex>n</ex></w><w>circu<ex>m</ex>cisione<ex>m</ex></w><pc>:</pc>
+<lb xml:id="P169rC1L6-VL54" n="6"/></ab><ab n="B09K2V10"><w>Tantu<ex>m</ex></w><w>ut</w><w>paup<ex>er</ex>u<ex>m</ex></w><w>memores</w><w>e<ex>ss</ex>emus</w><pc>.</pc>
+<lb xml:id="P169rC1L7-VL54" n="7"/><w>Q<ex>uo</ex>d</w><w><hi rend="lig">et</hi>ia<ex>m</ex></w><w>sollicitus</w><w>fui</w><w>oc</w><w>ipsum</w><w>fac<ex>er</ex>e</w><pc>.</pc>
+<lb xml:id="P169rC1L8-VL54" n="8"/></ab><ab n="B09K2V11"><seg type="margin" subtype="lineright"><num type="chapNum"><w>viii</w><pc>.</pc></num></seg><w><hi rend="cap2"><hi rend="rubric">C</hi></hi>um</w><w>aut<ex>em</ex></w><w>ueniss<ex>et</ex></w><w>cephas</w>
+<lb xml:id="P169rC1L9-VL54" n="9"/><w>antiochia<ex>m</ex></w><pc>:</pc><w>in</w><w>facie<ex>m</ex></w><w>ei</w><w>restiti</w><w>q<ex>u</ex>ia</w>
+<lb xml:id="P169rC1L10-VL54" n="10"/><w>rep<ex>re</ex>hensibilis</w><w>erat</w><pc>.</pc></ab><ab n="B09K2V12"><w>Prius</w><w>eni<ex>m</ex></w><w>qua<ex>m</ex></w><w>ue
+<lb break="no" xml:id="P169rC1L11-VL54" n="11"/>nirent</w><w>q<ex>u</ex>ida<ex>m</ex></w><w>ab</w><w>iacob</w><pc>:</pc><w>cu<ex>m</ex></w><w>gentib<ex>us</ex></w><w>edeb
+<lb break="no" xml:id="P169rC1L12-VL54" n="12"/>at</w><pc>.</pc><w>Cu<ex>m</ex></w><w>aut<ex>em</ex></w><w>uenisse<ex>n</ex>t</w><pc>:</pc><w>subtrahebat</w>
+<lb xml:id="P169rC1L13-VL54" n="13"/><w><ex rend="₇">et</ex></w><w>segregabat</w><w>se</w><pc>.</pc><w>time<ex>n</ex>s</w><w>eos</w><w>q<ex>u</ex>i</w><w>ex</w><w>circu<ex>m</ex>
+<lb break="no" xml:id="P169rC1L14-VL54" n="14"/>cisione</w><w>era<ex>n</ex>t</w><pc>.</pc></ab><ab n="B09K2V13"><w><ex rend="₇">et</ex></w><w>simulationi</w><w>ei<ex>us</ex></w><pc>.</pc><w>co<ex>n</ex>se<ex>n</ex>
+<lb break="no" xml:id="P169rC1L15-VL54" n="15"/>ser<ex>unt</ex></w><w>ceteri</w><w>iudei</w><pc>.</pc><w>ita</w><w>ut</w><w><ex rend="₇">et</ex></w><w>barnabas</w>
+<lb xml:id="P169rC1L16-VL54" n="16"/><w>duc<ex>er</ex>etur</w><w>ab</w><w>eis</w><w>in</w><w>illa<ex>m</ex></w><app><rdg type="orig" hand="firsthand"><w>sumulatione<ex>m</ex></w></rdg><rdg type="corr" hand="corrector"><w>simulatione<ex>m</ex></w></rdg></app>
+<lb xml:id="P169rC1L17-VL54" n="17"/></ab><ab n="B09K2V14"><w>S<ex>ed</ex></w><w>cum</w><w>uidisse<ex>m</ex></w><w>q<ex>uo</ex>d</w><w>no<ex>n</ex></w><w>recte</w><w>ambu
+<lb break="no" xml:id="P169rC1L18-VL54" n="18"/>larent</w><pc>.</pc><w>ad</w><w>u<ex>er</ex>itate<ex>m</ex></w><w>euu<ex>an</ex>g<ex>e</ex>lii</w><pc>:</pc><w>dixi</w><w>che
+<lb break="no" xml:id="P169rC1L19-VL54" n="19"/>phe</w><w>cora<ex>m</ex></w><pc>·</pc><w>om<ex>n</ex>ib<ex>us</ex></w><pc>.</pc><w>Si</w><w>tu</w><w>cu<ex>m</ex></w><w>iudeus</w>
+<lb xml:id="P169rC1L20-VL54" n="20"/><w>sis</w><w>gentiliter</w><w>uiuis</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>no<ex>n</ex></w><w>iudaice</w><w>q<ex>u</ex>o
+<lb break="no" xml:id="P169rC1L21-VL54" n="21"/>modo</w><w>gentes</w><w>cogis</w><w>iudaizare</w></ab><ab n="B09K2V15"><w>nos</w><w>na
+<lb break="no" xml:id="P169rC1L22-VL54" n="22"/><supplied reason="illegible">tur</supplied>a</w><w>iudei</w><pc>:</pc><w><ex rend="₇">et</ex></w><w>no<ex>n</ex></w><w>ex</w><w>gentib<ex>us</ex></w><w>peccatores</w><pc>.</pc>
+<lb xml:id="P169rC1L23-VL54" n="23"/></ab><ab n="B09K2V16"><w>Scientes</w><w>aut<ex>em</ex></w><w>q<ex>uo</ex>d</w><w>no<ex>n</ex></w><w>iustificat<ex>ur</ex></w><w>ho<ex>m</ex>o</w>
+<lb xml:id="P169rC1L24-VL54" n="24"/><w><supplied reason="illegible">e</supplied>x</w><w>op<ex>er</ex>ib<ex>us</ex></w><w>legis</w><w>nisi</w><w>p<ex>er</ex></w><w>fide<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><pc>:</pc>
+<lb xml:id="P169rC1L25-VL54" n="25"/><w><ex rend="₇">et</ex></w><w>nos</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>credim<ex>us</ex></w><w>ut</w><w>iusti
+<lb break="no" xml:id="P169rC1L26-VL54" n="26"/><supplied reason="illegible">f</supplied>icem<ex>ur</ex></w><w>ex</w><w>fide</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><pc>.</pc><w><ex rend="₇">et</ex></w><w>no<ex>n</ex></w><w>ex</w><w>op<ex>er</ex>ibus</w>
+<lb xml:id="P169rC1L27-VL54" n="27"/><w>legis</w><pc>:</pc><w>P<ex>ro</ex>pter</w><w>q<ex>uo</ex>d</w><w>ex</w><w>op<ex>er</ex>ib<ex>us</ex></w><w>legis</w><pc>.</pc><w>no<ex>n</ex></w>
+<lb xml:id="P169rC1L28-VL54" n="28"/><w><supplied reason="illegible">i</supplied>ustificabit<ex>ur</ex></w><w>om<ex>n</ex>is</w><w>caro</w><pc>.</pc></ab><ab n="B09K2V17"><num type="chapNum"><w>viiii</w><pc>.</pc></num>
+<lb xml:id="P169rC1L29-VL54" n="29"/><w><hi rend="cap2"><hi rend="rubric">Q</hi></hi>uod</w><w>si</w><w>quere<ex>n</ex>tes</w><w>iustificari</w><w>in</w>
+<lb xml:id="P169rC1L30-VL54" n="30"/><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>.</pc><w>i<ex>n</ex>uenti</w><w>sum<ex>us</ex></w><pc>.</pc><w><ex rend="₇">et</ex></w><w>ipsi</w>
+<cb xml:id="P169rC2-VL54" n="2"/>
+<lb xml:id="P169rC2L1-VL54" n="1"/><w>peccatores</w><pc>.</pc><w>Nu<ex>m</ex>q<ex>u</ex>id</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w>peccati</w><w>mi
+<lb break="no" xml:id="P169rC2L2-VL54" n="2"/>nister</w><w>e<ex>st</ex></w><pc>:</pc><w>Absit</w><pc>.</pc></ab><ab n="B09K2V18"><w>Si</w><w>eni<ex>m</ex></w><w>que</w><w>destru
+<lb break="no" xml:id="P169rC2L3-VL54" n="3"/>xi</w><w>hec</w><w>iter<ex>um</ex></w><w>reedifico</w><pc>:</pc><w>p<ex>re</ex>uaricatore<ex>m</ex></w>
+<lb xml:id="P169rC2L4-VL54" n="4"/><w>me</w><w>co<ex>n</ex>stituo</w><pc>.</pc></ab><ab n="B09K2V19"><w>Ego</w><w>eni<ex>m</ex></w><w>p<ex>er</ex></w><w>lege<ex>m</ex></w><w>legi</w>
+<lb xml:id="P169rC2L5-VL54" n="5"/><w>mortuus</w><w>su<ex>m</ex></w><pc>.</pc><w>ut</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><w>uiua<ex>m</ex></w><pc>.</pc><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>:</pc><w>co<ex>n</ex>
+<lb break="no" xml:id="P169rC2L6-VL54" n="6"/>fixus</w><w>su<ex>m</ex></w><w>cruci</w><pc>.</pc></ab><ab n="B09K2V20"><w>Uiuo</w><w>aut<ex>em</ex></w><w>ia<ex>m</ex></w><w>no<ex>n</ex></w>
+<lb xml:id="P169rC2L7-VL54" n="7"/><w>ego</w><pc>.</pc><w>uiuit</w><w>u<ex>er</ex>o</w><w>in</w><w>me</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><pc>.</pc><w>Q<ex>uo</ex>d</w><w>a<ex>u</ex>t<ex>em</ex></w>
+<lb xml:id="P169rC2L8-VL54" n="8"/><w>nu<ex>n</ex>c</w><w>uiuo</w><w>i<ex>n</ex></w><w>carne</w><pc>.</pc><w>in</w><w>fide</w><w>uiuo</w>
+<lb xml:id="P169rC2L9-VL54" n="9"/><w>filii</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>.</pc><w>q<ex>u</ex>i</w><w>dilex<ex>it</ex></w><w>me</w><pc>.</pc><w>et</w><w>tradidit</w>
+<lb xml:id="P169rC2L10-VL54" n="10"/><w>se</w><w>ipsu<ex>m</ex></w><w>p<ex>ro</ex></w><w>me</w><pc>.</pc></ab><ab n="B09K2V21"><w>No<ex>n</ex></w><app><rdg type="orig" hand="firsthand"><w>abinicio</w></rdg><rdg type="corr" hand="corrector"><w>abicio</w></rdg></app><w>gr<ex>ati</ex>am</w>
+<lb xml:id="P169rC2L11-VL54" n="11"/><w>dei</w><pc>.</pc><w>Si</w><w>eni<ex>m</ex></w><w>p<ex>er</ex></w><w>lege<ex>m</ex></w><w>iusticia</w><pc>:</pc><w>ergo</w>
+<lb xml:id="P169rC2L12-VL54" n="12"/><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w>gratis</w><w>mortuus</w><w>est</w><pc>.</pc></ab></div><div n="B09K3" type="chapter"><ab n="B09K3V1"><num type="chapNum"><w>x</w><pc>.</pc></num><note type="editorial">MOdern chapter number 3 in right hand margin</note>
+<lb xml:id="P169rC2L13-VL54" n="13"/><w><hi rend="cap2"><hi rend="rubric">O</hi></hi></w><w>insensati</w><app><rdg type="orig" hand="firsthand"><w>galat<gap extent="1" unit="char" reason="illegible"/>e</w></rdg><rdg type="corr" hand="corrector"><w>galate</w></rdg></app><w>q<ex>u</ex>i</w><w>uos</w><app><rdg type="orig" hand="firsthand"><w>facit</w></rdg><rdg type="corr" hand="firsthand"><w>facina
+<lb break="no" xml:id="P169rC2L14-VL54" n="14"/>uit</w></rdg></app><w>no<ex>n</ex></w><w>cred<ex>er</ex>e</w><w>u<ex>er</ex>itati</w><pc>.</pc><w>ante</w><w>cor<ex>um</ex></w>
+<lb xml:id="P169rC2L15-VL54" n="15"/><w>occ<ex>u</ex>los</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihc</hi></abbr></w><w>p<ex>ro</ex>scriptus</w><w>e<ex>st</ex></w><w>in</w><w>uob<ex>is</ex></w>
+<lb xml:id="P169rC2L16-VL54" n="16"/><w>crucifixus</w><pc>:</pc></ab><ab n="B09K3V2"><w>hoc</w><w>solu<ex>m</ex></w><w>a</w><w>uob<ex>is</ex></w><w>uolo</w><w>dis
+<lb break="no" xml:id="P169rC2L17-VL54" n="17"/>ce<ex>re</ex></w><pc>.</pc><w>ex</w><w>op<ex>er</ex>ibus</w><w>legis</w><w>spi<ex>ri</ex>tu<ex>m</ex></w><w>accepistis</w>
+<lb xml:id="P169rC2L18-VL54" n="18"/><w>an</w><w>ex</w><w>auditu</w><w>fid<ex>e</ex>i</w><pc>:</pc></ab><ab n="B09K3V3"><w>sic</w><w>stulti</w><w>estis</w><pc>:</pc>
+<lb xml:id="P169rC2L19-VL54" n="19"/><w>ut</w><w>cu<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>cep<ex>er</ex>itis</w><w>nu<ex>n</ex>c</w><w>carne</w><w>co<ex>n</ex>su
+<lb break="no" xml:id="P169rC2L20-VL54" n="20"/>memini</w><pc>.</pc></ab><ab n="B09K3V4"><w>Tanta</w><w>passi</w><w>estis</w><w>sine</w><w>cau
+<lb break="no" xml:id="P169rC2L21-VL54" n="21"/>sa</w><pc>:</pc><w>si</w><w>tam<ex>en</ex></w><w>sine</w><w>causa</w><pc>.</pc></ab><ab n="B09K3V5"><w>Q<ex>u</ex>i</w><w>ergo</w><w>tri
+<lb break="no" xml:id="P169rC2L22-VL54" n="22"/>buit</w><w>uob<ex>is</ex></w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><w><ex rend="₇">et</ex></w><w>op<ex>er</ex>at<ex>ur</ex></w><w>uirtutes</w><w>i<ex>n</ex></w>
+<lb xml:id="P169rC2L23-VL54" n="23"/><w>uob<ex>is</ex></w><w>ex</w><w>op<ex>er</ex>ib<ex>us</ex></w><w>legis</w><pc>.</pc><w>an</w><w>ex</w><w>auditu</w><w>fi
+<lb break="no" xml:id="P169rC2L24-VL54" n="24"/>d<ex>e</ex>i</w><pc>:</pc></ab><ab n="B09K3V6"><w>Sic<ex>ut</ex></w><w>sc<ex>r</ex>iptu<ex>m</ex></w><w>e<ex>st</ex></w><pc>.</pc><w>Abraha<ex>m</ex></w><w>credidit</w>
+<lb xml:id="P169rC2L25-VL54" n="25"/><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><w><ex rend="₇">et</ex></w><w>reputatu<ex>m</ex></w><w>e<ex>st</ex></w><w>ei</w><w>ad</w><w>iusticia<ex>m</ex></w><pc>.</pc></ab><ab n="B09K3V7"><num type="chapNum"><w>xi</w></num>
+<lb xml:id="P169rC2L26-VL54" n="26"/><w><hi rend="cap2"><hi rend="rubric">C</hi></hi>ognoscite</w><w>ergo</w><w>q<ex>u</ex>ia</w><w>q<ex>u</ex>i</w><w>ex</w><w>fide</w><w>s<ex>un</ex>t</w><pc>.</pc><w>hii</w>
+<lb xml:id="P169rC2L27-VL54" n="27"/><w>s<ex>un</ex>t</w><w>filii</w><w>abrahe</w><pc>.</pc></ab><ab n="B09K3V8"><w>Prouide<ex>n</ex>s</w><w>a<ex>u</ex>t<ex>em</ex></w><w>sc<ex>r</ex>ip
+<lb break="no" xml:id="P169rC2L28-VL54" n="28"/>tura</w><pc>.</pc><w>q<ex>u</ex>ia</w><w>ex</w><w>fide</w><w>iustificat</w><w>gentes</w>
+<lb xml:id="P169rC2L29-VL54" n="29"/><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><pc>:</pc><w>p<ex>re</ex>nu<ex>n</ex>ciau<ex>it</ex></w><w>abrahe</w><pc>.</pc><w>q<ex>u</ex>ia</w><w>benedice<ex>n</ex>
+<lb break="no" xml:id="P169rC2L30-VL54" n="30"/>t<ex>ur</ex></w><w>in</w><w>te</w><w>om<ex>ne</ex>s</w><w>gentes</w><pc>.</pc></ab><ab n="B09K3V9"><w>Igit<ex>ur</ex></w><w>qui</w><w>ex</w>
+<pb xml:id="P169v-VL54" n="169v" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>Ad</w><w>Gala</w></fw></seg>
+<cb xml:id="P169vC1-VL54" n="1"/>
+<lb xml:id="P169vC1L1-VL54" n="1"/><w>fide</w><w>su<ex>n</ex>t</w><pc>:</pc><w>benedicent<ex>ur</ex></w><w>cu<ex>m</ex></w><w>fideli</w>
+<lb xml:id="P169vC1L2-VL54" n="2"/><w>abrahea<ex>m</ex></w><note type="local">sic</note><pc>.</pc></ab><ab n="B09K3V10"><w>Q<ex>u</ex>icumq<ex>ue</ex></w><w>eni<ex>m</ex></w><w>ex</w><w>op<ex>er</ex>i
+<lb break="no" xml:id="P169vC1L3-VL54" n="3"/>bus</w><w>legis</w><w>s<ex>un</ex>t</w><w>sub</w><w>maledicto</w><w>s<ex>un</ex>t</w><pc>.</pc>
+<lb xml:id="P169vC1L4-VL54" n="4"/><seg type="margin" subtype="lineright"><num type="chapNum"><w>xii</w><pc>.</pc></num></seg><w><hi rend="cap2"><hi rend="rubric">S</hi></hi>criptu<ex>m</ex></w><w>e<ex>st</ex></w><w>eni<ex>m</ex></w><w>i<ex>n</ex></w><w>de
+<lb break="no" xml:id="P169vC1L5-VL54" n="5"/>ut<ex>er</ex>onomi<ex>n</ex>e</w><note type="local">sic</note><pc>:</pc><w>Maledictus</w><w>o<ex>mn</ex>is</w><pc>:</pc>
+<lb xml:id="P169vC1L6-VL54" n="6"/><w>q<ex>u</ex>i</w><w>no<ex>n</ex></w><w>p<ex>er</ex>ma<ex>n</ex>serit</w><w>in</w><w>o<ex>m</ex>nib<ex>us</ex></w><pc>.</pc><w>que</w><w>sc<ex>r</ex>ip
+<lb break="no" xml:id="P169vC1L7-VL54" n="7"/>ta</w><w>s<ex>unt</ex></w><w>in</w><w>libro</w><w>legis</w><w>ut</w><w>faciat</w><w>ea</w><pc>.</pc>
+<lb xml:id="P169vC1L8-VL54" n="8"/></ab><ab n="B09K3V11"><w>Q<ex>uonia</ex>m</w><w>aut<ex>em</ex></w><w>in</w><w>lege</w><w>iustificat<ex>ur</ex></w><w>ap<ex>u</ex>t</w>
+<lb xml:id="P169vC1L9-VL54" n="9"/><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w><pc>:</pc><w>manifestu<ex>m</ex></w><w>e<ex>st</ex></w><w>q<ex>u</ex>ia</w><w>iustus</w><w>ex</w>
+<lb xml:id="P169vC1L10-VL54" n="10"/><w>fide</w><w>uiuit</w><pc>.</pc></ab><ab n="B09K3V12"><w>Lex</w><w>aut<ex>em</ex></w><w>no<ex>n</ex></w><w>ex</w><w>fide</w><pc>.</pc>
+<lb xml:id="P169vC1L11-VL54" n="11"/><w>s<ex>ed</ex></w><w>q<ex>u</ex>i</w><w>fec<ex>er</ex>it</w><w>ea</w><w>uiuet</w><w>in</w><w>illis</w><pc>.</pc></ab><ab n="B09K3V13"><w><abbr type="nomSac"><hi rend="overline">Xps</hi></abbr></w>
+<lb xml:id="P169vC1L12-VL54" n="12"/><w>nos</w><w>redemit</w><w>de</w><w>maledicto</w><w>legis</w><pc>:</pc>
+<lb xml:id="P169vC1L13-VL54" n="13"/><w>factus</w><w>p<ex>ro</ex></w><w>nob<ex>is</ex></w><w>maledictu<ex>m</ex></w><pc>.</pc><w>Q<ex>u</ex>ia</w><w>sc<ex>r</ex>ip
+<lb break="no" xml:id="P169vC1L14-VL54" n="14"/>tu<ex>m</ex></w><w>e<ex>st</ex></w><pc>.</pc><w>Maledictus</w><w>o<ex>m</ex>nis</w><w>q<ex>u</ex>i</w><w>pe<ex>n</ex>det</w>
+<lb xml:id="P169vC1L15-VL54" n="15"/><w>in</w><w>ligno</w><pc>.</pc></ab><ab n="B09K3V14"><w>Ut</w><w>in</w><w>gentib<ex>us</ex></w><w>benedic
+<lb break="no" xml:id="P169vC1L16-VL54" n="16"/>cio</w><w>abrahe</w><w>fieret</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>:</pc><w>ut</w>
+<lb xml:id="P169vC1L17-VL54" n="17"/><w>pollicitacione<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>accipiam<ex>us</ex></w><w>p<ex>er</ex></w>
+<lb xml:id="P169vC1L18-VL54" n="18"/><seg type="margin" subtype="lineright"><w>fide<ex>m</ex></w><pc>.</pc></seg></ab><ab n="B09K3V15"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xiii</w></num></seg><w><hi rend="cap4"><hi rend="rubric">F</hi></hi>r<ex>atr</ex>es</w><pc>.</pc><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>homi
+<lb break="no" xml:id="P169vC1L19-VL54" n="19"/>ne<ex>m</ex></w><w>dico</w><pc>:</pc><w>tam<ex>en</ex></w><w>ho<ex>m</ex>inis</w><w>co<ex>n</ex>firma
+<lb break="no" xml:id="P169vC1L20-VL54" n="20"/>tu<ex>m</ex></w><w>testam<ex>en</ex>tu<ex>m</ex></w><w>nemo</w><w>sp<ex>er</ex>nit</w><pc>.</pc><w>aut</w>
+<lb xml:id="P169vC1L21-VL54" n="21"/><app><rdg type="orig" hand="firsthand"><w>sup<ex>er</ex>hordinat</w></rdg><rdg type="corr" hand="corrector"><w>sup<ex>er</ex>ordinat</w></rdg></app><pc>.</pc></ab><ab n="B09K3V16"><w>Abrahe</w><w>dicte</w><w>s<ex>unt</ex></w>
+<lb xml:id="P169vC1L22-VL54" n="22"/><w>p<ex>ro</ex>missiones</w><pc>:</pc><w><ex rend="₇">et</ex></w><w>semini</w><w>ei<ex>us</ex></w><pc>.</pc><w>No<ex>n</ex></w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="firsthand"><w>dicit</w></rdg></app>
+<lb xml:id="P169vC1L23-VL54" n="23"/><w><ex rend="₇">et</ex></w><w>seminib<ex>us</ex></w><w>quasi</w><w>in</w><w>m<ex>u</ex>ltis</w><pc>:</pc><w>set</w>
+<lb xml:id="P169vC1L24-VL54" n="24"/><w>quasi</w><w>in</w><w>uno</w><w><ex rend="₇">et</ex></w><w>semini</w><w>tuo</w><w>qui</w>
+<lb xml:id="P169vC1L25-VL54" n="25"/><w>e<ex>st</ex></w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><pc>.</pc></ab><ab n="B09K3V17"><w>Hoc</w><w>aut<ex>em</ex></w><w>dico</w><w>testam<ex>en</ex>tu<ex>m</ex></w><pc>.</pc>
+<lb xml:id="P169vC1L26-VL54" n="26"/><w>co<ex>n</ex>firmatu<ex>m</ex></w><w>a</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><pc>.</pc><w>que</w><w>post</w><w>q<ex>ua</ex>d<unclear>r</unclear>inge<ex>n</ex>
+<lb break="no" xml:id="P169vC1L27-VL54" n="27"/>tos</w><w><ex rend="₇">et</ex></w><w>triginta</w><w>annos</w><w>facta</w><w>e<ex>st</ex></w><w>lex</w><pc>:</pc>
+<lb xml:id="P169vC1L28-VL54" n="28"/><w>Non</w><w>irritu<ex>m</ex></w><w>fac<ex>it</ex></w><w>ad</w><w>euacuanda<ex>m</ex></w><w>p<ex>ro</ex>
+<lb break="no" xml:id="P169vC1L29-VL54" n="29"/>missione<ex>m</ex></w><pc>;</pc></ab><ab n="B09K3V18"><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><w>Na<ex>m</ex></w><w>si</w><w>ex</w><w>lege</w><w>h<ex>er</ex>editas</w><pc>:</pc><w>ia<ex>m</ex></w><w>no<ex>n</ex></w><w>ex</w><w>p<ex>ro</ex>missione</w><pc>;</pc></rdg></app><note type="editorial">The correction is in the left margin.</note><w>Abrahe</w><w>aut<ex>em</ex></w><pc>:</pc><w>p<ex>er</ex></w><w>rep<ex>ro</ex>mis
+<lb break="no" xml:id="P169vC1L30-VL54" n="30"/>sione<ex>m</ex></w><w>donauit</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><pc>.</pc></ab><ab n="B09K3V19"><w>Q<ex>u</ex>it</w><w>igit<ex>ur</ex></w><w>lex</w><pc>?</pc>
+<cb xml:id="P169vC2-VL54" n="2"/>
+<lb xml:id="P169vC2L1-VL54" n="1"/><w><ex>pro</ex>pter</w><w>tra<ex>n</ex>sgressione<ex>m</ex></w><w>posita</w><w>e<ex>st</ex></w><pc>:</pc>
+<lb xml:id="P169vC2L2-VL54" n="2"/><w>donec</w><w>ueniret</w><w>sem<ex>en</ex></w><w>cui</w><app><rdg type="orig" hand="firsthand"><w>p<ex>ro</ex>mise
+<lb break="no" xml:id="P169vC2L3-VL54" n="3"/>rat</w></rdg><rdg type="corr" hand="corrector"><w>rep<ex>ro</ex>miserat</w></rdg></app><w>ordinata</w><w>p<ex>er</ex></w><w>ang<ex>e</ex>los</w><w>in</w><w>manu</w>
+<lb xml:id="P169vC2L4-VL54" n="4"/><w>mediatoris</w><pc>.</pc></ab><ab n="B09K3V20"><w>Mediator</w><w>a<ex>u</ex>t<ex>em</ex></w><w>uni<ex>us</ex></w><w>no<ex>n</ex></w>
+<lb xml:id="P169vC2L5-VL54" n="5"/><w>e<ex>st</ex></w><pc>:</pc><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>a<ex>u</ex>t<ex>em</ex></w><w>unus</w><w>e<ex>st</ex></w><pc>:</pc></ab><ab n="B09K3V21"><w>lex</w><w><ex>er</ex>go</w><w>adu<ex>er</ex>sus</w><w>p<ex>ro</ex>
+<lb break="no" xml:id="P169vC2L6-VL54" n="6"/>missa</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><pc>:</pc><w>Absit</w><pc>.</pc><w>Si</w><w>eni<ex>m</ex></w><w>data</w><w>ę<ex>ss</ex>ęt</w>
+<lb xml:id="P169vC2L7-VL54" n="7"/><w>lex</w><w>que</w><w>posset</w><w>uiuificare</w><pc>:</pc><w>u<ex>er</ex>e</w><w>ex</w>
+<lb xml:id="P169vC2L8-VL54" n="8"/><w>lege</w><w>ę<ex>ss</ex>ęt</w><w>iusticia</w><pc>.</pc></ab><ab n="B09K3V22"><w>S<ex>ed</ex></w><w>co<ex>n</ex>clusit</w><w>sc<ex>r</ex>ip
+<lb break="no" xml:id="P169vC2L9-VL54" n="9"/>tura</w><w>om<ex>n</ex>ia</w><w>sub</w><w>peccato</w><pc>:</pc><w>ut</w><w>p<ex>ro</ex>mis
+<lb break="no" xml:id="P169vC2L10-VL54" n="10"/>sio</w><w>ex</w><w>fide</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w>daret<ex>ur</ex></w><w>crede<ex>n</ex>tib<ex>us</ex></w><pc>.</pc>
+<lb xml:id="P169vC2L11-VL54" n="11"/></ab><ab n="B09K3V23"><w><hi rend="cap2"><hi rend="rubric">P</hi></hi>rius</w><w>aut<ex>em</ex></w><w>qua<ex>m</ex></w><w>ueniret</w><w>fides</w><pc>.</pc>
+<lb xml:id="P169vC2L12-VL54" n="12"/><w>sub</w><w>lege</w><w>custodiebam<ex>ur</ex></w><pc>.</pc><w>co<ex>n</ex>clusi</w>
+<lb xml:id="P169vC2L13-VL54" n="13"/><w>in</w><w>ea<ex>m</ex></w><w>fide<ex>m</ex></w><w>que</w><w>reuela<ex>n</ex>da</w><w>erat</w><pc>.</pc></ab><ab n="B09K3V24"><w>Ita
+<lb break="no" xml:id="P169vC2L14-VL54" n="14"/>q<ex>ue</ex></w><w>lex</w><w>pedagogus</w><w>n<ex>oste</ex>r</w><w>fuit</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w>
+<lb xml:id="P169vC2L15-VL54" n="15"/><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>:</pc><w>ut</w><w>ex</w><w>fide</w><w>iustificem<ex>ur</ex></w><pc>.</pc></ab><ab n="B09K3V25"><w>Att</w><w>ub<unclear>i</unclear></w>
+<lb xml:id="P169vC2L16-VL54" n="16"/><w>uenit</w><w>fides</w><pc>:</pc><w>ia<ex>m</ex></w><w>no<ex>n</ex></w><w>sum<ex>us</ex></w><pc>.</pc><w>sub</w><w>pe
+<lb break="no" xml:id="P169vC2L17-VL54" n="17"/>dagogo</w><pc>.</pc></ab><ab n="B09K3V26"><w>Om<ex>ne</ex>s</w><w>eni<ex>m</ex></w><w>filii</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>estis</w><w>p<ex>er</ex></w><w>fi
+<lb break="no" xml:id="P169vC2L18-VL54" n="18"/>dem</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>.</pc></ab><ab n="B09K3V27"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xiiii</w><pc>.</pc></num></seg>
+<lb xml:id="P169vC2L19-VL54" n="19"/><w><hi rend="cap2"><hi rend="rubric">Q</hi></hi>uicu<ex>m</ex>q<ex>ue</ex></w><w>eni<ex>m</ex></w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w>babtizati</w>
+<lb xml:id="P169vC2L20-VL54" n="20"/><w>estis</w><pc>:</pc><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><w>i<ex>n</ex>duistis</w><pc>.</pc></ab><ab n="B09K3V28"><w>No<ex>n</ex></w><w>eni<ex>m</ex></w>
+<lb xml:id="P169vC2L21-VL54" n="21"/><w>e<ex>st</ex></w><w>iudeus</w><w>neq<ex>ue</ex></w><w>grecus</w><pc>:</pc><w>no<ex>n</ex></w><w>e<ex>st</ex></w><w>seru<unclear><ex>us</ex></unclear></w><pc>.</pc>
+<lb xml:id="P169vC2L22-VL54" n="22"/><w>neq<ex>ue</ex></w><w>liber</w><pc>:</pc><w>no<ex>n</ex></w><w>e<ex>st</ex></w><w>masculus</w><w>neq<ex>ue</ex></w>
+<lb xml:id="P169vC2L23-VL54" n="23"/><w>femina</w><pc>.</pc><w>Om<ex>ne</ex>s</w><w>eni<ex>m</ex></w><w>uos</w><pc>:</pc><w>unu<ex>m</ex></w><w>es
+<lb break="no" xml:id="P169vC2L24-VL54" n="24"/>tis</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>.</pc></ab><ab n="B09K3V29"><w><hi rend="cap2"><hi rend="rubric">S</hi></hi>i</w><w>aut<ex>em</ex></w><w>uos</w><gap extent="1" unit="line" reason="illegible"/>
+<lb xml:id="P169vC2L25-VL54" n="25"/><w>estis</w><w>unu<ex>m</ex></w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>ergo</w><w>abra
+<lb break="no" xml:id="P169vC2L26-VL54" n="26"/>he</w><w>sem<ex>en</ex></w><w>estis</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>p<ex>ro</ex>missione<unclear><ex>m</ex></unclear></w>
+<lb xml:id="P169vC2L27-VL54" n="27"/><seg type="margin" subtype="lineright"><w>heredes</w></seg></ab></div><div n="B09K4" type="chapter"><ab n="B09K4V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xv</w><pc>.</pc></num></seg><w><hi rend="cap2"><hi rend="rubric">D</hi></hi>ico</w><w>aut<ex>em</ex></w><pc>.</pc>
+<lb xml:id="P169vC2L28-VL54" n="28"/><w>Qua<ex>n</ex>to</w><w>t<ex>em</ex>p<ex>o</ex>r<ex>e</ex></w><w>heres</w><w>paruulus</w><w>e<ex>st</ex></w>
+<lb xml:id="P169vC2L29-VL54" n="29"/><w>nichil</w><w>difert</w><w>a</w><w>seruo</w><w>cu<ex>m</ex></w><w>sit</w><w><abbr type="nomSac"><hi rend="overline">dns</hi></abbr></w>
+<lb xml:id="P169vC2L30-VL54" n="30"/><w>o<ex>m</ex>niu<ex>m</ex></w><pc>.</pc></ab><ab n="B09K4V2"><w>S<ex>ed</ex></w><w>sub</w><w>tutorib<ex>us</ex></w><w><ex rend="₇">et</ex></w><w>autorib<ex>us</ex></w>
+<pb xml:id="P170r-VL54" n="170r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>tas</w></fw></seg>
+<cb xml:id="P170rC1-VL54" n="1"/>
+<lb xml:id="P170rC1L1-VL54" n="1"/><w><supplied reason="illegible">est</supplied></w><w>usq<ex>ue</ex></w><w>ad</w><w>p<ex>re</ex>finitu<ex>m</ex></w><w>t<ex>em</ex>p<ex>u</ex>s</w><w>a</w><w>patre</w><pc>.</pc></ab><ab n="B09K4V3"><w>Ita</w>
+<lb xml:id="P170rC1L2-VL54" n="2"/><w><supplied reason="illegible"><ex rend="₇">et</ex></supplied></w><w>nos</w><w>cu<ex>m</ex></w><w>ę<ex>ss</ex>ęmus</w><w>paruuli</w><pc>:</pc><w>sub</w>
+<lb xml:id="P170rC1L3-VL54" n="3"/><w><supplied reason="illegible">e</supplied>lem<ex>en</ex>tis</w><w>mu<ex>n</ex>di</w><w>eram<ex>us</ex></w><w>seruie<ex>n</ex>tes</w><pc>.</pc>
+<lb xml:id="P170rC1L4-VL54" n="4"/></ab><ab n="B09K4V4"><w><supplied reason="illegible">a</supplied>tt</w><w>ubi</w><w>uenit</w><w>plenitudo</w><w>t<ex>em</ex>p<ex>o</ex>ris</w><pc>:</pc><w>mi
+<lb break="no" xml:id="P170rC1L5-VL54" n="5"/><supplied reason="illegible">si</supplied>t</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>filiu<ex>m</ex></w><w>suu<ex>m</ex></w><w>factu<ex>m</ex></w><w>ex</w><w>muliere</w><pc>.</pc>
+<lb xml:id="P170rC1L6-VL54" n="6"/><w><supplied reason="illegible">fa</supplied>ctu<ex>m</ex></w><w>sub</w><w>lege</w><pc>.</pc></ab><ab n="B09K4V5"><w>ut</w><w>eos</w><w>q<ex>u</ex>i</w><w>sub</w><w>lege</w><w>er
+<lb break="no" xml:id="P170rC1L7-VL54" n="7"/><supplied reason="illegible">a</supplied>nt</w><w>redim<ex>er</ex>et</w><pc>.</pc><w>ut</w><w>adoptione<ex>m</ex></w><w>filior<ex>um</ex></w>
+<lb xml:id="P170rC1L8-VL54" n="8"/><w>recip<ex>er</ex>emus</w><pc>.</pc>
+<lb xml:id="P170rC1L9-VL54" n="9"/><seg type="margin" subtype="lineright"><w>recip<ex>er</ex>emus</w></seg></ab><ab n="B09K4V6"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xvi</w><pc>.</pc></num></seg><w><supplied reason="illegible"><hi rend="cap2"><hi rend="rubric">Q</hi></hi><ex>uonia</ex></supplied>m</w><w>aut<ex>em</ex></w>
+<lb xml:id="P170rC1L10-VL54" n="10"/><w>estis</w><w>filii</w><w>misit</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><pc>·</pc><w>filii</w>
+<lb xml:id="P170rC1L11-VL54" n="11"/><w><supplied reason="illegible">su</supplied>i</w><w>in</w><w>corda</w><w>n<ex>ost</ex>ra</w><pc>.</pc><w>clama<ex>n</ex>te<ex>m</ex></w><pc>.</pc><w>abba</w>
+<lb xml:id="P170rC1L12-VL54" n="12"/><w><supplied reason="illegible">p</supplied>ater</w><pc>.</pc></ab><ab n="B09K4V7"><w>Itaq<ex>ue</ex></w><w>iam</w><w>no<ex>n</ex></w><w>e<ex>s</ex></w><w>seruus</w><pc>:</pc><w>s<ex>ed</ex></w>
+<lb xml:id="P170rC1L13-VL54" n="13"/><w><supplied reason="illegible">fi</supplied>lius</w><pc>.</pc><w>Quod</w><w>si</w><w>filius</w><pc>:</pc><w><ex rend="₇">et</ex></w><w>heres</w><w>p<ex>er</ex></w>
+<lb xml:id="P170rC1L14-VL54" n="14"/><w><abbr type="nomSac"><supplied reason="illegible"><hi rend="overline">d</hi></supplied><hi rend="overline">m</hi></abbr></w><pc>.</pc></ab><ab n="B09K4V8"><w>S<ex>ed</ex></w><w>tu<ex>n</ex>c</w><w>q<ex>u</ex>idem</w><w>ignorantes</w><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w><pc>.</pc>
+<lb xml:id="P170rC1L15-VL54" n="15"/><w><supplied reason="illegible">h</supplied>is</w><w>q<ex>u</ex>i</w><w>nat<ex>ur</ex>a</w><w>no<ex>n</ex></w><w>su<ex>n</ex>t</w><w>dii</w><w>seruieba
+<lb break="no" xml:id="P170rC1L16-VL54" n="16"/><supplied reason="illegible">ti</supplied>s</w><pc>.</pc></ab><ab n="B09K4V9"><w>Nu<ex>n</ex>c</w><w>aut<ex>em</ex></w><w>cu<ex>m</ex></w><w>cognouistis</w><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w>
+<lb xml:id="P170rC1L17-VL54" n="17"/><w><supplied reason="illegible">i</supplied>mmo</w><w>cogniti</w><w>estis</w><w>a</w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><pc>.</pc><w>q<ex>u</ex>omodo</w>
+<lb xml:id="P170rC1L18-VL54" n="18"/><w><supplied reason="illegible">co<ex>n</ex></supplied>u<ex>er</ex>timini</w><w>it<ex>er</ex>um</w><w>ad</w><w>infirma</w><w><ex rend="₇">et</ex></w>
+<lb xml:id="P170rC1L19-VL54" n="19"/><w><supplied reason="illegible">eg</supplied>ena</w><w>elem<ex>en</ex>ta</w><w>quib<ex>us</ex></w><w>denuo</w><w>ser
+<lb break="no" xml:id="P170rC1L20-VL54" n="20"/><supplied reason="illegible">ui</supplied>re</w><w>uultis</w><pc>:</pc></ab><ab n="B09K4V10"><w>dies</w><w>obseruabitis</w><pc>.</pc>
+<lb xml:id="P170rC1L21-VL54" n="21"/><w><supplied reason="illegible"><ex rend="₇">et</ex></supplied></w><w>m<ex>en</ex>ses</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>t<ex>em</ex>p<ex>o</ex>ra</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>annos</w><pc>.</pc></ab><ab n="B09K4V11"><w>Tim<ex>e</ex>o</w>
+<lb xml:id="P170rC1L22-VL54" n="22"/><w><supplied reason="illegible">uo</supplied>s</w><pc>:</pc><w>ne</w><w>forte</w><w>sine</w><w>causa</w><w>laboraue
+<lb break="no" xml:id="P170rC1L23-VL54" n="23"/><supplied reason="illegible">ri</supplied>m</w><w>in</w><w>uob<ex>is</ex></w><pc>.</pc></ab><ab n="B09K4V12"><w>Estote</w><w>sic<ex>ut</ex></w><w><ex rend="₇">et</ex></w><w>ego</w><pc>.</pc><w>q<ex>u</ex>ia</w>
+<lb xml:id="P170rC1L24-VL54" n="24"/><w><supplied reason="illegible"><ex rend="₇">et</ex></supplied></w><w>ego</w><w>sic<ex>ut</ex></w><w>uos</w><pc>.</pc><num type="chapNum"><w>xvii</w><pc>.</pc></num><pc>¶</pc>
+<lb xml:id="P170rC1L25-VL54" n="25"/><w><supplied reason="illegible"><hi rend="cap2"><hi rend="rubric">F</hi></hi></supplied>r<ex>atr</ex>es</w><pc>:</pc><w>obsecro</w><w>uos</w><w>nichil</w><w>me</w><w>le
+<lb break="no" xml:id="P170rC1L26-VL54" n="26"/>sistis</w><pc>.</pc></ab><ab n="B09K4V13"><w>Scitis</w><w>aut<ex>em</ex></w><pc>:</pc><w>q<ex>u</ex>ia</w><w>p<ex>er</ex></w><w>infir
+<lb break="no" xml:id="P170rC1L27-VL54" n="27"/><supplied reason="illegible">mi</supplied>tate<ex>m</ex></w><w>carnis</w><w>euua<ex>n</ex>g<ex>e</ex>lizaui</w><w>u<ex>o</ex>b<ex>is</ex></w>
+<lb xml:id="P170rC1L28-VL54" n="28"/><w><supplied reason="illegible">ia<ex>m</ex></supplied></w><w>p<ex>ri</ex>dem</w><pc>.</pc></ab><ab n="B09K4V14"><w><ex rend="₇">et</ex></w><w>te<ex>m</ex>ptatione<ex>m</ex></w><w>u<ex>est</ex>ram</w><w>in</w>
+<lb xml:id="P170rC1L29-VL54" n="29"/><w><supplied reason="illegible">car</supplied>ne</w><w>m<ex>e</ex>a</w><w>no<ex>n</ex></w><w>spreuistis</w><w>neque</w>
+<lb xml:id="P170rC1L30-VL54" n="30"/><w><supplied reason="illegible">res</supplied>puistis</w><pc>.</pc><w>s<ex>ed</ex></w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="firsthand"><w>sic<ex>ut</ex></w><w>ang<ex>e</ex>l<ex>u</ex>m</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>excepistis</w><w>me</w><pc>:</pc></rdg></app><note type="editorial">The correction is at the right margin right to the second column at the second to last line.</note><w>sic<ex>ut</ex></w><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><pc>.</pc></ab><ab n="B09K4V15"><w>Ubi</w>
+<lb xml:id="P170rC1L31-VL54" n="31"/><w><supplied reason="illegible">e<ex>st</ex></supplied></w><w><supplied reason="illegible">e</supplied>rgo</w><w>beatitudo</w><w>u<ex>est</ex>ra</w><pc>:</pc><w>Testimo
+<cb xml:id="P170rC2-VL54" n="2" break="no"/>
+<lb xml:id="P170rC2L1-VL54" n="1"/>niu<ex>m</ex></w><w>eni<ex>m</ex></w><w>p<ex>er</ex>hibeo</w><w>uob<ex>is</ex></w><pc>:</pc><w>q<ex>u</ex>ia</w><w>si</w><w>fieri</w>
+<lb xml:id="P170rC2L2-VL54" n="2"/><w>potuiss<ex>et</ex></w><w>occ<ex>u</ex>los</w><w>u<ex>est</ex>ros</w><w>eruissetis</w><pc>.</pc>
+<lb xml:id="P170rC2L3-VL54" n="3"/><w><ex rend="₇">et</ex></w><w>dedissetis</w><w>m<ex>ih</ex>i</w><pc>.</pc></ab><ab n="B09K4V16"><w>Ergo</w><w>inimicus</w>
+<lb xml:id="P170rC2L4-VL54" n="4"/><w>uob<ex>is</ex></w><w>factus</w><w>su<ex>m</ex></w><w>uer<ex>um</ex></w><w>dice<ex>n</ex>s</w><w>uobis</w><pc>.</pc>
+<lb xml:id="P170rC2L5-VL54" n="5"/></ab><ab n="B09K4V17"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xviii</w><pc>.</pc></num></seg><w><hi rend="cap2"><hi rend="rubric">A</hi></hi>emulant<ex>ur</ex></w><w>uos</w><w>n<ex>on</ex></w><w>bene</w><pc>:</pc>
+<lb xml:id="P170rC2L6-VL54" n="6"/><w>s<ex>ed</ex></w><w>exclud<ex>er</ex>e</w><w>uos</w><w>uolunt</w><w>u<ex>t</ex></w><w>illos</w>
+<lb xml:id="P170rC2L7-VL54" n="7"/><w>emulemini</w><pc>.</pc></ab><ab n="B09K4V18"><w>Bonu<ex>m</ex></w><w>aut<ex>em</ex></w><w>emula
+<lb break="no" xml:id="P170rC2L8-VL54" n="8"/>mini</w><w>i<ex>n</ex></w><w>bono</w><w>semp<ex>er</ex></w><pc>:</pc><w><ex rend="₇">et</ex></w><w>no<ex>n</ex></w><w>ta<ex>n</ex>tu<ex>m</ex></w>
+<lb xml:id="P170rC2L9-VL54" n="9"/><w>cu<ex>m</ex></w><w>p<ex>re</ex>sens</w><w>su<ex>m</ex></w><w>ap<ex>ut</ex></w><w>uos</w><pc>.</pc></ab><ab n="B09K4V19"><w>Filioli</w><w>mei</w><pc>:</pc>
+<lb xml:id="P170rC2L10-VL54" n="10"/><w>quos</w><w>iter<ex>um</ex></w><w>parturio</w><pc>.</pc><w>donec</w><w>form<ex>e</ex>
+<lb break="no" xml:id="P170rC2L11-VL54" n="11"/>tur</w><pc>:</pc><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w>in</w><w>uob<ex>is</ex></w><pc>.</pc></ab><ab n="B09K4V20"><w>Uelle<ex>m</ex></w><w>a<ex>u</ex>t<ex>em</ex></w><w>e<ex>ss</ex>e</w><w>ap<ex>ut</ex></w>
+<lb xml:id="P170rC2L12-VL54" n="12"/><w>uos</w><w>modo</w><pc>:</pc><w><ex rend="₇">et</ex></w><w>mutare</w><w>uoce<ex>m</ex></w><w>mea<ex>m</ex></w><pc>.</pc>
+<lb xml:id="P170rC2L13-VL54" n="13"/><w>q<ex>uonia</ex>m</w><w>co<ex>n</ex>fu<ex>n</ex>dor</w><w>in</w><w>uobis</w><pc>.</pc></ab><ab n="B09K4V21"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xviiii</w><pc>.</pc></num></seg>
+<lb xml:id="P170rC2L14-VL54" n="14"/><w><hi rend="cap2"><hi rend="rubric">D</hi></hi>icite</w><w>michi</w><w>q<ex>u</ex>i</w><w>sub</w><w>lege</w><w>uultis</w>
+<lb xml:id="P170rC2L15-VL54" n="15"/><w>ę<ex>ss</ex>ę</w><pc>.</pc><w>lege<ex>m</ex></w><w>no<ex>n</ex></w><w>legistis</w><pc>:</pc></ab><ab n="B09K4V22"><w>Sc<ex>r</ex>iptum</w>
+<lb xml:id="P170rC2L16-VL54" n="16"/><w>e<ex>st</ex></w><w>eni<ex>m</ex></w><pc>:</pc><w>Q<ex>uonia</ex>m</w><w>abraha<ex>m</ex></w><w>duos</w><w>filios</w>
+<lb xml:id="P170rC2L17-VL54" n="17"/><w>habuit</w><pc>.</pc><w>Unu<ex>m</ex></w><w>de</w><w>ancilla</w><pc>:</pc><w><ex rend="₇">et</ex></w><w>unu<ex>m</ex></w>
+<lb xml:id="P170rC2L18-VL54" n="18"/><w>de</w><w>lib<ex>er</ex>a</w><pc>.</pc></ab><ab n="B09K4V23"><w>S<ex>ed</ex></w><w>q<ex>u</ex>i</w><w>de</w><w>ancilla</w><pc>:</pc><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>car
+<lb break="no" xml:id="P170rC2L19-VL54" n="19"/>ne<ex>m</ex></w><w>natus</w><w>e<ex>st</ex></w><pc>.</pc><w>Qui</w><w>aut<ex>em</ex></w><w>de</w><w>lib<ex>er</ex>a</w><pc>:</pc><w>p<ex>er</ex></w>
+<lb xml:id="P170rC2L20-VL54" n="20"/><w>rep<ex>ro</ex>missione<ex>m</ex></w></ab><ab n="B09K4V24"><w>que</w><w>s<ex>unt</ex></w><w>p<ex>er</ex></w><w>allegoriam</w>
+<lb xml:id="P170rC2L21-VL54" n="21"/><w>dicta</w><pc>.</pc><w>Hec</w><w>eni<ex>m</ex></w><w>s<ex>un</ex>t</w><w>duo</w><w>testam<ex>en</ex>ta</w><pc>.</pc>
+<lb xml:id="P170rC2L22-VL54" n="22"/><w>Unu<ex>m</ex></w><w>q<ex>u</ex>ide<ex>m</ex></w><w>in</w><w>mo<ex>n</ex>te</w><w>sina</w><pc>:</pc><w>in</w><w>ser
+<lb break="no" xml:id="P170rC2L23-VL54" n="23"/>uitute</w><w>gen<ex>er</ex>ans</w><pc>:</pc><w>q<ex>ue</ex></w><w>e<ex>st</ex></w><w>agar</w><pc>.</pc></ab><ab n="B09K4V25"><w>Sina</w>
+<lb xml:id="P170rC2L24-VL54" n="24"/><w>eni<ex>m</ex></w><w>mo<ex>n</ex>s</w><w>e<ex>st</ex></w><w>i<ex>n</ex></w><w>arabia</w><pc>:</pc><w>q<ex>u</ex>i</w><w>co<ex>n</ex>iu<ex>n</ex>ctus</w>
+<lb xml:id="P170rC2L25-VL54" n="25"/><w>e<ex>st</ex></w><w>ei</w><pc>.</pc><w>que</w><w>nu<ex>n</ex>c</w><w>e<ex>st</ex></w><w>iherussale<ex>m</ex></w><w><ex rend="₇">et</ex></w>
+<lb xml:id="P170rC2L26-VL54" n="26"/><w>seru<ex>it</ex></w><w>cu<ex>m</ex></w><w>filiis</w><w>ei<ex>us</ex></w><pc>.</pc></ab><ab n="B09K4V26"><w>Illa</w><w>a<ex>u</ex>t<ex>em</ex></w><w>q<ex>ue</ex></w><w>sur
+<lb break="no" xml:id="P170rC2L27-VL54" n="27"/>sum</w><w>e<ex>st</ex></w><w>iherussale<ex>m</ex></w><pc>:</pc><w>lib<ex>er</ex>a</w><w>e<ex>st</ex></w><w>que</w>
+<lb xml:id="P170rC2L28-VL54" n="28"/><w>e<ex>st</ex></w><w>mater</w><w>n<ex>ost</ex>ra</w><pc>.</pc></ab><ab n="B09K4V27"><w>Sc<ex>r</ex>iptu<ex>m</ex></w><w>e<ex>st</ex></w><pc>.</pc><w>enim</w><pc>.</pc>
+<lb xml:id="P170rC2L29-VL54" n="29"/><w>Letare</w><w>sterilis</w><w>que</w><w>no<ex>n</ex></w><w>paris</w><pc>:</pc><w>er<ex>um</ex>
+<lb break="no" xml:id="P170rC2L30-VL54" n="30"/>pe</w><w><ex rend="₇">et</ex></w><w>clama</w><w>q<ex>ue</ex></w><w>no<ex>n</ex></w><w>parturis</w><w>quia</w>
+<pb xml:id="P170v-VL54" n="170v" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>Ad</w><w>Gala</w></fw></seg>
+<cb xml:id="P170vC1-VL54" n="1"/>
+<lb xml:id="P170vC1L1-VL54" n="1"/><w>multi</w><w>filii</w><w>deserte</w><w>magis</w><w>qua<ex>m</ex></w>
+<lb xml:id="P170vC1L2-VL54" n="2"/><w>eius</w><w>que</w><w>habet</w><w>uiru<ex>m</ex></w><pc>.</pc></ab><ab n="B09K4V28"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xx</w><pc>.</pc></num></seg>
+<lb xml:id="P170vC1L3-VL54" n="3"/><w><hi rend="cap2"><hi rend="rubric">U</hi></hi>os</w><note type="local">sic</note><w>aut<ex>em</ex></w><w>fr<ex>atr</ex>es</w><pc>:</pc><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>ysaha<unclear>c</unclear></w><w>p<ex>ro</ex>mis
+<lb break="no" xml:id="P170vC1L4-VL54" n="4"/>sionis</w><w>filii</w><w>sum<ex>us</ex></w><pc>.</pc></ab><ab n="B09K4V29"><w>S<ex>ed</ex></w><w>quom<ex>od</ex>o</w><w>tu<ex>n</ex>c</w><w>q<ex>u</ex>i</w>
+<lb xml:id="P170vC1L5-VL54" n="5"/><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>carne<ex>m</ex></w><w>natus</w><w>fu<ex>er</ex>at</w><w>p<ex>er</ex>seq<ex>ue</ex>bat<ex>ur</ex>ur</w><note type="editorial">The abbreviation for 'ur' is supplied in addition to the letters</note>
+<lb xml:id="P170vC1L6-VL54" n="6"/><w>eu<ex>m</ex></w><w>q<ex>u</ex>i</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><pc>:</pc><w>ita</w><w><ex rend="₇">et</ex></w><w>nu<ex>n</ex>c</w><pc>.</pc></ab><ab n="B09K4V30"><w>S<ex>ed</ex></w><w>q<ex>u</ex>id</w>
+<lb xml:id="P170vC1L7-VL54" n="7"/><w>dicit</w><w>sc<ex>r</ex>iptura</w><pc>:</pc><w>Eice</w><w>ancilla<ex>m</ex></w><w><ex rend="₇">et</ex></w><w>filiu<ex>m</ex></w>
+<lb xml:id="P170vC1L8-VL54" n="8"/><w>ei<ex>us</ex></w><pc>.</pc><w>No<ex>n</ex></w><w>eni<ex>m</ex></w><w>heres</w><w>erit</w><w>filius</w><w>ancil
+<lb break="no" xml:id="P170vC1L9-VL54" n="9"/>le</w><w>cu<ex>m</ex></w><w>filio</w><w>lib<ex>er</ex>e</w><pc>.</pc></ab><ab n="B09K4V31"><w>Itaq<ex>ue</ex></w><w>fr<ex>atre</ex>s</w><pc>:</pc><w>no<ex>n</ex></w><w>sum<ex>us</ex></w>
+<lb xml:id="P170vC1L10-VL54" n="10"/><w>ancille</w><w>filii</w><w>s<ex>ed</ex></w><w>libere</w><pc>.</pc></ab></div><div n="B09K5" type="chapter"><ab n="B09K5V1"><w>Qua</w><w>lib<ex>er</ex>tate</w>
+<lb xml:id="P170vC1L11-VL54" n="11"/><note type="editorial">Modern chapter number 'v' in left margin</note><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w>nos</w><w>lib<ex>er</ex>au<ex>it</ex></w><pc>.</pc><w>State</w><w><ex rend="₇">et</ex></w><w>nolite</w><w>iter<ex>um</ex></w>
+<lb xml:id="P170vC1L12-VL54" n="12"/><w>iugo</w><w>seruitutis</w><w>co<ex>n</ex>tineri</w><pc>.</pc></ab><ab n="B09K5V2"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xxi</w><pc>.</pc></num></seg>
+<lb xml:id="P170vC1L13-VL54" n="13"/><w><hi rend="cap2"><hi rend="rubric">E</hi></hi>cce</w><w>ego</w><w>paulus</w><w>dico</w><w>uob<ex>is</ex></w><pc>:</pc><w>q<ex>uonia</ex>m</w><w>si</w>
+<lb xml:id="P170vC1L14-VL54" n="14"/><w>circu<ex>m</ex>cidamini</w><pc>.</pc><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w>uob<ex>is</ex></w><w>nil</w><w>p<ex>ro</ex>d<ex>er</ex>it</w>
+<lb xml:id="P170vC1L15-VL54" n="15"/></ab><ab n="B09K5V3"><w>Testificor</w><w>aut<ex>em</ex></w><w>rursu<ex>m</ex></w><w>om<ex>n</ex>i</w><w>ho<ex>m</ex>ini</w><w>cir
+<lb break="no" xml:id="P170vC1L16-VL54" n="16"/>cu<ex>m</ex>cidenti</w><w>se</w><pc>:</pc><w>q<ex>uonia</ex>m</w><w>debitor</w><w>e<ex>st</ex></w><w>huni
+<lb break="no" xml:id="P170vC1L17-VL54" n="17"/>u<ex>er</ex>se</w><w>legis</w><w>faciende</w><pc>.</pc></ab><ab n="B09K5V4"><w>Euacuati</w><w>estis</w>
+<lb xml:id="P170vC1L18-VL54" n="18"/><w>a</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><pc>:</pc><w>qui</w><w>i<ex>n</ex></w><w>lege</w><w>iustificamini</w><w>a</w>
+<lb xml:id="P170vC1L19-VL54" n="19"/><w>gr<ex>ati</ex>a</w><w>excidistis</w><pc>.</pc></ab><ab n="B09K5V5"><w>Nos</w><w>eni<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>ex</w><w>fi
+<lb break="no" xml:id="P170vC1L20-VL54" n="20"/>de</w><w>spe<ex>m</ex></w><w>iusticie</w><w>expectam<ex>us</ex></w><pc>.</pc></ab><ab n="B09K5V6"><w>Na<ex>m</ex></w>
+<lb xml:id="P170vC1L21-VL54" n="21"/><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>neq<ex>ue</ex></w><w>circu<ex>m</ex>cisio</w><w>aliq<ex>u</ex>it</w>
+<lb xml:id="P170vC1L22-VL54" n="22"/><w>ualet</w><w>neq<ex>ue</ex></w><w>pr<ex>e</ex>putiu<ex>m</ex></w><pc>.</pc><w>s<ex>ed</ex></w><w>fides</w><w>q<ex>ue</ex></w><w>p<ex>er</ex></w><w>cari
+<lb break="no" xml:id="P170vC1L23-VL54" n="23"/>tate<ex>m</ex></w><w>op<ex>er</ex>atur</w><pc>.</pc></ab><ab n="B09K5V7"><w>Currebatis</w><w>bene</w><pc>:</pc>
+<lb xml:id="P170vC1L24-VL54" n="24"/><w>quis</w><w>uob<ex>is</ex></w><w>fascinauit</w><app><rdg type="orig" hand="firsthand"><w>u<ex>er</ex>itate</w></rdg><rdg type="corr" hand="corrector"><w>u<ex>er</ex>itati</w></rdg></app><w>no<ex>n</ex></w>
+<lb xml:id="P170vC1L25-VL54" n="25"/><w>obedire</w><pc>:</pc></ab><ab n="B09K5V8"><w>p<ex>er</ex>suasio</w><w>eni<ex>m</ex></w><w>no<ex>n</ex></w><w>e<ex>st</ex></w><w>ex</w><w>eo</w>
+<lb xml:id="P170vC1L26-VL54" n="26"/><w>q<ex>u</ex>i</w><w>uocat</w><w>uos</w><pc>.</pc></ab><ab n="B09K5V9"><w>Modicu<ex>m</ex></w><w>ferm<ex>en</ex>tu<ex>m</ex></w><pc>:</pc>
+<lb xml:id="P170vC1L27-VL54" n="27"/><w>tota<ex>m</ex></w><w>massa<ex>m</ex></w><w>corru<ex>m</ex>pit</w><pc>.</pc></ab><ab n="B09K5V10"><w>Ego</w><w>con
+<lb break="no" xml:id="P170vC1L28-VL54" n="28"/>fido</w><w>in</w><w>uob<ex>is</ex></w><w>in</w><w><abbr type="nomSac"><hi rend="overline">dno</hi></abbr></w><w>q<ex>uo</ex>d</w><w>nichil</w><w>ali
+<lb break="no" xml:id="P170vC1L29-VL54" n="29"/>ut</w><w>sapietis</w><pc>.</pc><w>Q<ex>u</ex>i</w><w>aut<ex>em</ex></w><app><rdg type="orig" hand="firsthand"><w>co<ex>n</ex>firmat</w></rdg><rdg type="corr" hand="corrector"><w>co<ex>n</ex>t<ex>ur</ex>bat</w></rdg></app>
+<lb xml:id="P170vC1L30-VL54" n="30"/><w>uos</w><pc>:</pc><w>portauit</w><w>iudiciu<ex>m</ex></w><w>q<ex>u</ex>icu<ex>m</ex>q<ex>ue</ex></w><w>e<ex>st</ex></w><w>ill<ex>e</ex></w><pc>.</pc>
+<cb xml:id="P170vC2-VL54" n="2"/>
+<lb xml:id="P170vC2L1-VL54" n="1"/></ab><ab n="B09K5V11"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xxii</w><pc>.</pc></num></seg><w><hi rend="cap2"><hi rend="rubric">E</hi></hi>go</w><w>aut<ex>em</ex></w><w>fr<ex>atr</ex>es</w><w>si</w><w>circu<ex>m</ex>
+<lb break="no" xml:id="P170vC2L2-VL54" n="2"/>cisione<ex>m</ex></w><w>adhuc</w><w>p<ex>re</ex>dico</w><pc>.</pc><w>q<ex>u</ex>it</w><w>adhuc</w>
+<lb xml:id="P170vC2L3-VL54" n="3"/><w>p<ex>er</ex>secutione<ex>m</ex></w><w>pacior</w><pc>:</pc><w>Ergo</w><w>euacua
+<lb break="no" xml:id="P170vC2L4-VL54" n="4"/>tu<ex>m</ex></w><w>e<ex>st</ex></w><w>sca<ex>n</ex>dalu<ex>m</ex></w><w>crucis</w><pc>.</pc></ab><ab n="B09K5V12"><w>Utina<ex>m</ex></w><w><ex rend="₇">et</ex></w><w>abs
+<lb break="no" xml:id="P170vC2L5-VL54" n="5"/>cidant<ex>ur</ex></w><pc>:</pc><w>q<ex>u</ex>i</w><w>uos</w><w>co<ex>n</ex>turba<ex>n</ex>t</w><pc>.</pc></ab><ab n="B09K5V13"><w>Uos</w><w>eni<ex>m</ex></w>
+<lb xml:id="P170vC2L6-VL54" n="6"/><w>in</w><w>libertate<ex>m</ex></w><w>uocati</w><w>estis</w><w>fr<ex>atr</ex>es</w><pc>:</pc><w>tan
+<lb break="no" xml:id="P170vC2L7-VL54" n="7"/>tu<ex>m</ex></w><pc>.</pc><w>ne</w><app><rdg type="orig" hand="firsthand"><w>lebertate<ex>m</ex></w></rdg><rdg type="corr" hand="corrector"><w>libertate<ex>m</ex></w></rdg></app><w>in</w><w>occasione<ex>m</ex></w><w>de
+<lb break="no" xml:id="P170vC2L8-VL54" n="8"/>tis</w><w>carnis</w><pc>:</pc><w>s<ex>ed</ex></w><w>p<ex>er</ex></w><w>caritate<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>serui
+<lb break="no" xml:id="P170vC2L9-VL54" n="9"/>te</w><w>inuicem</w><pc>.</pc></ab><ab n="B09K5V14"><w><hi rend="cap2"><hi rend="rubric">O</hi></hi>m<ex>n</ex>is</w><w>eni<ex>m</ex></w><w>lex</w><pc>:</pc>
+<lb xml:id="P170vC2L10-VL54" n="10"/><w>in</w><w>uno</w><w>sermone</w><w>impletur</w><pc>.</pc><w>Dili
+<lb break="no" xml:id="P170vC2L11-VL54" n="11"/>ges</w><w>p<ex>ro</ex>ximu<ex>m</ex></w><w>tuu<ex>m</ex></w><pc>:</pc><w>sic<ex>ut</ex></w><w>te</w><w>ipsu<ex>m</ex></w><pc>.</pc></ab><ab n="B09K5V15"><w>Q<ex>uo</ex>d</w><w>si</w>
+<lb xml:id="P170vC2L12-VL54" n="12"/><w>inuice<ex>m</ex></w><w>mordetis</w><w><ex rend="₇">et</ex></w><w>comed<unclear>i</unclear>tis</w><pc>:</pc><w>ui
+<lb break="no" xml:id="P170vC2L13-VL54" n="13"/>dete</w><w>ne</w><w>ab</w><w>i<ex>n</ex>uice<ex>m</ex></w><w>co<ex>n</ex>sumamini</w><pc>:</pc>
+<lb xml:id="P170vC2L14-VL54" n="14"/></ab><ab n="B09K5V16"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xxiiii</w><pc>.</pc></num></seg><w>Dico</w><w>autem</w><note type="editorial">THere may be extra letters or bleed-through on this line</note>
+<lb xml:id="P170vC2L15-VL54" n="15"/><w><hi rend="cap2"><hi rend="rubric"><abbr type="nomSac"><hi rend="overline">S</hi>pu</abbr></hi></hi></w><w>ambulate</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>desid<ex>er</ex>ia</w><w>car
+<lb break="no" xml:id="P170vC2L16-VL54" n="16"/>nis</w><w>no<ex>n</ex></w><w>p<ex>er</ex>ficietis</w><pc>.</pc></ab><ab n="B09K5V17"><w>Caro</w><w>eni<ex>m</ex></w><w>con
+<lb break="no" xml:id="P170vC2L17-VL54" n="17"/>cupiscit</w><w>adu<ex>er</ex>sus</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><pc>:</pc><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>aut<ex>em</ex></w><w>ad
+<lb break="no" xml:id="P170vC2L18-VL54" n="18"/>u<ex>er</ex>sus</w><w>carne<ex>m</ex></w><pc>.</pc><w>hec</w><w>eni<ex>m</ex></w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><w>sibi</w></rdg></app><w>inuice<ex>m</ex></w><w>adu<ex>er</ex>
+<lb break="no" xml:id="P170vC2L19-VL54" n="19"/>sant<ex>ur</ex></w><pc>:</pc><w>ut</w><w>no<ex>n</ex></w><w>quecu<ex>m</ex>q<ex>ue</ex></w><w>uultis</w><w>illa</w><app><rdg type="orig" hand="firsthand"><w>fa
+<lb break="no" xml:id="P170vC2L20-VL54" n="20"/>catis</w></rdg><rdg type="corr" hand="corrector"><w>faciatis</w></rdg></app><pc>.</pc></ab><ab n="B09K5V18"><w>Q<ex>uo</ex>d</w><w>si</w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>ducimini</w><pc>:</pc><w>no<ex>n</ex></w><w>es
+<lb break="no" xml:id="P170vC2L21-VL54" n="21"/>tis</w><w>sub</w><w>lege</w><pc>.</pc></ab><ab n="B09K5V19"><w>Manifesta</w><w>aut<ex>em</ex></w><w>s<ex>un</ex>t</w>
+<lb xml:id="P170vC2L22-VL54" n="22"/><w>op<ex>er</ex>a</w><w>carnis</w><pc>:</pc><w>Que</w><w>s<ex>un</ex>t</w><pc>:</pc><w>fornicatio</w><pc>.</pc><w>i<ex>n</ex>
+<lb break="no" xml:id="P170vC2L23-VL54" n="23"/>mu<ex>n</ex>ditia</w><pc>.</pc><w>i<ex>n</ex>pudicicia</w><pc>.</pc><w>luxuria</w><pc>.</pc>
+<lb xml:id="P170vC2L24-VL54" n="24"/></ab><ab n="B09K5V20"><w>ydoloru<ex>m</ex></w><w>seruitus</w><pc>.</pc><w>Ueneficia</w><pc>.</pc>
+<lb xml:id="P170vC2L25-VL54" n="25"/><w>inimicicie</w><pc>.</pc><w>co<ex>n</ex>tenciones</w><pc>.</pc><w>emul<unclear>a</unclear>
+<lb break="no" xml:id="P170vC2L26-VL54" n="26"/>tiones</w><pc>.</pc><w>Ire</w><pc>.</pc><w>rixe</w><pc>.</pc><w>disse<ex>n</ex>siones</w><w>se<supplied reason="illegible">c</supplied>
+<lb break="no" xml:id="P170vC2L27-VL54" n="27"/>te</w><pc>.</pc></ab><ab n="B09K5V21"><w>inuidie</w><pc>.</pc><w>homicidia</w><pc>.</pc><w>ebrieta
+<lb break="no" xml:id="P170vC2L28-VL54" n="28"/>tes</w><pc>.</pc><w>comessationes</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>his</w><w>simi
+<lb break="no" xml:id="P170vC2L29-VL54" n="29"/>lia</w><w>q<ex>ue</ex></w><w>p<ex>re</ex>dico</w><w>uob<ex>is</ex></w><w>sic<ex>ut</ex></w><space unit="char" extent="2"/><w>p<ex>re</ex>dixi</w><pc>.</pc><w>q<ex>uonia</ex><unclear>m</unclear></w>
+<lb xml:id="P170vC2L30-VL54" n="30"/><w>q<ex>u</ex>i</w><w>talia</w><w>agu<ex>n</ex>t</w><w>regnu<ex>m</ex></w><w>dei</w><w>no<ex>n</ex></w><w>co<ex>n</ex>se
+<pb xml:id="P171r-VL54" n="171r" type="folio" break="no"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>tas</w></fw></seg>
+<cb xml:id="P171rC1-VL54" n="1"/>
+<lb xml:id="P171rC1L1-VL54" n="1"/><supplied reason="illegible">q</supplied>uent<ex>ur</ex></w><pc>.</pc></ab><ab n="B09K5V22"><w>Fructus</w><w>aut<ex>em</ex></w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><pc>·</pc><w>e<ex>s</ex>t</w><w><unclear>bea</unclear>
+<lb break="no" xml:id="P171rC1L2-VL54" n="2"/><gap extent="1" unit="char" reason="illegible"/>itas</w><pc>.</pc><w>gaudiu<ex>m</ex></w><pc>.</pc><w>pax</w><pc>.</pc><w>paciencia</w><pc>.</pc>
+<lb xml:id="P171rC1L3-VL54" n="3"/><w><supplied reason="illegible">lo</supplied><ex>n</ex>ganimitas</w><pc>.</pc><w>bonitas</w><pc>.</pc><w>benignitas</w><pc>.</pc>
+<lb xml:id="P171rC1L4-VL54" n="4"/><w>Ma<ex>n</ex>suetudo</w><pc>.</pc><w>fides</w><pc>.</pc></ab><ab n="B09K5V23"><w>modestia</w><pc>·</pc><w>co<ex>n</ex>tine<ex>n</ex>
+<lb break="no" xml:id="P171rC1L5-VL54" n="5"/><supplied reason="illegible">ti</supplied>a</w><w>castitas</w><pc>.</pc><w>Adu<ex>er</ex>sus</w><w>hui<ex>us</ex>modi</w><pc>:</pc><w>n<ex>on</ex></w>
+<lb xml:id="P171rC1L6-VL54" n="6"/><w><supplied reason="illegible">e<ex>st</ex></supplied></w><w>lex</w><pc>.</pc></ab><ab n="B09K5V24"><w>Qui</w><w>aut<ex>em</ex></w><w>s<ex>un</ex>t</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><pc>:</pc><w>carne<ex>m</ex></w>
+<lb xml:id="P171rC1L7-VL54" n="7"/><w><supplied reason="illegible">su</supplied>a<ex>m</ex></w><w>crucifixer<ex>unt</ex></w><pc>.</pc><w>cu<ex>m</ex></w><w>uiciis</w><w><ex rend="₇">et</ex></w><w>con
+<lb break="no" xml:id="P171rC1L8-VL54" n="8"/><supplied reason="illegible">cu</supplied>piscenciis</w><fw type="lectTitle"><w>d<ex>omi</ex>n<ex>ic</ex>a</w><w>sexta</w><w>post</w><w>t<ex>ri</ex>nita</w></fw>
+<lb xml:id="P171rC1L9-VL54" n="9"/></ab><ab n="B09K5V25"><w><supplied reason="illegible"><hi rend="cap2"><hi rend="rubric">S</hi></hi></supplied>i</w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>uiuim<ex>us</ex></w><pc>.</pc><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w><ex rend="₇">et</ex></w><w>ambule
+<lb break="no" xml:id="P171rC1L10-VL54" n="10"/>mus</w><pc>.</pc></ab><ab n="B09K5V26"><w>No<ex>n</ex></w><w>efficiam<ex>ur</ex></w><w>inanis</w><w>gl<ex>ori</ex>e</w>
+<lb xml:id="P171rC1L11-VL54" n="11"/><w><supplied reason="illegible">cu</supplied>pidi</w><pc>:</pc><w>inuice<ex>m</ex></w><w>p<ex>ro</ex>uoca<ex>n</ex>tes</w><pc>.</pc><w>inui
+<lb break="no" xml:id="P171rC1L12-VL54" n="12"/><supplied reason="illegible">ce<ex>m</ex></supplied></w><w>inuidentes</w><pc>.</pc></ab></div><div n="B09K6" type="chapter"><ab n="B09K6V1"><w>Fr<ex>atr</ex>es</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>si</w><w>p<ex>re</ex>ocu
+<lb break="no" xml:id="P171rC1L13-VL54" n="13"/><supplied reason="illegible">pa</supplied>tus</w><w>fu<ex>er</ex>it</w><w>homo</w><w>i<ex>n</ex></w><w>aliq<ex>u</ex>o</w><w>delicto</w><pc>:</pc>
+<lb xml:id="P171rC1L14-VL54" n="14"/><w><supplied reason="illegible">uo</supplied>s</w><w>q<ex>u</ex>i</w><w>sp<ex>ir</ex>ituales</w><w>estis</w><w>hui<ex>us</ex>modi</w>
+<lb xml:id="P171rC1L15-VL54" n="15"/><w><supplied reason="illegible">i<ex>n</ex></supplied>struite</w><w>i<ex>n</ex></w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>lenitatis</w><pc>.</pc><w>Co<ex>n</ex>si
+<lb break="no" xml:id="P171rC1L16-VL54" n="16"/><supplied reason="illegible">d<ex>er</ex>a</supplied>ns</w><w>te</w><w>ipsu<ex>m</ex></w><pc>:</pc><w>ne</w><w><ex rend="₇">et</ex></w><w>tu</w><w>te<ex>m</ex>pteris</w><pc>.</pc>
+<lb xml:id="P171rC1L17-VL54" n="17"/></ab><ab n="B09K6V2"><w><supplied reason="illegible">Al</supplied>ter</w><w>alt<ex>er</ex>ius</w><w>honera</w><w>portate</w><pc>:</pc><w><ex rend="₇">et</ex></w>
+<lb xml:id="P171rC1L18-VL54" n="18"/><w><supplied reason="illegible">si</supplied>c</w><w>adimplebitis</w><w>lege<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><pc>.</pc></ab><ab n="B09K6V3"><w>Na<ex>m</ex></w>
+<lb xml:id="P171rC1L19-VL54" n="19"/><w><supplied reason="illegible">si</supplied></w><w>q<ex>u</ex>is</w><w>existimat</w><w>se</w><w>aliq<ex>u</ex>it</w><w>ę<ex>ss</ex>ę</w><w>cu<ex>m</ex></w><w>sit</w>
+<lb xml:id="P171rC1L20-VL54" n="20"/><w><supplied reason="illegible">ni</supplied>chil</w><pc>:</pc><w>ipse</w><w>se</w><w>seducit</w><pc>.</pc></ab><ab n="B09K6V4"><w>Opus</w><w>aut<ex>em</ex></w>
+<lb xml:id="P171rC1L21-VL54" n="21"/><w><supplied reason="illegible">su</supplied>u<ex>m</ex></w><w>p<ex>ro</ex>bet</w><w>unusq<ex>u</ex>isque</w><pc>:</pc><w><ex rend="₇">et</ex></w><w>sic</w><w>in</w>
+<lb xml:id="P171rC1L22-VL54" n="22"/><w><supplied reason="illegible">se</supplied>met</w><w>ipso</w><w>tantu<ex>m</ex></w><w>gl<ex>ori</ex>am</w><w>habebit</w><pc>.</pc>
+<lb xml:id="P171rC1L23-VL54" n="23"/><w><supplied reason="illegible"><ex rend="₇">et</ex></supplied></w><w>no<ex>n</ex></w><w>in</w><w>alt<ex>er</ex>o</w><pc>.</pc></ab><ab n="B09K6V5"><w>Unusquisq<ex>ue</ex></w><w>eni<ex>m</ex></w><w>ho
+<lb break="no" xml:id="P171rC1L24-VL54" n="24"/><supplied reason="illegible">nu</supplied>s</w><w>suu<ex>m</ex></w><w>portabit</w><pc>.</pc></ab><ab n="B09K6V6"><w><hi rend="cap2"><unclear>C</unclear></hi>omunic<ex>et</ex></w>
+<lb xml:id="P171rC1L25-VL54" n="25"/><w><supplied reason="illegible">a<ex>u</ex></supplied>t<ex>em</ex></w><app><rdg type="orig" hand="firsthand"><w>his</w></rdg><rdg type="corr" hand="corrector"><w>is</w></rdg></app><w>q<ex>u</ex>i</w><w>catezizat<ex>ur</ex></w><pc>.</pc><w>u<ex>er</ex>bo</w><w>ei</w><app><rdg type="orig" hand="firsthand"><w>di</w></rdg><rdg type="corr" hand="corrector"></rdg></app>
+<lb xml:id="P171rC1L26-VL54" n="26"/><w><supplied reason="illegible">q<ex>u</ex>i</supplied></w><w><supplied reason="illegible">s</supplied>e</w><w>catezizat</w><w>in</w><w>om<ex>n</ex>ib<ex>us</ex></w><w>bonis</w><pc>.</pc>
+<lb xml:id="P171rC1L27-VL54" n="27"/></ab><ab n="B09K6V7"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xxv</w><pc>.</pc></num></seg><w><supplied reason="illegible"><hi rend="cap2"><hi rend="rubric">N</hi></hi></supplied>olite</w><w>errare</w><pc>:</pc><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w>
+<lb xml:id="P171rC1L28-VL54" n="28"/><w>no<ex>n</ex></w><w>irridet<ex>ur</ex></w><pc>.</pc><w>Que</w><w>eni<ex>m</ex></w><w>seminaue
+<lb break="no" xml:id="P171rC1L29-VL54" n="29"/><supplied reason="illegible">ri</supplied>t</w><w>homo</w><pc>:</pc><w>hec</w><w><ex rend="₇">et</ex></w><w>metet</w><pc>.</pc></ab><ab n="B09K6V8"><w>Q<ex>uonia</ex>m</w><w>q<ex>u</ex>i</w><w>se
+<lb break="no" xml:id="P171rC1L30-VL54" n="30"/><supplied reason="illegible">m</supplied>inat</w><w>i<ex>n</ex></w><w>carne</w><w>sua</w><pc>:</pc><w>de</w><w>carne</w>
+<cb xml:id="P171rC2-VL54" n="2"/>
+<lb xml:id="P171rC2L1-VL54" n="1"/><w><ex rend="₇">et</ex></w><w>metet</w><w>corrupcione<ex>m</ex></w><pc>.</pc><w>Qui</w><w>a<ex>u</ex>t<ex>em</ex></w>
+<lb xml:id="P171rC2L2-VL54" n="2"/><w>seminat</w><w>i<ex>n</ex></w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><pc>:</pc><app><rdg type="orig" hand="firsthand"><w>det</w></rdg><rdg type="corr" hand="corrector"><w>de</w></rdg></app><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>metet</w>
+<lb xml:id="P171rC2L3-VL54" n="3"/><w>uita<ex>m</ex></w><w>et<ex>er</ex>na<ex>m</ex></w><pc>.</pc></ab><ab n="B09K6V9"><w>Bonu<ex>m</ex></w><w>aut<ex>em</ex></w><w>facien
+<lb break="no" xml:id="P171rC2L4-VL54" n="4"/>tes</w><w>no<ex>n</ex></w><w>deficiam<ex>us</ex></w><pc>:</pc><w>t<ex>em</ex>p<ex>o</ex>re</w><pc>.</pc><w>eni<ex>m</ex></w><w>suo</w>
+<lb xml:id="P171rC2L5-VL54" n="5"/><w>metem<ex>us</ex></w><pc>.</pc><w>no<ex>n</ex></w><w>deficientes</w><pc>.</pc></ab><ab n="B09K6V10"><w><unclear>E</unclear>r
+<lb break="no" xml:id="P171rC2L6-VL54" n="6"/>go</w><w>du<ex>m</ex></w><w>t<ex>em</ex>p<ex>u</ex>s</w><w>habem<ex>us</ex></w><pc>.</pc><w>op<ex>er</ex>em<ex>ur</ex></w><w>bonu<ex>m</ex></w>
+<lb xml:id="P171rC2L7-VL54" n="7"/><w>ad</w><w>om<ex>ne</ex>s</w><pc>.</pc><app><rdg type="orig" hand="firsthand"><w>Maxime</w></rdg><rdg type="corr" hand="corrector"><w>Maximo</w></rdg></app><w>aut<ex>em</ex></w><w>ad</w><w>do
+<lb break="no" xml:id="P171rC2L8-VL54" n="8"/>mesticos</w><w>fidei</w><pc>.</pc></ab><ab n="B09K6V11"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xxvi</w><pc>.</pc></num></seg>
+<lb xml:id="P171rC2L9-VL54" n="9"/><w><hi rend="cap2"><hi rend="rubric">U</hi></hi>idete</w><w>qualib<ex>us</ex></w><w>litt<ex>er</ex>is</w><w>sc<ex>r</ex>ipsi</w><w>uob<ex>is</ex></w>
+<lb xml:id="P171rC2L10-VL54" n="10"/><w>m<ex>e</ex>a</w><w>manu</w><pc>.</pc></ab><ab n="B09K6V12"><w>Quicu<ex>m</ex>q<ex>ue</ex></w><w>uolu<ex>n</ex>t</w>
+<lb xml:id="P171rC2L11-VL54" n="11"/><w>plac<ex>er</ex>e</w><w>in</w><w>carne</w><pc>:</pc><w>hii</w><w>cogu<ex>n</ex>t</w><w>uos</w>
+<lb xml:id="P171rC2L12-VL54" n="12"/><w>circu<ex>m</ex>cidi</w><pc>.</pc><w>tantu<ex>m</ex></w><w>ut</w><w>crucis</w><w><abbr type="nomSac"><hi rend="overline">x<ex>p</ex>i</hi></abbr></w>
+<lb xml:id="P171rC2L13-VL54" n="13"/><w>p<ex>er</ex>secutione<ex>m</ex></w><w>no<ex>n</ex></w><w>patiant<ex>ur</ex></w><pc>.</pc></ab><ab n="B09K6V13"><w>Neq<ex>ue</ex></w>
+<lb xml:id="P171rC2L14-VL54" n="14"/><w>eni<ex>m</ex></w><w>q<ex>u</ex>i</w><w>circu<ex>m</ex>cidunt<ex>ur</ex></w><pc>.</pc><w>hii</w><w>lege<ex>m</ex></w><w>cus
+<lb break="no" xml:id="P171rC2L15-VL54" n="15"/>todiu<ex>n</ex>t</w><w>s<ex>ed</ex></w><w>uolu<ex>n</ex>t</w><w>uos</w><w>circu<ex>m</ex>cidi</w><pc>.</pc>
+<lb xml:id="P171rC2L16-VL54" n="16"/><w>ut</w><w>i<ex>n</ex></w><w>carne</w><w>u<ex>est</ex>ra</w><w>gl<ex>ori</ex>ent<ex>ur</ex></w><pc>.</pc></ab><ab n="B09K6V14"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xxvii</w><pc>.</pc></num></seg>
+<lb xml:id="P171rC2L17-VL54" n="17"/><w><hi rend="cap2"><hi rend="rubric">M</hi></hi>ich<ex>i</ex></w><w>aut<ex>em</ex></w><w>absit</w><w>gl<ex>ori</ex>ari</w><pc>.</pc><pc>¶</pc>
+<lb xml:id="P171rC2L18-VL54" n="18"/><w>nisi</w><w>in</w><w>cruce</w><w><abbr type="nomSac"><hi rend="overline">dni</hi></abbr></w><w>n<ex>ost</ex>ri</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w>
+<lb xml:id="P171rC2L19-VL54" n="19"/><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><pc>:</pc><w>p<ex>er</ex></w><w>que<ex>m</ex></w><w>m<ex>ih</ex>i</w><w>mu<ex>n</ex>dus</w><w>crucifi
+<lb break="no" xml:id="P171rC2L20-VL54" n="20"/>xus</w><w>e<ex>st</ex></w><pc>.</pc><w><ex rend="₇">et</ex></w><w>ego</w><w>mu<ex>n</ex>do</w><pc>.</pc></ab><ab n="B09K6V15"><w>In</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w>eni<ex>m</ex></w>
+<lb xml:id="P171rC2L21-VL54" n="21"/><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>neq<ex>ue</ex></w><w>circu<ex>m</ex>cisio</w><w>aliq<ex>u</ex>it</w><w>ualet</w>
+<lb xml:id="P171rC2L22-VL54" n="22"/><w>neque</w><w>p<ex>re</ex>putiu<ex>m</ex></w><pc>:</pc><w>s<ex>ed</ex></w><w>noua</w><w>creat<ex>ur</ex>a</w><pc>.</pc>
+<lb xml:id="P171rC2L23-VL54" n="23"/></ab><ab n="B09K6V16"><w><w><ex rend="&amp;">et</ex></w></w><w>quicu<ex>m</ex>q<ex>ue</ex></w><w>hanc</w><w>regula<ex>m</ex></w><w>secu
+<lb break="no" xml:id="P171rC2L24-VL54" n="24"/>ti</w><w>fueri<ex>n</ex>t</w><pc>:</pc><w>pax</w><w>sup<ex>er</ex></w><w>illos</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>mi
+<lb break="no" xml:id="P171rC2L25-VL54" n="25"/>s<ex>eri</ex>c<ex>or</ex>dia</w><pc>.</pc><w><ex rend="₇">et</ex></w><w>sup<ex>er</ex></w><w>isr<ex>ahe</ex>l</w><w>dei</w><pc>.</pc></ab><ab n="B09K6V17"><seg type="margin" subtype="lineright"><num type="chapNum"><w>xxviii</w><pc>.</pc></num></seg>
+<lb xml:id="P171rC2L26-VL54" n="26"/><w><hi rend="cap2"><hi rend="rubric">D</hi></hi>e</w><w>cet<ex>er</ex>o</w><pc>:</pc><w>nemo</w><w>m<ex>ih</ex>i</w><w>molestus</w>
+<lb xml:id="P171rC2L27-VL54" n="27"/><w>sit</w><pc>.</pc><w>Ego</w><w>eni<ex>m</ex></w><w>stigmata</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>i<ex>n</ex></w><w>cor
+<lb break="no" xml:id="P171rC2L28-VL54" n="28"/>pore</w><w>m<ex>e</ex>o</w><w>porto</w><pc>.</pc></ab><ab n="B09K6V18"><w>Gr<ex>ati</ex>a</w><w><abbr type="nomSac"><hi rend="overline">dni</hi></abbr></w><w>n<ex>ost</ex>ri</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w>
+<lb xml:id="P171rC2L29-VL54" n="29"/><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w>cu<ex>m</ex></w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>u<ex>est</ex>ro</w><pc>.</pc><w>fr<ex>atre</ex>s</w><pc>.</pc><w>am<ex>en</ex></w><pc>.</pc></ab></div><div type="explicit" n="B09explicit"><ab><w><hi rend="rubric">EX
+<lb break="no" xml:id="P171rC2L30-VL54" n="30"/>PLICIT</hi></w><w><hi rend="rubric">EP<ex>ISTO</ex>LA</hi></w><pc>.</pc><w><hi rend="rubric">AD</hi></w><w><hi rend="rubric">GALATAS</hi></w><pc>.</pc></ab></div></div></body></text></TEI>

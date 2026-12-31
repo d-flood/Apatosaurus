@@ -34,7 +34,10 @@ export async function buildIgntpCatalog(rootDir: string): Promise<IgntpCatalog> 
 			const filePath = path.join(directoryPath, file.name);
 			const xml = await readFile(filePath, 'utf8');
 			const metadata = extractCatalogMetadata(xml);
-			const title = metadata.title || stripExtension(file.name);
+			const title = titleWithBook(
+				metadata.title || stripExtension(file.name),
+				bookOf(directory.name)
+			);
 			const siglum = metadata.siglum || '';
 			const supportCheck = checkIgntpSupport(xml);
 
@@ -108,6 +111,15 @@ function getElements(parent: XmlDocument | XmlElement, tagName: string): XmlElem
 		if (element) matches.push(element);
 	}
 	return matches;
+}
+
+function bookOf(directoryName: string): string {
+	return directoryName.replace(/_(Greek|Latin)_transcriptions$/, '').replaceAll('_', ' ');
+}
+
+// Many titles name only the manuscript, which would make its copies of two books look the same.
+function titleWithBook(title: string, book: string): string {
+	return title.includes(book) ? title : `${title} (${book})`;
 }
 
 function stripExtension(fileName: string): string {

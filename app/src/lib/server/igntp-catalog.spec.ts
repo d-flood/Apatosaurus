@@ -41,24 +41,33 @@ describe('buildIgntpCatalog', () => {
 			'skip me',
 			'utf8'
 		);
+		await mkdir(path.join(rootDir, '2_Thessalonians_Greek_transcriptions'));
+		await writeFile(
+			path.join(rootDir, '2_Thessalonians_Greek_transcriptions', '14_03.xml'),
+			buildTeiXml('GA 03', '03'),
+			'utf8'
+		);
 
 		const catalog = await buildIgntpCatalog(rootDir);
 
+		const [thessalonians, acts, romans] = catalog.groups;
 		expect(catalog.groups.map(group => group.name)).toEqual([
+			'2_Thessalonians_Greek_transcriptions',
 			'Acts_Greek_transcriptions',
 			'Romans_Greek_transcriptions',
 		]);
-		expect(catalog.groups[1]?.entries.map(entry => entry.fileName)).toEqual([
+		expect(romans?.entries.map(entry => entry.fileName)).toEqual([
 			'NT_GRC_01_Rom.xml',
 			'NT_GRC_02_Rom.xml',
 		]);
-		expect(catalog.groups[0]?.entries[0]).toMatchObject({
+		expect(acts?.entries[0]).toMatchObject({
 			path: 'Acts_Greek_transcriptions/NT_GRC_03_Acts.xml',
 			title: 'Acts witness 03',
 			siglum: '03',
 			matchKeys: ['03|acts witness 03', 'ms 03|acts witness 03'],
 			isSupported: true,
 		});
+		expect(thessalonians?.entries[0].title).toBe('GA 03 (2 Thessalonians)');
 	});
 });
 

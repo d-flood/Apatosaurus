@@ -6,10 +6,8 @@ const THUMBNAIL_WIDTH = 220;
 
 /** Reads the images of a IIIF Presentation 2 or 3 manifest in their published order. */
 export function listManifestCanvases(manifestJson: Json | null | undefined): CanvasRef[] {
-	const canvases = manifestJson?.items ?? manifestJson?.sequences?.[0]?.canvases;
-	if (!Array.isArray(canvases)) return [];
 	const manifestId = idOf(manifestJson) ?? '';
-	return canvases.flatMap((canvas: Json, index) => {
+	return rawCanvases(manifestJson).flatMap((canvas: Json, index) => {
 		const canvasId = idOf(canvas);
 		if (!canvasId) return [];
 		const resource = paintingResource(canvas);
@@ -29,6 +27,18 @@ export function listManifestCanvases(manifestJson: Json | null | undefined): Can
 			},
 		];
 	});
+}
+
+/** Lists where a full-size copy of an image may be found, best first. */
+export function canvasImageUrls(manifestJson: Json, canvasId: string): string[] {
+	const canvas = rawCanvases(manifestJson).find(candidate => idOf(candidate) === canvasId);
+	const resource = canvas && paintingResource(canvas);
+	const service = idOf(first(resource?.service))?.replace(/\/$/, '');
+	return [
+		service && `${service}/full/max/0/default.jpg`,
+		service && `${service}/full/full/0/default.jpg`,
+		idOf(resource),
+	].filter(url => !!url) as string[];
 }
 
 /** Marks each image that has a page, so the viewer's own lists show it. */
@@ -57,6 +67,11 @@ export function labelPairedCanvases(
 
 export function manifestLabel(manifestJson: Json): string {
 	return languageText(manifestJson.label);
+}
+
+function rawCanvases(manifestJson: Json | null | undefined): Json[] {
+	const canvases = manifestJson?.items ?? manifestJson?.sequences?.[0]?.canvases;
+	return Array.isArray(canvases) ? canvases : [];
 }
 
 function canvasLabel(canvas: Json, index: number): string {

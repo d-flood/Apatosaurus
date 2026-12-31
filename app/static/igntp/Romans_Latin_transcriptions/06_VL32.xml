@@ -1,0 +1,81 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL32"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Romans in VL 32</title>
+				<title type="document" n="32">VL 32</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="06">Romans</title>
+				<title type="short" level="m" xml:lang="en" n="06">Rom.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2013-08-21">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+	<respStmt><resp when="2013-12-21">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>30.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+						<country>Germany</country>
+ 							<settlement>Wolfenbüttel</settlement>
+								<repository>Herzog-August-Bibliothek</repository>
+									<idno>Weißenburg 76</idno>
+							<msName xml:lang="la">Lectionarium Guelferbytanus</msName>
+							<msName xml:lang="en">Wolfenbuttel Lectionary</msName>
+						<altIdentifier type="VL">
+							<idno>32</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, using the edition of Dold (Abermals neue Fragmente des Salzburger Kurzsakramentars, 1936). Bold letters at the beginning of lines indicate ekthesis, italic print represents reconstruction (often Vulgate text) where the text is fragmentary and does not indicate that this was "the most likely" text or any of that sort, it is simply a "filling text" (cf. p. XX-XXI in Dold). On p. LXXXVI Dold says that in most of the Pauline Epistles the text follows the Vulgate version (mostly the one that is attested in W [= Wordsworth-White edition 1889sq. of the NT Vulgate]). But there are also "many" instances in which - "occasionally" - there are "surprising reminiscences" of old Latin versions of the Pauline text. There are no corrections. The transcriber was Christina Kreinecker in August 2013 and the transcription was proofread against the same source by Hugh Houghton in December 2013.</p> <p>The proofread plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="1" when="2016-11-30">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P94r-VL32" n="94r" type="folio"/>
+<cb xml:id="P94rC1-VL32" n="1"/><note type="editorial">Old folio 8rQ(p); Page 56 in Dold.</note>
+<lb xml:id="P94rC1L1-VL32" n="1"/><div n="B06" type="book"><div n="B06K8" type="chapter"><ab n="B06K8V28"><w><supplied reason="illegible">Fr<ex>atre</ex>s</supplied></w><w>scimus</w><w>quoniam</w><w>diligentibus</w><w><abbr type="nomSac">dm</abbr></w><w>omnia</w><w>cooperantur</w><w>in</w><w>bonum</w>
+<pb xml:id="P94v-VL32" n="94v" type="folio"/>
+<cb xml:id="P94vC1-VL32" n="1"/>
+<lb xml:id="P94vC1L1-VL32" n="1" rend="hang"/><w>His</w><w>qui</w><w>secundum</w><w>propositum</w><w>uocati</w><w>sunt</w><w>s<ex>an</ex>c<ex>t</ex>i</w></ab><ab n="B06K8V29"><w>Nam</w>
+<lb xml:id="P94vC1L2-VL32" n="2"/><w>quos</w><w>praesciuit</w><w>et</w><w>praedestinauit</w><w>conformes</w><w>fieri</w>
+<lb xml:id="P94vC1L3-VL32" n="3"/><w>ima<supplied reason="illegible">ginis</supplied></w><w><supplied reason="illegible">filii</supplied></w><w><supplied reason="illegible">eius</supplied></w><w><supplied reason="illegible">ut</supplied></w><w><supplied reason="illegible">ipse</supplied></w><w><supplied reason="illegible">sit</supplied></w><w><supplied reason="illegible">primogenitus</supplied></w><w><supplied reason="illegible">in</supplied></w><w><supplied reason="illegible">multis</supplied></w>
+<lb xml:id="P94vC1L4-VL32" n="4"/><w>fr<supplied reason="illegible">atribus</supplied></w>
+<lb xml:id="P94vC1L5-VL32" n="5"/><gap reason="lacuna" unit="line" extent="unknown"/>
+<lb xml:id="P94vC1L6-VL32" n="6"/></ab><ab n="B06K8V39"><gap reason="lacuna" unit="char" extent="unknown"/><w>poterit</w><w>nos</w><w>separa<supplied reason="illegible">re</supplied></w>
+<lb xml:id="P94vC1L7-VL32" n="7"/><w><supplied reason="illegible">a</supplied></w><w><supplied reason="illegible">charitate</supplied></w><w><abbr type="nomSac"><supplied reason="illegible">d</supplied>i</abbr></w><w><supplied reason="illegible">quae</supplied></w><w><supplied reason="illegible">est</supplied></w><w><supplied reason="illegible">in</supplied></w><w><abbr type="nomSac">xpo</abbr></w><w><abbr type="nomSac">ihu</abbr></w><w><abbr type="nomSac">dno</abbr></w><w>nostro</w>
+<pb xml:id="P46r-VL32" n="46r" type="folio"/>
+<cb xml:id="P46rC1-VL32" n="1"/><note type="editorial">Old folio ?vQ(k); Page 37 in Dold.</note></ab></div><div n="B06K15" type="chapter"><ab n="B06K15V9"><gap reason="lacuna" unit="line" extent="unknown"/>
+<lb xml:id="P46rC1L1-VL32" n="1" rend="hang"/><w>Propter</w><w>hoc</w><w>confitebor</w><w>tibi</w><w>in</w><w>gentibus</w><w><supplied reason="illegible">et</supplied></w><w>nomini</w><w>tuo</w>
+<lb xml:id="P46rC1L2-VL32" n="2"/><w>cantabo</w><pc>·</pc></ab><ab n="B06K15V10"><w>Et</w><w>iterum</w><w>dicit</w><w>laetamini</w><w>gentes</w><w>cum</w><w>plebe</w>
+<lb xml:id="P46rC1L3-VL32" n="3"/><w><supplied reason="illegible">eius</supplied></w></ab><ab n="B06K15V11"><w><supplied reason="illegible">E</supplied>t</w><w>iterum</w><w>l<supplied reason="illegible">a</supplied>udate</w><w>omnes</w><w>gent<supplied reason="illegible">es</supplied></w><w><supplied reason="illegible"><abbr type="nomSac">dnm</abbr></supplied></w><w>et</w><w>m<supplied reason="illegible">a</supplied>g
+<lb break="no" xml:id="P46rC1L4-VL32" n="4"/>nificate</w><w>eum</w><w><supplied reason="illegible">omne</supplied>s</w><w>populi</w></ab><ab n="B06K15V12"><w>Et</w><w>rursum</w><w>esaias</w><w>ait</w>
+<lb xml:id="P46rC1L5-VL32" n="5" rend="hang"/><w>Erit</w><w><supplied reason="illegible">radix</supplied></w><w><supplied reason="illegible">iesse</supplied></w><w><supplied reason="illegible">et</supplied></w><w><supplied reason="illegible">qui</supplied></w><w><supplied reason="illegible">ex</supplied>surget</w><w>reg<supplied reason="illegible">er</supplied>e</w><w>gent<supplied reason="illegible">es</supplied></w><w>in</w><w>eu<supplied reason="illegible">m</supplied></w>
+<lb xml:id="P46rC1L6-VL32" n="6"/><w><supplied reason="illegible">gentes</supplied></w><w><supplied reason="illegible">s</supplied>p<supplied reason="illegible">e</supplied>rabunt</w></ab><ab n="B06K15V13"><w><abbr type="nomSac">Ds</abbr></w><w><supplied reason="illegible">a</supplied>ute<supplied reason="illegible">m</supplied></w><w>spei</w><w>rep<supplied reason="illegible">l</supplied>a<supplied reason="illegible">eat</supplied></w><w>uos</w><w>om<supplied reason="illegible">ni</supplied></w>
+<lb xml:id="P46rC1L7-VL32" n="7"/><w><supplied reason="illegible">gaudio</supplied></w><w><supplied reason="illegible">et</supplied></w><w><supplied reason="illegible">pace</supplied></w><w>in</w><w>c<supplied reason="illegible">r</supplied>edendo</w><w>ut</w><w>ab<supplied reason="illegible">u</supplied>ndet<supplied reason="illegible">is</supplied></w><w>in</w><w><supplied reason="illegible">omnem</supplied></w>
+<lb xml:id="P46rC1L8-VL32" n="8"/><w><supplied reason="illegible">spem</supplied></w><w>in</w><w><supplied reason="illegible">uirtute</supplied></w><w><abbr type="nomSac">sps</abbr></w><w>s<ex>an</ex>c<ex>t</ex>i</w>
+<lb xml:id="P46rC1L9-VL32" n="9"/><note type="editorial">There is a blank line before the next lection</note></ab></div></div></body></text></TEI>

@@ -55,6 +55,9 @@ importers:
       fflate:
         specifier: 0.8.2
         version: 0.8.2
+      greek-nt-finder:
+        specifier: workspace:*
+        version: link:../greek-nt-finder/web
       kysely:
         specifier: ^0.28.8
         version: 0.28.17
@@ -173,6 +176,8 @@ importers:
       vitest:
         specifier: ^3.0.0
         version: 3.2.7(@types/node@25.9.5)(@vitest/browser@3.2.7)(happy-dom@20.11.0)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(tsx@4.23.1)
+
+  greek-nt-finder/web: {}
 
   packages/auth-worker:
     devDependencies:

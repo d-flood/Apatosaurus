@@ -11,6 +11,9 @@ import { NodeSelection, Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { parseJsonAttr, formatCorrectionTooltipText } from './node-views';
 
+/** Marks a transaction that inserts unconfirmed text, which otherwise counts as an edit. */
+export const UNCONFIRMED_SEED_META = 'unconfirmedSeed';
+
 function renderTeiAttrMark(className: string, title: string) {
 	return Mark.create({
 		name: className,
@@ -425,7 +428,7 @@ export const Unconfirmed = Mark.create({
 							transaction => transaction.getMeta('uiEvent') === 'paste'
 						) ||
 						transactions.some(
-							transaction => transaction.getMeta('referenceEditionSeed') === true
+							transaction => transaction.getMeta(UNCONFIRMED_SEED_META) === true
 						) ||
 						transactions.some(transaction =>
 							Boolean(transaction.getMeta(LINE_SPLIT_TARGET_LINE_ID_META))

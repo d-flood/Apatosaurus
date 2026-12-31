@@ -2,6 +2,7 @@ import type {
 	CanvasRef,
 	ManifestSourceSummary,
 	PageCanvasLink,
+	PageImage,
 	PageRef,
 	SavePageCanvasLinkInput,
 } from './types';
@@ -9,6 +10,10 @@ import type {
 export interface PageImagePair {
 	page: PageRef;
 	canvas: CanvasRef;
+}
+
+export function isSameImage(a: PageImage | null | undefined, b: PageImage | null | undefined) {
+	return a?.source.id === b?.source.id && a?.canvas.canvasId === b?.canvas.canvasId;
 }
 
 export function pageCanvasLinkInput(
@@ -107,7 +112,7 @@ export function suggestPageName(
 	const taken = new Set(takenNames.map(normalizeFolio));
 	const folio = normalizeFolio(canvasLabel);
 	const candidates = [
-		folio && /^\d+[rv]$/.test(folio) ? folio : null,
+		...(/^(\d+[rv])+$/.test(folio ?? '') ? folio!.match(/\d+[rv]/g)! : []),
 		nextFolio(previousPageName),
 		canvasLabel,
 	];

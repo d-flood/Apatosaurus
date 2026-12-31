@@ -1,0 +1,315 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title n="1950S" type="document" key="31950">A transcription of Galatians in
+                    1950S</title>
+                <title type="collection" xml:lang="en">The New Testament</title>
+                <title type="collection" xml:lang="de">Das Neue Testament</title>
+                <title type="work" xml:lang="en">The Epistle to the Galatians</title>
+                <title type="short" xml:lang="en">Galatians</title>
+                <respStmt>
+                    <resp>Created by</resp>
+                    <name type="org">The International Greek New Testament Project</name>
+                </respStmt>
+                <respStmt>
+                    <resp when-iso="2019-04-29">Transcribed by</resp>
+                    <name type="person">Panagiota (Penny) Mantouvalou</name>
+                </respStmt>
+                <respStmt>
+                    <resp when-iso="2019-04-05">Transcribed by</resp>
+                    <name type="person">Maria Ester Portokali</name>
+                </respStmt>
+                <respStmt>
+                    <resp when-iso="2020-05-28">Reconciled by</resp>
+                    <name type="person">Amy Myshrall</name>
+                </respStmt>
+                <respStmt>
+                    <resp when-iso="2020-05-29">Proofread by</resp>
+                    <name type="person">Amy Myshrall</name>
+                </respStmt>
+                <funder>This transcription was made as part of the CATENA project, which has
+                    received funding from the European Research Council (ERC) under the European
+                    Union Horizon 2020 research and innovation programme (grant agreement no.
+                    770816).</funder>
+                <sponsor><name type="org">The Institute for Textual Scholarship and Electronic
+                        Editing</name></sponsor>
+            </titleStmt>
+            <editionStmt>
+                <edition n="1.1">Version 1.1, created on <date when-iso="2020-08-21">21.08.2020</date>, archived on the University of Birmingham eData repository on <date>13.5.2024</date>.</edition>
+            </editionStmt>
+            <publicationStmt>
+                <publisher><name type="org">University of Birmingham</name></publisher>
+        <date>13.5.2024</date>
+                <availability>
+                    <p>Attribution 4.0 International (CC BY 4.0) Available for re-use under a
+                        creative commons license provided attribution is made to the original
+                        creators.</p>
+                </availability>
+            </publicationStmt>
+            <sourceDesc>
+                <msDesc>
+                    <msIdentifier>
+                        <country>Vatican City</country><settlement>Città del Vaticano</settlement><repository>Biblioteca Apostolica Vaticana</repository><idno>Chig. R V 32</idno><altIdentifier type="GA">
+                            <idno>1950S</idno>
+                        </altIdentifier>
+                        <altIdentifier type="Liste">
+                            <idno>31950</idno>
+                        </altIdentifier>
+                    </msIdentifier>
+                </msDesc>
+                <listWit>
+                    <witness xml:id="firsthand"/>
+                    <witness xml:id="corrector"/>
+                </listWit>
+            </sourceDesc>
+        </fileDesc>
+        <encodingDesc n="1.6">
+            <projectDesc>
+                <p>This transcription was made by the International Greek New Testament Project in
+                    its work towards the Editio Critica Maior.</p>
+            </projectDesc>
+            <editorialDecl>
+                <p>This transcription was produced using the online transcription editor developed
+                    by the Center for Digital Humanities at the University of Trier as part of the
+                    Workspace for Collaborative Editing Project between 2010 and 2013 and made
+                    available for use by the Institute for Textual Scholarship and Electronic
+                    Editing and the University of Birmingham.</p>
+                <p>The XML specifications used are version 1.6 of the IGNTP Guidelines available at
+                        <ptr target="http://epapers.bham.ac.uk/4301/"/></p>
+            </editorialDecl>
+            <variantEncoding method="parallel-segmentation" location="internal"/>
+        </encodingDesc>
+        <revisionDesc>
+            <change n="1" when="2020-10-15">Renamed as S by Hugh Houghton.</change>
+        </revisionDesc>
+    </teiHeader>
+    <text xml:lang="grc">
+        <body>
+            <pb n="145r" type="folio" xml:id="P145r-1950S"/>
+            <cb n="P145rC1-1950S"/>
+            <lb n="P145rC1L-1950S"/>
+            <div type="book" n="Gal">
+                <div type="chapter" n="Gal.6">
+                    <ab n="Gal.6.4"><note type="editorial">This is supplement
+                            S1 to GA1950.</note><gap reason="lacuna" unit="verse" extent="part"/><w>ετερον</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P145rC1L-1950S"/></ab>
+                    <ab n="Gal.6.5"/>
+                    <ab n="Gal.6.6"><w>κοινωνειτω</w><w>δε</w><w>ο</w><w>κατηχουμενος</w><w>τον</w><w>λογον</w><w>τω</w><w>κατηχουντι</w><w>εν</w><w>πασιν</w>
+                        <lb n="P145rC1L-1950S"/><w>αγαθοις</w><note type="commentary">Untranscribed
+                            commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P145rC1L-1950S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.6.7"><w>μη</w><w>πλανασθε</w><w><abbr type="nomSac"><hi rend="overline">θς</hi></abbr></w><w>ου</w><w>μηκτηριζεται</w>
+                        <lb n="P145rC1L-1950S"/><w>ο</w><w>γαρ</w><w>αν</w><w>σπειρη</w><w><abbr type="nomSac"><hi rend="overline">ανος</hi></abbr></w><w>τουτο</w><w>και</w><w>θερισει</w><app>
+                            <rdg type="orig" hand="firsthand"><w><unclear>φθοραν</unclear></w></rdg>
+                            <rdg type="corr" hand="corrector"/>
+                        </app></ab>
+                    <ab n="Gal.6.8"><w>οτι</w><w>ο</w><w>σπειρων</w>
+                        <lb n="P145rC1L-1950S"/><w>εις</w><w>την</w><w>σαρκα</w><app>
+                            <rdg type="orig" hand="firsthand"><w>αυτου</w></rdg>
+                            <rdg type="corr" hand="corrector"><w>εαυτου</w></rdg>
+                        </app><w>θερισει</w><w>φθοραν</w><w>ο</w><w>δε</w><w>σπειρων</w><w>εις</w><w>το</w><w><abbr type="nomSac"><hi rend="overline">πνα</hi></abbr></w>
+                        <lb n="P145rC1L-1950S"/><w>εκ</w><w>του</w><w><abbr type="nomSac"><hi rend="overline">πνς</hi></abbr></w><w>θεριση</w><w>ζωην</w><w>αιωνιον</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <pb n="145v" type="folio" xml:id="P145v-1950S"/>
+                        <cb n="P145vC1-1950S"/>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P145vC1L-1950S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.6.9"><w>το</w><w>δε</w><w>καλον</w><w>ποιουντες</w><w>εκκακωμεν</w><w>καιρω</w>
+                        <lb n="P145vC1L-1950S"/><w>ιδιω</w><w>θερισομεν</w><w>μη</w><w>εκλυομενοι</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P145vC1L-1950S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.6.10"><w>αρ</w><w>ουν</w><w>ως</w><w>καιρον</w><w>ε <lb n="P145vC1L-1950S" break="no"/>χομεν</w><w>εργαζωμεθα</w><w>το</w><w>αγαθον</w><w>προς</w><w>παντας</w><w>μαλλιστα</w><w>δε</w><w>προς</w><w>τους</w>
+                        <lb n="P145vC1L-1950S"/><w>οικειους</w><w>της</w><w>πιστεως</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <pb n="146r" type="folio" xml:id="P146r-1950S"/>
+                        <cb n="P146rC1-1950S"/>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P146rC1L-1950S"/></ab>
+                    <ab n="Gal.6.11"><w>ιδετε</w><w>πηλικοις</w><w>υμιν</w><w>γραμμασιν</w><w>εγραψα</w><w>τη</w><w>εμη</w><w>χειρι</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P146rC1L-1950S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.6.12"><w>οσοι</w><w>θελουσιν</w><w>ευπροσωπησαι</w><w>εν</w><w>σαρ
+                                <lb n="P146rC1L-1950S" break="no"/>κι</w><w>ουτοι</w><w>αναγκαζουσιν</w><w>υμας</w><w>περιτεμνεσθαι</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P146rC1L-1950S"/><note type="commentary">Untranscribed commentary
+                            text within the
+                                line</note><w>μονον</w><w>ινα</w><w>μη</w><w>τω</w><w><abbr type="nomSac"><hi rend="overline">στρω</hi></abbr></w><w>του</w><w><abbr type="nomSac"><hi rend="overline">χυ</hi></abbr></w><w>διωκωνται</w>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <pb n="146v" type="folio" xml:id="P146v-1950S"/>
+                        <cb n="P146vC1-1950S"/>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P146vC1L-1950S"/></ab>
+                    <ab n="Gal.6.13"><w>ουδε</w><w>γαρ</w><w>οι</w><w>περιτετμημενοι</w><w>αυτοι</w><w>νομον</w><w>φυλασσου
+                                <lb n="P146vC1L-1950S" break="no"/>σιν</w><w>αλλα</w><w>θελουσιν</w><w>υμας</w><w>περιτεμνεσθαι</w><w>ινα</w><w>εν</w><w>τη</w>
+                        <lb n="P146vC1L-1950S"/><w>υμετερα</w><w>σαρκι</w><w>καυχησονται</w><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb n="P146vC1L-1950S"/><note type="commentary">Untranscribed commentary
+                            text within the line</note></ab>
+                    <ab n="Gal.6.14"><w>εμοι</w><w>δε</w><w>μη</w><w>γενοιτο</w>
+                        <lb n="P146vC1L-1950S"/><w>καυχασθαι</w><w>ει</w><w>μη</w><w>εν</w><w>τω</w><w><abbr type="nomSac"><hi rend="overline">στρω</hi></abbr></w><w>του</w><w><abbr type="nomSac"><hi rend="overline">κυ</hi></abbr></w><w>ημων</w><w><abbr type="nomSac"><hi rend="overline">ιυ</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">χυ</hi></abbr></w><gap reason="lacuna" unit="verse" extent="part"/><note type="commentary">Untranscribed commentary text within the line</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note>
+                        <lb/><note type="commentary">One line of untranscribed commentary
+                            text</note><gap reason="witnessEnd"/></ab>
+                </div>
+            </div>
+        </body>
+    </text>
+</TEI>

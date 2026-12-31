@@ -6,9 +6,9 @@ import {
 	type TextMark,
 } from '@apatosaurus/tei-transcription';
 
-import { extractRange, type ParsedReferenceEdition } from './source';
+import { UNCONFIRMED_SEED_META } from '$lib/editor/schema/marks';
 
-const REFERENCE_EDITION_SEED_META = 'referenceEditionSeed';
+import { extractRange, type ParsedReferenceEdition } from './source';
 
 export function insertReferenceEditionRange(
 	editor: Editor | null,
@@ -55,7 +55,7 @@ export function insertReferenceEditionRange(
 		transaction = state.tr.replaceWith(selection.from, selection.from, nodes);
 	}
 
-	transaction.setMeta(REFERENCE_EDITION_SEED_META, true).scrollIntoView();
+	transaction.setMeta(UNCONFIRMED_SEED_META, true).scrollIntoView();
 	view.dispatch(transaction);
 	editor.commands.focus();
 	return true;

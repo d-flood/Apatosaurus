@@ -1,0 +1,1134 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL78"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 2 Corinthians in VL 78 (Codex Augiensis)</title>
+				<title type="document" n="78">VL 78</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="08">2 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="08">2 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2012-01-05">Transcribed by</resp><name type="person">Rosalind MacLachlan</name></respStmt>
+				<respStmt><resp when="2013-09-09">Revised by</resp><name type="person">Christina Kreinecker</name></respStmt>
+				<respStmt><resp when="2017-11-15">Proofread again by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>United Kingdom</country>
+ 							<settlement>Cambridge</settlement>
+								<repository>Trinity College</repository>
+									<idno>B.17.1</idno>
+							<msName xml:lang="la">Codex Augiensis</msName>
+						<altIdentifier type="VL">
+							<idno>78</idno>
+						</altIdentifier>
+						<altIdentifier type="Gregory-Aland">
+							<idno>010</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+	<listWit><witness xml:id="firsthand"/><witness xml:id="corrector"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, initially from Scrivener's edition. In September 2013 it was revised against colour images at <ptr target="http://www.stgallplan.org/stgallmss/viewItem.do?ark=p21198-zz0027scpz"/> and proofread again using these images. This transcription includes all corrections, page layout information, formatting, punctuation, abbreviations, digraphs and rubrication. Word divisions correspond to the Vulgate base text. There are often extended spaces in the Latin text, mostly for the purposes of justification, which have not been recorded in this file (although some were in the earlier transcription). Running title and chapter number are a modern addition but have been retained. </p> <p>The manuscript has two columns, on verso-pages the first one is Latin and the second one Greek, on recto pages it is the other way round.</p><p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="2" when="2018-08-13">Corrections to 1:7, 5:2, 5:20, 12:1 and word division in chapter 11 by Hugh Houghton, as noted during collation.</change>
+			<change n="1" when="2018-06-19">Correction of block markers at 6:9 and 8:15 during collation by Hugh Houghton.</change>
+			<change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<pb xml:id="P104v-VL78" n="104v" type="folio"/>
+<cb xml:id="P104vC1-VL78" n="1"/>
+<lb xml:id="P104vC1L1-VL78" n="1"/><note type="editorial">The first 4 lines of the page is the end of 1 Cor.</note>
+<lb xml:id="P104vC1L2-VL78" n="2"/><div n="B08" type="book"><div type="incipit" n="B08incipit"><ab><w><hi rend="rubric"><hi rend="cap3">I</hi><hi rend="cap2">NCIP<ex>IT</ex></hi></hi></w><w><hi rend="cap2"><hi rend="rubric">AD</hi></hi></w><w><hi rend="rubric"><hi rend="cap2">CORIN</hi>
+<lb break="no" xml:id="P104vC1L3-VL78" n="3"/><hi rend="rubric"><hi rend="cap2">THIOS</hi></hi></hi></w><w><hi rend="rubric"><hi rend="cap2">SECUNDA</hi></hi></w><pc>·</pc>
+<lb xml:id="P104vC1L4-VL78" n="4" rend="hang"/></ab></div><div n="B08K1" type="chapter"><ab n="B08K1V1"><w><hi rend="rubric"><hi rend="cap9">P</hi><hi rend="cap2">AULUS</hi></hi></w><w><hi rend="rubric"><hi rend="cap2">AP<ex>O</ex>S<ex>TO</ex>L<ex>U</ex>S</hi></hi></w><pc>·</pc>
+<lb xml:id="P104vC1L5-VL78" n="5"/><w><hi rend="rubric"><hi rend="cap2">P<ex>ER</ex></hi></hi></w><w><hi rend="cap2"><hi rend="rubric">UOLUNTATE<ex>M</ex></hi></hi></w><w><hi rend="rubric"><hi rend="cap2"><abbr type="nomSac">D<hi rend="overline">I</hi></abbr></hi></hi></w><pc>·</pc>
+<lb xml:id="P104vC1L6-VL78" n="6"/><w><ex rend="&amp;">et</ex></w><w>timotheus</w><w>frater</w><w>ecclesiae</w>
+<lb xml:id="P104vC1L7-VL78" n="7"/><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>quae</w><w>est</w><w>corinthi</w>
+<lb xml:id="P104vC1L8-VL78" n="8"/><w>cum</w><w>sanctis</w><w>omnibus</w>
+<lb xml:id="P104vC1L9-VL78" n="9"/><w>qui</w><w>sunt</w><w>in</w><w>uniuersa</w><w>achaia</w><pc>·</pc>
+<lb xml:id="P104vC1L10-VL78" n="10" rend="hang"/></ab><ab n="B08K1V2"><w>Gratia</w><w>uobis</w><w><ex rend="&amp;">et</ex></w><w>pax</w><w>a</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><w>patre</w>
+<lb xml:id="P104vC1L11-VL78" n="11"/><w>n<ex>ost</ex>ro</w><w><ex rend="&amp;">et</ex></w><w><abbr type="nomSac">d<hi rend="overline">no</hi></abbr></w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><pc>·</pc></ab><ab n="B08K1V3"><w>Bene
+<lb break="no" xml:id="P104vC1L12-VL78" n="12"/>dictus</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w><ex rend="&amp;">et</ex></w><w>pater</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><w>n<ex>ost</ex>ri</w>
+<lb xml:id="P104vC1L13-VL78" n="13"/><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc><w>pater</w><w>misericordiarum</w>
+<lb xml:id="P104vC1L14-VL78" n="14"/><w><ex rend="&amp;">et</ex></w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>totius</w><w>consolationis</w><pc>·</pc>
+<lb xml:id="P104vC1L15-VL78" n="15"/></ab><ab n="B08K1V4"><w>qui</w><w>consolatur</w><w>nos</w><w>in</w><w>omni</w>
+<lb xml:id="P104vC1L16-VL78" n="16"/><w>tribulatione</w><w>n<ex>ost</ex>ra</w><pc>·</pc><w>ut</w><w>possimus</w>
+<lb xml:id="P104vC1L17-VL78" n="17"/><w><ex rend="&amp;">et</ex></w><w>ipsi</w><w>consolari</w><w>eos</w><w>qui</w><w>in</w><w>omni</w>
+<lb xml:id="P104vC1L18-VL78" n="18"/><w>pręssura</w><w>sunt</w><w>per</w><w>exortationem</w>
+<lb xml:id="P104vC1L19-VL78" n="19"/><w>qua</w><w>exortamur</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P104vC1L20-VL78" n="20"/><w>ipsi</w><w>a</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><pc>·</pc></ab><ab n="B08K1V5"><w>Quoniam</w><w>sicut</w>
+<lb xml:id="P104vC1L21-VL78" n="21"/><w>abundant</w><w>passiones</w>
+<lb xml:id="P104vC1L22-VL78" n="22"/><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w>in</w><w>nobis</w><w>ita</w><w><ex rend="&amp;">et</ex></w><w>per</w>
+<lb xml:id="P104vC1L23-VL78" n="23"/><w><abbr type="nomSac">x<hi rend="overline">pm</hi></abbr></w><w>abundat</w><w>consolatio</w>
+<pb xml:id="P105r-VL78" n="105r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>1</w></fw></seg>
+<cb xml:id="P105rC2-VL78" n="2"/>
+<lb xml:id="P105rC2L1-VL78" n="1"/><w>n<ex>ost</ex>ra</w><pc>·</pc></ab><ab n="B08K1V6"><w>Siue</w><w>autem</w><w>tribulamur</w>
+<lb xml:id="P105rC2L2-VL78" n="2"/><w>p<ex>ro</ex></w><w>u<ex>est</ex>ra</w><w>exortatione</w>
+<lb xml:id="P105rC2L3-VL78" n="3"/><w><ex rend="&amp;">et</ex></w><w>salute</w><pc>·</pc><w>quę</w><note type="editorial">The phrase 'siue exortamur pro uestra exortatione et salute' is absent here but present in the next verse.</note><w>operatur</w>
+<lb xml:id="P105rC2L4-VL78" n="4"/><w>intolerantia</w><w>earundem</w>
+<lb xml:id="P105rC2L5-VL78" n="5"/><w>passionum</w><w>quas</w><w><ex rend="&amp;">et</ex></w><w>nos</w><w>pati
+<lb break="no" xml:id="P105rC2L6-VL78" n="6"/>mur</w><pc>·</pc></ab><ab n="B08K1V7"><w><ex rend="&amp;">et</ex></w><w>spes</w><w>n<ex>ost</ex>ra</w><w>firma</w>
+<lb xml:id="P105rC2L7-VL78" n="7"/><w>p<ex>ro</ex></w><w>uobis</w><pc>·</pc><w>Siue</w><w>exortamur</w>
+<lb xml:id="P105rC2L8-VL78" n="8"/><w>p<ex>ro</ex></w><w>uestra</w><w>exortatio
+<lb break="no" xml:id="P105rC2L9-VL78" n="9"/>ne</w><w><ex rend="&amp;">et</ex></w><w>salute</w><pc>·</pc><w>Scientes</w>
+<lb xml:id="P105rC2L10-VL78" n="10"/><w>quo<ex>niam</ex></w><w>sicut</w><w>socii</w><w>passionu<ex>m</ex></w>
+<lb xml:id="P105rC2L11-VL78" n="11"/><w>estis</w><pc>·</pc><w>sic</w><w>eritis</w><w><ex rend="&amp;">et</ex></w><w>consolationis</w>
+<lb xml:id="P105rC2L12-VL78" n="12" rend="hang"/></ab><ab n="B08K1V8"><w>Non</w><w>eni<ex>m</ex></w><w>uolumus</w><w>ignorare</w><w>fr<ex>atre</ex>s</w>
+<lb xml:id="P105rC2L13-VL78" n="13"/><w>detribulatione</w><w>n<ex>ost</ex>ra</w><pc>·</pc><w>quae</w>
+<lb xml:id="P105rC2L14-VL78" n="14"/><w>facta</w><w>e<ex>st</ex></w><w>in</w><w><abbr type="nomSac">d<hi rend="overline">no</hi></abbr></w><pc>·</pc><w>quo<ex>niam</ex></w><w>supra</w>
+<lb xml:id="P105rC2L15-VL78" n="15"/><w>modum</w><w>grauati</w><w>sumus</w><pc>·</pc><w>supra</w>
+<lb xml:id="P105rC2L16-VL78" n="16"/><w>uirtute<ex>m</ex></w><pc>·</pc><w>Ita</w><w>ut</w><w>tederet</w>
+<lb xml:id="P105rC2L17-VL78" n="17"/><w>nos</w><w>etia<ex>m</ex></w><w>uiuere</w><pc>·</pc></ab><ab n="B08K1V9"><w>Sed</w><w>ipsi</w><w>in</w>
+<lb xml:id="P105rC2L18-VL78" n="18"/><w>nobis</w><w>ipsis</w><pc>·</pc><w>responsu<ex>m</ex></w><w>mor
+<lb break="no" xml:id="P105rC2L19-VL78" n="19"/>tis</w><w>habuimus</w><pc>·</pc><w>ut</w><w>n<ex>on</ex></w><w>sim<ex>us</ex></w><w>fiden
+<lb break="no" xml:id="P105rC2L20-VL78" n="20"/>tes</w><w>in</w><w>nobis</w><pc>·</pc><w>sed</w><w>in</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><w>qui</w>
+<lb xml:id="P105rC2L21-VL78" n="21"/><w>suscitat</w><w>mortuos</w><pc>·</pc></ab><ab n="B08K1V10"><w>qui</w><w>de</w>
+<lb xml:id="P105rC2L22-VL78" n="22"/><w>tantis</w><w><hi rend="alt">periculo</hi></w><note type="editorial">The word 'periculo' is written above τηλικου in the Greek column.</note><w>periculis</w><w>eripuit</w>
+<lb xml:id="P105rC2L23-VL78" n="23"/><w>nos</w><w><ex rend="&amp;">et</ex></w><w>eruit</w><pc>·</pc><w>in</w><w>que<ex>m</ex></w><w>spera
+<lb break="no" xml:id="P105rC2L24-VL78" n="24"/>mus</w><pc>·</pc><w>quo<ex>niam</ex></w><w><ex rend="&amp;">et</ex></w><w>adhuc</w><w>eripiet</w></ab><ab n="B08K1V11"><w>ad
+<lb break="no" xml:id="P105rC2L25-VL78" n="25"/>iuuantib<ex>us</ex></w><w><ex rend="&amp;">et</ex></w><w>uobis</w><w>in</w><w>oratione</w>
+<lb xml:id="P105rC2L26-VL78" n="26"/><w>p<ex>ro</ex></w><w>nobis</w><pc>·</pc><w>ut</w><w>ex</w><w>multaru<ex>m</ex></w><w>facier<ex>um</ex></w><w>p<ex>er</ex>so
+<lb break="no" xml:id="P105rC2L27-VL78" n="27"/>nis</w><pc>·</pc><w>eius</w><w>quæ</w><w>in</w><w>nob<ex>is</ex></w><w>e<ex>st</ex></w><w>donationis</w><w>p<ex>er</ex></w>
+<lb xml:id="P105rC2L28-VL78" n="28"/><w>multos</w><w>gratiae</w><w>agunt<ex>ur</ex></w><w>p<ex>ro</ex></w><w>nob<ex>is</ex></w><pc>·</pc></ab><ab n="B08K1V12"><w>Na<ex>m</ex></w>
+<pb xml:id="P105v-VL78" n="105v" type="folio"/>
+<cb xml:id="P105vC1-VL78" n="1"/>
+<lb xml:id="P105vC1L1-VL78" n="1"/><w>gloria</w><w>n<ex>ost</ex>ra</w><w>haec</w><w>est</w>
+<lb xml:id="P105vC1L2-VL78" n="2"/><w>testimonium</w><w>conscientiae</w><w>no
+<lb break="no" xml:id="P105vC1L3-VL78" n="3"/>strę</w><pc>·</pc><w>q<ex>uo</ex>d</w><w>in</w><w>simplicitate</w><w><ex rend="&amp;">et</ex></w><w>since
+<lb break="no" xml:id="P105vC1L4-VL78" n="4"/>ritate</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w><ex rend="&amp;">et</ex></w><w>non</w><w>in</w><w>sapientia</w><w>car
+<lb break="no" xml:id="P105vC1L5-VL78" n="5"/>nali</w><w>sed</w><w>in</w><w>gratia</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>conuersati</w>
+<lb xml:id="P105vC1L6-VL78" n="6"/><w>sumus</w><w>in</w><w>hoc</w><w>mundo</w><w>abundan
+<lb break="no" xml:id="P105vC1L7-VL78" n="7"/>tius</w><w>autem</w><w>ad</w><w>uos</w><pc>·</pc></ab><ab n="B08K1V13"><w>Non</w><w>eni<ex>m</ex></w><w>alia</w>
+<lb xml:id="P105vC1L8-VL78" n="8"/><w>scribim<ex>us</ex></w><w>uobis</w><w>qua<ex>m</ex></w><w>quae</w><w>le
+<lb break="no" xml:id="P105vC1L9-VL78" n="9"/>gistis</w><w>et</w><w>cognouistis</w><pc>·</pc><w>Spero</w>
+<lb xml:id="P105vC1L10-VL78" n="10"/><w>autem</w><w>quod</w><w>usq<ex>ue</ex></w><w>in</w><w>finem</w><w>cognos
+<lb break="no" xml:id="P105vC1L11-VL78" n="11"/>cetis</w></ab><ab n="B08K1V14"><w>sicut</w><w>et</w><w>cognouistis</w><w>nos</w>
+<lb xml:id="P105vC1L12-VL78" n="12"/><w>ex</w><w>parte</w><w>quia</w><w>gloria</w>
+<lb xml:id="P105vC1L13-VL78" n="13"/><w>u<ex>est</ex>ra</w><w>sumus</w><w>sicut</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P105vC1L14-VL78" n="14"/><w>uos</w><w>n<ex>ost</ex>ra</w><w>in</w><w>die</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w>
+<lb xml:id="P105vC1L15-VL78" n="15"/><w>n<ex>ost</ex>ri</w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w></ab><ab n="B08K1V15"><w><ex rend="&amp;">et</ex></w><w>hac</w>
+<lb xml:id="P105vC1L16-VL78" n="16"/><w>confidentia</w><w>uolui</w>
+<lb xml:id="P105vC1L17-VL78" n="17"/><w>prius</w><w>uenire</w><w>ad</w><w>uos</w>
+<lb xml:id="P105vC1L18-VL78" n="18"/><w>ut</w><w>secunda<ex>m</ex></w><w>gratiam</w><w>haber<ex rend="&amp;">et</ex>is</w></ab><ab n="B08K1V16"><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P105vC1L19-VL78" n="19"/><w>p<ex>er</ex></w><w>uos</w><w>transire</w><w>in</w><w>mace
+<lb break="no" xml:id="P105vC1L20-VL78" n="20"/>doniam</w><pc>·</pc><w>et</w><w>iter<ex>um</ex></w><w>a</w><w>macedo
+<lb break="no" xml:id="P105vC1L21-VL78" n="21"/>nia</w><w>uenire</w><w>ad</w><w>uos</w><w>et</w>
+<lb xml:id="P105vC1L22-VL78" n="22"/><w>a</w><w>uobis</w><w>deduci</w><w>in</w>
+<lb xml:id="P105vC1L23-VL78" n="23"/><w>iudeam</w><pc>·</pc></ab><ab n="B08K1V17"><w>Cum</w><w>hoc</w><w>ergo</w><w>uo
+<lb break="no" xml:id="P105vC1L24-VL78" n="24"/>luissem</w><w>numquid</w><w>leuitate</w><w>u
+<lb break="no" xml:id="P105vC1L25-VL78" n="25"/>sus</w><w>sum</w><w>aut</w><w>quae</w><w>cogito</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w>
+<lb xml:id="P105vC1L26-VL78" n="26"/><w>carnem</w><w>cogito</w><pc>·</pc><w>ut</w><w>sit</w><w>apud</w><w>me</w>
+<lb xml:id="P105vC1L27-VL78" n="27"/><w>est</w><w><ex rend="&amp;">et</ex></w><w>non</w><pc>·</pc></ab><ab n="B08K1V18"><w>Fidelis</w>
+<lb xml:id="P105vC1L28-VL78" n="28"/><w>au<ex>tem</ex></w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><w>quia</w><w>sermo</w><w>n<ex>oste</ex>r</w><w>qui</w><w>sit</w><w>ad</w>
+<pb xml:id="P106r-VL78" n="106r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>2</w></fw></seg>
+<cb xml:id="P106rC2-VL78" n="2"/>
+<lb xml:id="P106rC2L1-VL78" n="1"/><w>uos</w><pc>·</pc><w>non</w><w>e<ex>st</ex></w><w>in</w><w>illo</w><w>e<ex>st</ex></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>non</w><pc>·</pc><w>sed</w><w>est</w>
+<lb xml:id="P106rC2L2-VL78" n="2"/><w>in</w><w>illo</w><w>e<ex>st</ex></w><pc>·</pc></ab><ab n="B08K1V19"><w><abbr type="nomSac">D<hi rend="overline">i</hi></abbr></w><w>eni<ex>m</ex></w><w>filius</w><w><abbr type="nomSac">i<hi rend="overline">hs</hi></abbr></w><w><abbr type="nomSac">x<hi rend="overline">ps</hi></abbr></w>
+<lb xml:id="P106rC2L3-VL78" n="3"/><w>in</w><w>uobis</w><w>per</w><w>nos</w><w>praedica
+<lb break="no" xml:id="P106rC2L4-VL78" n="4"/>tus</w><w>est</w><w>per</w><w>me</w><w><ex rend="&amp;">et</ex></w><app><rdg type="orig" hand="firsthand"><w>saluanum</w></rdg><rdg type="corr" hand="corrector"><w>siluanum</w></rdg></app><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P106rC2L5-VL78" n="5"/><w>timotheum</w><pc>·</pc><w>Non</w><w>fuit</w><w>est</w>
+<lb xml:id="P106rC2L6-VL78" n="6"/><w><ex rend="&amp;">et</ex></w><w>non</w><pc>·</pc><w>Sed</w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="firsthand"><w>est</w></rdg></app><w>in</w><w>illo</w><w>fu
+<lb break="no" xml:id="P106rC2L7-VL78" n="7"/>it</w><pc>·</pc></ab><ab n="B08K1V20"><w>quotquot</w><w>eni<ex>m</ex></w><w>p<ex>ro</ex>missiones</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w>
+<lb xml:id="P106rC2L8-VL78" n="8"/><w>s<ex>unt</ex></w><w>in</w><w>illo</w><w>e<ex>st</ex></w><pc>·</pc><w>Ideo</w><w><ex rend="&amp;">et</ex></w><w>per</w><w>ipsum</w>
+<lb xml:id="P106rC2L9-VL78" n="9"/><w>amen</w><w>deo</w><w>ad</w><w>gloriam</w><w>n<ex>ost</ex>ram</w><w><hi rend="alt">honore<ex>m</ex></hi></w><w><hi rend="alt">p<ex>er</ex></hi></w><w><hi rend="alt">nos</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note>
+<lb xml:id="P106rC2L10-VL78" n="10"/></ab><ab n="B08K1V21"><w>qui</w><w>autem</w><w>confirmat</w>
+<lb xml:id="P106rC2L11-VL78" n="11"/><w>nos</w><w>nobiscum</w><w>in</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><w><ex rend="&amp;">et</ex></w><w>qui</w><w>un
+<lb break="no" xml:id="P106rC2L12-VL78" n="12"/>xit</w><w>nos</w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w></ab><ab n="B08K1V22"><w><ex rend="&amp;">et</ex></w><w>qui</w><w>signauit</w><w>nos</w>
+<lb xml:id="P106rC2L13-VL78" n="13"/><w>et</w><w>dedit</w><w>pignus</w>
+<lb xml:id="P106rC2L14-VL78" n="14"/><w><abbr type="nomSac">s<hi rend="overline">ps</hi></abbr></w><w>in</w><w>cordibus</w>
+<lb xml:id="P106rC2L15-VL78" n="15"/><w>nostris</w><pc>·</pc></ab><ab n="B08K1V23"><w>Ego</w><w>aute<ex>m</ex></w><w>testem</w><w><abbr type="nomSac">d<hi rend="overline">m</hi></abbr></w>
+<lb xml:id="P106rC2L16-VL78" n="16"/><w>inuoco</w><w>in</w><w>animam</w><w>meam</w>
+<lb xml:id="P106rC2L17-VL78" n="17"/><w>quod</w><w>parcens</w><w>uobis</w>
+<lb xml:id="P106rC2L18-VL78" n="18"/><w>n<ex>on</ex></w><w>ueni</w><w>ultra</w><w>corinthum</w><pc>·</pc></ab><ab n="B08K1V24"><w>N<ex>on</ex></w>
+<lb xml:id="P106rC2L19-VL78" n="19"/><w>quia</w><w>dominantur</w><w>fidei</w>
+<lb xml:id="P106rC2L20-VL78" n="20"/><w>u<ex>est</ex>rae</w><pc>·</pc><w>sed</w><w>adiutores</w><w>sumus</w>
+<lb xml:id="P106rC2L21-VL78" n="21"/><w>gaudii</w><w>u<ex>est</ex>ri</w><pc>·</pc><w>Nam</w><w>fide</w>
+<lb xml:id="P106rC2L22-VL78" n="22"/><w>statis</w><pc>·</pc></ab></div><div n="B08K2" type="chapter"><ab n="B08K2V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>II</w></num></seg><w>Statui</w><w>au<ex>tem</ex></w><w>hoc</w><w>ipsum</w>
+<lb xml:id="P106rC2L23-VL78" n="23"/><w>apud</w><w>ut</w><w>non</w><w>in</w><w>tristicia</w><w>ue
+<lb break="no" xml:id="P106rC2L24-VL78" n="24"/>nirem</w><w>ad</w><w>uos</w><pc>·</pc></ab><ab n="B08K2V2"><w>Si</w><w>eni<ex>m</ex></w><w>ego</w><w>con
+<lb break="no" xml:id="P106rC2L25-VL78" n="25"/>tristo</w><w>uos</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>quis</w><w>e<ex>st</ex></w><w>qui</w><w>me</w>
+<lb xml:id="P106rC2L26-VL78" n="26"/><w>laetificet</w><pc>·</pc><w>nisi</w><w>qui</w><w>c<ex>on</ex>trista
+<lb break="no" xml:id="P106rC2L27-VL78" n="27"/>tur</w><w>ex</w><w>me</w><pc>·</pc></ab><ab n="B08K2V3"><w><ex rend="&amp;">et</ex></w><w>hoc</w><w>ipsum</w>
+<lb xml:id="P106rC2L28-VL78" n="28"/><w>scripsi</w><w>uob<ex>is</ex></w><pc>·</pc><w>ut</w><w>n<ex>on</ex></w><w>cu<ex>m</ex></w><w>uenero</w>
+<pb xml:id="P106v-VL78" n="106v" type="folio"/>
+<cb xml:id="P106vC1-VL78" n="1"/>
+<lb xml:id="P106vC1L1-VL78" n="1"/><w>tristitiam</w><w>sup<ex>er</ex></w><w>tristia<ex>m</ex></w><w>habea<ex>m</ex></w><w>de</w><w>quib<ex>us</ex></w>
+<lb xml:id="P106vC1L2-VL78" n="2"/><w>oportuerat</w><w>me</w><w>gaudere</w><w>c<ex>on</ex>fide<hi rend="lig">ns</hi></w><w>i<ex>n</ex></w>
+<lb xml:id="P106vC1L3-VL78" n="3"/><w>omnib<ex>us</ex></w><w>uob<ex>is</ex></w><pc>·</pc><w>q<ex>u</ex>ia</w><w>mecu<ex>m</ex></w><w>gaudiu<ex>m</ex></w><w>om
+<lb break="no" xml:id="P106vC1L4-VL78" n="4"/>niu<ex>m</ex></w><w>u<ex>est</ex>r<ex>u</ex>m</w><w>est</w><pc>·</pc></ab><ab n="B08K2V4"><w>Nam</w><w>ex</w><w>multa</w>
+<lb xml:id="P106vC1L5-VL78" n="5"/><w>tribulatione</w><w><ex rend="&amp;">et</ex></w><w>angustia</w><w>cordis</w>
+<lb xml:id="P106vC1L6-VL78" n="6"/><w>scripsi</w><w>uobis</w><w>p<ex>er</ex></w><w>multas</w><w>lacri
+<lb break="no" xml:id="P106vC1L7-VL78" n="7"/>mas</w><w>n<ex>on</ex></w><w>ut</w><w>contristemini</w><pc>·</pc><w>sed</w>
+<lb xml:id="P106vC1L8-VL78" n="8"/><w>ut</w><w>sciatis</w><w>qua<ex>m</ex></w><w>caritate<ex>m</ex></w><w>habeo</w>
+<lb xml:id="P106vC1L9-VL78" n="9"/><w>abundatius</w><w>in</w><w>uobis</w><pc>·</pc></ab><ab n="B08K2V5"><w>Si</w><w>quis</w>
+<lb xml:id="P106vC1L10-VL78" n="10"/><w>au<ex>tem</ex></w><w>contristau<ex>it</ex></w><pc>·</pc><w>non</w><w>me</w><w>c<ex>on</ex>trista
+<lb break="no" xml:id="P106vC1L11-VL78" n="11"/>uit</w><pc>·</pc><w>sed</w><w>ex</w><w>parte</w><w>ut</w><w>non</w><w>one
+<lb break="no" xml:id="P106vC1L12-VL78" n="12"/>re<ex>m</ex></w><w>om<ex>ne</ex>s</w><w>uos</w><pc>·</pc></ab><ab n="B08K2V6"><w>Suffic<ex>it</ex></w><w>illi</w><w>q<ex>u</ex>i</w><w>ei<ex>us</ex>modi</w><w>e<ex>st</ex></w>
+<lb xml:id="P106vC1L13-VL78" n="13"/><w>obiurgatio</w><w>haec</w><pc>·</pc><w>quæ</w><w>fit</w><w>a</w><w>plurib<ex>us</ex></w>
+<lb xml:id="P106vC1L14-VL78" n="14"/></ab><ab n="B08K2V7"><w>Ita</w><w>ut</w><w>e</w><w>contrario</w><w>magis</w>
+<lb xml:id="P106vC1L15-VL78" n="15"/><w>donetis</w><w>et</w><w>consolemini</w><pc>·</pc><w>ne</w>
+<lb xml:id="P106vC1L16-VL78" n="16"/><w>forte</w><pc>·</pc><w>abundantiori</w><w>tristitia</w>
+<lb xml:id="P106vC1L17-VL78" n="17"/><w>absorbeat<ex>ur</ex></w><w>qui</w><w>eiusmodi</w><w>e<ex>st</ex></w>
+<lb xml:id="P106vC1L18-VL78" n="18" rend="hang"/></ab><ab n="B08K2V8"><w><hi rend="cap3"><hi rend="rubric">P</hi></hi>ropt<ex>er</ex></w><w>q<ex>uo</ex>d</w><w>obsecro</w><w>uos</w><w>ut</w><w>c<ex>on</ex>firmetis</w>
+<lb xml:id="P106vC1L19-VL78" n="19"/><w>in</w><w>illum</w><w>caritatem</w><pc>·</pc></ab><ab n="B08K2V9"><w>Ideo</w><w>eni<ex>m</ex></w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P106vC1L20-VL78" n="20"/><w>scripsi</w><w>uobis</w><pc>·</pc><w>ut</w><w>cognosca<ex>m</ex></w><w>experi
+<lb break="no" xml:id="P106vC1L21-VL78" n="21"/>mentu<ex>m</ex></w><w>u<ex>est</ex>rum</w><pc>·</pc><w>an</w><w>in</w><w>omnib<ex>us</ex></w>
+<lb xml:id="P106vC1L22-VL78" n="22"/><w>obedientes</w><w>sitis</w><pc>·</pc></ab><ab n="B08K2V10"><w>Cui</w><w>au<ex>tem</ex></w><w>aliq<ex>ui</ex>d</w><w>do
+<lb break="no" xml:id="P106vC1L23-VL78" n="23"/>nastis</w><w><ex rend="&amp;">et</ex></w><w>ego</w><pc>·</pc><w>Nam</w><w>et</w><w>ego</w><w>q<ex>uo</ex>d</w>
+<lb xml:id="P106vC1L24-VL78" n="24"/><w>donaui</w><pc>·</pc><w>si</w><w>quid</w><w>donaui</w>
+<lb xml:id="P106vC1L25-VL78" n="25"/><w>p<ex>ro</ex>pter</w><w>uos</w><w>in</w><w>p<ex>er</ex>sona</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc></ab><ab n="B08K2V11"><w>Ut</w>
+<lb xml:id="P106vC1L26-VL78" n="26"/><w>non</w><w>circu<ex>m</ex>ueniamur</w><pc>·</pc><w>a</w>
+<lb xml:id="P106vC1L27-VL78" n="27"/><w>satana</w><pc>·</pc><w>Non</w><w>eni<ex>m</ex></w><w>ignoramus</w>
+<lb xml:id="P106vC1L28-VL78" n="28"/><w>cogitationes</w><w><hi rend="alt">uersutias</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>eius</w>
+<pb xml:id="P107r-VL78" n="107r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>3</w></fw></seg>
+<cb xml:id="P107rC2-VL78" n="2"/>
+<lb xml:id="P107rC2L1-VL78" n="1" rend="hang"/></ab><ab n="B08K2V12"><w><hi rend="cap2"><hi rend="rubric">C</hi></hi>um</w><w>uenisse<ex>m</ex></w><w>aut<ex>em</ex></w><w>troade</w><w>p<ex>ro</ex>pter</w>
+<lb xml:id="P107rC2L2-VL78" n="2"/><w>euangelium</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>osti
+<lb break="no" xml:id="P107rC2L3-VL78" n="3"/>u<ex>m</ex></w><w>mihi</w><w>ap<ex>er</ex>tum</w><w>esset</w><w>in</w><w><abbr type="nomSac">d<hi rend="overline">no</hi></abbr></w>
+<lb xml:id="P107rC2L4-VL78" n="4"/></ab><ab n="B08K2V13"><w>non</w><w>habui</w><w>requie<ex>m</ex></w><w><abbr type="nomSac">s<hi rend="overline">pu</hi></abbr></w>
+<lb xml:id="P107rC2L5-VL78" n="5"/><w>meo</w><pc>·</pc><w>eo</w><w>q<ex>uo</ex>d</w><w>n<ex>on</ex></w><w>inuenerim</w><w>titu<ex>m</ex></w>
+<lb xml:id="P107rC2L6-VL78" n="6"/><w>fratre<ex>m</ex></w><w>meum</w><pc>·</pc><w>Sed</w><w>uale</w><w>faci
+<lb break="no" xml:id="P107rC2L7-VL78" n="7"/>ens</w><w>eis</w><pc>·</pc><w>profectus</w><w>sum</w>
+<lb xml:id="P107rC2L8-VL78" n="8"/><w>in</w><w>macedonia<ex>m</ex></w><pc>·</pc></ab><ab n="B08K2V14"><w><abbr type="nomSac"><hi rend="overline">Do</hi></abbr></w><w>autem</w>
+<lb xml:id="P107rC2L9-VL78" n="9"/><w>gratias</w><w>qui</w><w>semp<ex>er</ex></w><w>trium
+<lb break="no" xml:id="P107rC2L10-VL78" n="10"/>phat</w><w>nos</w><w>in</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>odo
+<lb break="no" xml:id="P107rC2L11-VL78" n="11"/>rem</w><w>notitiae</w><w>suæ</w>
+<lb xml:id="P107rC2L12-VL78" n="12"/><w>manifestat</w><w>p<ex>er</ex></w><w>nos</w><w>in</w><w>om<ex>n</ex>i</w>
+<lb xml:id="P107rC2L13-VL78" n="13"/><w>loco</w><pc>·</pc></ab><ab n="B08K2V15"><w>Quia</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><w>bonus</w><w>odor</w><w>sum<ex>us</ex></w>
+<lb xml:id="P107rC2L14-VL78" n="14"/><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><w>in</w><w>his</w><w>q<ex>u</ex>i</w><w>salui</w><w>fiunt</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P107rC2L15-VL78" n="15"/><w>in</w><w>his</w><w>q<ex>u</ex>i</w><w>pereunt</w><pc>·</pc></ab><ab n="B08K2V16"><w>Aliis</w><w>q<ex>u</ex>idem</w>
+<lb xml:id="P107rC2L16-VL78" n="16"/><w>odor</w><w>mortis</w><w>in</w><w>morte<ex>m</ex></w><pc>·</pc><w>Aliis</w>
+<lb xml:id="P107rC2L17-VL78" n="17"/><w>aut<ex>em</ex></w><w>odor</w><w>uitæ</w><w>in</w><w>uita<ex>m</ex></w><pc>·</pc><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P107rC2L18-VL78" n="18"/><w>haec</w><w>quis</w><w>ta<ex>m</ex></w><w>idoneus</w><pc>·</pc></ab><ab n="B08K2V17"><w>N<ex>on</ex></w><w>eni<ex>m</ex></w>
+<lb xml:id="P107rC2L19-VL78" n="19"/><w>sum<ex>us</ex></w><w>sicut</w><w>plurimi</w><w>adulte
+<lb break="no" xml:id="P107rC2L20-VL78" n="20"/>rantes</w><w>uerbu<ex>m</ex></w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc><w>Sed</w><w>ex</w>
+<lb xml:id="P107rC2L21-VL78" n="21"/><w>sinceritate</w><w>sic<ex>ut</ex></w><w>ex</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><w>co
+<lb break="no" xml:id="P107rC2L22-VL78" n="22"/>ram</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><pc>.</pc><w>in</w><w><abbr type="nomSac">x<hi rend="overline">p</hi>o</abbr></w><w>loquimur</w>
+<lb xml:id="P107rC2L23-VL78" n="23" rend="hang"/></ab></div><div n="B08K3" type="chapter"><ab n="B08K3V1"><seg type="margin" subtype="lineright"><pc>·</pc><num type="chapNum"><w>III</w></num></seg><w>Incipim<ex>us</ex></w><w>iteru<ex>m</ex></w><w>nosmet</w><w>ipsos</w><w>co<ex>m</ex>
+<lb break="no" xml:id="P107rC2L24-VL78" n="24"/>m<ex>en</ex>dare</w><w>uob<ex>is</ex></w><pc>·</pc><w>aut</w><w>nu<ex>m</ex>q<ex>ui</ex>d</w><w>egem<ex>us</ex></w>
+<lb xml:id="P107rC2L25-VL78" n="25"/><w>sic<ex>ut</ex></w><w>q<ex>u</ex>ida<ex>m</ex></w><w>comm<ex>en</ex>daticiis</w><w>ep<ex>isto</ex>lis</w><w>ad</w>
+<lb xml:id="P107rC2L26-VL78" n="26"/><w>uos</w><w>aut</w><w>ex</w><w>uobis</w>
+<lb xml:id="P107rC2L27-VL78" n="27" rend="hang"/></ab><ab n="B08K3V2"><w>Epistola</w><w>nostra</w>
+<lb xml:id="P107rC2L28-VL78" n="28"/><w>uos</w><w>estis</w><w>scripta</w><w>in</w>
+<pb xml:id="P107v-VL78" n="107v" type="folio"/>
+<cb xml:id="P107vC1-VL78" n="1"/>
+<lb xml:id="P107vC1L1-VL78" n="1"/><w>cordibus</w><w>n<ex>ost</ex>ris</w><w>quae</w><w>scitur</w>
+<lb xml:id="P107vC1L2-VL78" n="2"/><w>et</w><w>legitur</w><w>ab</w><w>omnibus</w>
+<lb xml:id="P107vC1L3-VL78" n="3"/><w>hominibus</w></ab><ab n="B08K3V3"><w>manifestati</w><pc>·</pc>
+<lb xml:id="P107vC1L4-VL78" n="4"/><w>q<ex>uonia</ex>m</w><w>epistola</w><w>estis</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><w>ministra
+<lb break="no" xml:id="P107vC1L5-VL78" n="5"/>ta</w><w>a</w><w>nobis</w><w><ex rend="&amp;">et</ex></w><w>scripta</w>
+<lb xml:id="P107vC1L6-VL78" n="6"/><w>non</w><w>atramento</w><w>sed</w><w><abbr type="nomSac">s<hi rend="overline">pu</hi></abbr></w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w>
+<lb xml:id="P107vC1L7-VL78" n="7"/><w>uiui</w><pc>·</pc><w>Non</w><w>in</w><w>tabulis</w><w>lapide
+<lb break="no" xml:id="P107vC1L8-VL78" n="8"/>is</w><pc>·</pc><w>sed</w><w>in</w><w>tabulis</w><w>cordis</w>
+<lb xml:id="P107vC1L9-VL78" n="9"/><w>carnalibus</w><pc>·</pc></ab><ab n="B08K3V4"><w>Fiduciam</w><w>aute<ex>m</ex></w><w>ta
+<lb break="no" xml:id="P107vC1L10-VL78" n="10"/>lem</w><w>habemus</w><w>per</w><w><abbr type="nomSac">x<hi rend="overline">pm</hi></abbr></w>
+<lb xml:id="P107vC1L11-VL78" n="11"/><w>ad</w><w><abbr type="nomSac">d<hi rend="overline">m</hi></abbr></w></ab><ab n="B08K3V5"><w>non</w><w>quod</w><w>sufficientes</w>
+<lb xml:id="P107vC1L12-VL78" n="12"/><w>simus</w><w>cogitare</w><w>aliquid</w><w>a</w><w>no
+<lb break="no" xml:id="P107vC1L13-VL78" n="13"/>bis</w><w>quasi</w><w>ex</w><w>nobis</w><w>sed</w><w>sufficien
+<lb break="no" xml:id="P107vC1L14-VL78" n="14"/>tia</w><w>n<ex>ost</ex>ra</w><w>ex</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><w>est</w></ab><ab n="B08K3V6"><w>qui</w><w>et</w><w>ido
+<lb break="no" xml:id="P107vC1L15-VL78" n="15"/>neos</w><w>nos</w><w>fecit</w><w>ministros</w><w>noui</w>
+<lb xml:id="P107vC1L16-VL78" n="16"/><w>testamenti</w><w>non</w><w>littera</w><w>sed</w>
+<lb xml:id="P107vC1L17-VL78" n="17"/><w><abbr type="nomSac">s<hi rend="overline">pu</hi></abbr></w><pc>·</pc><w>Littera</w><w>enim</w><w>occidit</w>
+<lb xml:id="P107vC1L18-VL78" n="18"/><w><abbr type="nomSac">s<hi rend="overline">ps</hi></abbr></w><w>aut<ex>em</ex></w><w>uiuificat</w><pc>·</pc></ab><ab n="B08K3V7"><w>Quod</w><w>si</w>
+<lb xml:id="P107vC1L19-VL78" n="19"/><w>ministratio</w><w>litteris</w><w>mortis</w><w>litte
+<lb break="no" xml:id="P107vC1L20-VL78" n="20"/>ris</w><w>deformata</w><w>in</w><w>lapidibus</w><w>fu
+<lb break="no" xml:id="P107vC1L21-VL78" n="21"/>it</w><w>in</w><w>gloria</w><pc>·</pc><w>Ita</w><w>ut</w><w>non</w><w>possent</w>
+<lb xml:id="P107vC1L22-VL78" n="22"/><w>intendere</w><w>filii</w><w>israhel</w><w>in</w>
+<lb xml:id="P107vC1L23-VL78" n="23"/><w>faciem</w><w>moysi</w><w>p<ex>ro</ex>pter</w><w>glori
+<lb break="no" xml:id="P107vC1L24-VL78" n="24"/>am</w><w>uultus</w><w>eius</w><w>quae</w>
+<lb xml:id="P107vC1L25-VL78" n="25"/><w>euacuatur</w></ab><ab n="B08K3V8"><w>quomodo</w><w>non</w><w>ma
+<lb break="no" xml:id="P107vC1L26-VL78" n="26"/>gis</w><w>ministratio</w><w><abbr type="nomSac">s<hi rend="overline">ps</hi></abbr></w><w>erit</w>
+<lb xml:id="P107vC1L27-VL78" n="27"/><w>in</w><w>gloria</w><pc>·</pc></ab><ab n="B08K3V9"><w>Nam</w><w>si</w><w>ministratio</w>
+<lb xml:id="P107vC1L28-VL78" n="28"/><w>damnationis</w><w>gloria</w><w>e<ex>st</ex></w><w>multo</w>
+<pb xml:id="P108r-VL78" n="108r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><w>3</w></fw></seg>
+<cb xml:id="P108rC2-VL78" n="2"/>
+<lb xml:id="P108rC2L1-VL78" n="1"/><w>magis</w><w>abundet</w><w>ministerium</w>
+<lb xml:id="P108rC2L2-VL78" n="2"/><w>iusticiae</w><w>in</w><w>gloria</w>
+<lb xml:id="P108rC2L3-VL78" n="3" rend="hang"/></ab><ab n="B08K3V10"><w>Na<ex>m</ex></w><w>nec</w><w>glorificatum</w><w>e<ex>st</ex></w><w>quod</w><w>cla
+<lb break="no" xml:id="P108rC2L4-VL78" n="4"/>ruit</w><w>in</w><w>hac</w><w>parte</w>
+<lb xml:id="P108rC2L5-VL78" n="5"/><w>propter</w><w>excellentem</w>
+<lb xml:id="P108rC2L6-VL78" n="6"/><w>gloriam</w><pc>·</pc></ab><ab n="B08K3V11"><w>Si</w><w>enim</w><w>quod</w><w>euacu
+<lb break="no" xml:id="P108rC2L7-VL78" n="7"/>tur</w><w>p<ex>er</ex></w><w>gloriam</w><w>e<ex>st</ex></w><w>multo</w><w>magis</w>
+<lb xml:id="P108rC2L8-VL78" n="8"/><w>quod</w><w>manet</w><w>in</w><w>gloria</w><w>e<ex>st</ex></w><pc>·</pc></ab><ab n="B08K3V12"><w>Habentes</w>
+<lb xml:id="P108rC2L9-VL78" n="9"/><w>ergo</w><w>talem</w><w>spem</w><pc>·</pc><w>multa</w>
+<lb xml:id="P108rC2L10-VL78" n="10"/><w>fiducia</w><w>utimur</w><pc>·</pc></ab><ab n="B08K3V13"><w>et</w><w>non</w>
+<lb xml:id="P108rC2L11-VL78" n="11"/><w>sicut</w><w>moyses</w><w>ponebat</w><w>uela
+<lb break="no" xml:id="P108rC2L12-VL78" n="12"/>men</w><w>sup<ex>er</ex></w><w>faciem</w><w>suam</w><pc>·</pc><w>ut</w>
+<lb xml:id="P108rC2L13-VL78" n="13"/><w>non</w><w>intenderent</w><w>filii</w><w>isr<ex>ahe</ex>l</w>
+<lb xml:id="P108rC2L14-VL78" n="14"/><w>in</w><w>faciem</w><w>eius</w><w><hi rend="alt">fine<ex>m</ex></hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>quae</w><w>euacuatur</w>
+<lb xml:id="P108rC2L15-VL78" n="15" rend="hang"/></ab><ab n="B08K3V14"><w>Sed</w><w>si</w><w>obtunsi</w><w>sunt</w><w>sensus</w><w>eo
+<lb break="no" xml:id="P108rC2L16-VL78" n="16"/>rum</w><pc>·</pc><w>Usq<ex>ue</ex></w><w>in</w><app><rdg type="orig" hand="firsthand"><w>odiernu<ex>m</ex></w></rdg><rdg type="corr" hand="corrector"><w>hodiernu<ex>m</ex></w></rdg></app><w>enim</w><w>di
+<lb break="no" xml:id="P108rC2L17-VL78" n="17"/>em</w><w>id</w><w>ipsum</w><w>uelamen</w><w>in</w>
+<lb xml:id="P108rC2L18-VL78" n="18"/><w>lectione</w><w>ueteris</w><w>testamenti</w>
+<lb xml:id="P108rC2L19-VL78" n="19"/><w>non</w><w>reuelatum</w><app><rdg type="orig" hand="firsthand"><w>quia</w></rdg><rdg type="corr" hand="corrector"></rdg></app>
+<lb xml:id="P108rC2L20-VL78" n="20"/><w>quia</w><w>in</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><w>euacuat<ex>ur</ex></w><pc>·</pc></ab><ab n="B08K3V15"><w>Sed</w><w>usque</w>
+<lb xml:id="P108rC2L21-VL78" n="21"/><w>in</w><w>hodiernum</w><w>die<ex>m</ex></w><w>quotiens</w>
+<lb xml:id="P108rC2L22-VL78" n="22"/><w>legitur</w><pc>·</pc><w>moyses</w><w>uelam<ex>en</ex></w><w>est</w><w>posi
+<lb break="no" xml:id="P108rC2L23-VL78" n="23"/>tus</w><w>super</w><w>cor</w><w>eorum</w><pc>·</pc></ab><ab n="B08K3V16"><w>Cum</w>
+<lb xml:id="P108rC2L24-VL78" n="24"/><w>au<ex>tem</ex></w><w><hi rend="alt">uero</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>conu<ex>er</ex>sus</w><w>fuerit</w><w>ad</w><w><abbr type="nomSac">d<hi rend="overline">m</hi></abbr></w><w>au
+<lb break="no" xml:id="P108rC2L25-VL78" n="25"/>feretur</w><w>uelamen</w><pc>·</pc></ab><ab n="B08K3V17"><w><abbr type="nomSac">D<hi rend="overline">ns</hi></abbr></w><w>autem</w>
+<lb xml:id="P108rC2L26-VL78" n="26"/><w><abbr type="nomSac">s<hi rend="overline">ps</hi></abbr></w><w>est</w><pc>·</pc><w>Ubi</w><w>autem</w><w><abbr type="nomSac">s<hi rend="overline">ps</hi></abbr></w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w>
+<lb xml:id="P108rC2L27-VL78" n="27"/><w>ibi</w><w>libertas</w><pc>·</pc></ab><ab n="B08K3V18"><w>Nos</w><w>au<ex>tem</ex></w><w>omnes</w>
+<lb xml:id="P108rC2L28-VL78" n="28"/><w>reuelata</w><w>faciae</w>
+<pb xml:id="P108v-VL78" n="108v" type="folio"/>
+<cb xml:id="P108vC1-VL78" n="1"/>
+<lb xml:id="P108vC1L1-VL78" n="1"/><w>gloriam</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><w>contemplantes</w>
+<lb xml:id="P108vC1L2-VL78" n="2"/><w>in</w><w>eandem</w><w>imaginem</w><w>tra<hi rend="lig">ns</hi>formam<ex>ur</ex></w>
+<lb xml:id="P108vC1L3-VL78" n="3"/><w>a</w><w>claritate</w><w>in</w><w>claritate<ex>m</ex></w><w>tamquam</w>
+<lb xml:id="P108vC1L4-VL78" n="4"/><w>a</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><w><abbr type="nomSac">s<hi rend="overline">spu</hi></abbr></w><pc>·</pc></ab></div><div n="B08K4" type="chapter"><ab n="B08K4V1"><seg type="margin" subtype="lineleft"><num type="chapNum"><w>IV</w></num></seg><w>Ideo</w><w>habentes</w>
+<lb xml:id="P108vC1L5-VL78" n="5"/><w>hanc</w><w>ministratione<ex>m</ex></w><w>iuxta</w><w>quod</w>
+<lb xml:id="P108vC1L6-VL78" n="6"/><w>misericordia<ex>m</ex></w><w><ex>con</ex>secuti</w><w>sum<ex>us</ex></w><w>n<ex>on</ex></w><w>deficiam<ex>us</ex></w>
+<lb xml:id="P108vC1L7-VL78" n="7"/></ab><ab n="B08K4V2"><w>sed</w><w>abdicemus</w><w>occulta</w>
+<lb xml:id="P108vC1L8-VL78" n="8"/><w>dedecoris</w><pc>·</pc><w>non</w><w>ambulantes</w>
+<lb xml:id="P108vC1L9-VL78" n="9"/><w>in</w><w>astutia</w><pc>·</pc><w>neque</w><w>adulteran
+<lb break="no" xml:id="P108vC1L10-VL78" n="10"/>tes</w><w>uerbum</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc><w>sed</w><w>in</w>
+<lb xml:id="P108vC1L11-VL78" n="11"/><w>manifestatione</w><w>ueritatis</w><w>commen
+<lb break="no" xml:id="P108vC1L12-VL78" n="12"/>dantes</w><w>nosmet</w><w>ipsos</w><w>ad</w><w>omne<ex>m</ex></w><w>c<ex>on</ex>sci
+<lb break="no" xml:id="P108vC1L13-VL78" n="13"/>encia<ex>m</ex></w><w>hominu<ex>m</ex></w><w>coram</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><pc>·</pc>
+<lb xml:id="P108vC1L14-VL78" n="14" rend="hang"/></ab><ab n="B08K4V3"><w>Quod</w><w>si</w><w>etiam</w><w>opertum</w><w>est</w>
+<lb xml:id="P108vC1L15-VL78" n="15"/><w>euuangelium</w><w>n<ex>ost</ex>r<ex>u</ex>m</w><w>in</w><w>his</w><w>qui</w><w>pere
+<lb break="no" xml:id="P108vC1L16-VL78" n="16"/>unt</w><w>est</w><w>opertum</w>
+<lb xml:id="P108vC1L17-VL78" n="17"/></ab><ab n="B08K4V4"><w>In</w><w>quibus</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>huius</w><w>saeculi</w>
+<lb xml:id="P108vC1L18-VL78" n="18"/><w>et</w><w>caecauit</w><w>mentes</w>
+<lb xml:id="P108vC1L19-VL78" n="19"/><w>infidelium</w><pc>·</pc><w>Ut</w><w>non</w><w>fulgeat</w>
+<lb xml:id="P108vC1L20-VL78" n="20"/><w>illuminatio</w><w>euangelii</w>
+<lb xml:id="P108vC1L21-VL78" n="21"/><w>gloriae</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc><w>qui</w><w>est</w><w>ima
+<lb break="no" xml:id="P108vC1L22-VL78" n="22"/>go</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc></ab><ab n="B08K4V5"><w>Non</w><w>eni<ex>m</ex></w><w>nosmet</w><w>ipsos</w>
+<lb xml:id="P108vC1L23-VL78" n="23"/><w>predicamus</w><pc>·</pc><w>sed</w><w><abbr type="nomSac">i<hi rend="overline">hm</hi></abbr></w><w><abbr type="nomSac">x<hi rend="overline">pm</hi></abbr></w><w><abbr type="nomSac">d<hi rend="overline">nm</hi></abbr></w>
+<lb xml:id="P108vC1L24-VL78" n="24"/><w>nos</w><w>aut<ex>em</ex></w><w>seruos</w><w>u<ex>est</ex>ros</w><w>per</w>
+<lb xml:id="P108vC1L25-VL78" n="25"/><w><abbr type="nomSac">i<hi rend="overline">hm</hi></abbr></w><pc>·</pc></ab><ab n="B08K4V6"><w>quo<ex>niam</ex></w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><w>qui</w><w>dix<ex>it</ex></w><w>de</w><w>tenebris</w>
+<lb xml:id="P108vC1L26-VL78" n="26"/><w>luce<ex>m</ex></w><w>splendescere</w><w>illux<ex>it</ex></w><w>in</w>
+<lb xml:id="P108vC1L27-VL78" n="27"/><w>cordib<ex>us</ex></w><w>n<ex>ost</ex>ris</w><pc>·</pc><w>ad</w><w>illuminatione<ex>m</ex></w>
+<lb xml:id="P108vC1L28-VL78" n="28"/><w>scientiae</w><w>claritatis</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>in</w><w>fa
+<pb xml:id="P109r-VL78" n="109r" type="folio" break="no"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><seg type="line" subtype="here"><pc>.</pc></seg><w>4</w></fw></seg>
+<cb xml:id="P109rC2-VL78" n="2"/>
+<lb xml:id="P109rC2L1-VL78" n="1"/>ciae</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><pc>·</pc>
+<lb xml:id="P109rC2L2-VL78" n="2" rend="hang"/></ab><ab n="B08K4V7"><w><hi rend="cap2"><hi rend="rubric">H</hi></hi>abemus</w><w>aut<ex>em</ex></w><w>thesaurum</w><w>istum</w><w>in</w>
+<lb xml:id="P109rC2L3-VL78" n="3"/><w>uasis</w><w>fictilibus</w><pc>·</pc><w>Ut</w><w>sublimi
+<lb break="no" xml:id="P109rC2L4-VL78" n="4"/>tas</w><w>sit</w><w>uirtutis</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P109rC2L5-VL78" n="5"/><w>non</w><w>ex</w><w>nobis</w><pc>·</pc></ab><ab n="B08K4V8"><w>In</w><w>omnibus</w><w>tribulati
+<lb break="no" xml:id="P109rC2L6-VL78" n="6"/>onem</w><w>patim<ex>ur</ex></w><pc>·</pc><w>sed</w><w>non</w><w>angustiamur</w><pc>·</pc>
+<lb xml:id="P109rC2L7-VL78" n="7"/><w>aporiamur</w><pc>·</pc><w>sed</w><w>non</w><w>distitui
+<lb break="no" xml:id="P109rC2L8-VL78" n="8"/>mur</w><pc>·</pc></ab><ab n="B08K4V9"><w>Persecutione<ex>m</ex></w><w>patimur</w><w>sed</w><w>non</w>
+<lb xml:id="P109rC2L9-VL78" n="9"/><w>derelinquimur</w><pc>·</pc><w>Deicimur</w>
+<lb xml:id="P109rC2L10-VL78" n="10"/><w>sed</w><w>non</w><w>perimus</w><pc>·</pc>
+<lb xml:id="P109rC2L11-VL78" n="11" rend="hang"/></ab><ab n="B08K4V10"><w>Semper</w><w>mortificationem</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w>
+<lb xml:id="P109rC2L12-VL78" n="12"/><w>in</w><w>corpore</w><w>n<ex>ost</ex>ro</w><w>circumferen
+<lb break="no" xml:id="P109rC2L13-VL78" n="13"/>tes</w><pc>·</pc><w>Ut</w><w><ex rend="&amp;">et</ex></w><w>uita</w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><w>in</w>
+<lb xml:id="P109rC2L14-VL78" n="14"/><w>corpore</w><w>n<ex>ost</ex>ro</w><w>manifestetur</w><pc>·</pc>
+<lb xml:id="P109rC2L15-VL78" n="15" rend="hang"/></ab><ab n="B08K4V11"><w>Si</w><w>enim</w><w>nos</w><w>qui</w><w>uiuimus</w><w>in</w><w>mor
+<lb break="no" xml:id="P109rC2L16-VL78" n="16"/>tem</w><w>tradimur</w><w>p<ex>ro</ex>pter</w><w><abbr type="nomSac">ih<hi rend="overline">m</hi></abbr></w><pc>·</pc><w>Ut</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P109rC2L17-VL78" n="17"/><w>uita</w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><w>manifestetur</w><w>in</w><w>car
+<lb break="no" xml:id="P109rC2L18-VL78" n="18"/>ne</w><w>n<ex>ost</ex>ra</w><w>mortali</w><pc>·</pc></ab><ab n="B08K4V12"><w>ergo</w>
+<lb xml:id="P109rC2L19-VL78" n="19"/><w>mors</w><w>in</w><w>nobis</w><w>operatur</w><pc>·</pc><w>Uita</w>
+<lb xml:id="P109rC2L20-VL78" n="20"/><w>aut<ex>em</ex></w><w>in</w><w>nobis</w><pc>·</pc></ab><ab n="B08K4V13"><w>Habentes</w><w>aut<ex>em</ex></w><w>eun
+<lb break="no" xml:id="P109rC2L21-VL78" n="21"/>dem</w><w><abbr type="nomSac">s<hi rend="overline">pm</hi></abbr></w><w>fidei</w><pc>·</pc><w>sicut</w><w>scriptum</w>
+<lb xml:id="P109rC2L22-VL78" n="22"/><w>est</w><pc>·</pc><w>Credidi</w><pc>·</pc><w>p<ex>ro</ex>pter</w><w>q<ex>uo</ex>d</w><w>locutus</w>
+<lb xml:id="P109rC2L23-VL78" n="23"/><w>sum</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>nos</w><w>credimus</w><pc>·</pc><w>p<ex>ro</ex>pter</w><w>q<ex>uo</ex>d</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P109rC2L24-VL78" n="24"/><w>loquimur</w><pc>·</pc></ab><ab n="B08K4V14"><w>Scientes</w><w>q<ex>uonia</ex>m</w><w>susci
+<lb break="no" xml:id="P109rC2L25-VL78" n="25"/>tauit</w><w><abbr type="nomSac">d<hi rend="overline">nm</hi></abbr></w><w><abbr type="nomSac">i<hi rend="overline">hm</hi></abbr></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>nos</w><w>cum</w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><w>sus
+<lb break="no" xml:id="P109rC2L26-VL78" n="26"/>citabit</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>constitu<ex rend="&amp;">et</ex></w><w>uobiscum</w><pc>·</pc>
+<lb xml:id="P109rC2L27-VL78" n="27" rend="hang"/></ab><ab n="B08K4V15"><w>Omnia</w><w>enim</w><w>p<ex>ro</ex>pt<ex>er</ex></w><pc>·</pc><w>Ut</w><w>gratia</w>
+<lb xml:id="P109rC2L28-VL78" n="28"/><w>abundans</w><w>per</w><w>multos</w>
+<pb xml:id="P109v-VL78" n="109v" type="folio"/>
+<cb xml:id="P109vC1-VL78" n="1"/>
+<lb xml:id="P109vC1L1-VL78" n="1"/><w>gratiarum</w><w>actio</w><w>habund<ex rend="&amp;">et</ex></w><w>in</w>
+<lb xml:id="P109vC1L2-VL78" n="2"/><w>gloriam</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc></ab><ab n="B08K4V16"><w>p<ex>ro</ex>pt<ex>er</ex></w><w>quod</w><w>non</w><w>de
+<lb break="no" xml:id="P109vC1L3-VL78" n="3"/>ficimus</w><pc>·</pc><w>Sed</w><w>lic<ex rend="&amp;">et</ex></w><w>is</w><w>qui</w><w>foris</w><w>est</w><w>n<ex>oste</ex>r</w>
+<lb xml:id="P109vC1L4-VL78" n="4"/><w>homo</w><w>corrumpit<ex>ur</ex></w><w>tamen</w><w>is</w><w>qui</w><w>in
+<lb break="no" xml:id="P109vC1L5-VL78" n="5"/>tus</w><w>est</w><w>renouatur</w><w>de</w><w>die</w>
+<lb xml:id="P109vC1L6-VL78" n="6"/><w>in</w><w>diem</w><pc>·</pc></ab><ab n="B08K4V17"><w>Id</w><w>enim</w><w>quod</w><w>in</w><w>presenti</w>
+<lb xml:id="P109vC1L7-VL78" n="7"/><w>est</w><w>momentaneum</w><w><ex rend="&amp;">et</ex></w><w>leue</w><w>tri
+<lb break="no" xml:id="P109vC1L8-VL78" n="8"/>bulationis</w><w>n<ex>ost</ex>rae</w><w>supra</w><w>modum</w>
+<lb xml:id="P109vC1L9-VL78" n="9"/><w>in</w><w>sublimitate<ex>m</ex></w><pc>·</pc><w>ęternum</w><w>glori
+<lb break="no" xml:id="P109vC1L10-VL78" n="10"/>ae</w><w>pondus</w><w>operatur</w><w>in</w><w>nobis</w>
+<lb xml:id="P109vC1L11-VL78" n="11"/></ab><ab n="B08K4V18"><w>n<ex>on</ex></w><w>contemplantib<ex>us</ex></w><w>nobis</w><w>quæ</w><w>uident<ex>ur</ex></w>
+<lb xml:id="P109vC1L12-VL78" n="12"/><w>sed</w><w>quae</w><w>non</w><w>uident<ex>ur</ex></w><pc>·</pc><w>Quae</w><w>eni<ex>m</ex></w><w>ui
+<lb break="no" xml:id="P109vC1L13-VL78" n="13"/>dentur</w><w>temporalia</w><w>s<ex>unt</ex></w><pc>·</pc><w>Quæ</w><w>aut<ex>em</ex></w>
+<lb xml:id="P109vC1L14-VL78" n="14"/><w>non</w><w>uidentur</w><w>ęterna</w><w>su<hi rend="lig">nt</hi></w>
+<lb xml:id="P109vC1L15-VL78" n="15" rend="hang"/></ab></div><div n="B08K5" type="chapter"><ab n="B08K5V1"><seg type="margin" subtype="lineleft"><num type="chapNum"><w>V</w></num></seg><w>Scimus</w><w>enim</w><w>q<ex>uonia</ex>m</w><w>si</w><w>terrestris</w><w>do
+<lb break="no" xml:id="P109vC1L16-VL78" n="16"/>mus</w><w>n<ex>ost</ex>ra</w><w>huius</w><w>habitationis</w><w>dis
+<lb break="no" xml:id="P109vC1L17-VL78" n="17"/>soluat<ex>ur</ex></w><pc>·</pc><w>q<ex>uo</ex>d</w><w>aedificationem</w><w>ex</w>
+<lb xml:id="P109vC1L18-VL78" n="18"/><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><w>habemus</w><pc>·</pc><w>domum</w><w>non</w><w>manufacta<ex>m</ex></w>
+<lb xml:id="P109vC1L19-VL78" n="19"/><w>aeternam</w><w>in</w><w>caelis</w><pc>·</pc></ab><ab n="B08K5V2"><w>Nam</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P109vC1L20-VL78" n="20"/><w>in</w><w>hoc</w><w>ingemiscimus</w><pc>·</pc>
+<lb xml:id="P109vC1L21-VL78" n="21"/><w>habitationem</w><w>n<ex>ost</ex>ram</w><w>quae</w><w>de</w><w>cęlo</w><w>est</w>
+<lb xml:id="P109vC1L22-VL78" n="22"/><w>superindui</w><w>cupientes</w><pc>·</pc>
+<lb xml:id="P109vC1L23-VL78" n="23"/></ab><ab n="B08K5V3"><w>si</w><w>tamen</w><w>uestiti</w><w><hi rend="alt">expoliati</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><pc>·</pc><w>non</w><w>nu
+<lb break="no" xml:id="P109vC1L24-VL78" n="24"/>di</w><w>inueniam<ex>ur</ex></w><pc>·</pc></ab><ab n="B08K5V4"><w>Nam</w><w><ex rend="&amp;">et</ex></w><w>qui</w><w>su
+<lb break="no" xml:id="P109vC1L25-VL78" n="25"/>mus</w><w>in</w><w>tabernaculo</w><w>hoc</w><pc>·</pc><w>in</w><w>ge
+<lb break="no" xml:id="P109vC1L26-VL78" n="26"/>miscim<ex>us</ex></w><w>grauati</w><pc>·</pc><w>eo</w><w>q<ex>uo</ex>d</w><w>nolu
+<lb break="no" xml:id="P109vC1L27-VL78" n="27"/>mus</w><w>exspoliari</w><pc>·</pc><w>sed</w><w>super
+<lb break="no" xml:id="P109vC1L28-VL78" n="28"/>uestiri</w><pc>·</pc><w>Ut</w><w>absorbeat<ex>ur</ex></w><w>q<ex>uo</ex>d</w><w>mor
+<pb xml:id="P110r-VL78" n="110r" type="folio" break="no"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><seg type="line" subtype="here"><pc>.</pc></seg><w>5</w></fw></seg>
+<cb xml:id="P110rC2-VL78" n="2"/>
+<lb xml:id="P110rC2L1-VL78" n="1"/>tale</w><w>est</w><w>a</w><w>uita</w><pc>·</pc></ab><ab n="B08K5V5"><w>Qui</w><w>autem</w>
+<lb xml:id="P110rC2L2-VL78" n="2"/><w>efficit</w><w>nos</w><w>in</w><w>hoc</w><w>ipsum</w>
+<lb xml:id="P110rC2L3-VL78" n="3"/><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><pc>·</pc><w>qui</w><w>dedit</w><w>nobis</w><pc>·</pc><w>pignus</w>
+<lb xml:id="P110rC2L4-VL78" n="4"/><w><abbr type="nomSac">s<hi rend="overline">ps</hi></abbr></w><pc>·</pc></ab><ab n="B08K5V6"><w>Audentes</w>
+<lb xml:id="P110rC2L5-VL78" n="5"/><w>igitur</w><w>semper</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>scientes</w><w>quo<ex>niam</ex></w>
+<lb xml:id="P110rC2L6-VL78" n="6"/><w>dum</w><w>sumus</w><w>in</w><w>corpore</w>
+<lb xml:id="P110rC2L7-VL78" n="7"/><w>peregrinamur</w><w>a</w><w><abbr type="nomSac">d<hi rend="overline">no</hi></abbr></w><pc>·</pc></ab><ab n="B08K5V7"><w>Per</w>
+<lb xml:id="P110rC2L8-VL78" n="8"/><w>fidem</w><w>enim</w><w>ambulamus</w><pc>·</pc><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P110rC2L9-VL78" n="9"/><w>non</w><w>per</w><w>speciem</w><pc>·</pc></ab><ab n="B08K5V8"><w>Audemus</w>
+<lb xml:id="P110rC2L10-VL78" n="10"/><w>aut<ex>em</ex></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>bona<ex>m</ex></w><w>uoluntate<ex>m</ex></w><w>habem<ex>us</ex></w><w><hi rend="alt">consentim<ex>us</ex></hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>ma
+<lb break="no" xml:id="P110rC2L11-VL78" n="11"/>gis</w><w>peregrinari</w><w>a</w><w>corpore</w>
+<lb xml:id="P110rC2L12-VL78" n="12"/><w><ex rend="&amp;">et</ex></w><w>presentes</w><w><hi rend="alt">ad</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>esse</w><w>ad</w><w><abbr type="nomSac">d<hi rend="overline">nm</hi></abbr></w><pc>·</pc>
+<lb xml:id="P110rC2L13-VL78" n="13"/></ab><ab n="B08K5V9"><w><ex rend="&amp;">et</ex></w><w>ideo</w><w>contendimus</w><w>siue</w>
+<lb xml:id="P110rC2L14-VL78" n="14"/><w>absentes</w><pc>·</pc><w>siue</w><w>presentes</w>
+<lb xml:id="P110rC2L15-VL78" n="15"/><w>placere</w><w>illi</w><pc>·</pc></ab><ab n="B08K5V10"><w>Omnes</w><w>enim</w>
+<lb xml:id="P110rC2L16-VL78" n="16"/><w>nos</w><w>manifestari</w><w>opor
+<lb break="no" xml:id="P110rC2L17-VL78" n="17"/>tet</w><pc>·</pc><w>ante</w><w>tribunal</w>
+<lb xml:id="P110rC2L18-VL78" n="18"/><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc><w>ut</w><w>referat</w><w>unusquisq<ex>ue</ex></w>
+<lb xml:id="P110rC2L19-VL78" n="19"/><w>p<ex>ro</ex>pria</w><w>corporis</w><w><hi rend="alt">quae</hi></w><w><hi rend="alt">p<ex>er</ex></hi></w><w><hi rend="alt">corp<ex>us</ex></hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>p<ex>ro</ex>ut</w><w>gessit</w>
+<lb xml:id="P110rC2L20-VL78" n="20"/><w>siue</w><w>bonum</w><w>siue</w><w>malum</w>
+<lb xml:id="P110rC2L21-VL78" n="21" rend="hang"/></ab><ab n="B08K5V11"><w>Scientes</w><w>ergo</w><w>timorem</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w>
+<lb xml:id="P110rC2L22-VL78" n="22"/><w>hominibus</w><w>suademus</w><pc>·</pc><w><abbr type="nomSac"><hi rend="overline">Do</hi></abbr></w><w>aut<ex>em</ex></w>
+<lb xml:id="P110rC2L23-VL78" n="23"/><w>manifesti</w><w>sumus</w><pc>·</pc><w>Spero</w><w>aut<ex>em</ex></w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P110rC2L24-VL78" n="24"/><w>in</w><w>conscientiis</w><w>u<ex>est</ex>ris</w><pc>·</pc><w>manifestos</w>
+<lb xml:id="P110rC2L25-VL78" n="25"/><w>nos</w><w>e<ex>ss</ex>e</w><pc>·</pc></ab><ab n="B08K5V12"><w>Non</w><w>iteru<ex>m</ex></w><w>commenda
+<lb break="no" xml:id="P110rC2L26-VL78" n="26"/>m<ex>us</ex></w><w>nosmet</w><w>ipsos</w><w>uob<ex>is</ex></w><pc>·</pc><w>sed</w><w>occasione<ex>m</ex></w>
+<lb xml:id="P110rC2L27-VL78" n="27"/><w>damus</w><w>uob<ex>is</ex></w><w>gloriandi</w><w>pro</w>
+<lb xml:id="P110rC2L28-VL78" n="28"/><w>nobis</w><pc>·</pc><w>Ut</w><w>habeatis</w><w>ad</w><w>eos</w><w>qui</w><w>in</w>
+<pb xml:id="P110v-VL78" n="110v" type="folio"/>
+<cb xml:id="P110vC1-VL78" n="1"/>
+<lb xml:id="P110vC1L1-VL78" n="1"/><w>facie</w><w>gloriantur</w><w><ex rend="&amp;">et</ex></w><w>non</w>
+<lb xml:id="P110vC1L2-VL78" n="2"/><w>in</w><w>corde</w><pc>·</pc></ab><ab n="B08K5V13"><w>Siue</w><w>eni<ex>m</ex></w><w>mente</w><w>excedim<ex>us</ex></w>
+<lb xml:id="P110vC1L3-VL78" n="3"/><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><pc>·</pc><w>siue</w><w>sobrii</w><w>sumus</w><w>uobis</w>
+<lb xml:id="P110vC1L4-VL78" n="4" rend="hang"/></ab><ab n="B08K5V14"><w>Caritas</w><w>eni<ex>m</ex></w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><w>urguet</w><w>nos</w>
+<lb xml:id="P110vC1L5-VL78" n="5"/><w>aestimantes</w><w>hoc</w><pc>·</pc><w>Quia</w><w>si</w><w>unus</w><w>p<ex>ro</ex></w>
+<lb xml:id="P110vC1L6-VL78" n="6"/><w>omnib<ex>us</ex></w><w>mortuus</w><w>e<ex>st</ex></w><pc>·</pc><w>ergo</w><w>om
+<lb break="no" xml:id="P110vC1L7-VL78" n="7"/>nes</w><w>mortui</w><w>sunt</w><pc>·</pc></ab><ab n="B08K5V15"><w><ex rend="&amp;">et</ex></w><w>pro</w><w>omnib<ex>us</ex></w>
+<lb xml:id="P110vC1L8-VL78" n="8"/><w>mortuus</w><w>e<ex>st</ex></w><w><abbr type="nomSac"><hi rend="overline">xpc</hi></abbr></w><pc>·</pc><w>ut</w><w><ex rend="&amp;">et</ex></w><w>q<ex>u</ex>i</w><w>uiuunt</w>
+<lb xml:id="P110vC1L9-VL78" n="9"/><w>iam</w><w>non</w><w>sibi</w><w>uiuunt</w><pc>·</pc><w>sed</w><w>ei</w>
+<lb xml:id="P110vC1L10-VL78" n="10"/><w>qui</w><w>pro</w><w>ipsis</w><w>mortuus</w><w>est</w><pc>·</pc><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P110vC1L11-VL78" n="11"/><w>resurrex<ex>it</ex></w><pc>·</pc></ab><ab n="B08K5V16"><w>Itaque</w><w>nos</w><w>ex</w><w>hoc</w>
+<lb xml:id="P110vC1L12-VL78" n="12"/><w>nemine<ex>m</ex></w><w>nouimus</w><w>secundum</w>
+<lb xml:id="P110vC1L13-VL78" n="13"/><w>carnem</w><pc>·</pc><w>Et</w><w>si</w><w>cognouimus</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w>
+<lb xml:id="P110vC1L14-VL78" n="14"/><w>carne<ex>m</ex></w><w><abbr type="nomSac">x<hi rend="overline">pm</hi></abbr></w><pc>·</pc><w>sed</w><w>nunc</w><w>iam</w><w>non</w>
+<lb xml:id="P110vC1L15-VL78" n="15"/><w>nouimus</w><pc>·</pc></ab><ab n="B08K5V17"><w>Si</w><w>qua</w><w>ergo</w>
+<lb xml:id="P110vC1L16-VL78" n="16"/><w>in</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><w>noua</w><w>creatura</w><pc>·</pc><w>Ue
+<lb break="no" xml:id="P110vC1L17-VL78" n="17"/>tera</w><w>transierunt</w><pc>·</pc><w>ecce</w><w>facta</w><w>sunt</w>
+<lb xml:id="P110vC1L18-VL78" n="18"/><w>noua</w><pc>·</pc></ab><ab n="B08K5V18"><w>Omnia</w><w>aut<ex>em</ex></w><w>ex</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><pc>·</pc><w>qui</w>
+<lb xml:id="P110vC1L19-VL78" n="19"/><w>reconciliauit</w><w>nos</w><w>sibi</w>
+<lb xml:id="P110vC1L20-VL78" n="20"/><w>p<ex>er</ex></w><w><abbr type="nomSac">x<hi rend="overline">pm</hi></abbr></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>dedit</w><w>nob<ex>is</ex></w><w>ministe
+<lb break="no" xml:id="P110vC1L21-VL78" n="21"/>rium</w><w>reconciliationis</w><pc>·</pc></ab><ab n="B08K5V19"><w>Quo<ex>niam</ex></w><w>quide<ex>m</ex></w>
+<lb xml:id="P110vC1L22-VL78" n="22"/><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>erat</w><w>in</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><pc>·</pc><w>mundu<ex>m</ex></w><w>reconci
+<lb break="no" xml:id="P110vC1L23-VL78" n="23"/>lians</w><w>sibi</w><pc>·</pc><w>Non</w><w>reputans</w>
+<lb xml:id="P110vC1L24-VL78" n="24"/><w>illis</w><w>delicta</w><w>ipsorum</w>
+<lb xml:id="P110vC1L25-VL78" n="25"/><w><ex rend="&amp;">et</ex></w><w>posuit</w><w>in</w><w>nobis</w><w><hi rend="alt">euangeliu<ex>m</ex></hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note>
+<lb xml:id="P110vC1L26-VL78" n="26"/><w>uerbum</w><w>reconciliationis</w><pc>·</pc>
+<lb xml:id="P110vC1L27-VL78" n="27"/></ab><ab n="B08K5V20"><w>p<ex>ro</ex></w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><w>ergo</w><w>legatione</w><w>fungim<ex>ur</ex></w><w>tamq<ex>uam</ex></w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w>
+<lb xml:id="P110vC1L28-VL78" n="28"/><w>exortante</w><w>per</w><w>nos</w><pc>·</pc><w>Obsecra<note type="editorial">The text continues on page 56r.</note>
+<pb xml:id="P56r-VL78" n="56r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>C<ex>apitula</ex></w><w>5</w><pc>.</pc><w>u<ex>ersus</ex></w><w>20</w></fw></seg>
+<cb xml:id="P56rC2-VL78" n="2"/>
+<lb break="no" xml:id="P56rC2L1-VL78" n="1"/>mus</w><w>pro</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><w>reconciliamini</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><pc>·</pc>
+<lb xml:id="P56rC2L2-VL78" n="2"/></ab><ab n="B08K5V21"><w>eum</w><w>qui</w><w>non</w><w>nouerat</w><w>peccatum</w><w>pro</w>
+<lb xml:id="P56rC2L3-VL78" n="3"/><w>nobis</w><w>peccatum</w><w>factus</w><w>est</w><w><hi rend="alt">fecit</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><pc>·</pc><w>Ut</w>
+<lb xml:id="P56rC2L4-VL78" n="4"/><w>nos</w><w>efficeremur</w><w>iustitia</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w>
+<lb xml:id="P56rC2L5-VL78" n="5"/><w>in</w><w>ipso</w><pc>·</pc></ab></div><div n="B08K6" type="chapter"><ab n="B08K6V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>VI</w></num></seg><w>Adiuuantes</w><w>autem</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P56rC2L6-VL78" n="6"/><w>exortamur</w><w>ne</w><w>in</w><w>uacuum</w>
+<lb xml:id="P56rC2L7-VL78" n="7"/><w>gratiam</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>recipiatis</w><pc>˙</pc>
+<lb xml:id="P56rC2L8-VL78" n="8"/></ab><ab n="B08K6V2"><w>Ait</w><w>enim</w><pc>·</pc><w>tempore</w><w>accepto</w><w>ex
+<lb break="no" xml:id="P56rC2L9-VL78" n="9"/>audiui</w><w>te</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>in</w><w>die</w><w>salutis</w>
+<lb xml:id="P56rC2L10-VL78" n="10"/><w>adiuui</w><w>te</w><pc>·</pc><w>Ecce</w><w>nunc</w><w>temp<ex>us</ex></w>
+<lb xml:id="P56rC2L11-VL78" n="11"/><w>acceptabile</w><w>ecce</w><w>nunc</w><w>dies</w><w>sa
+<lb break="no" xml:id="P56rC2L12-VL78" n="12"/>lutis</w><pc>·</pc></ab><ab n="B08K6V3"><w>Nemini</w><w>dantes</w><w>ullam</w>
+<lb xml:id="P56rC2L13-VL78" n="13"/><w>offensionem</w><w>ut</w><w>non</w><w>uitupere
+<lb break="no" xml:id="P56rC2L14-VL78" n="14"/>tur</w><w>ministerium</w><w>n<ex>ost</ex>r<ex>u</ex>m</w><pc>·</pc></ab><ab n="B08K6V4"><w>Sed</w><w>in</w><w>om
+<lb break="no" xml:id="P56rC2L15-VL78" n="15"/>nibus</w><w>exhibeamus</w><w>nosmet</w><w>ipsos</w><w>sic<ex>ut</ex></w>
+<lb xml:id="P56rC2L16-VL78" n="16"/><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>ministros</w><pc>·</pc><w>In</w><w>multa</w><w>patientia</w><pc>·</pc>
+<lb xml:id="P56rC2L17-VL78" n="17"/><w>in</w><w>tribulationib<ex>us</ex></w><w>in</w><w>necessitatib<ex>us</ex></w><w>in</w>
+<lb xml:id="P56rC2L18-VL78" n="18"/><w>angustiis</w><pc>·</pc></ab><ab n="B08K6V5"><w>in</w><w>plagis</w><pc>·</pc><w>in</w><w>carceribus</w><pc>·</pc>
+<lb xml:id="P56rC2L19-VL78" n="19"/><w>in</w><w>seditionibus</w><pc>·</pc><w>in</w><w>tribulationib<ex>us</ex></w>
+<lb xml:id="P56rC2L20-VL78" n="20"/><w>in</w><w>uigiliis</w><pc>·</pc><w>in</w><w>ieiuniis</w></ab><ab n="B08K6V6"><w>in</w>
+<lb xml:id="P56rC2L21-VL78" n="21"/><w>castitate</w><pc>·</pc><w>in</w><w>scientia</w><pc>·</pc><w>in</w><w>longani
+<lb break="no" xml:id="P56rC2L22-VL78" n="22"/>mitate</w><pc>·</pc><w>in</w><w>suauitate</w><pc>·</pc><w>in</w><w><abbr type="nomSac">s<hi rend="overline">pu</hi></abbr></w><w>s<ex>an</ex>c<ex>t</ex>o</w><pc>·</pc>
+<lb xml:id="P56rC2L23-VL78" n="23"/><w>in</w><w>caritate</w><w>non</w><w>ficta</w><pc>·</pc></ab><ab n="B08K6V7"><w>in</w><w>uer
+<lb break="no" xml:id="P56rC2L24-VL78" n="24"/>bo</w><w>ueritatis</w><pc>·</pc><w>in</w><w>uirtute</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc><w>per</w>
+<lb xml:id="P56rC2L25-VL78" n="25"/><w>arma</w><w>iustitiae</w><w>a</w>
+<lb xml:id="P56rC2L26-VL78" n="26"/><w>dextris</w><w><ex rend="&amp;">et</ex></w><w>a</w><w>sinistris</w><pc>·</pc></ab><ab n="B08K6V8"><w>p<ex>er</ex></w><w>gloriam</w>
+<lb xml:id="P56rC2L27-VL78" n="27"/><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><w><ex rend="₇">et</ex></w></rdg></app><w>ignobilitate<ex>m</ex></w><w>per</w><w>infamiam</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P56rC2L28-VL78" n="28"/><w>bonam</w><w>famam</w><pc>·</pc><w>Ut</w><w>seductores</w><w><ex rend="₇">et</ex></w><w>ueraces</w>
+<pb xml:id="P56v-VL78" n="56v" type="folio"/>
+<cb xml:id="P56vC1-VL78" n="1"/>
+<lb xml:id="P56vC1L1-VL78" n="1"/></ab><ab n="B08K6V9"><w>sicut</w><w>qui</w><w>ignoti</w><w><ex rend="&amp;">et</ex></w><w>cogniti</w>
+<lb xml:id="P56vC1L2-VL78" n="2"/><w>quasi</w><w>morientes</w><w><ex rend="&amp;">et</ex></w><w>ecce</w>
+<lb xml:id="P56vC1L3-VL78" n="3"/><w>uiuimus</w><pc>˙</pc><w>Ut</w><w>castigati</w>
+<lb xml:id="P56vC1L4-VL78" n="4"/><w>et</w><w>non</w><w>mortificati</w><pc>·</pc></ab><ab n="B08K6V10"><w>Quasi</w><w>tris
+<lb break="no" xml:id="P56vC1L5-VL78" n="5"/>tes</w><w>semper</w><w>aut<ex>em</ex></w><w>gaudentes</w><pc>·</pc><w>Sic<ex>ut</ex></w><w>egen
+<lb break="no" xml:id="P56vC1L6-VL78" n="6"/>tes</w><w>multos</w><w>autem</w><w>locupletantes</w><pc>·</pc>
+<lb xml:id="P56vC1L7-VL78" n="7" rend="hang"/><w>Tanquam</w><w>nihil</w><w>habentes</w><w><ex rend="&amp;">et</ex></w><w>omnia</w>
+<lb xml:id="P56vC1L8-VL78" n="8"/><w>possidentes</w><pc>˙</pc>
+<lb xml:id="P56vC1L9-VL78" n="9" rend="hang"/></ab><ab n="B08K6V11"><w><hi rend="cap2"><hi rend="rubric">O</hi></hi>s</w><w>nostrum</w><w>patet</w><w>ad</w>
+<lb xml:id="P56vC1L10-VL78" n="10"/><w>uos</w><w>o</w><w>corinthii</w><w>cor</w>
+<lb xml:id="P56vC1L11-VL78" n="11"/><w>nostrum</w><w>dilatatum</w><w>est</w><pc>˙</pc></ab><ab n="B08K6V12"><w>Non</w><w>an
+<lb break="no" xml:id="P56vC1L12-VL78" n="12"/>gustiamini</w><w>in</w><w>nobis</w><pc>·</pc><w>angustiamini</w>
+<lb xml:id="P56vC1L13-VL78" n="13"/><w>autem</w><w>in</w><w>uisceribus</w><w>uestris</w>
+<lb xml:id="P56vC1L14-VL78" n="14" rend="hang"/></ab><ab n="B08K6V13"><w>Eandem</w><w>autem</w><w>habentes</w><w>remune
+<lb break="no" xml:id="P56vC1L15-VL78" n="15"/>ratione<ex>m</ex></w><pc>·</pc><w>tanqua<ex>m</ex></w><w>filiis</w><w>dico</w><pc>·</pc><w>Dilata<hi rend="lig">mi</hi><hi rend="lig">ni</hi></w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P56vC1L16-VL78" n="16"/><w>uos</w><pc>·</pc></ab><ab n="B08K6V14"><w><ex rend="&amp;">et</ex></w><w>nolite</w><w>iugu<ex>m</ex></w><w>ducere</w><app><rdg type="orig" hand="firsthand"><w>cu<ex>m</ex></w></rdg><rdg type="corr" hand="corrector"></rdg></app>
+<lb xml:id="P56vC1L17-VL78" n="17"/><w>cum</w><w>infidelibus</w><pc>˙</pc><w>Quae</w><w>enim</w>
+<lb xml:id="P56vC1L18-VL78" n="18"/><w>participatio</w><w>iustitiæ</w><w>cu<ex>m</ex></w><w>iniqui
+<lb break="no" xml:id="P56vC1L19-VL78" n="19"/>tate</w><pc>·</pc><w>aut</w><w>quae</w><w>societas</w><w>luci</w><w>ad</w>
+<lb xml:id="P56vC1L20-VL78" n="20"/><w>tenebras</w><pc>·</pc></ab><ab n="B08K6V15"><w>Quae</w><w>aut<ex>em</ex></w><w>conuentio</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w>
+<lb xml:id="P56vC1L21-VL78" n="21"/><w>ad</w><w>belial</w><pc>·</pc><w>aut</w><w>quæ</w><w>pars</w><w>fideli</w><w>cum</w>
+<lb xml:id="P56vC1L22-VL78" n="22"/><w>infidele</w><pc>·</pc></ab><ab n="B08K6V16"><w>Qui</w><w>aut<ex>em</ex></w><w>consensus</w>
+<lb xml:id="P56vC1L23-VL78" n="23"/><w>templo</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>cum</w><w>idolis</w><pc>·</pc><w>Uos</w><w>enim</w>
+<lb xml:id="P56vC1L24-VL78" n="24"/><w>estis</w><w>templum</w><note type="editorial">The dots above these words connect them with the Greek.</note><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>uiui</w><pc>·</pc><w>sicut</w><w>dicit</w>
+<lb xml:id="P56vC1L25-VL78" n="25"/><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><pc>·</pc><w>Quo<ex>niam</ex></w><w>inhabitabo</w><w>in</w><w>illis</w>
+<lb xml:id="P56vC1L26-VL78" n="26"/><w><ex rend="&amp;">et</ex></w><w>inambulabo</w><w><ex rend="&amp;">et</ex></w><w>ero</w>
+<lb xml:id="P56vC1L27-VL78" n="27"/><w>illorum</w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>ipsi</w><w>erunt</w>
+<lb xml:id="P56vC1L28-VL78" n="28"/><w>mihi</w><w>populus</w><pc>·</pc></ab><ab n="B08K6V17"><w>Propt<ex>er</ex></w><app><rdg type="orig" hand="firsthand"><w>d</w></rdg><rdg type="corr" hand="corrector"><w>q<ex>uo</ex>d</w></rdg></app><w>exite</w><w>de</w><w>medio</w>
+<pb xml:id="P57r-VL78" n="57r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>7</w></fw></seg>
+<cb xml:id="P57rC2-VL78" n="2"/>
+<lb xml:id="P57rC2L1-VL78" n="1"/><w>eoru<ex>m</ex></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>separamini</w><w>dicit</w><w><abbr type="nomSac">d<hi rend="overline">ns</hi></abbr></w>
+<lb xml:id="P57rC2L2-VL78" n="2"/><w><ex rend="&amp;">et</ex></w><w>inmundum</w><w>ne</w><w>tetigeritis</w></ab><ab n="B08K6V18"><w>et</w>
+<lb xml:id="P57rC2L3-VL78" n="3"/><w>ego</w><w>recipiam</w><w>uos</w><w>et</w><w>ero</w>
+<lb xml:id="P57rC2L4-VL78" n="4"/><w>uobis</w><w>in</w><w>patrem</w><pc>·</pc><w>et</w><w>uos</w><w>eri
+<lb break="no" xml:id="P57rC2L5-VL78" n="5"/>tis</w><w>mihi</w><w>in</w><w>filios</w><w>et</w><w>filias</w>
+<lb xml:id="P57rC2L6-VL78" n="6"/><w>dicit</w><w><abbr type="nomSac">d<hi rend="overline">ns</hi></abbr></w><w>omnipotens</w><pc>·</pc></ab></div><div n="B08K7" type="chapter"><ab n="B08K7V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>VII</w></num><pc>.</pc></seg><w>Has</w>
+<lb xml:id="P57rC2L7-VL78" n="7"/><w>igitur</w><w>habentes</w><w>promissiones</w>
+<lb xml:id="P57rC2L8-VL78" n="8"/><w>karissimi</w><pc>·</pc><w>mundemus</w><w>nos</w>
+<lb xml:id="P57rC2L9-VL78" n="9"/><w>ab</w><w>omni</w><w>inquinamento</w><w>carnis</w>
+<lb xml:id="P57rC2L10-VL78" n="10"/><w><ex rend="&amp;">et</ex></w><w><abbr type="nomSac">s<hi rend="overline">ps</hi></abbr></w><pc>·</pc><w>perficientes</w><w>sanctificatione<ex>m</ex></w>
+<lb xml:id="P57rC2L11-VL78" n="11"/><w>in</w><w>timore</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc></ab><ab n="B08K7V2"><w>Capite</w><w>nos</w>
+<lb xml:id="P57rC2L12-VL78" n="12"/><w>neminem</w><w>lesimus</w><w>neminem</w>
+<lb xml:id="P57rC2L13-VL78" n="13"/><w>corrupimus</w><w>neminem</w><w>circumue
+<lb break="no" xml:id="P57rC2L14-VL78" n="14"/>nimus</w><pc>˙</pc></ab><ab n="B08K7V3"><w>Non</w><w>ad</w><w>condemnationem</w>
+<lb xml:id="P57rC2L15-VL78" n="15"/><w>dico</w><pc>·</pc><w>Praedixi</w><w>enim</w><w>quod</w><w>in</w>
+<lb xml:id="P57rC2L16-VL78" n="16"/><w>cordibus</w><note type="editorial">In scribendo correction from 'cort'?</note><w>nostris</w><w>estis</w><w>ad</w><w>com
+<lb break="no" xml:id="P57rC2L17-VL78" n="17"/>moriendum</w><w><ex rend="&amp;">et</ex></w><w>ad</w><w>conuiuendum</w><pc>˙</pc>
+<lb xml:id="P57rC2L18-VL78" n="18" rend="hang"/></ab><ab n="B08K7V4"><w>Multa</w><w>mihi</w><w>fiducia</w><w>apud</w><w>uos</w>
+<lb xml:id="P57rC2L19-VL78" n="19"/><w>multa</w><w>mihi</w><w>gloriatio</w><w>pro</w><w>uobis</w><pc>·</pc>
+<lb xml:id="P57rC2L20-VL78" n="20"/><w>repletus</w><w>sum</w><w>consolatione</w><pc>·</pc><w>super
+<lb break="no" xml:id="P57rC2L21-VL78" n="21"/>abundo</w><w>gaudio</w><w>in</w><w>omni</w><app><rdg type="orig" hand="firsthand"><w>tribulatio</w></rdg><rdg type="corr" hand="corrector"></rdg></app>
+<lb xml:id="P57rC2L22-VL78" n="22"/><w>tribulatione</w><w>n<ex>ost</ex>ra</w>
+<lb xml:id="P57rC2L23-VL78" n="23" rend="hang"/></ab><ab n="B08K7V5"><w><hi rend="cap2"><hi rend="rubric">N</hi></hi>am</w><w>cum</w><w><ex rend="&amp;">et</ex></w><w>uenissemus</w>
+<lb xml:id="P57rC2L24-VL78" n="24"/><w>macedoniam</w><w>nullam</w><w>requi
+<lb break="no" xml:id="P57rC2L25-VL78" n="25"/>em</w><w>habuit</w><w>caro</w><w>nostra</w><pc>·</pc><w>sed</w><w>om
+<lb break="no" xml:id="P57rC2L26-VL78" n="26"/>nem</w><w>tribulationem</w><w>passi</w><pc>·</pc><w>foris</w>
+<lb xml:id="P57rC2L27-VL78" n="27"/><w>pugnae</w><pc>·</pc><w>intus</w><w>timores</w><pc>·</pc></ab><ab n="B08K7V6"><w>Sed</w><w>qui</w>
+<lb xml:id="P57rC2L28-VL78" n="28"/><w>consolatur</w><w>humiles</w><w>consolatus</w>
+<pb xml:id="P57v-VL78" n="57v" type="folio"/>
+<cb xml:id="P57vC1-VL78" n="1"/>
+<lb xml:id="P57vC1L1-VL78" n="1"/><w>est</w><w>nos</w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><w>in</w><w>aduentu</w>
+<lb xml:id="P57vC1L2-VL78" n="2"/><w>titi</w><pc>·</pc></ab><ab n="B08K7V7"><w>Non</w><w>solum</w><w>autem</w><w>in</w><w>aduen
+<lb break="no" xml:id="P57vC1L3-VL78" n="3"/>tu</w><w>eius</w><w>sed</w><w>etiam</w><w>in</w><w>consola
+<lb break="no" xml:id="P57vC1L4-VL78" n="4"/>tione</w><w>qua</w><w>consolatus</w><w>est</w><w>in</w><w>uobis</w><pc>·</pc>
+<lb xml:id="P57vC1L5-VL78" n="5"/><w>referens</w><w>nobis</w><w>uestrum</w>
+<lb xml:id="P57vC1L6-VL78" n="6"/><w>desiderium</w><pc>·</pc><w>uestrum</w><w>fletum</w><pc>·</pc>
+<lb xml:id="P57vC1L7-VL78" n="7"/><w>u<ex>est</ex>ram</w><w>emulationem</w><w>pro</w><w>me</w><pc>·</pc>
+<lb xml:id="P57vC1L8-VL78" n="8" rend="hang"/><w>Ita</w><w>ut</w><w>magis</w><w>gauderem</w><pc>·</pc></ab><ab n="B08K7V8"><w>quoniam</w>
+<lb xml:id="P57vC1L9-VL78" n="9"/><w><ex rend="&amp;">et</ex></w><w>si</w><w>contristaui</w><w>uos</w><w>in</w><w>episto
+<lb break="no" xml:id="P57vC1L10-VL78" n="10"/>la</w><w>mea</w><pc>·</pc><w>non</w><w>me</w><w>poenitet</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>si</w>
+<lb xml:id="P57vC1L11-VL78" n="11"/><w>me</w><w>poeniteret</w><pc>·</pc><w>Uideo</w><w>enim</w>
+<lb xml:id="P57vC1L12-VL78" n="12"/><w>quod</w><w>epistola</w><w>illa</w><w><ex rend="&amp;">et</ex></w><w>si</w><w>ad</w>
+<lb xml:id="P57vC1L13-VL78" n="13"/><w>horam</w><w>uos</w><w>contristauit</w><pc>·</pc></ab><ab n="B08K7V9"><w>Nunc</w><w>gau
+<lb break="no" xml:id="P57vC1L14-VL78" n="14"/>deo</w><pc>·</pc><w>non</w><w>quia</w><w>contristati</w><w>estis</w><pc>·</pc><w>sed</w>
+<lb xml:id="P57vC1L15-VL78" n="15"/><w>quia</w><w>contristati</w><w>estis</w><w>ad</w><w>poenitentia<ex>m</ex></w><pc>·</pc>
+<lb xml:id="P57vC1L16-VL78" n="16"/><w>contristati</w><w>eni<ex>m</ex></w><w>estis</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w><abbr type="nomSac">d<hi rend="overline">m</hi></abbr></w><pc>·</pc><w>ut</w><w>in</w>
+<lb xml:id="P57vC1L17-VL78" n="17"/><w>nullo</w><w>detrimentu<ex>m</ex></w><w>patia<hi rend="lig">mi</hi><hi rend="lig">ni</hi></w><w>ex</w><w>nob<ex>is</ex></w>
+<lb xml:id="P57vC1L18-VL78" n="18" rend="hang"/></ab><ab n="B08K7V10"><w>Quae</w><w>enim</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w></rdg></app><w>tristitia</w><w>e<ex>st</ex></w><w>poe<hi rend="lig">ni</hi>tentia<ex>m</ex></w>
+<lb xml:id="P57vC1L19-VL78" n="19"/><w>in</w><w>salutem</w><w>stabilem</w><w>ope
+<lb break="no" xml:id="P57vC1L20-VL78" n="20"/>ratur</w><pc>·</pc><w>Saeculi</w><w>autem</w><w>tristiti
+<lb break="no" xml:id="P57vC1L21-VL78" n="21"/>a</w><w>mortem</w><w>operatur</w><pc>·</pc></ab><ab n="B08K7V11"><w><hi rend="rubric">E</hi>cce</w>
+<lb xml:id="P57vC1L22-VL78" n="22"/><w>eni<ex>m</ex></w><w>hoc</w><w>ipsu<ex>m</ex></w><w>q<ex>uo</ex>d</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w><w>contri
+<lb break="no" xml:id="P57vC1L23-VL78" n="23"/>staui</w><w>uos</w><pc>·</pc><w>quantam</w><w>in</w><w>uobis</w><w>opera
+<lb break="no" xml:id="P57vC1L24-VL78" n="24"/>tur</w><w>sollicitudinem</w><pc>·</pc><w>sed</w><w>defensione<ex>m</ex></w><pc>·</pc>
+<lb xml:id="P57vC1L25-VL78" n="25"/><w>sed</w><w>indignationem</w><pc>·</pc><w>sed</w><w>timorem</w><pc>·</pc>
+<lb xml:id="P57vC1L26-VL78" n="26"/><w>sed</w><w>desiderium</w><pc>·</pc><w>sed</w><w>emulationem</w>
+<lb xml:id="P57vC1L27-VL78" n="27"/><w>sed</w><w>uindicta<ex>m</ex></w><pc>·</pc><w>in</w><w>omnibus</w><w>exhibu
+<lb break="no" xml:id="P57vC1L28-VL78" n="28"/>istis</w><w>uos</w><w>incontaminatos</w><w>esse</w>
+<pb xml:id="P58r-VL78" n="58r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>8</w><pc>.</pc></fw></seg>
+<cb xml:id="P58rC2-VL78" n="2"/>
+<lb xml:id="P58rC2L1-VL78" n="1"/><w>negotio</w><pc>·</pc></ab><ab n="B08K7V12"><w>Igitur</w><w><ex rend="&amp;">et</ex>si</w><w>scripsi</w><w>uobis</w>
+<lb xml:id="P58rC2L2-VL78" n="2"/><w>n<ex>on</ex></w><w>p<ex>ro</ex>pter</w><w>eu<ex>m</ex></w><w>qui</w><w>fecit</w><w>iniuriam</w><w><hi rend="alt">iniuriatore<ex>m</ex></hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><pc>·</pc><w>neq<ex>ue</ex></w>
+<lb xml:id="P58rC2L3-VL78" n="3"/><w>p<ex>ro</ex>pter</w><w>eum</w><w>qui</w><w>iniuriam</w><w>passus</w><w>e<ex>st</ex></w><w>sed</w>
+<lb xml:id="P58rC2L4-VL78" n="4"/><w>ad</w><w><hi rend="alt">p<ex>ro</ex>pt<ex>er</ex></hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>manifestandam</w><w>sollicitu
+<lb break="no" xml:id="P58rC2L5-VL78" n="5"/>dinem</w><w>n<ex>ost</ex>ram</w><w>qua<ex>m</ex></w><w>p<ex>ro</ex></w><w>uobis</w><w>habemus</w>
+<lb xml:id="P58rC2L6-VL78" n="6"/><w>ad</w><w>uos</w><w>coram</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><pc>·</pc></ab><ab n="B08K7V13"><w>Ideo</w>
+<lb xml:id="P58rC2L7-VL78" n="7"/><w>consolati</w><w>sumus</w><pc>·</pc><w>in</w><w>consolati
+<lb break="no" xml:id="P58rC2L8-VL78" n="8"/>one</w><w>autem</w><w>n<ex>ost</ex>ra</w><w>abundantius</w>
+<lb xml:id="P58rC2L9-VL78" n="9"/><w>magis</w><w>gauisi</w><w>sumus</w><w>sup<ex>er</ex></w><w>gaudium</w>
+<lb xml:id="P58rC2L10-VL78" n="10"/><w>titi</w><pc>·</pc><w>quia</w><w>refectus</w><w>est</w><w><abbr type="nomSac">s<hi rend="overline">ps</hi></abbr></w>
+<lb xml:id="P58rC2L11-VL78" n="11"/><w>eius</w><w>ab</w><w>omnibus</w><w>uobis</w><pc>·</pc></ab><ab n="B08K7V14"><w>Et</w><w>si</w><w>quid</w>
+<lb xml:id="P58rC2L12-VL78" n="12"/><w>apud</w><w>illum</w><w>de</w><w>uobis</w><w>gloriatus</w>
+<lb xml:id="P58rC2L13-VL78" n="13"/><w>sum</w><pc>·</pc><w>non</w><w>sum</w><w>confusus</w><pc>·</pc><w>sed</w><w>sicut</w>
+<lb xml:id="P58rC2L14-VL78" n="14"/><w>omnia</w><w>uobis</w><w>in</w><w>ueritate</w><w>locuti</w>
+<lb xml:id="P58rC2L15-VL78" n="15"/><w>sumus</w><pc>·</pc><w>Ita</w><w><ex rend="&amp;">et</ex></w><w>gloriatio</w><w>n<ex>ost</ex>ra</w><w>quae</w>
+<lb xml:id="P58rC2L16-VL78" n="16"/><w>fuit</w><w>ad</w><w>titum</w><w>ueritas</w><w>facta</w><w>est</w>
+<lb xml:id="P58rC2L17-VL78" n="17"/></ab><ab n="B08K7V15"><w><ex rend="&amp;">et</ex></w><w>uiscera</w><w>eius</w><w>abundantius</w>
+<lb xml:id="P58rC2L18-VL78" n="18"/><w>in</w><w>uobis</w><w>sunt</w><pc>·</pc><w>reminis
+<lb break="no" xml:id="P58rC2L19-VL78" n="19"/>centis</w><w>omnium</w><w>uestrum</w>
+<lb xml:id="P58rC2L20-VL78" n="20"/><w>obedientium</w><pc>·</pc><w>quomodo</w><w>cu<ex>m</ex></w><w>timore</w>
+<lb xml:id="P58rC2L21-VL78" n="21"/><w><ex rend="&amp;">et</ex></w><w>tremore</w><w>excepistis</w><w>eum</w><pc>·</pc>
+<lb xml:id="P58rC2L22-VL78" n="22" rend="hang"/></ab><ab n="B08K7V16"><w>Gaudeo</w><w>quod</w><w>in</w><w>omnib<ex>us</ex></w><w>confido</w><w>in</w><w>uob<ex>is</ex></w><pc>·</pc>
+<lb xml:id="P58rC2L23-VL78" n="23" rend="hang"/></ab></div><div n="B08K8" type="chapter"><ab n="B08K8V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>VIII</w></num></seg><w><hi rend="cap2"><hi rend="rubric">N</hi></hi>otam</w><w>autem</w><w>facimus</w><w>uobis</w><w>fra
+<lb break="no" xml:id="P58rC2L24-VL78" n="24"/>tres</w><w>gratiam</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>quae</w><w>data</w><w>est</w>
+<lb xml:id="P58rC2L25-VL78" n="25"/><w>in</w><w>aecclesiis</w><w>macedo
+<lb break="no" xml:id="P58rC2L26-VL78" n="26"/>niae</w></ab><ab n="B08K8V2"><w>quod</w><w>in</w><w>multo</w><w>experimento</w>
+<lb xml:id="P58rC2L27-VL78" n="27"/><w>tribulationis</w><w>abundantia</w><w>gaudii</w>
+<lb xml:id="P58rC2L28-VL78" n="28"/><w>ipsor<ex>um</ex></w><w><ex rend="&amp;">et</ex></w><w>altissima</w><w>pauper
+<pb xml:id="P58v-VL78" n="58v" type="folio" break="no"/>
+<cb xml:id="P58vC1-VL78" n="1"/>
+<lb xml:id="P58vC1L1-VL78" n="1"/>tas</w><w>eorum</w><w>abundauit</w><w>in</w><w>di
+<lb break="no" xml:id="P58vC1L2-VL78" n="2"/>uitias</w><w>simplicitatis</w><w>eo
+<lb break="no" xml:id="P58vC1L3-VL78" n="3"/>rum</w><pc>·</pc></ab><ab n="B08K8V3"><w>Quia</w><w>secundu<ex>m</ex></w><w>uirtute<ex>m</ex></w><w>testimo
+<lb break="no" xml:id="P58vC1L4-VL78" n="4"/>nium</w><w>illis</w><w>reddo</w><w><ex rend="&amp;">et</ex></w><w>supra</w><w>uirtutem</w><w>uo
+<lb break="no" xml:id="P58vC1L5-VL78" n="5"/>luntarii</w><w>fuerunt</w></ab><ab n="B08K8V4"><w>cu<ex>m</ex></w><w>multa</w><w>exortatione</w>
+<lb xml:id="P58vC1L6-VL78" n="6"/><w>obsecrantes</w><w>nos</w><pc>·</pc><w>gratiam</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P58vC1L7-VL78" n="7"/><w>co<ex>m</ex>municatione<ex>m</ex></w><w>ministerii</w><w>quod</w>
+<lb xml:id="P58vC1L8-VL78" n="8"/><w>fit</w><w>in</w><w>sanctos</w></ab><ab n="B08K8V5"><w><ex rend="&amp;">et</ex></w><w>non</w><w>sicut</w><w>spera
+<lb break="no" xml:id="P58vC1L9-VL78" n="9"/>uimus</w><pc>·</pc><w>sed</w><w>semet</w><w>ipsos</w><w>dederunt</w>
+<lb xml:id="P58vC1L10-VL78" n="10"/><w>primum</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><w>deinde</w><w>nobis</w><w>per</w>
+<lb xml:id="P58vC1L11-VL78" n="11"/><w>uoluntatem</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc></ab><ab n="B08K8V6"><w>Ita</w><w>ut</w><w>roga
+<lb break="no" xml:id="P58vC1L12-VL78" n="12"/>remus</w><w>titum</w><pc>·</pc><w>Ut</w><w>quem</w><w>admodu<ex>m</ex></w>
+<lb xml:id="P58vC1L13-VL78" n="13"/><w>coepit</w><pc>·</pc><w>Ita</w><w>ut</w><w>perficiat</w>
+<lb xml:id="P58vC1L14-VL78" n="14"/><w>in</w><w>uobis</w><w><ex rend="&amp;">et</ex>iam</w><w>gratiam</w><w>istam</w><pc>·</pc>
+<lb xml:id="P58vC1L15-VL78" n="15" rend="hang"/></ab><ab n="B08K8V7"><w>Sed</w><w>sicut</w><w>in</w><w>omnibus</w><w>abundatis</w>
+<lb xml:id="P58vC1L16-VL78" n="16"/><w>fide</w><w><ex rend="&amp;">et</ex></w><w>sermone</w><w><ex rend="&amp;">et</ex></w><w>scientia</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>o<ex>m</ex>ni</w>
+<lb xml:id="P58vC1L17-VL78" n="17"/><w>sollicitudine</w><pc>·</pc><w>Insuper</w><w><ex rend="&amp;">et</ex></w><w>caritate</w>
+<lb xml:id="P58vC1L18-VL78" n="18"/><w>u<ex>est</ex>ra</w><w>in</w><w>nos</w><pc>·</pc><w>ut</w><w><ex rend="&amp;">et</ex></w><w>in</w><w>hac</w><w>gratia</w>
+<lb xml:id="P58vC1L19-VL78" n="19"/><w>abundetis</w><pc>·</pc></ab><ab n="B08K8V8"><w>Non</w><w>quasi</w><w>imperans</w>
+<lb xml:id="P58vC1L20-VL78" n="20"/><w>dico</w><pc>·</pc><w>sed</w><w>per</w><w>aliorum</w><w>sollicitudi
+<lb break="no" xml:id="P58vC1L21-VL78" n="21"/>nem</w><w><ex rend="&amp;">et</ex>iam</w><w>u<ex>est</ex>rae</w><w>caritatis</w><pc>·</pc><w>Inge
+<lb break="no" xml:id="P58vC1L22-VL78" n="22"/>nium</w><w>bonum</w><w>comp<ex>ro</ex>bans</w><pc>·</pc></ab><ab n="B08K8V9"><w>Scitis</w>
+<lb xml:id="P58vC1L23-VL78" n="23"/><w>enim</w><w>gratiam</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><w>n<ex>ost</ex>ri</w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w>
+<lb xml:id="P58vC1L24-VL78" n="24"/><w>quoniam</w><w>p<ex>rop</ex>ter</w><w>uos</w><w>egenus</w><w>factus</w><w>e<ex>st</ex></w>
+<lb xml:id="P58vC1L25-VL78" n="25"/><w>cum</w><w>ess<ex rend="&amp;">et</ex></w><w>diues</w><pc>·</pc><w>ut</w><w>illius</w><w>inopia</w>
+<lb xml:id="P58vC1L26-VL78" n="26"/><w>uos</w><w>diuites</w><w>essetis</w><pc>·</pc></ab><ab n="B08K8V10"><w><ex rend="&amp;">et</ex></w><w>consilium</w>
+<lb xml:id="P58vC1L27-VL78" n="27"/><w>in</w><w>hoc</w><w>do</w><pc>·</pc><w>hoc</w><w>enim</w><w>uobis</w><note type="local">sic</note>
+<lb xml:id="P58vC1L28-VL78" n="28"/><w>uobis</w><w>utile</w><w>est</w><w>quia</w><w>non</w><w>solum</w>
+<pb xml:id="P59r-VL78" n="59r" type="folio"/><note type="editorial">II COR. 8</note>
+<cb xml:id="P59rC2-VL78" n="2"/>
+<lb xml:id="P59rC2L1-VL78" n="1"/><w>facere</w><w>sed</w><w><ex rend="&amp;">et</ex></w><w>uelle</w><w>coepistis</w>
+<lb xml:id="P59rC2L2-VL78" n="2"/><w>ab</w><w>anno</w><w>priore</w><pc>·</pc></ab><ab n="B08K8V11"><w>Nunc</w><w>uero</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P59rC2L3-VL78" n="3"/><w>fact</w><note type="local">sic</note><w>perficite</w><pc>·</pc><w>Ut</w><w>que<ex>m</ex>admodum</w>
+<lb xml:id="P59rC2L4-VL78" n="4"/><w>promptus</w><w>est</w><w>animus</w><w>uolendi</w>
+<lb xml:id="P59rC2L5-VL78" n="5"/><space unit="char" extent="14"/><note type="editorial">The same space is left in the Greek column.</note><w>ita</w><w>sit</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P59rC2L6-VL78" n="6"/><w>perficiendi</w><w>ex</w><w>eo</w><w>quod</w><w>habetis</w>
+<lb xml:id="P59rC2L7-VL78" n="7" rend="hang"/></ab><ab n="B08K8V12"><w>Si</w><w>eni<ex>m</ex></w><w>uoluntas</w><w>propterea</w><w>e<ex>st</ex></w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>id</w>
+<lb xml:id="P59rC2L8-VL78" n="8"/><w>quod</w><w>habet</w><w>accepta</w><w>est</w><pc>·</pc><w>non</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w>
+<lb xml:id="P59rC2L9-VL78" n="9"/><w>quod</w><w>non</w><w>habet</w><pc>·</pc></ab><ab n="B08K8V13"><w>Non</w><w>enim</w><w>ut</w><w>aliis</w><w>sit</w>
+<lb xml:id="P59rC2L10-VL78" n="10"/><w>remissio</w><pc>·</pc><w>uobis</w><w>aut<ex>em</ex></w><w>tribulatio</w><w>sed</w>
+<lb xml:id="P59rC2L11-VL78" n="11"/><w>ex</w><w>ęqualitate</w><pc>·</pc></ab><ab n="B08K8V14"><w>in</w><w>presenti</w><w>tempore</w>
+<lb xml:id="P59rC2L12-VL78" n="12"/><w>u<ex>est</ex>ra</w><w>abundantia</w><w>illor<ex>um</ex></w><w>inopia<ex>m</ex></w><w>sup
+<lb break="no" xml:id="P59rC2L13-VL78" n="13"/>pleat</w><pc>·</pc><w>ut</w><w>et</w><w>illorum</w><w>abundan
+<lb break="no" xml:id="P59rC2L14-VL78" n="14"/>tia</w><w>u<ex>est</ex>rae</w><w>inopiae</w><w>sit</w><w>supplem<ex>en</ex>
+<lb break="no" xml:id="P59rC2L15-VL78" n="15"/>tum</w><pc>·</pc><w>Ut</w><w>fiat</w><w>aequalitas</w>
+<lb xml:id="P59rC2L16-VL78" n="16"/></ab><ab n="B08K8V15"><w>sicut</w><w>scriptum</w><w>e<ex>st</ex></w><w>qui</w><w>multum</w><w>non</w>
+<lb xml:id="P59rC2L17-VL78" n="17"/><w>abundauit</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>qui</w><w>modicum</w>
+<lb xml:id="P59rC2L18-VL78" n="18"/><w>non</w><w>minorauit</w><pc>·</pc></ab><ab n="B08K8V16"><w>Gratias</w><w>aut<ex>em</ex></w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w>
+<lb xml:id="P59rC2L19-VL78" n="19"/><w>qui</w><w>dedit</w><w>eandem</w><w>sollicitudine<ex>m</ex></w>
+<lb xml:id="P59rC2L20-VL78" n="20"/><w>pro</w><w>uobis</w><w>in</w><w>corde</w><w>titi</w><pc>·</pc>
+<lb xml:id="P59rC2L21-VL78" n="21"/></ab><ab n="B08K8V17"><w>quoniam</w><w>exortatione<ex>m</ex></w><w>quide<ex>m</ex></w><w>suscep<ex>it</ex></w><pc>·</pc>
+<lb xml:id="P59rC2L22-VL78" n="22"/><w>sed</w><w>cum</w><w>sollicitior</w><w>esset</w><w>sua</w><w>uolun
+<lb break="no" xml:id="P59rC2L23-VL78" n="23"/>tate</w><w>profectus</w><w>est</w><w>ad</w><w>uos</w><pc>˙</pc>
+<lb xml:id="P59rC2L24-VL78" n="24" rend="hang"/></ab><ab n="B08K8V18"><w>Misimus</w><w>etiam</w><w>cum</w><w>illo</w><w>fra
+<lb break="no" xml:id="P59rC2L25-VL78" n="25"/>trem</w><w>cuius</w><w>laus</w><w>est</w><w>in</w><w>euan
+<lb break="no" xml:id="P59rC2L26-VL78" n="26"/>gelio</w><w>per</w><w>omnes</w><w>eccle
+<lb break="no" xml:id="P59rC2L27-VL78" n="27"/>sias</w><pc>˙</pc></ab><ab n="B08K8V19"><w>Non</w><w>solum</w><w>aut<ex>em</ex></w><w>sed</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P59rC2L28-VL78" n="28"/><w>ordinatus</w><w>ab</w><w>ecclesiis</w><w>comes</w>
+<pb xml:id="P59v-VL78" n="59v" type="folio"/>
+<cb xml:id="P59vC1-VL78" n="1"/>
+<lb xml:id="P59vC1L1-VL78" n="1"/><w>peregrinationis</w><w>n<ex>ost</ex>rae</w><w>in</w><w>hac</w><w>gra
+<lb break="no" xml:id="P59vC1L2-VL78" n="2"/>tia</w><w>quae</w><w>ministratur</w>
+<lb xml:id="P59vC1L3-VL78" n="3"/><w>a</w><w>nobis</w><w>ad</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><w>gloriam</w>
+<lb xml:id="P59vC1L4-VL78" n="4"/><w><ex rend="&amp;">et</ex></w><w>destinatam</w><w>uoluntatem</w><w>n<ex>ost</ex>ram</w>
+<lb xml:id="P59vC1L5-VL78" n="5"/></ab><ab n="B08K8V20"><w>deuitantes</w><w>hoc</w><pc>·</pc><w>ne</w><w>quis</w>
+<lb xml:id="P59vC1L6-VL78" n="6"/><w>nos</w><w>uituperet</w><w>in</w><w>hac</w><w>ple
+<lb break="no" xml:id="P59vC1L7-VL78" n="7"/>nitudine</w><w>quae</w><w>ministratur</w>
+<lb xml:id="P59vC1L8-VL78" n="8"/><w>a</w><w>nobis</w><pc>·</pc></ab><ab n="B08K8V21"><w>Prouidemus</w><w>enim</w><w>bo
+<lb break="no" xml:id="P59vC1L9-VL78" n="9"/>na</w><w>non</w><w>solum</w><w>coram</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><w>sed</w>
+<lb xml:id="P59vC1L10-VL78" n="10"/><w>etiam</w><w>coram</w><w>hominibus</w><pc>·</pc></ab><ab n="B08K8V22"><w>Mi
+<lb break="no" xml:id="P59vC1L11-VL78" n="11"/>simus</w><w>autem</w><w>cum</w><w>illis</w><w><ex rend="&amp;">et</ex></w><w>fra
+<lb break="no" xml:id="P59vC1L12-VL78" n="12"/>trem</w><w>n<ex>ost</ex>r<ex>u</ex>m</w><w>quem</w><w>probauimus</w>
+<lb xml:id="P59vC1L13-VL78" n="13"/><w>in</w><w>multis</w><w>sepe</w><w>sollicitum</w>
+<lb xml:id="P59vC1L14-VL78" n="14"/><w>esse</w><pc>·</pc><w>Nunc</w><w>aut<ex>em</ex></w><w>multo</w><w>sollici
+<lb break="no" xml:id="P59vC1L15-VL78" n="15"/>tiorem</w><w>confidentia</w><w>multa</w><w>in</w>
+<lb xml:id="P59vC1L16-VL78" n="16"/><w>uos</w><pc>·</pc></ab><ab n="B08K8V23"><w>siue</w><w>pro</w><w>tito</w><w>qui</w><w>est</w><w>so
+<lb break="no" xml:id="P59vC1L17-VL78" n="17"/>cius</w><w>meus</w><w><ex rend="&amp;">et</ex></w><w>in</w><w>uos</w><w>adiu
+<lb break="no" xml:id="P59vC1L18-VL78" n="18"/>tor</w><pc>·</pc><w>siue</w><w>fratres</w><w>n<ex>ost</ex>ri</w><w>aposto
+<lb break="no" xml:id="P59vC1L19-VL78" n="19"/>li</w><w>ecclesiarum</w><w>gloria</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc>
+<lb xml:id="P59vC1L20-VL78" n="20" rend="hang"/></ab><ab n="B08K8V24"><w>Ostensionem</w><w>ergo</w><w>caritatis</w>
+<lb xml:id="P59vC1L21-VL78" n="21"/><w>uestrae</w><w><ex rend="&amp;">et</ex></w><w>n<ex>ost</ex>rae</w><w>gloriae</w>
+<lb xml:id="P59vC1L22-VL78" n="22"/><w>pro</w><w>uobis</w><pc>·</pc><w>in</w><w>illos</w><w>ostendi
+<lb break="no" xml:id="P59vC1L23-VL78" n="23"/>te</w><w>in</w><w>faciem</w><w>ecclesi
+<lb break="no" xml:id="P59vC1L24-VL78" n="24"/>arum</w><pc>·</pc></ab></div><div n="B08K9" type="chapter"><ab n="B08K9V1"><seg type="margin" subtype="lineleft"><num type="chapNum"><w>IX</w></num></seg><w>Nam</w><w>de</w><w>ministe
+<lb break="no" xml:id="P59vC1L25-VL78" n="25"/>rio</w><w>quod</w><w>fit</w><w>in</w><w>sanctos</w><w>exabun
+<lb break="no" xml:id="P59vC1L26-VL78" n="26"/>danti</w><app><rdg type="orig" hand="firsthand"><w>mihi</w><w>est</w></rdg><rdg type="corr" hand="corrector"><w>est</w><w>mihi</w></rdg></app><w>scribere</w><w>uobis</w><pc>˙</pc>
+<lb xml:id="P59vC1L27-VL78" n="27" rend="hang"/></ab><ab n="B08K9V2"><w>Scio</w><w>enim</w><w>promptu<ex>m</ex></w><w>animu<ex>m</ex></w><w>u<ex>est</ex>r<ex>u</ex>m</w>
+<lb xml:id="P59vC1L28-VL78" n="28"/><w>pro</w><w>quo</w><w>de</w><w>uobis</w><w>glorior</w><w>apud</w>
+<pb xml:id="P60r-VL78" n="60r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>9</w></fw></seg>
+<cb xml:id="P60rC2-VL78" n="2"/>
+<lb xml:id="P60rC2L1-VL78" n="1"/><w>macedonas</w><w>quo<ex>niam</ex></w><w>achaia</w><w>parata</w><w>e<ex>st</ex></w>
+<lb xml:id="P60rC2L2-VL78" n="2"/><w>ab</w><w>anno</w><w>priore</w><w><ex rend="&amp;">et</ex></w><w>u<ex>est</ex>ra</w><w>emulatio</w>
+<lb xml:id="P60rC2L3-VL78" n="3"/><w>prouocauit</w><w>multos</w><pc>·</pc></ab><ab n="B08K9V3"><w><hi rend="rubric"><hi rend="cap2">M</hi></hi>i
+<lb break="no" xml:id="P60rC2L4-VL78" n="4"/>si</w><w>aut<ex>em</ex></w><w>fratres</w><w>ut</w><w>ne</w>
+<lb xml:id="P60rC2L5-VL78" n="5"/><w>quod</w><w>gloriamur</w><w>de</w><w>uobis</w><w>eua
+<lb break="no" xml:id="P60rC2L6-VL78" n="6"/>cuetur</w><w>in</w><w>hac</w><w>parte</w><w>ut</w><w>quemad
+<lb break="no" xml:id="P60rC2L7-VL78" n="7"/>modum</w><w>dixi</w><w>parati</w><w>sitis</w>
+<lb xml:id="P60rC2L8-VL78" n="8" rend="hang"/></ab><ab n="B08K9V4"><w>Ne</w><w>cum</w><w>uenerint</w><w>mecum</w>
+<lb xml:id="P60rC2L9-VL78" n="9"/><w>macedones</w><w><ex rend="&amp;">et</ex></w><w>inuenerint</w><w>nos</w>
+<lb xml:id="P60rC2L10-VL78" n="10"/><w>imparatos</w><w>erubesca
+<lb break="no" xml:id="P60rC2L11-VL78" n="11"/>mus</w><w>nos</w><w>ut</w><w>non</w><w>dicamus</w><w>uos</w>
+<lb xml:id="P60rC2L12-VL78" n="12"/><w>in</w><w>hac</w><app><rdg type="orig" hand="firsthand"><w>ssubstantia</w></rdg><rdg type="corr" hand="corrector"><w>substantia</w></rdg></app><pc>·</pc></ab><ab n="B08K9V5"><w>Necessari
+<lb break="no" xml:id="P60rC2L13-VL78" n="13"/>um</w><w>ergo</w><w>existimaui</w><w>rogare</w>
+<lb xml:id="P60rC2L14-VL78" n="14"/><w>fratres</w><w>ut</w><w>praeueniant</w>
+<lb xml:id="P60rC2L15-VL78" n="15"/><w>ad</w><w>uos</w><w><ex rend="&amp;">et</ex></w><w>praeparent</w>
+<lb xml:id="P60rC2L16-VL78" n="16"/><w>promissam</w><w>hanc</w><w>benedicti
+<lb break="no" xml:id="P60rC2L17-VL78" n="17"/>onem</w><w>u<ex>est</ex>ram</w><w>paratam</w><w>esse</w><w>sic</w>
+<lb xml:id="P60rC2L18-VL78" n="18"/><w>quasi</w><w>benedictionem</w><w>non</w><w>quasi</w><w>aua
+<lb break="no" xml:id="P60rC2L19-VL78" n="19"/>ritiam</w><pc>·</pc></ab><ab n="B08K9V6"><w>hoc</w><w>autem</w><w>dico</w><w>quia</w><w>q<ex>u</ex>i</w><w>par
+<lb break="no" xml:id="P60rC2L20-VL78" n="20"/>ce</w><w>seminat</w><w>parce</w><w><ex rend="&amp;">et</ex></w><w>metet</w><pc>·</pc>
+<lb xml:id="P60rC2L21-VL78" n="21"/><w><ex rend="&amp;">et</ex></w><w>qui</w><w>seminat</w><w>in</w><w>benedictio<hi rend="lig">ni</hi>b<ex>us</ex></w><w>de</w>
+<lb xml:id="P60rC2L22-VL78" n="22"/><w>benedictionib<ex>us</ex></w><w><ex rend="&amp;">et</ex></w><w>metet</w><pc>·</pc></ab><ab n="B08K9V7"><w>Unusquisq<ex>ue</ex></w>
+<lb xml:id="P60rC2L23-VL78" n="23"/><w>pro</w><w>ut</w><w>destinauit</w><w>corde</w><w>suo</w><pc>·</pc>
+<lb xml:id="P60rC2L24-VL78" n="24"/><w>non</w><w>ex</w><w>tristitia</w><w>aut</w><w>ex</w><w>necessitate</w><pc>·</pc>
+<lb xml:id="P60rC2L25-VL78" n="25" rend="hang"/><w>Hilarem</w><w>enim</w><w>datorem</w><w>diligit</w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><pc>˙</pc>
+<lb xml:id="P60rC2L26-VL78" n="26" rend="hang"/></ab><ab n="B08K9V8"><w>Potest</w><w>aut<ex>em</ex></w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><w>omnem</w><w>gratiam</w>
+<lb xml:id="P60rC2L27-VL78" n="27"/><w>abundare</w><w>facere</w><w>in</w><w>uobis</w><w>ut</w><w>in</w>
+<lb xml:id="P60rC2L28-VL78" n="28"/><w>omnibus</w><w>semp<ex>er</ex></w><w>omne<ex>m</ex></w><w>sufficientia<ex>m</ex></w><w>haben
+<pb xml:id="P60v-VL78" n="60v" type="folio" break="no"/>
+<cb xml:id="P60vC1-VL78" n="1"/>
+<lb xml:id="P60vC1L1-VL78" n="1"/>tes</w><pc>·</pc><w>abundetis</w><w>in</w><w>omne</w><w>opus</w>
+<lb xml:id="P60vC1L2-VL78" n="2"/><w>bonum</w></ab><ab n="B08K9V9"><w>sicut</w><w>scriptum</w><w>est</w><pc>˙</pc>
+<lb xml:id="P60vC1L3-VL78" n="3" rend="hang"/><w>Dispersit</w><w>dedit</w><w>pauperi
+<lb break="no" xml:id="P60vC1L4-VL78" n="4"/>bus</w><w>iustitia</w><w>eius</w>
+<lb xml:id="P60vC1L5-VL78" n="5"/><w>manet</w><w>in</w><w>seculum</w><w>secu
+<lb break="no" xml:id="P60vC1L6-VL78" n="6"/>li</w><pc>·</pc></ab><ab n="B08K9V10"><w>Qui</w><w>aut<ex>em</ex></w><w>administrat</w><w>semen</w>
+<lb xml:id="P60vC1L7-VL78" n="7"/><w>seminanti</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>pane<ex>m</ex></w><w>ad</w><w>mandu
+<lb break="no" xml:id="P60vC1L8-VL78" n="8"/>candum</w><w>prestabit</w><w><ex rend="&amp;">et</ex></w><w>multi
+<lb break="no" xml:id="P60vC1L9-VL78" n="9"/>plicabit</w><w>semen</w><w>uestru<ex>m</ex></w><w><ex rend="&amp;">et</ex></w><w>auge
+<lb break="no" xml:id="P60vC1L10-VL78" n="10"/>bit</w><w>incrementa</w><w>frugu<ex>m</ex></w><w>iustiti
+<lb break="no" xml:id="P60vC1L11-VL78" n="11"/>ae</w><w>uestrae</w><pc>·</pc></ab><ab n="B08K9V11"><w>ut</w><w>in</w><w>omnibus</w><w>lo
+<lb break="no" xml:id="P60vC1L12-VL78" n="12"/>cupletati</w><w>abundetis</w><w>in</w><w>omne<ex>m</ex></w><w>sim
+<lb break="no" xml:id="P60vC1L13-VL78" n="13"/>plicitate<ex>m</ex></w><pc>·</pc><w>quę</w><w>operatur</w><w>p<ex>er</ex></w><w>nos</w>
+<lb xml:id="P60vC1L14-VL78" n="14"/><w>gratiar<ex>um</ex></w><w>actione<ex>m</ex></w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><pc>·</pc></ab><ab n="B08K9V12"><w>q<ex>uonia</ex>m</w><w>mini
+<lb break="no" xml:id="P60vC1L15-VL78" n="15"/>sterium</w><w>huius</w><w>officii</w><w>non</w>
+<lb xml:id="P60vC1L16-VL78" n="16"/><w>solum</w><w>ea</w><w>supplet</w>
+<lb xml:id="P60vC1L17-VL78" n="17"/><w>quae</w><w>de</w><w>sunt</w><w>sanctis</w><pc>˙</pc>
+<lb xml:id="P60vC1L18-VL78" n="18" rend="hang"/><w>Sed</w><w>etiam</w><w>abundat</w><w>p<ex>er</ex></w><w>multas</w>
+<lb xml:id="P60vC1L19-VL78" n="19"/><w>gratiar<ex>um</ex></w><w>actiones</w><w>in</w><w><abbr type="nomSac">d<hi rend="overline">no</hi></abbr></w><pc>·</pc></ab><ab n="B08K9V13"><w>Per</w>
+<lb xml:id="P60vC1L20-VL78" n="20"/><w>probationem</w><w>ministerii</w>
+<lb xml:id="P60vC1L21-VL78" n="21"/><w>huius</w><w>glorificantes</w><w><abbr type="nomSac">d<hi rend="overline">m</hi></abbr></w><w>in</w><w>o
+<lb break="no" xml:id="P60vC1L22-VL78" n="22"/>boedientia</w><w>confessionis</w>
+<lb xml:id="P60vC1L23-VL78" n="23"/><w>uestrae</w><pc>·</pc><w>In</w><w>euangelium</w><w><abbr type="nomSac">x<hi rend="overline">p</hi>i</abbr></w><pc>·</pc>
+<lb xml:id="P60vC1L24-VL78" n="24"/><w><ex rend="&amp;">et</ex></w><w>simplicitate</w><w>communicatio
+<lb break="no" xml:id="P60vC1L25-VL78" n="25"/>nis</w><w>u<ex>est</ex>rae</w><w>in</w><w>illos</w><w><ex rend="&amp;">et</ex></w><w>in</w><w>omnes</w></ab><ab n="B08K9V14"><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P60vC1L26-VL78" n="26"/><w>ipsor<ex>um</ex></w><w>obsecrationem</w><w>p<ex>ro</ex></w><w>uob<ex>is</ex></w><w>desi
+<lb break="no" xml:id="P60vC1L27-VL78" n="27"/>derantium</w><w>uos</w><w>propter</w><w>emi
+<lb break="no" xml:id="P60vC1L28-VL78" n="28"/>nentem</w><w>gratiam</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>in</w><note type="editorial">"N" is enlarged to fill the line.</note>
+<pb xml:id="P61r-VL78" n="61r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>10</w><pc>.</pc></fw></seg>
+<cb xml:id="P61rC2-VL78" n="2"/>
+<lb xml:id="P61rC2L1-VL78" n="1"/><w>uobis</w><pc>·</pc></ab><ab n="B08K9V15"><w>Gratias</w><w>aut<ex>em</ex></w><w><abbr type="nomSac"><hi rend="overline">do</hi></abbr></w><w>sup<ex>er</ex></w><w>in
+<lb break="no" xml:id="P61rC2L2-VL78" n="2"/>enarrabili</w><w>dono</w><w>eius</w>
+<lb xml:id="P61rC2L3-VL78" n="3"/></ab></div><div n="B08K10" type="chapter"><ab n="B08K10V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>X</w></num></seg><w>ipse</w><w>aut<ex>em</ex></w><w>ego</w><w>paulus</w><w>obsecro</w>
+<lb xml:id="P61rC2L4-VL78" n="4"/><w>uos</w><pc>·</pc><w>per</w><w>mansuetudinem</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P61rC2L5-VL78" n="5"/><w>modestiam</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><w>qui</w><w>in</w><w>fa
+<lb break="no" xml:id="P61rC2L6-VL78" n="6"/>cie</w><w>quide<ex>m</ex></w><w>humilis</w><w>inter</w><w>uos</w>
+<lb xml:id="P61rC2L7-VL78" n="7"/><w>absens</w><w>aut<ex>em</ex></w><w>confido</w><w>in</w><w>uobis</w><pc>·</pc></ab><ab n="B08K10V2"><w>Ro
+<lb break="no" xml:id="P61rC2L8-VL78" n="8"/>go</w><w>aut<ex>em</ex></w><w>ne</w><w>praesens</w><w>audeam</w>
+<lb xml:id="P61rC2L9-VL78" n="9"/><w>p<ex>er</ex></w><w>eam</w><w>confidentia<ex>m</ex></w><w>qua</w><w>existimor</w>
+<lb xml:id="P61rC2L10-VL78" n="10"/><w>audere</w><w>in</w><w>quosdam</w><w>qui</w>
+<lb xml:id="P61rC2L11-VL78" n="11"/><w>arbitrantur</w><w>nos</w><pc>·</pc><w>tamquam</w>
+<lb xml:id="P61rC2L12-VL78" n="12"/><w>secundu<ex>m</ex></w><w>carnem</w><w>ambulemus</w><pc>·</pc>
+<lb xml:id="P61rC2L13-VL78" n="13" rend="hang"/></ab><ab n="B08K10V3"><w>In</w><w>carne</w><w>enim</w><w>ambulantes</w>
+<lb xml:id="P61rC2L14-VL78" n="14"/><w>non</w><w>secundu<ex>m</ex></w><w>carne<ex>m</ex></w><w>militamus</w><pc>·</pc>
+<lb xml:id="P61rC2L15-VL78" n="15" rend="hang"/></ab><ab n="B08K10V4"><w><hi rend="rubric">N</hi>am</w><w>arma</w><w>militiae</w>
+<lb xml:id="P61rC2L16-VL78" n="16"/><w>n<ex>ost</ex>rae</w><pc>·</pc><w>non</w><w>carnalia</w><w>sed</w><w>po
+<lb break="no" xml:id="P61rC2L17-VL78" n="17"/>tentia</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><pc>·</pc><w>ad</w><w>distructi
+<lb break="no" xml:id="P61rC2L18-VL78" n="18"/>onem</w><w>munitionum</w><pc>·</pc><w>consi
+<lb break="no" xml:id="P61rC2L19-VL78" n="19"/>lia</w><w>distruentes</w><pc>·</pc></ab><ab n="B08K10V5"><w><ex rend="&amp;">et</ex></w><w>om
+<lb break="no" xml:id="P61rC2L20-VL78" n="20"/>ne<ex>m</ex></w><w>altitudine<ex>m</ex></w><w>extollentem</w><w>se</w>
+<lb xml:id="P61rC2L21-VL78" n="21"/><w>aduersus</w><w>scientiam</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w>
+<lb xml:id="P61rC2L22-VL78" n="22"/><w><ex rend="&amp;">et</ex></w><w>in</w><w>captiuitate<ex>m</ex></w><w>redigentes</w><w>omne<ex>m</ex></w>
+<lb xml:id="P61rC2L23-VL78" n="23"/><w>intellectum</w><pc>·</pc><w>in</w><w>obsequium</w>
+<lb xml:id="P61rC2L24-VL78" n="24"/><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc></ab><ab n="B08K10V6"><w><ex rend="&amp;">et</ex></w><w>in</w><w>prom
+<lb break="no" xml:id="P61rC2L25-VL78" n="25"/>ptu</w><w>habentes</w><pc>·</pc><w>ulcisci</w>
+<lb xml:id="P61rC2L26-VL78" n="26"/><w>omne<ex>m</ex></w><w>oboedentia<ex>m</ex></w><pc>·</pc><w>Cu<ex>m</ex></w><w>impleta</w>
+<lb xml:id="P61rC2L27-VL78" n="27"/><w>fuerit</w><w>u<ex>est</ex>ra</w><w>oboedientia</w><pc>·</pc></ab><ab n="B08K10V7"><w>quę</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w>
+<lb xml:id="P61rC2L28-VL78" n="28"/><w>faciem</w><w>s<ex>unt</ex></w><w>uidete</w><pc>·</pc><w>Si</w><w>quis</w>
+<pb xml:id="P61v-VL78" n="61v" type="folio"/>
+<cb xml:id="P61vC1-VL78" n="1"/>
+<lb xml:id="P61vC1L1-VL78" n="1"/><w>confidit</w><w>se</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><w>seruum</w>
+<lb xml:id="P61vC1L2-VL78" n="2"/><w>esse</w><pc>·</pc><w>hoc</w><w>cogitet</w><w>iterum</w>
+<lb xml:id="P61vC1L3-VL78" n="3"/><w>apud</w><w>se</w><w>quia</w><w>sicut</w><w>ipse</w>
+<lb xml:id="P61vC1L4-VL78" n="4"/><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><w>est</w><w>ita</w><w><ex rend="&amp;">et</ex></w><w>nos</w><pc>˙</pc>
+<lb xml:id="P61vC1L5-VL78" n="5" rend="hang"/></ab><ab n="B08K10V8"><w>Nam</w><w><ex rend="&amp;">et</ex>si</w><w>amplius</w><w>aliquid</w><w>glo
+<lb break="no" xml:id="P61vC1L6-VL78" n="6"/>riatus</w><w>fuero</w><w>de</w><w>potestate</w>
+<lb xml:id="P61vC1L7-VL78" n="7"/><w>n<ex>ost</ex>ra</w><w>quam</w><w>dedit</w><w>nobis</w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w>
+<lb xml:id="P61vC1L8-VL78" n="8"/><w>ad</w><w>aedificationem</w><pc>·</pc><w>et</w><w>non</w><w>in</w><w>di
+<lb break="no" xml:id="P61vC1L9-VL78" n="9"/>structionem</w><w>u<ex>est</ex>ram</w><w>non</w><w>erubes
+<lb break="no" xml:id="P61vC1L10-VL78" n="10"/>cam</w><pc>·</pc></ab><ab n="B08K10V9"><w>Ut</w><w>autem</w><w>non</w><w>existimer</w>
+<lb xml:id="P61vC1L11-VL78" n="11"/><w>tanquam</w><w>terrere</w><w>uos</w>
+<lb xml:id="P61vC1L12-VL78" n="12"/><w>per</w><w>epistolas</w><pc>·</pc></ab><ab n="B08K10V10"><w>quoniam</w><w>quide<ex>m</ex></w>
+<lb xml:id="P61vC1L13-VL78" n="13"/><w>epistolae</w><w>inquiunt</w><w>graues</w><w>sunt</w>
+<lb xml:id="P61vC1L14-VL78" n="14"/><w><ex rend="&amp;">et</ex></w><w>fortes</w><pc>·</pc><w>praesentia</w><w>autem</w>
+<lb xml:id="P61vC1L15-VL78" n="15"/><w>corporis</w><w>infirma</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P61vC1L16-VL78" n="16"/><w>sermo</w><w>contemptibilis</w><pc>·</pc>
+<lb xml:id="P61vC1L17-VL78" n="17"/></ab><ab n="B08K10V11"><w>hoc</w><w>ergo</w><w>cogitet</w><w>qui</w><w>eiusmodi</w>
+<lb xml:id="P61vC1L18-VL78" n="18"/><w>est</w><pc>·</pc><w>quia</w><w>quales</w><w>sumus</w><w>uerbo</w>
+<lb xml:id="P61vC1L19-VL78" n="19"/><w>per</w><w>epistolas</w><w>absentes</w><pc>·</pc><w>ta
+<lb break="no" xml:id="P61vC1L20-VL78" n="20"/>les</w><w><ex rend="&amp;">et</ex></w><w>praesentes</w><w>in</w><w>facto</w><pc>˙</pc>
+<lb xml:id="P61vC1L21-VL78" n="21" rend="hang"/></ab><ab n="B08K10V12"><w>Non</w><w>audemus</w><w>enim</w><w>conferre</w>
+<lb xml:id="P61vC1L22-VL78" n="22"/><w>aut</w><w>conparare</w><w>nos</w><w>quibusdam</w>
+<lb xml:id="P61vC1L23-VL78" n="23"/><w>qui</w><w>se</w><w>ipsos</w><w>commendant</w><pc>·</pc>
+<lb xml:id="P61vC1L24-VL78" n="24"/><w>sed</w><w>ipsi</w><w>in</w><w>uobis</w><w>nosmet</w><w>ip
+<lb break="no" xml:id="P61vC1L25-VL78" n="25"/>sos</w><w>metientes</w><w><ex rend="&amp;">et</ex></w><w>comparan
+<lb break="no" xml:id="P61vC1L26-VL78" n="26"/>tes</w><w>nosmet</w><w>ipsos</w><w>nobis</w>
+<lb xml:id="P61vC1L27-VL78" n="27"/></ab><ab n="B08K10V13"><w>non</w><w>in</w><w>immensum</w><w>glorian
+<lb break="no" xml:id="P61vC1L28-VL78" n="28"/>tes</w><pc>·</pc><w>sed</w><w>secundum</w><w>mensuram</w>
+<pb xml:id="P62r-VL78" n="62r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>11</w></fw></seg>
+<cb xml:id="P62rC2-VL78" n="2"/>
+<lb xml:id="P62rC2L1-VL78" n="1"/><w>regulae</w><w>qua<ex>m</ex></w><w>mensus</w><w>est</w><w>nobis</w>
+<lb xml:id="P62rC2L2-VL78" n="2"/><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><pc>·</pc><w>mensura<ex>m</ex></w><pc>·</pc><w>pertingendi</w><w>usque</w>
+<lb xml:id="P62rC2L3-VL78" n="3"/><w>ad</w><w>uos</w><pc>·</pc></ab><ab n="B08K10V14"><w>Non</w><w>enim</w><w>quasi</w><w>non</w><w>p<ex>er</ex>
+<lb break="no" xml:id="P62rC2L4-VL78" n="4"/>tingentes</w><w>ad</w><w>uos</w><w>super</w><w>ex
+<lb break="no" xml:id="P62rC2L5-VL78" n="5"/>tendimus</w><w>nos</w><pc>·</pc><w>Usque</w><w>ad</w><w>uos</w>
+<lb xml:id="P62rC2L6-VL78" n="6"/><w>enim</w><w>peruenimus</w><w>in</w>
+<lb xml:id="P62rC2L7-VL78" n="7"/><w>euangelio</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc></ab><ab n="B08K10V15"><w>Non</w><w>in</w><w>im
+<lb break="no" xml:id="P62rC2L8-VL78" n="8"/>mensum</w><w>gloriantes</w><pc>·</pc><w>in</w><w>ali
+<lb break="no" xml:id="P62rC2L9-VL78" n="9"/>enis</w><w>laboribus</w><pc>·</pc><w>spem</w><w>autem</w>
+<lb xml:id="P62rC2L10-VL78" n="10"/><w>habentes</w><w>crescentis</w>
+<lb xml:id="P62rC2L11-VL78" n="11"/><w>fidei</w><w>uestrae</w><pc>·</pc><w>in</w><w>nobis</w><w>magni
+<lb break="no" xml:id="P62rC2L12-VL78" n="12"/>ficari</w><w>secundum</w><w>regulam</w>
+<lb xml:id="P62rC2L13-VL78" n="13"/><w>n<ex>ost</ex>ram</w><w>in</w><w>abundantia<ex>m</ex></w></ab><ab n="B08K10V16"><w>etiam</w><w>in</w>
+<lb xml:id="P62rC2L14-VL78" n="14"/><w>illa</w><w>quae</w><w>ultra</w><w>uos</w><w>euange
+<lb break="no" xml:id="P62rC2L15-VL78" n="15"/>lizare</w><pc>·</pc><w>Non</w><w>in</w><w>aliena</w><w>regula</w>
+<lb xml:id="P62rC2L16-VL78" n="16"/><w>in</w><w>his</w><w>quę</w><w>pręparata</w><w>s<ex>unt</ex></w><w>gloriari</w><pc>˙</pc>
+<lb xml:id="P62rC2L17-VL78" n="17" rend="hang"/></ab><ab n="B08K10V17"><w>Qui</w><w>autem</w><w>gloriatur</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">dno</hi></abbr></w><w>glori
+<lb break="no" xml:id="P62rC2L18-VL78" n="18"/>etur</w><pc>·</pc></ab><ab n="B08K10V18"><w>Non</w><w>enim</w><w>qui</w><w>se</w><w>ipsum</w>
+<lb xml:id="P62rC2L19-VL78" n="19"/><w>commendat</w><w>ille</w><w>probatus</w>
+<lb xml:id="P62rC2L20-VL78" n="20"/><w>est</w><w>sed</w><w>quem</w><w><abbr type="nomSac">d<hi rend="overline">ns</hi></abbr></w><w>commendat</w><pc>·</pc>
+<lb xml:id="P62rC2L21-VL78" n="21" rend="hang"/></ab></div><div n="B08K11" type="chapter"><ab n="B08K11V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>XI</w></num></seg><w>Utinam</w><w>sustineretis</w><w>modicu<ex>m</ex></w><w>q<ex>ui</ex>d</w>
+<lb xml:id="P62rC2L22-VL78" n="22"/><w>insipientiae</w><w>meae</w><w>sed</w>
+<lb xml:id="P62rC2L23-VL78" n="23"/><w><ex rend="&amp;">et</ex></w><w>supportate</w><w>me</w><pc>·</pc></ab><ab n="B08K11V2"><w>Emulor</w><w>eni<ex>m</ex></w>
+<lb xml:id="P62rC2L24-VL78" n="24"/><w>uos</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>emulatione</w><pc>·</pc><w>Dispondi</w>
+<lb xml:id="P62rC2L25-VL78" n="25"/><w>enim</w><w>uos</w><w>uni</w><w>uiro</w><w>uirginem</w>
+<lb xml:id="P62rC2L26-VL78" n="26"/><w>castam</w><w>exhibere</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><pc>·</pc>
+<lb xml:id="P62rC2L27-VL78" n="27" rend="hang"/></ab><ab n="B08K11V3"><w>Timeo</w><w>autem</w><w>ne</w><w>forte</w><w>sic<ex>ut</ex></w><w>serpens</w>
+<lb xml:id="P62rC2L28-VL78" n="28"/><w>euam</w><w>seduxit</w><w>astutia</w>
+<pb xml:id="P62v-VL78" n="62v" type="folio"/>
+<cb xml:id="P62vC1-VL78" n="1"/>
+<lb xml:id="P62vC1L1-VL78" n="1"/><w>sua</w><pc>·</pc><w>Ita</w><w>corrumpantur</w><w>sensus</w>
+<lb xml:id="P62vC1L2-VL78" n="2"/><w>uestri</w><pc>·</pc><w>et</w><w>excidant</w><w>a</w><w>simplici
+<lb break="no" xml:id="P62vC1L3-VL78" n="3"/>tate</w><w><hi rend="alt">castitate</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>quae</w><w>est</w><w>in</w><note type="local">The character "n" is enlarged to fill the line.</note>
+<lb xml:id="P62vC1L4-VL78" n="4"/><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><pc>·</pc></ab><ab n="B08K11V4"><w>Nam</w><w>si</w><w>is</w><w>qui</w><w>uenit</w>
+<lb xml:id="P62vC1L5-VL78" n="5"/><w>alium</w><w><abbr type="nomSac">x<hi rend="overline">pm</hi></abbr></w><w>praedicat</w><pc>·</pc><w>quem</w><w>non</w><app><rdg type="orig" hand="firsthand"><w>p</w></rdg><rdg type="corr" hand="corrector"></rdg></app>
+<lb xml:id="P62vC1L6-VL78" n="6"/><w>predicauimus</w><pc>·</pc><w>aut</w><w>alium</w><w><abbr type="nomSac">s<hi rend="overline">pm</hi></abbr></w>
+<lb xml:id="P62vC1L7-VL78" n="7"/><w>accipitis</w><pc>·</pc><w>quem</w><w>non</w><w>accepistis</w><pc>·</pc>
+<lb xml:id="P62vC1L8-VL78" n="8"/><w>aut</w><w>aliud</w><w>euangelium</w>
+<lb xml:id="P62vC1L9-VL78" n="9"/><w>quod</w><w>non</w><w>recepistis</w>
+<lb xml:id="P62vC1L10-VL78" n="10"/><w>recte</w><w>pateremini</w><pc>·</pc></ab><ab n="B08K11V5"><w>Existimo</w>
+<lb xml:id="P62vC1L11-VL78" n="11"/><w>enim</w><w>nihil</w><w>me</w><w>minus</w><w>fecisse</w>
+<lb xml:id="P62vC1L12-VL78" n="12"/><w>magnis</w><w><hi rend="alt">supramodu<ex>m</ex></hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><w>apostolis</w><pc>·</pc>
+<lb xml:id="P62vC1L13-VL78" n="13"/></ab><ab n="B08K11V6"><w><ex rend="&amp;">et</ex></w><w>si</w><w>imperitus</w><w>sermone</w>
+<lb xml:id="P62vC1L14-VL78" n="14"/><w>non</w><w>tamen</w><w>scientia</w><pc>·</pc><w>in</w><w>omni
+<lb break="no" xml:id="P62vC1L15-VL78" n="15"/>bus</w><w>aut<ex>em</ex></w><w>manifestatus</w><w>sum</w><w>uobis</w><pc>˙</pc>
+<lb xml:id="P62vC1L16-VL78" n="16" rend="hang"/></ab><ab n="B08K11V7"><w>Aut</w><note type="editorial">'Aut' possibly written in rasura</note><w>nunquid</w><w>peccatum</w><w>feci</w><w>me</w><pc>·</pc>
+<lb xml:id="P62vC1L17-VL78" n="17"/><w>ipsum</w><w>humilians</w><pc>·</pc><w>ut</w><w>uos</w>
+<lb xml:id="P62vC1L18-VL78" n="18"/><w>exaltemini</w><pc>·</pc><w>Quoniam</w><w>gratis</w><w>euan
+<lb break="no" xml:id="P62vC1L19-VL78" n="19"/>gelium</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc><w>euangelizaui</w>
+<lb xml:id="P62vC1L20-VL78" n="20"/><w>uobis</w><pc>·</pc></ab><ab n="B08K11V8"><w>Alias</w><w>aecclesias</w><w>ex
+<lb break="no" xml:id="P62vC1L21-VL78" n="21"/>spoliaui</w><w>accipiens</w><w>stipendiu<ex>m</ex></w>
+<lb xml:id="P62vC1L22-VL78" n="22"/><w>ad</w><w>ministerium</w><w>uestrum</w><pc>·</pc>
+<lb xml:id="P62vC1L23-VL78" n="23"/></ab><ab n="B08K11V9"><w><ex rend="&amp;">et</ex></w><w>cum</w><w>essem</w><w>apud</w><w>uos</w><w><ex rend="&amp;">et</ex></w><w>ege
+<lb break="no" xml:id="P62vC1L24-VL78" n="24"/>rem</w><w>nulli</w><w>onerosus</w><w>fui</w><pc>·</pc>
+<lb xml:id="P62vC1L25-VL78" n="25" rend="hang"/><w>Nam</w><w>quod</w><w>mihi</w><w>deerat</w>
+<lb xml:id="P62vC1L26-VL78" n="26"/><w>suppleuerunt</w><app><rdg type="orig" hand="firsthand"><w>fratres</w></rdg><rdg type="corr" hand="corrector"><w>fra
+<lb break="no" xml:id="P62vC1L27-VL78" n="27"/>tres</w></rdg></app><w>qui</w><w>uenerunt</w><w>a</w><w>macedo
+<lb break="no" xml:id="P62vC1L28-VL78" n="28"/>nia</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>in</w><w>omnibus</w><w>sine</w><w>onere</w>
+<pb xml:id="P63r-VL78" n="63r" type="folio"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><pc>.</pc><w>11</w></fw></seg>
+<cb xml:id="P63rC2-VL78" n="2"/>
+<lb xml:id="P63rC2L1-VL78" n="1"/><w>me</w><w>uobis</w><w>seruaui</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P63rC2L2-VL78" n="2"/><w>seruabo</w><pc>·</pc></ab><ab n="B08K11V10"><w>est</w><w>ueritas</w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w>
+<lb xml:id="P63rC2L3-VL78" n="3"/><w>in</w><w>me</w><w>quoniam</w><w>haec</w><w>gloria</w>
+<lb xml:id="P63rC2L4-VL78" n="4"/><w>non</w><w>infringetur</w><w>in</w><w>me</w><w>in</w><note type="editorial">The character "n" is enlarged.</note>
+<lb xml:id="P63rC2L5-VL78" n="5"/><w>regionibus</w><w>achaiae</w><pc>·</pc></ab><ab n="B08K11V11"><w>quare</w><pc>?</pc>
+<lb xml:id="P63rC2L6-VL78" n="6"/><w>quia</w><w>non</w><w>diligo</w><w>uos</w><pc>?</pc><w><abbr type="nomSac"><hi rend="overline">Ds</hi></abbr></w><w>scit</w>
+<lb xml:id="P63rC2L7-VL78" n="7"/></ab><ab n="B08K11V12"><w>quod</w><w>aut<ex>em</ex></w><w>facio</w><w><ex rend="&amp;">et</ex></w><w>faciam</w><pc>·</pc><w>ut</w>
+<lb xml:id="P63rC2L8-VL78" n="8"/><w>amputem</w><w>occasionem</w><w>eorum</w>
+<lb xml:id="P63rC2L9-VL78" n="9"/><w>qui</w><w>uolunt</w><w>occasionem</w><pc>·</pc><w>ut</w><w>in</w>
+<lb xml:id="P63rC2L10-VL78" n="10"/><w>quo</w><w>gloriantur</w><pc>·</pc><w>inueniantur</w><w>si
+<lb break="no" xml:id="P63rC2L11-VL78" n="11"/>cut</w><w><ex rend="&amp;">et</ex></w><w>nos</w><pc>·</pc></ab><ab n="B08K11V13"><w>Nam</w><w>eiusmodi</w>
+<lb xml:id="P63rC2L12-VL78" n="12"/><w>pseudoapostoli</w><w>operarii</w>
+<lb xml:id="P63rC2L13-VL78" n="13"/><w>subdoli</w><w>transfigurantes</w>
+<lb xml:id="P63rC2L14-VL78" n="14"/><w>se</w><w>in</w><w>apostolos</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w></ab><ab n="B08K11V14"><w><ex rend="&amp;">et</ex></w><w>non</w>
+<lb xml:id="P63rC2L15-VL78" n="15"/><w>mirum</w><pc>·</pc><w>Ipse</w><w>enim</w><w>satanas</w>
+<lb xml:id="P63rC2L16-VL78" n="16"/><w>transfigurat</w><w>se</w><w>in</w>
+<lb xml:id="P63rC2L17-VL78" n="17"/><w>angelum</w><w>lucis</w><pc>·</pc></ab><ab n="B08K11V15"><w>Non</w><w>e<ex>st</ex></w><w>ergo</w><w>magnu<ex>m</ex></w>
+<lb xml:id="P63rC2L18-VL78" n="18"/><w>si</w><w>ministri</w><w>eius</w><w>trans
+<lb break="no" xml:id="P63rC2L19-VL78" n="19"/>figurentur</w><w>uelut</w><w>ministri</w>
+<lb xml:id="P63rC2L20-VL78" n="20"/><w>iustitiae</w><pc>·</pc><w>quorum</w><w>fi
+<lb break="no" xml:id="P63rC2L21-VL78" n="21"/>nis</w><w>erit</w><w>s<ex>e</ex>c<ex>un</ex>d<ex>u</ex>m</w><w>opera</w><w>ipsorum</w><pc>·</pc>
+<lb xml:id="P63rC2L22-VL78" n="22"/></ab><ab n="B08K11V16"><w>Iterum</w><w>dico</w><w>nequis</w><w>me</w><w>putet</w>
+<lb xml:id="P63rC2L23-VL78" n="23"/><w>insipientem</w><w>esse</w><pc>·</pc><w>Alioquin</w>
+<lb xml:id="P63rC2L24-VL78" n="24"/><w>uelut</w><w>insipientem</w><w>accipite</w>
+<lb xml:id="P63rC2L25-VL78" n="25"/><w>me</w><pc>·</pc><w>ut</w><w><ex rend="&amp;">et</ex></w><w>ego</w><w>modicu<ex>m</ex></w><w>q<ex>u</ex>id</w><w>gro
+<lb break="no" xml:id="P63rC2L26-VL78" n="26"/>rier</w><note type="local">sic</note><pc>·</pc></ab><ab n="B08K11V17"><w>q<ex>uo</ex>d</w><w>loquor</w><w>non</w><w>secundum</w>
+<lb xml:id="P63rC2L27-VL78" n="27"/><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w><w>loquor</w><pc>·</pc><w>Sed</w><w>quasi</w><w>in</w><w>insi
+<lb break="no" xml:id="P63rC2L28-VL78" n="28"/>pientia</w><w>in</w><w>hac</w><w>substantia</w>
+<pb xml:id="P63v-VL78" n="63v" type="folio"/>
+<cb xml:id="P63vC1-VL78" n="1"/>
+<lb xml:id="P63vC1L1-VL78" n="1"/><w>gloriae</w></ab><ab n="B08K11V18"><w>quoniam</w><w>multi</w><w>glorian
+<lb break="no" xml:id="P63vC1L2-VL78" n="2"/>tur</w><w>secundum</w><w>carne<ex>m</ex></w><w><ex rend="&amp;">et</ex></w><w>ego</w><w>glori
+<lb break="no" xml:id="P63vC1L3-VL78" n="3"/>abor</w><pc>·</pc></ab><ab n="B08K11V19"><w>Libenter</w><w>enim</w><app><rdg type="orig" hand="firsthand"><w>s</w></rdg><rdg type="corr" hand="corrector"></rdg></app><w>suf
+<lb break="no" xml:id="P63vC1L4-VL78" n="4"/>fertis</w><w>insipientes</w><w>cum</w><w>sitis</w><w>ip
+<lb break="no" xml:id="P63vC1L5-VL78" n="5"/>si</w><w>sapientes</w><pc>·</pc></ab><ab n="B08K11V20"><w>Sustinetis</w><w>e<hi rend="lig">ni</hi>m</w><w>si</w><w>qui<ex>s</ex></w>
+<lb xml:id="P63vC1L6-VL78" n="6"/><w>uos</w><w>in</w><w>seruitutem</w><w>redigit</w><pc>·</pc><w>si</w><w>q<ex>u</ex>is</w><w>de
+<lb break="no" xml:id="P63vC1L7-VL78" n="7"/>uorat</w><pc>·</pc><w>si</w><w>quis</w><w>accipit</w><pc>·</pc>
+<lb xml:id="P63vC1L8-VL78" n="8"/><w>si</w><w>quis</w><w>extollitur</w><pc>·</pc><w>si</w><w>quis</w><w>in</w><w>faci
+<lb break="no" xml:id="P63vC1L9-VL78" n="9"/>em</w><w>uos</w><w>cedit</w><pc>·</pc></ab><ab n="B08K11V21"><w>Secundum</w><w>ignobi
+<lb break="no" xml:id="P63vC1L10-VL78" n="10"/>litatem</w><w>dico</w><w>quasi</w><w>nos</w><w>infirmi</w><w>fu
+<lb break="no" xml:id="P63vC1L11-VL78" n="11"/>erimus</w><pc>·</pc><w>in</w><w>quo</w><w>aut<ex>em</ex></w><w>quis</w><w>audet</w><w>in</w><w>in
+<lb break="no" xml:id="P63vC1L12-VL78" n="12"/>sipientia</w><w>dico</w><pc>·</pc><w>audeo</w><w><ex rend="&amp;">et</ex></w><w>ego</w><pc>·</pc>
+<lb xml:id="P63vC1L13-VL78" n="13"/></ab><ab n="B08K11V22"><w>ebrei</w><w>sunt</w><w><ex rend="&amp;">et</ex></w><w>ego</w><pc>·</pc><w>Is
+<lb break="no" xml:id="P63vC1L14-VL78" n="14"/>rahelitae</w><w>sunt</w><w><ex rend="&amp;">et</ex></w><w>ego</w><pc>·</pc><w>Semen</w>
+<lb xml:id="P63vC1L15-VL78" n="15"/><w>abrahae</w><w>sunt</w><w><ex rend="&amp;">et</ex></w><w>ego</w><pc>·</pc></ab><ab n="B08K11V23"><w>Ministri</w>
+<lb xml:id="P63vC1L16-VL78" n="16"/><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><w>sunt</w><w><ex rend="&amp;">et</ex></w><w>ego</w><pc>·</pc><w>ut</w><w>minus</w><w>sapie<hi rend="lig">ns</hi></w><w>dico</w>
+<lb xml:id="P63vC1L17-VL78" n="17"/><w>plus</w><w>ego</w><pc>·</pc><w>in</w><w>laboribus</w><w>pluri
+<lb break="no" xml:id="P63vC1L18-VL78" n="18"/>mis</w><pc>·</pc><w>in</w><w>carceribus</w><w>abundantius</w><pc>·</pc>
+<lb xml:id="P63vC1L19-VL78" n="19"/><w>in</w><w>plagis</w><w>supra</w><w>modum</w><pc>·</pc>
+<lb xml:id="P63vC1L20-VL78" n="20"/><w>In</w><w>mortibus</w><w>frequenter</w><pc>·</pc></ab><ab n="B08K11V24"><w>a</w>
+<lb xml:id="P63vC1L21-VL78" n="21"/><w>iudeis</w><w>quinquies</w><w>quadragenas</w>
+<lb xml:id="P63vC1L22-VL78" n="22"/><app><rdg type="orig" hand="firsthand"><w>na</w></rdg><rdg type="corr" hand="corrector"><w>una</w></rdg></app><w>min<ex>us</ex></w><w>accepi</w><pc>·</pc></ab><ab n="B08K11V25"><w>Ter</w><w>uirgis</w><w>cesus</w><w>sum</w><pc>·</pc>
+<lb xml:id="P63vC1L23-VL78" n="23"/><w>semel</w><w>lapidatus</w><w>sum</w><pc>·</pc><w>Ter</w><w>naufragiu<ex>m</ex></w>
+<lb xml:id="P63vC1L24-VL78" n="24"/><w>feci</w><pc>·</pc><w>Nocte</w><w><ex rend="&amp;">et</ex></w><w>die</w><w>in</w><w>profun
+<lb break="no" xml:id="P63vC1L25-VL78" n="25"/>do</w><w>maris</w><w>fui</w><pc>·</pc></ab><ab n="B08K11V26"><w>In</w><w>itineribus</w>
+<lb xml:id="P63vC1L26-VL78" n="26"/><w>sepe</w><pc>·</pc><w>Periculis</w><w>flumi
+<lb break="no" xml:id="P63vC1L27-VL78" n="27"/>num</w><pc>·</pc><w>periculis</w><w>latronum</w><pc>·</pc>
+<lb xml:id="P63vC1L28-VL78" n="28"/><w>periculis</w><w>ex</w><w>genere</w><w>pericu
+<pb xml:id="P64r-VL78" n="64r" type="folio" break="no"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><seg type="line" subtype="here"><pc>.</pc></seg><w>12</w></fw></seg>
+<cb xml:id="P64rC2-VL78" n="2"/>
+<lb xml:id="P64rC2L1-VL78" n="1"/>lis</w><w>ex</w><w>gentibus</w><pc>·</pc><w>Periculis</w>
+<lb xml:id="P64rC2L2-VL78" n="2"/><w>in</w><w>ciuitate</w><pc>·</pc><w>Periculis</w><w>in</w><w>solitu
+<lb break="no" xml:id="P64rC2L3-VL78" n="3"/>dine</w><pc>·</pc><w>Periculis</w><w>in</w><w>mari</w><pc>·</pc>
+<lb xml:id="P64rC2L4-VL78" n="4"/><w>Periculis</w><w>in</w><w>falsis</w><w>fratribus</w><pc>·</pc><pc>·</pc>
+<lb xml:id="P64rC2L5-VL78" n="5" rend="hang"/></ab><ab n="B08K11V27"><w>In</w><w>labore</w><w><ex rend="&amp;">et</ex></w><w>erumna</w><pc>·</pc><w>in</w><w>uigili
+<lb break="no" xml:id="P64rC2L6-VL78" n="6"/>is</w><w>multis</w><pc>·</pc><w>In</w><w>fame</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P64rC2L7-VL78" n="7"/><w>siti</w><pc>·</pc><w>In</w><w>ieiuniis</w><w>multis</w><pc>·</pc>
+<lb xml:id="P64rC2L8-VL78" n="8" rend="hang"/><w>In</w><w>frigore</w><w><ex rend="&amp;">et</ex></w><w>nuditate</w><pc>·</pc>
+<lb xml:id="P64rC2L9-VL78" n="9" rend="hang"/></ab><ab n="B08K11V28"><w>Preter</w><w>illa</w><w>quę</w><w>extrinsecus</w><w>in
+<lb break="no" xml:id="P64rC2L10-VL78" n="10"/>stantia</w><pc>·</pc><w>mea</w><w>cottidiana</w>
+<lb xml:id="P64rC2L11-VL78" n="11"/><w>sollicitudo</w><pc>·</pc><w>omnium</w><w>ecclesi
+<lb break="no" xml:id="P64rC2L12-VL78" n="12"/>arum</w><pc>·</pc></ab><ab n="B08K11V29"><w>Quis</w><w>infirmat<ex>ur</ex></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>ego</w><w>n<ex>on</ex></w>
+<lb xml:id="P64rC2L13-VL78" n="13"/><w>infirmor</w><pc>?</pc><w>Quis</w><w>scandaliza
+<lb break="no" xml:id="P64rC2L14-VL78" n="14"/>tur</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>ego</w><w>non</w><w>uror</w><pc>·</pc>
+<lb xml:id="P64rC2L15-VL78" n="15" rend="hang"/></ab><ab n="B08K11V30"><w>Si</w><w>gloriari</w><w>oport<ex rend="&amp;">et</ex></w><pc>·</pc><w>quę</w><w>infir<hi rend="lig">mi</hi>
+<lb break="no" xml:id="P64rC2L16-VL78" n="16"/>tatis</w><w>meę</w><w>sunt</w><w>gloriabor</w><pc>·</pc>
+<lb xml:id="P64rC2L17-VL78" n="17" rend="hang"/></ab><ab n="B08K11V31"><w><abbr type="nomSac">D<hi rend="overline">s</hi></abbr></w><w><ex rend="&amp;">et</ex></w><w>pater</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><w>n<ex>ost</ex>ri</w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w>
+<lb xml:id="P64rC2L18-VL78" n="18"/><w>scit</w><w>qui</w><w>est</w><w>benedictus</w><w>in</w>
+<lb xml:id="P64rC2L19-VL78" n="19"/><w>secula</w><pc>·</pc><w>quod</w><w>non</w><w>mentior</w><pc>.</pc>
+<lb xml:id="P64rC2L20-VL78" n="20" rend="hang"/></ab><ab n="B08K11V32"><w>Damasci</w><w>prepositus</w><w>gen
+<lb break="no" xml:id="P64rC2L21-VL78" n="21"/>tis</w><w><hi rend="alt">gentis</hi></w><w><hi rend="alt">princeps</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><app><rdg type="orig" hand="firsthand"><w>aratę</w></rdg><rdg type="corr" hand="corrector"><w>aretę</w></rdg></app><w>regis</w><pc>·</pc>
+<lb xml:id="P64rC2L22-VL78" n="22"/><w>custodiebat</w><w>ciuitatem</w><w>damas
+<lb break="no" xml:id="P64rC2L23-VL78" n="23"/>cenor<ex>um</ex></w><pc>·</pc><w>ut</w><w>me</w><w>comprehender<ex rend="&amp;">et</ex></w>
+<lb xml:id="P64rC2L24-VL78" n="24"/></ab><ab n="B08K11V33"><w><ex rend="&amp;">et</ex></w><w>per</w><w>fenestra<ex>m</ex></w><w>in</w><w>sporta</w><note type="editorial">There is a line beneath "per ... sporta" which could be a deletion, but there is nothing corresponding to it in the Greek</note><app><rdg type="orig" hand="firsthand"><w>dimissu<ex>m</ex></w></rdg><rdg type="corr" hand="corrector"><w>dimissus</w></rdg></app><w>su<ex>m</ex></w>
+<lb xml:id="P64rC2L25-VL78" n="25"/><w>p<ex>er</ex></w><w>muru<ex>m</ex></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>effugi</w>
+<lb xml:id="P64rC2L26-VL78" n="26"/><w>manus</w><w>eius</w><pc>·</pc></ab></div><div n="B08K12" type="chapter"><ab n="B08K12V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>XII</w></num></seg><w>Si</w><w>gloria
+<lb break="no" xml:id="P64rC2L27-VL78" n="27"/>ri</w><w>oport<ex rend="&amp;">et</ex></w><pc>·</pc><w>non</w><w>expedit</w>
+<lb xml:id="P64rC2L28-VL78" n="28"/><w>quidem</w><pc>·</pc><w>Ueniam</w><w>aut<ex>em</ex></w><w>ad</w>
+<pb xml:id="P64v-VL78" n="64v" type="folio"/>
+<cb xml:id="P64vC1-VL78" n="1"/>
+<lb xml:id="P64vC1L1-VL78" n="1"/><w>uisiones</w><w><ex rend="&amp;">et</ex></w><w>reuelatio
+<lb break="no" xml:id="P64vC1L2-VL78" n="2"/>nes</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><pc>·</pc></ab><ab n="B08K12V2"><w>Scio</w><w>hominem</w>
+<lb xml:id="P64vC1L3-VL78" n="3"/><w>in</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w><w>ante</w><w>annos</w><w>quatuor
+<lb break="no" xml:id="P64vC1L4-VL78" n="4"/>decim</w><w>siue</w><w>in</w><w>corpore</w><w>ne
+<lb break="no" xml:id="P64vC1L5-VL78" n="5"/>scio</w><w>siue</w><w>extra</w><w>corpus</w>
+<lb xml:id="P64vC1L6-VL78" n="6"/><w>nescio</w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><w>scit</w>
+<lb xml:id="P64vC1L7-VL78" n="7"/><w>raptum</w><w>huiusmodi</w>
+<lb xml:id="P64vC1L8-VL78" n="8"/><w>usque</w><w>ad</w><w>tertium</w><w>caelum</w>
+<lb xml:id="P64vC1L9-VL78" n="9"/></ab><ab n="B08K12V3"><w><ex rend="&amp;">et</ex></w><w>scio</w><w>huiusmodi</w><w>hominem</w>
+<lb xml:id="P64vC1L10-VL78" n="10"/><w>siue</w><w>in</w><w>corpore</w><w>siue</w><w>extra</w>
+<lb xml:id="P64vC1L11-VL78" n="11"/><w>corpus</w><w>nescio</w>
+<lb xml:id="P64vC1L12-VL78" n="12"/><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><w>scit</w></ab><ab n="B08K12V4"><w>quo<ex>nia</ex>m</w><w>raptus</w><w>e<ex>st</ex></w><w>in</w>
+<lb xml:id="P64vC1L13-VL78" n="13"/><w>paradisum</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>audiuit</w>
+<lb xml:id="P64vC1L14-VL78" n="14"/><w>archana</w><w>uerba</w><w>quę</w><w>n<ex>on</ex></w><w>licet</w>
+<lb xml:id="P64vC1L15-VL78" n="15"/><w>homini</w><w>loqui</w><pc>·</pc></ab><ab n="B08K12V5"><w>Pro</w><app><rdg type="orig" hand="firsthand"><w>eiusmod
+<lb break="no" xml:id="P64vC1L16-VL78" n="16"/>di</w></rdg><rdg type="corr" hand="corrector"><w>eiusmodi</w></rdg></app><w>gloriabor</w><w>pro</w>
+<lb xml:id="P64vC1L17-VL78" n="17"/><w>me</w><w>aut<ex>em</ex></w><w>nihil</w><w>gloriabor</w>
+<lb xml:id="P64vC1L18-VL78" n="18"/><w>nisi</w><w>in</w><w>infirmitatibus</w><w>meis</w>
+<lb xml:id="P64vC1L19-VL78" n="19" rend="hang"/></ab><ab n="B08K12V6"><w>Nam</w><w><ex rend="&amp;">et</ex></w><w>si</w><w>uoluero</w><w>gloriari</w>
+<lb xml:id="P64vC1L20-VL78" n="20"/><w>non</w><w>ero</w><w>insipiens</w><pc>·</pc><w>Uerita
+<lb break="no" xml:id="P64vC1L21-VL78" n="21"/>tem</w><w>enim</w><w>dico</w><w>Parco</w><w>aut<ex>em</ex></w>
+<lb xml:id="P64vC1L22-VL78" n="22"/><w>ne</w><w>quis</w><w>me</w><w>existimet</w>
+<lb xml:id="P64vC1L23-VL78" n="23"/><w>supra</w><w>id</w><w>q<ex>uo</ex>d</w><w>uidet</w><w>me</w><w>aut</w><w>audit</w>
+<lb xml:id="P64vC1L24-VL78" n="24"/><w>aliquid</w><w>ex</w><w>me</w><pc>·</pc></ab><ab n="B08K12V7"><w><ex rend="&amp;">et</ex></w><w>ne</w><w>mag<hi rend="lig">ni</hi>
+<lb break="no" xml:id="P64vC1L25-VL78" n="25"/>tudo</w><w>reuelationum</w>
+<lb xml:id="P64vC1L26-VL78" n="26"/><w>extollat</w><w>me</w><pc>·</pc><w>datus</w><w>est</w>
+<lb xml:id="P64vC1L27-VL78" n="27"/><w>mihi</w><w>stimulus</w><w>carnis</w><w>meae</w>
+<lb xml:id="P64vC1L28-VL78" n="28"/><w>angelus</w><w>satanae</w><pc>·</pc><w>ut</w><w>mo</w><note type="local">sic</note><w>co
+<pb xml:id="P65r-VL78" n="65r" type="folio" break="no"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>II</w><w>COR</w><seg type="line" subtype="here"><pc>.</pc></seg><w>12</w><seg type="line" subtype="here"><pc>.</pc></seg></fw></seg>
+<cb xml:id="P65rC2-VL78" n="2"/>
+<lb xml:id="P65rC2L1-VL78" n="1"/>lafizet</w><pc>·</pc></ab><ab n="B08K12V8"><w>Propter</w><w>quod</w><w>ter</w><w><abbr type="nomSac">d<hi rend="overline">nm</hi></abbr></w>
+<lb xml:id="P65rC2L2-VL78" n="2"/><w>rogaui</w><w>ut</w><w>discederet</w><w>a</w><w>me</w>
+<lb xml:id="P65rC2L3-VL78" n="3"/></ab><ab n="B08K12V9"><w><ex rend="&amp;">et</ex></w><w>dixit</w><w>mihi</w><pc>·</pc><w>Sufficit</w><w>tibi</w><w>gra
+<lb break="no" xml:id="P65rC2L4-VL78" n="4"/>tia</w><w>mea</w><pc>·</pc><w>Nam</w><w>uirtus</w><w>in</w><w>infir
+<lb break="no" xml:id="P65rC2L5-VL78" n="5"/>mitate</w><w>p<ex>er</ex>ficitur</w><pc>·</pc><w>Libenter</w><w>igit<ex>ur</ex></w>
+<lb xml:id="P65rC2L6-VL78" n="6"/><w>gloriabor</w><w>in</w><w>infirmita
+<lb break="no" xml:id="P65rC2L7-VL78" n="7"/>tibus</w><w>meis</w><pc>·</pc><w>ut</w><w>inhabi
+<lb break="no" xml:id="P65rC2L8-VL78" n="8"/>tet</w><w>in</w><w>me</w><w>uirtus</w>
+<lb xml:id="P65rC2L9-VL78" n="9"/><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc></ab><ab n="B08K12V10"><w>Propter</w><w>q<ex>uo</ex>d</w><w>placeo</w><w>mihi</w><app><rdg type="orig" hand="firsthand"></rdg><rdg type="corr" hand="corrector"><add place="margin pagebottom"><w>in</w><w>infirmitatib<ex>us</ex></w><w>in</w><w>contumeliis</w></add></rdg></app>
+<lb xml:id="P65rC2L10-VL78" n="10"/><w>in</w><w>necessitatibus</w><w>in</w><w>persecutio<hi rend="lig">ni</hi>b<ex>us</ex></w>
+<lb xml:id="P65rC2L11-VL78" n="11"/><w>in</w><w>angustiis</w><w>pro</w><w><abbr type="nomSac">x<hi rend="overline">po</hi></abbr></w>
+<lb xml:id="P65rC2L12-VL78" n="12" rend="hang"/><w>Cum</w><w>enim</w><w>infirmor</w><pc>.</pc><w>tunc</w><w>potens</w><w>su<ex>m</ex></w><pc>·</pc>
+<lb xml:id="P65rC2L13-VL78" n="13" rend="hang"/></ab><ab n="B08K12V11"><w>Factus</w><w>sum</w><w>insipiens</w><w>uos</w><w>me</w>
+<lb xml:id="P65rC2L14-VL78" n="14"/><w>coegistis</w><w>ego</w><w>enim</w><w>debui</w>
+<lb xml:id="P65rC2L15-VL78" n="15"/><w>a</w><w>uobis</w><w>commendari</w><pc>·</pc>
+<lb xml:id="P65rC2L16-VL78" n="16" rend="hang"/><w>Nihil</w><w>e<hi rend="lig">ni</hi><ex>m</ex></w><w><hi rend="lig">mi</hi>n<ex>us</ex></w><w>fui</w><w>ab</w><w>his</w><w>q<ex>u</ex>i</w><w>sunt</w><w>supra</w>
+<lb xml:id="P65rC2L17-VL78" n="17"/><w>modum</w><w>apostoli</w><pc>·</pc><w>tam<ex rend="&amp;">et</ex>si</w><w>ni
+<lb break="no" xml:id="P65rC2L18-VL78" n="18"/>hil</w><w>sum</w><pc>·</pc></ab><ab n="B08K12V12"><w>signa</w><w>tamen</w>
+<lb xml:id="P65rC2L19-VL78" n="19"/><w>apostoli</w><app><rdg type="orig" hand="firsthand"><w>sunt</w><w>facta</w></rdg><rdg type="corr" hand="corrector"><w>facta</w><w>sunt</w></rdg></app><w>super</w><w>uos</w>
+<lb xml:id="P65rC2L20-VL78" n="20"/><w>in</w><w>omni</w><w>patientia</w>
+<lb xml:id="P65rC2L21-VL78" n="21"/><w>signis</w><w><ex rend="&amp;">et</ex></w><w>prodigiis</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P65rC2L22-VL78" n="22"/><w>uirtutibus</w><pc>·</pc></ab><ab n="B08K12V13"><w>Quid</w><w>e<ex>st</ex></w><w>enim</w><w>quod</w>
+<lb xml:id="P65rC2L23-VL78" n="23"/><w>minus</w><w>habuistis</w><w>prę</w><w>ceteris</w>
+<lb xml:id="P65rC2L24-VL78" n="24"/><w>ęcclesiis</w><pc>·</pc><w>Nisi</w><w>quod</w><w>ego</w>
+<lb xml:id="P65rC2L25-VL78" n="25"/><w>ipse</w><w>non</w><w>grauaui</w><w>uos</w><pc>·</pc>
+<lb xml:id="P65rC2L26-VL78" n="26"/><w>Danate</w><w>mihi</w><w>hanc</w><w>iniuri
+<lb break="no" xml:id="P65rC2L27-VL78" n="27"/>am</w><pc>·</pc></ab><ab n="B08K12V14"><w>Ecce</w><w>tertio</w><w>hoc</w>
+<pb xml:id="P65v-VL78" n="65v" type="folio"/>
+<cb xml:id="P65vC1-VL78" n="1"/>
+<lb xml:id="P65vC1L1-VL78" n="1"/><w>paratus</w><w>sum</w><w>uenire</w><w>ad</w>
+<lb xml:id="P65vC1L2-VL78" n="2"/><w>uos</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>non</w><w>ero</w><w>grauis</w><w>uobis</w><pc>˙</pc>
+<lb xml:id="P65vC1L3-VL78" n="3" rend="hang"/><w>Non</w><w>enim</w><w>quaero</w><w>quę</w><w>u<ex>est</ex>ra</w><w>s<ex>unt</ex></w><w>sed</w>
+<lb xml:id="P65vC1L4-VL78" n="4"/><w>uos</w><pc>·</pc><w>Nec</w><w>enim</w><w>debent</w><w>filii</w>
+<lb xml:id="P65vC1L5-VL78" n="5"/><w>parentibus</w><w>thesaurizare</w><pc>·</pc>
+<lb xml:id="P65vC1L6-VL78" n="6"/><w>sed</w><w>parentes</w><w>filiis</w><pc>˙</pc>
+<lb xml:id="P65vC1L7-VL78" n="7" rend="hang"/></ab><ab n="B08K12V15"><w>Ego</w><w>aut<ex>em</ex></w><w>libentissime</w><w>i<ex>m</ex>penda<ex>m</ex></w>
+<lb xml:id="P65vC1L8-VL78" n="8"/><w><ex rend="&amp;">et</ex></w><w>superimpendar</w><w>pro</w>
+<lb xml:id="P65vC1L9-VL78" n="9"/><w>animabus</w><w>uestris</w><pc>·</pc><w>Licet</w><w>plus</w>
+<lb xml:id="P65vC1L10-VL78" n="10"/><w>uos</w><w>diligens</w><pc>·</pc><w>minus</w>
+<lb xml:id="P65vC1L11-VL78" n="11"/><w>diligar</w><pc>·</pc></ab><ab n="B08K12V16"><w>Sed</w><w>esto</w><w>ego</w><w>uos</w>
+<lb xml:id="P65vC1L12-VL78" n="12"/><w>non</w><w>grauaui</w><pc>·</pc><w>Sed</w><w>cum</w>
+<lb xml:id="P65vC1L13-VL78" n="13"/><w>essem</w><w>astutus</w><pc>·</pc><w>Dolo</w>
+<lb xml:id="P65vC1L14-VL78" n="14"/><w>uos</w><w>coepi</w><pc>·</pc></ab><ab n="B08K12V17"><w>Nunq<ex>ui</ex>d</w><w>p<ex>er</ex></w><w>alique<ex>m</ex></w><w>eo
+<lb break="no" xml:id="P65vC1L15-VL78" n="15"/>rum</w><w>quos</w><w>misi</w><w>ad</w><w>uos</w><pc>·</pc><w>circu<ex>m</ex>ue
+<lb break="no" xml:id="P65vC1L16-VL78" n="16"/>ni</w><w>uos</w><w><hi rend="alt">auaricia</hi></w><note type="editorial">The alternative text is written above the Greek in the other column</note><pc>·</pc></ab><ab n="B08K12V18"><w>Rogaui</w>
+<lb xml:id="P65vC1L17-VL78" n="17"/><w>titum</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>misi</w><w>cum</w><w>illo</w>
+<lb xml:id="P65vC1L18-VL78" n="18"/><w>fratrem</w><w>nunquid</w><w>titus</w><w>uos</w>
+<lb xml:id="P65vC1L19-VL78" n="19"/><w>circumuenit</w><pc>·</pc><w>Nonne</w><w>eode<ex>m</ex></w>
+<lb xml:id="P65vC1L20-VL78" n="20"/><w><abbr type="nomSac">sp<hi rend="overline">u</hi></abbr></w><w>ambulauimus</w><pc>·</pc><w>nonne</w>
+<lb xml:id="P65vC1L21-VL78" n="21"/><w>eisdem</w><w>uestigiis</w><pc>·</pc></ab><ab n="B08K12V19"><w>Olim</w><w>puta
+<lb break="no" xml:id="P65vC1L22-VL78" n="22"/>tis</w><w>quod</w><w>excusem<ex>us</ex></w><w>nos</w><w>apud</w>
+<lb xml:id="P65vC1L23-VL78" n="23"/><w>uos</w><pc>·</pc><w>Coram</w><w><abbr type="nomSac">d<hi rend="overline">o</hi></abbr></w><w>in</w><w><abbr type="nomSac">x<hi rend="overline">p</hi>o</abbr></w>
+<lb xml:id="P65vC1L24-VL78" n="24"/><w>loquimur</w><pc>·</pc><w>Omnia</w><w>aut<ex>em</ex></w><w>caris
+<lb break="no" xml:id="P65vC1L25-VL78" n="25"/>simi</w><w>p<ex>ro</ex>pter</w><w>u<ex>est</ex>ram</w><w>ędifica
+<lb break="no" xml:id="P65vC1L26-VL78" n="26"/>tionem</w><pc>·</pc></ab><ab n="B08K12V20"><w>Timeo</w><w>enim</w><w>ne</w>
+<lb xml:id="P65vC1L27-VL78" n="27"/><w>forte</w><w>cu<ex>m</ex></w><w>uenero</w><w>n<ex>on</ex></w><w>quales</w><w>uo
+<lb break="no" xml:id="P65vC1L28-VL78" n="28"/>lo</w><w>inueniam</w><w>uos</w><w><ex rend="&amp;">et</ex></w><w>ego</w><w>inue
+<pb xml:id="P66r-VL78" n="66r" type="folio" break="no"/><note type="editorial">II COR. 13.</note>
+<cb xml:id="P66rC2-VL78" n="2"/>
+<lb xml:id="P66rC2L1-VL78" n="1"/>niar</w><w>a</w><w>uobis</w><w>qualem</w><w>n<ex>on</ex></w><w>uultis</w><pc>˙</pc>
+<lb xml:id="P66rC2L2-VL78" n="2" rend="hang"/><w>Ne</w><w>forte</w><w>contentiones</w><w>ęmulationes</w>
+<lb xml:id="P66rC2L3-VL78" n="3"/><w>animositates</w><w><hi rend="alt">animositates</hi></w><note type="editorial">The alternative Latin text is written above the Greek in the other column</note><pc>·</pc><w>dissensiones</w><w>detrac<hi rend="lig">ti</hi>ones</w>
+<lb xml:id="P66rC2L4-VL78" n="4"/><w>susurrationes</w><w>seditiones</w><w>sint</w><w>int<ex>er</ex></w><w>uos</w>
+<lb xml:id="P66rC2L5-VL78" n="5" rend="hang"/></ab><ab n="B08K12V21"><w>Ne</w><w>iterum</w><w>cum</w><w>uenero</w>
+<lb xml:id="P66rC2L6-VL78" n="6"/><w>humilet</w><w>me</w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w>
+<lb xml:id="P66rC2L7-VL78" n="7"/><w>apud</w><w>uos</w><w><ex rend="&amp;">et</ex></w><w>lugeam</w><pc>·</pc><w>mul
+<lb break="no" xml:id="P66rC2L8-VL78" n="8"/>tos</w><w>ex</w><w>his</w><w>qui</w><w>ante</w><w>peccauer<ex>unt</ex></w>
+<lb xml:id="P66rC2L9-VL78" n="9"/><w><ex rend="&amp;">et</ex></w><w>n<ex>on</ex></w><w>egerunt</w><w>poe<hi rend="lig">ni</hi>tentia<ex>m</ex></w><w>sup<ex>er</ex></w>
+<lb xml:id="P66rC2L10-VL78" n="10"/><w>immunditia</w><w><ex rend="&amp;">et</ex></w><w>fornicatione</w>
+<lb xml:id="P66rC2L11-VL78" n="11"/><w><ex rend="&amp;">et</ex></w><w>impudicitia</w><w>qua<ex>m</ex></w><w>gesserunt</w>
+<lb xml:id="P66rC2L12-VL78" n="12"/></ab></div><div n="B08K13" type="chapter"><ab n="B08K13V1"><seg type="margin" subtype="lineright"><num type="chapNum"><w>XIII</w></num></seg><w>tertio</w><w>hoc</w><w>uenio</w><w>ad</w>
+<lb xml:id="P66rC2L13-VL78" n="13"/><w>uos</w><pc>·</pc><w>in</w><w>ore</w><w>duorum</w><w>uel</w><w>tri
+<lb break="no" xml:id="P66rC2L14-VL78" n="14"/>um</w><w>testium</w><w>stabit</w><w>om
+<lb break="no" xml:id="P66rC2L15-VL78" n="15"/>ne</w><w>uerbum</w><pc>·</pc></ab><ab n="B08K13V2"><w>Praedixi</w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P66rC2L16-VL78" n="16"/><w>praedico</w><w>ut</w><w>praesens</w><w>bis</w><pc>·</pc>
+<lb xml:id="P66rC2L17-VL78" n="17"/><w><ex rend="&amp;">et</ex></w><w>nunc</w><w>absens</w><pc>·</pc><w>his</w><w>qui</w><w>ante</w>
+<lb xml:id="P66rC2L18-VL78" n="18"/><w>peccauerunt</w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>cęteris</w>
+<lb xml:id="P66rC2L19-VL78" n="19"/><w>omnibus</w><w>quo<ex>niam</ex></w><w>si</w><w>uenero</w><w>iterum</w>
+<lb xml:id="P66rC2L20-VL78" n="20"/><w>non</w><w>parcam</w><pc>·</pc></ab><ab n="B08K13V3"><w>An</w><w>experim<ex>en</ex>tu<ex>m</ex></w><w>quę
+<lb break="no" xml:id="P66rC2L21-VL78" n="21"/>ritis</w><w>eius</w><w>qui</w><w>in</w><w>me</w><w>loquitur</w>
+<lb xml:id="P66rC2L22-VL78" n="22"/><w><abbr type="nomSac">x<hi rend="overline">pc</hi></abbr></w><pc>·</pc><w>Qui</w><w>in</w><w>uos</w><w>non</w><w>infirma
+<lb break="no" xml:id="P66rC2L23-VL78" n="23"/>tur</w><pc>·</pc><w>sed</w><w>potens</w><w>est</w><w>in</w><w>uobis</w><pc>·</pc>
+<lb xml:id="P66rC2L24-VL78" n="24" rend="hang"/></ab><ab n="B08K13V4"><w>Nam</w><w><ex rend="&amp;">et</ex>si</w><w>crucifixus</w><w>est</w><w>ex</w><w>infirmi
+<lb break="no" xml:id="P66rC2L25-VL78" n="25"/>tate</w><w>sed</w><w>uiuit</w><w>ex</w><w>uirtute</w>
+<lb xml:id="P66rC2L26-VL78" n="26"/><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><pc>·</pc><w>Nam</w><w>et</w><w>nos</w><w>infirmi</w><w>sumus</w>
+<lb xml:id="P66rC2L27-VL78" n="27"/><w>cum</w><w>illo</w><pc>·</pc><w>S<ex>ed</ex></w><w>uiuem<ex>us</ex></w><w>cum</w><w>ipso</w><w>ex</w>
+<lb xml:id="P66rC2L28-VL78" n="28"/><w>uirtute</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w>in</w><w>uobis</w><pc>·</pc></ab><ab n="B08K13V5"><w>Uosmet</w><w>ipsos</w>
+<pb xml:id="P66v-VL78" n="66v" type="folio"/>
+<cb xml:id="P66vC1-VL78" n="1"/>
+<lb xml:id="P66vC1L1-VL78" n="1"/><w>temptare</w><w>si</w><w>estis</w><w>in</w>
+<lb xml:id="P66vC1L2-VL78" n="2"/><w>fide</w><w>ipsi</w><w>uos</w><w>p<ex>ro</ex>ba
+<lb break="no" xml:id="P66vC1L3-VL78" n="3"/>te</w><pc>·</pc><w>An</w><w>cognoscitis</w>
+<lb xml:id="P66vC1L4-VL78" n="4"/><w>uos</w><w>ipsos</w><w>quia</w><w><abbr type="nomSac"><hi rend="overline">xps</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihs</hi></abbr></w><w>in</w><w>uobis</w>
+<lb xml:id="P66vC1L5-VL78" n="5"/><w>est</w><w>nisi</w><w>forte</w><w>rep<ex>ro</ex>bi</w>
+<lb xml:id="P66vC1L6-VL78" n="6"/><w>estis</w><pc>·</pc></ab><ab n="B08K13V6"><w>Spero</w><w>quod</w><w>cognosce
+<lb break="no" xml:id="P66vC1L7-VL78" n="7"/>tis</w><pc>·</pc><w>quia</w><w>nos</w><w>non</w><w>sumus</w>
+<lb xml:id="P66vC1L8-VL78" n="8"/><w>rep<ex>ro</ex>bi</w><pc>·</pc></ab><ab n="B08K13V7"><w>Oramus</w><w>autem</w>
+<lb xml:id="P66vC1L9-VL78" n="9"/><w><abbr type="nomSac">d<hi rend="overline">m</hi></abbr></w><w>ut</w><w>nihil</w>
+<lb xml:id="P66vC1L10-VL78" n="10"/><w>mali</w><w>faciatis</w><w>non</w>
+<lb xml:id="P66vC1L11-VL78" n="11"/><w>ut</w><w>nos</w><w>probati</w><w>parea
+<lb break="no" xml:id="P66vC1L12-VL78" n="12"/>mus</w><pc>·</pc><w>sed</w><w>ut</w><w>uos</w><w>quod</w><w>bo
+<lb break="no" xml:id="P66vC1L13-VL78" n="13"/>num</w><w>e<ex>st</ex></w><w>faciatis</w><w>Nos</w><w>aut<ex>em</ex></w><w>ut</w>
+<lb xml:id="P66vC1L14-VL78" n="14"/><w>reprobi</w><w>simus</w><pc>·</pc></ab><ab n="B08K13V8"><w>Non</w><w>enim</w>
+<lb xml:id="P66vC1L15-VL78" n="15"/><w>possumus</w><w>aliq<ex>ui</ex>d</w><w>aduersus</w><w>ueri
+<lb break="no" xml:id="P66vC1L16-VL78" n="16"/>tatem</w><w>sed</w><w>p<ex>ro</ex></w><w>ueritate</w>
+<lb xml:id="P66vC1L17-VL78" n="17" rend="hang"/></ab><ab n="B08K13V9"><w>Gaudeamus</w><w>enim</w><w>quando</w><w>nos</w><w>in
+<lb break="no" xml:id="P66vC1L18-VL78" n="18"/>firmi</w><w>sumus</w><pc>·</pc><w>Uos</w><w>aut<ex>em</ex></w><w>poten
+<lb break="no" xml:id="P66vC1L19-VL78" n="19"/>tes</w><w>estis</w><w>Hoc</w><w><ex rend="&amp;">et</ex></w><w>ora
+<lb break="no" xml:id="P66vC1L20-VL78" n="20"/>mus</w><w>uestram</w><w>consummati
+<lb break="no" xml:id="P66vC1L21-VL78" n="21"/>onem</w><pc>·</pc></ab><ab n="B08K13V10"><w>Ideo</w><w>haec</w>
+<lb xml:id="P66vC1L22-VL78" n="22"/><w>absens</w><w>scribo</w><pc>·</pc><w>ut</w><w>non</w><w>p<ex>rae</ex>sens</w>
+<lb xml:id="P66vC1L23-VL78" n="23"/><w>durius</w><w>agam</w><pc>·</pc><w>Secundum</w>
+<lb xml:id="P66vC1L24-VL78" n="24"/><w>potestatem</w><w>quam</w><w><abbr type="nomSac">d<hi rend="overline">ns</hi></abbr></w><w>de
+<lb break="no" xml:id="P66vC1L25-VL78" n="25"/>dedit</w><w>mihi</w><w>in</w><w>aedificatione<ex>m</ex></w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P66vC1L26-VL78" n="26"/><w>non</w><w>in</w><w>distructione<ex>m</ex></w><pc>·</pc></ab><ab n="B08K13V11"><w>De</w><w>cetero</w>
+<lb xml:id="P66vC1L27-VL78" n="27"/><w>fratres</w><w>gaudete</w><w>perfecti</w>
+<lb xml:id="P66vC1L28-VL78" n="28"/><w>estote</w><w>Exortamini</w><w>i
+<pb xml:id="P67r-VL78" n="67r" type="folio" break="no"/><seg type="margin" subtype="pagetop">
+<lb rend="centerJust"/><fw type="runTitle"><w>GAL</w><seg type="line" subtype="here"><pc>.</pc></seg><w>1</w></fw></seg>
+<cb xml:id="P67rC2-VL78" n="2"/>
+<lb xml:id="P67rC2L1-VL78" n="1"/>dem</w><w>sapite</w><w>pacem</w><w>habete</w>
+<lb xml:id="P67rC2L2-VL78" n="2"/><w><ex rend="&amp;">et</ex></w><w><abbr type="nomSac">d<hi rend="overline">s</hi></abbr></w><w>dilectionis</w><w><ex rend="&amp;">et</ex></w><w>pacis</w><w>erit</w>
+<lb xml:id="P67rC2L3-VL78" n="3"/><w>uobiscum</w><pc>·</pc></ab><ab n="B08K13V12"><w>Salutate</w><w>inui
+<lb break="no" xml:id="P67rC2L4-VL78" n="4"/>cem</w><w>in</w><w>osculo</w><w>sancto</w><pc>·</pc>
+<lb xml:id="P67rC2L5-VL78" n="5" rend="hang"/><w>Salutant</w><w>uos</w><w>sancti</w>
+<lb xml:id="P67rC2L6-VL78" n="6"/><w>omnes</w><pc>·</pc></ab><ab n="B08K13V13"><w>Gratia</w><w><abbr type="nomSac">d<hi rend="overline">ni</hi></abbr></w><w>n<ex>ost</ex>ri</w><w><abbr type="nomSac">i<hi rend="overline">hu</hi></abbr></w>
+<lb xml:id="P67rC2L7-VL78" n="7"/><w><abbr type="nomSac">x<hi rend="overline">pi</hi></abbr></w><pc>·</pc><w><ex rend="&amp;">et</ex></w><w>caritas</w><w><abbr type="nomSac">d<hi rend="overline">i</hi></abbr></w><w><ex rend="&amp;">et</ex></w>
+<lb xml:id="P67rC2L8-VL78" n="8"/><w>communicatio</w><w>s<ex>an</ex>c<ex>t</ex>i</w><w>spiritus</w>
+<lb xml:id="P67rC2L9-VL78" n="9"/><w>sit</w><w>cum</w><w>omnibus</w><w>uobis</w><pc>·</pc>
+<lb xml:id="P67rC2L10-VL78" n="10" rend="hang"/></ab></div><div type="explicit" n="B08explicit"><ab><w>EXPLICIT</w><w>AD</w><w>CO
+<lb break="no" xml:id="P67rC2L11-VL78" n="11"/>RINTHIOS</w><pc>·</pc><w><abbr type="num"><hi rend="overline">II</hi></abbr></w><pc>·</pc></ab></div></div></body></text></TEI>

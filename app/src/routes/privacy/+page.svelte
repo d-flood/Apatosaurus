@@ -4,7 +4,7 @@
 
 <main class="mx-auto max-w-3xl px-4 py-8">
 	<h1 class="heading-page">Privacy Policy</h1>
-	<p class="mt-2 text-sm text-muted">Effective October 11, 2026</p>
+	<p class="mt-2 text-sm text-muted">Effective December 30, 2026</p>
 
 	<div class="mt-6 space-y-8 leading-relaxed text-base-content/80">
 		<section>
@@ -94,6 +94,20 @@
 				If you sign in to INTF to open restricted images, your browser sends your username
 				and password directly to INTF. We never receive them. Your browser keeps the INTF
 				session until it ends or you sign out, and keeps links to the images it opened.
+			</p>
+		</section>
+
+		<section>
+			<h2 class="heading-section">Reading manuscript images</h2>
+			<p class="mt-3">
+				If you choose “Read this image”, your browser downloads that image and sends it,
+				with your access token, to our reading service at
+				<code>htr.apatosaurus.io</code>, hosted on Cloudflare and Fly.io. This includes
+				restricted images you opened with your INTF account. The service deletes the image
+				once it has been read, or after a day at most. It keeps the text it finds for 7
+				days, so that you can still receive it if your connection fails, and counts the
+				pages your token has used. Your transcriptions are not sent. Your browser keeps the
+				token until you remove it.
 			</p>
 		</section>
 

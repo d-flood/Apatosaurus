@@ -4,6 +4,7 @@ packages:
   - packages/open-cbgm-wasm
   - packages/auth-worker
   - collatex/collatex-tsport
+  - greek-nt-finder/web
 
 overrides:
   daisyui: 5.5.8

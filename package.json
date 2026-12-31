@@ -6,6 +6,7 @@
 		"packages/tei-transcription",
 		"packages/open-cbgm-wasm",
 		"packages/auth-worker",
-		"collatex/collatex-tsport"
+		"collatex/collatex-tsport",
+		"greek-nt-finder/web"
 	]
 }

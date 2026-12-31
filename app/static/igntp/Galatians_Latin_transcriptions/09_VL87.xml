@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL87"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of Galatians in VL 87</title>
+				<title type="document" n="87">VL 87</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="09">Galatians</title>
+				<title type="short" level="m" xml:lang="en" n="09">galatians</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2013-07-31">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<respStmt><resp when="2013-08-16">Transcribed by</resp><name type="person">Christina Kreinecker</name></respStmt>
+
+				<respStmt><resp when="2013-08-31">Proofread by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>8.10.2014</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>9.11.2016</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+					 <country>France</country>
+ 							<settlement>Sélestat (Schlettstadt)</settlement>
+								<repository>Bibliothèque Humaniste</repository>
+									<idno>1B</idno>
+						<altIdentifier type="VL">
+							<idno>87</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from scanned black and white images of the manuscript. This transcription includes all page layout information, formatting, punctuation, abbreviations and digraphs. There are no corrections. Word divisions correspond to the Vulgate base text. The transcribers were Hugh Houghton in July 2013 and Christina Kreinecker in August 2013; the transcriptions were compared and proofread against the same source by Hugh Houghton in August 2013. Digital images are now available at <ptr target="http://bhnumerique.ville-selestat.fr/bhnum/player/index.html?id=MS01B"/> </p> <p>The manuscript is a lectionary which only contains Gal 3:24 to 4:7.</p> <p>The proofread plain text file was converted to XML in October 2014. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="2" when="2016-11-18">Hedera entities replaced by ❧ symbol.</change>
+			<change n="1" when="2016-11-07">A header was added and the file released for publication by Hugh Houghton.</change>
+			<change n="0" when="2014-10-08">The plain text file was converted to XML using the project's Python conversion scripts 1.0 by Hugh Houghton and Catherine Smith.</change>
+		</revisionDesc>
+	</teiHeader>
+	
+<text xml:lang="lat"><body>
+<pb xml:id="P3v-VL87" n="3v" type="folio"/>
+<cb xml:id="P3vC1-VL87" n="1"/>
+<lb xml:id="P3vC1L16-VL87" n="16"/><div n="B09" type="book"><div n="B09K3" type="chapter"><ab n="B09K3V24"><fw type="lectTitle"><w>in</w><w>natalę</w><w><abbr type="nomSac"><hi rend="overline">dni</hi></abbr></w>
+<lb xml:id="P3vC1L17-VL87" n="17"/>><w>ad</w><w>galadas</w><pc>❧</pc></fw><w>F<ex>ratres</ex></w><w>lex</w><w>pedagogus</w>
+<lb xml:id="P3vC1L18-VL87" n="18"/><w>noster</w><w>fuit</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w>ut</w><w>ex</w><w>fide</w><w>ius
+<lb break="no" xml:id="P3vC1L19-VL87" n="19"/>tificemur</w><pc>❧</pc></ab><ab n="B09K3V25"><w>at</w><w>ubi</w><w>uenit</w><w>fides</w><pc>.</pc>
+<lb xml:id="P3vC1L20-VL87" n="20"/><w>iam</w><w>non</w><w>sumus</w><w>sub</w><w>pedagogo</w><pc>❧</pc>
+<lb xml:id="P3vC1L21-VL87" n="21"/></ab><ab n="B09K3V26"><w>omnes</w><w>enim</w><w>filii</w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><w>estis</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w>
+<lb xml:id="P3vC1L22-VL87" n="22"/><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>❧</pc></ab><ab n="B09K3V27"><w>quicumque</w><w>enim</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w>bap
+<lb break="no" xml:id="P3vC1L23-VL87" n="23"/>tizati</w><w>estis</w><pc>.</pc><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><w>induistes</w><pc>❧</pc></ab><ab n="B09K3V28"><w>non</w>
+<lb xml:id="P3vC1L24-VL87" n="24"/><w>est</w><w>iudeus</w><w>neque</w><w>gregus</w><pc>❧</pc><w>non</w><w>e<hi rend="lig">st</hi></w>
+<pb xml:id="P4r-VL87" n="4r" type="folio"/>
+<cb xml:id="P4rC1-VL87" n="1"/>
+<lb xml:id="P4rC1L1-VL87" n="1"/><w>seruus</w><w>neq<ex>u</ex>e</w><w>liber</w><pc>❧</pc><w>non</w><w>est</w><w>mas
+<lb break="no" xml:id="P4rC1L2-VL87" n="2"/>culus</w><w>neque</w><w>femina</w><pc>❧</pc><w>omnes</w><w>eni<ex>m</ex></w>
+<lb xml:id="P4rC1L3-VL87" n="3"/><w>uos</w><w>unum</w><w>estis</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">xpo</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><pc>❧</pc></ab><ab n="B09K3V29"><w>si</w><w>aute<ex>m</ex></w>
+<lb xml:id="P4rC1L4-VL87" n="4"/><w>uos</w><w><abbr type="nomSac"><hi rend="overline">xpi</hi></abbr></w><w>ergo</w><w>abrahęc</w><w>semen</w><w>es
+<lb break="no" xml:id="P4rC1L5-VL87" n="5"/>tis</w><pc>.</pc><w>secundum</w><w>promissione<ex>m</ex></w>
+<lb xml:id="P4rC1L6-VL87" n="6"/><w>heretes</w><pc>❧</pc></ab></div><div n="B09K4" type="chapter"><ab n="B09K4V1"><w>dico</w><w>autem</w><w>quanto</w>
+<lb xml:id="P4rC1L7-VL87" n="7"/><w>heris</w><w>paruulus</w><w>est</w><pc>❧</pc><w>nihil</w>
+<lb xml:id="P4rC1L8-VL87" n="8"/><w>differt</w><w>seruo</w><w>cum</w><w>sit</w><w><abbr type="nomSac"><hi rend="overline">dns</hi></abbr></w><w>omniu<ex>m</ex></w><pc>.</pc>
+<lb xml:id="P4rC1L9-VL87" n="9"/></ab><ab n="B09K4V2"><w>sed</w><w>sub</w><w>tutoribus</w><w>est</w><w>et</w><w>actori
+<lb break="no" xml:id="P4rC1L10-VL87" n="10"/>bus</w><pc>.</pc><w>usque</w><w>ad</w><w>prefinitum</w><w>tem
+<lb break="no" xml:id="P4rC1L11-VL87" n="11"/>pus</w><w>a</w><w>patre</w><pc>❧</pc></ab><ab n="B09K4V3"><w>ita</w><w>e</w><w>nos</w><w>cum</w><w>es
+<lb break="no" xml:id="P4rC1L12-VL87" n="12"/>semus</w><w>paruuli</w><w>sub</w><w>elielimen
+<lb break="no" xml:id="P4rC1L13-VL87" n="13"/>tis</w><pc>.</pc><w>mundi</w><w>eramus</w><w>seruien
+<lb break="no" xml:id="P4rC1L14-VL87" n="14"/>tes</w><pc>❧</pc></ab><ab n="B09K4V4"><w>at</w><w>ubi</w><w>uenit</w><w>plenitudo</w>
+<lb xml:id="P4rC1L15-VL87" n="15"/><w>temporis</w><pc>.</pc><w>misit</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w>filium</w>
+<lb xml:id="P4rC1L16-VL87" n="16"/><w>suum</w><w>factum</w><w>ex</w><w>muliere</w><pc>.</pc>
+<lb xml:id="P4rC1L17-VL87" n="17"/><w>factum</w><w>sup</w><w>lege</w></ab><ab n="B09K4V5"><w>ut</w><w>eos</w><w>qui</w>
+<lb xml:id="P4rC1L18-VL87" n="18"/><w>sub</w><w>lege</w><w>erant</w><w>redimeret</w><pc>.</pc>
+<lb xml:id="P4rC1L19-VL87" n="19"/><w>ut</w><w>adoptione</w><w>fi<hi rend="lig">li</hi>orum</w><w>recipe
+<lb break="no" xml:id="P4rC1L20-VL87" n="20"/>rimus</w><pc>❧</pc></ab><ab n="B09K4V6"><w>q<ex>uonia</ex>m</w><w>autem</w><w>estis</w><w>fi<hi rend="lig">li</hi>ii</w>
+<lb xml:id="P4rC1L21-VL87" n="21"/><w>misit</w><w><abbr type="nomSac"><hi rend="overline">ds</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><w>fi<hi rend="lig">li</hi>i</w><w>sui</w><w>in</w><w>corda</w>
+<lb xml:id="P4rC1L22-VL87" n="22"/><w>nostra</w><pc>.</pc><w>clamantem</w><w>aba</w><w>pa
+<lb break="no" xml:id="P4rC1L23-VL87" n="23"/>ter</w><pc>❧</pc></ab><ab n="B09K4V7"><w>itaque</w><w>iam</w><w>non</w><w>est</w><w>ser
+<lb break="no" xml:id="P4rC1L24-VL87" n="24"/>uus</w><w>sed</w><w>fi<hi rend="lig">li</hi>us</w><pc>❧</pc><w>quod</w><w>fi<hi rend="lig">li</hi>us</w><w>et</w>
+<lb xml:id="P4rC1L25-VL87" n="25"/><w>heris</w><w>p<ex>er</ex></w><w><abbr type="nomSac"><hi rend="overline">dm</hi></abbr></w><pc>❧</pc></ab></div></div></body></text></TEI>

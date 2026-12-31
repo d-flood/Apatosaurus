@@ -68,11 +68,12 @@ patched in place, and missing ones are added, never replaced by placeholders.
 
 **IIIF** (today only inside the JSON):
 
-| Data             | TEI                                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Manifest source  | `<facsimile xml:id="iiif-<id>" sameAs="<manifest url>">` with `<label>`, default canvas and image service as typed `<ptr>`                             |
-| Page–canvas link | `<surface xml:id="canvas-<id>" sameAs="<canvas id>" n="<canvas label>">` with `<graphic url="<image service>">`; the page's `<pb facs="#canvas-<id>">` |
-| Annotation       | `standOff/listAnnotation/annotation[@xml:id][@motivation]` with `@target` pointing at the surface or page, body as `<note>`                            |
+| Data                | TEI                                                                                                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Manifest source     | `<facsimile xml:id="iiif-<id>" sameAs="<manifest url>">` with `<label>`, default canvas and image service as typed `<ptr>`                                                                   |
+| Page–canvas link    | `<surface xml:id="canvas-<id>" sameAs="<canvas id>" n="<canvas label>">` with `<graphic url="<image service>">`; the page's `<pb facs="#canvas-<id>">`                                       |
+| Annotation          | `standOff/listAnnotation/annotation[@xml:id][@motivation]` with `@target` pointing at the surface or page, body as `<note>`                                                                  |
+| Read-text positions | `<facsimile xml:id="htr">/surface[@xml:id="htr-<page id>"][@corresp="#<page id>"]` with `zone`s for regions, lines and words; each `<lb facs="#htr-<page id>-<line id>">` points at its line |
 
 The fetched manifest JSON (`metadata_json`, often a whole manifest) is a cache, not content: it moves to
 SQLite and is re-fetched when missing. (Open question 3.)

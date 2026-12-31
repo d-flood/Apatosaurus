@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE TEI [
+]>
+<?xml-stylesheet type="text/xsl" href="COMPAUL.xsl"?><?xml-model href="../../schemas/TEI-NTMSS.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?><TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="VL73"><teiHeader>
+		<fileDesc>      
+			<titleStmt>
+				<title>A Transcription of 1 Corinthians in VL 73</title>
+				<title type="document" n="73">VL 73</title>
+				<title type="collection" level="s" xml:lang="en">The New Testament</title>
+				<title type="collection" level="s" xml:lang="de">Das Neue Testament</title>
+				<title type="work" level="m" xml:lang="en" n="07">1 Corinthians</title>
+				<title type="short" level="m" xml:lang="en" n="07">1 Cor.</title>      
+				<respStmt><resp>Created by</resp><name>the COMPAUL Project</name>
+				</respStmt>
+				<respStmt><resp when="2014-10-27">Transcribed by</resp><name type="person">Hugh Houghton</name></respStmt>
+				<funder>The European Research Council under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</funder>
+				<sponsor><name type="org">The Institute for Textual Scholarship and Electronic Editing</name></sponsor> 
+			</titleStmt>
+			<editionStmt>
+				<edition n="1.0">Version 1.0, created on <date>5.2.2018</date></edition>
+			</editionStmt>
+			<publicationStmt>
+				<publisher>
+					<name type="org">The Institute for Textual Scholarship and Electronic Editing</name> 
+					<name type="org">University of Birmingham</name></publisher>
+				<date>5.2.2018</date>
+				<availability><p>Licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0): available for re-use provided attribution is made to the original creators and an indication is given of any changes made. <ptr target="https://creativecommons.org/licenses/by/4.0/"/></p></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<msDesc>
+					<msIdentifier>
+						<country>United Kingdom</country>
+						<settlement>London</settlement>
+						<repository>British Library</repository>
+						<idno>Add. MS 30846</idno>
+						<msName xml:lang="lat">Liber misticus</msName>
+						<altIdentifier type="VL">
+							<idno>73</idno>
+						</altIdentifier>
+					</msIdentifier>
+				</msDesc>
+			<listWit><witness xml:id="firsthand"/></listWit></sourceDesc>
+		</fileDesc>
+		<encodingDesc n="1.5">
+			<projectDesc><p>This transcription was made by the COMPAUL Project, funded between 2011-16 by a Starting Grant awarded to Dr H.A.G. Houghton under the European Union Seventh Framework Programme (FP7/2007-13 grant agreement 283302).</p></projectDesc>
+			<editorialDecl><p>This transcription was made on a Vulgate base text, from the manuscript itself in London. This transcription includes all corrections. Other layout information was not entered due to time. Nomina sacra have been taken from the base text. The transcriber was Hugh Houghton in October 2014.</p> <p>The plain text file was converted to XML in February 2018. The original transcription guidelines can be found at <ptr target="http://epapers.bham.ac.uk/1676/"/></p>
+				<p>The XML specifications used are version 1.5 of the IGNTP Guidelines available at <ptr target="http://epapers.bham.ac.uk/1892/"/></p></editorialDecl>
+			<variantEncoding method="parallel-segmentation" location="internal"/>
+		</encodingDesc>
+		<revisionDesc>
+			<change n="0" when="2018-02-06">The plain text file was converted to XML using the project's Python conversion scripts 1.1 by Hugh Houghton.</change>
+		</revisionDesc>
+	</teiHeader>
+<text xml:lang="lat"><body>
+<note type="local">A transcription of: VL 73 in 1 Cor.Made on the base text of 1Cor prepared for COMPAUL project by HH 6.10.2011, last revision 30.1.2013Source of transcription (MS/edition): ManuscriptTranscriber: HAGHDate transcription begun: 27.10.14Date transcription ended: 27.10.14Transcriber comments:This transcription includes all corrections. It was transcribed from the original at the BL on 27.10.14 and entered into BBEdit format by HH on 19.11.14. Subsequent file history:</note>
+<pb xml:id="P160v-VL73" n="160v" type="folio"/>
+<cb xml:id="P160vC1-VL73" n="1"/>
+<lb xml:id="P160vC1L1-VL73" n="1"/><div n="B07" type="book"><div n="B07K12" type="chapter"><ab n="B07K12V1"><w>fratres</w><w>de</w><w>spiritalibus</w><w>nolo</w><w>uos</w><w>ignorare</w></ab><ab n="B07K12V2"><w>scitis</w><w>quoniam</w><w>cum</w><w>gentes</w><w>essetis</w><w>ad</w><w>simulacra</w><w>muta</w><w>prout</w><w>ducebamini</w><w>euntes</w></ab><ab n="B07K12V3"><w>ideo</w><w>notum</w><w>uobis</w><w>facio</w><w>quod</w><w>nemo</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">di</hi></abbr></w><app><rdg type="orig" hand="firsthand"><w>loquendi</w><w>cit</w></rdg><rdg type="corr" hand="firsthand"><w>loquens</w><w>dicit</w></rdg></app><w>anethema</w><w><abbr type="nomSac"><hi rend="overline">ihu</hi></abbr></w><w>et</w><w>nemo</w><w>potest</w><w>dicere</w><w><abbr type="nomSac"><hi rend="overline">dns</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">ihs</hi></abbr></w><w>nisi</w><w>in</w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>sancto</w></ab><ab n="B07K12V4"><w>diuisiones</w><w>uero</w><w>gratiarum</w><w>sunt</w><w>idem</w><w>autem</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w></ab><ab n="B07K12V5"><w>et</w><w>diuisiones</w><note type="editorial">Eyeskip</note></ab><ab n="B07K12V6"><note type="editorial">Eyeskip</note><w>operationum</w><w>sunt</w><w>idem</w><w>uero</w><w><abbr type="nomSac"><hi rend="overline">dns</hi></abbr></w><w>qui</w><w>operatur</w>
+<pb xml:id="P161r-VL73" n="161r" type="folio"/>
+<cb xml:id="P161rC1-VL73" n="1"/>
+<lb xml:id="P161rC1L1-VL73" n="1"/><w>omnia</w><w>in</w><w>omnibus</w></ab><ab n="B07K12V7"><w>unicuique</w><w>autem</w><w>datur</w><w>manifestatio</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>ad</w><w>utilitatem</w></ab><ab n="B07K12V8"><w>alii</w><w>quidem</w><w>per</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><w>datur</w><w>per</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><w>sermo</w><w>sapientiae</w><w>alii</w><w>autem</w><w>sermo</w><w>scientiae</w><w>secundum</w><w>eundem</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w></ab><ab n="B07K12V9"><w>alteri</w><w>fides</w><w>in</w><w>eodem</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><note type="local">sic</note><w>alii</w><w>gratia</w><w>sanitatum</w><w>in</w><w>uno</w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w></ab><ab n="B07K12V10"><w>alii</w><w>opperatio</w><note type="local">sic</note><w>uirtutum</w><w>alii</w><w>prophetatio</w><w>alii</w><w>discretio</w><w><abbr type="nomSac"><hi rend="overline">spm</hi></abbr></w><w>alii</w><w>genera</w><w>linguarum</w><w>alii</w><w>interpretatio</w><w>sermonum</w></ab><ab n="B07K12V11"><w>haec</w><w>autem</w><w>omnia</w><w>opperatur</w><w>unus</w><w>adque</w><w>idem</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><w>diuidens</w><w>singulis</w><w>prout</w><w>uult</w></ab><ab n="B07K12V12"><w>sicut</w><w>enim</w><w>corpus</w><w>unum</w><w>est</w><w>et</w><w>membra</w><w>habet</w><w>multa</w><w>omnia</w><w>membra</w><w>corporis</w><w>cum</w><w>sint</w><w>multa</w><w>unum</w><w>corpus</w><w>sunt</w><w>ita</w><w>et</w><w><abbr type="nomSac"><hi rend="overline">sps</hi></abbr></w><note type="local">sic</note></ab><ab n="B07K12V13"><w>etenim</w><w>in</w><w>uno</w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>omnes</w><w>nos</w><w>in</w><w>unum</w><w>corpus</w><w>babtizati</w><w>sumus</w><w>sibe</w><w>iudaei</w><w>sibe</w><w>gentiles</w><w>sibe</w><w>serbi</w><w>sibe</w><w>liberi</w><w>etenim</w><w>omnes</w><w>uno</w><w><abbr type="nomSac"><hi rend="overline">spu</hi></abbr></w><w>potati</w><w>sumus</w><pc>.</pc><w>per</w><w><abbr type="nomSac"><hi rend="overline">ihm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">xpm</hi></abbr></w><w><abbr type="nomSac"><hi rend="overline">dnm</hi></abbr></w><w>n<ex>ost</ex>r<ex>u</ex>m</w><pc>.</pc></ab></div></div></body></text></TEI>
