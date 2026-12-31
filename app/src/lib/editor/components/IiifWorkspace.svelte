@@ -70,7 +70,6 @@
 		PageRef,
 		TranscriptionSelectionQuote,
 	} from '$lib/iiif/types';
-	import SourceDialog from '$lib/shell/components/SourceDialog.svelte';
 	import { getPageLabelCandidates, type PageEditorMetadata } from '../pageFormwork';
 	import AddImages from './AddImages.svelte';
 
@@ -118,9 +117,7 @@
 	let reveal = $state(false);
 	let adding = $state(false);
 	let signingIn = $state(false);
-	let signInBusy = $state(false);
 	let enteringToken = $state<'to read' | 'to save' | null>(null);
-	let tokenBusy = $state(false);
 	let wantsAnotherPage = $state(false);
 	let notice = $state.raw<{ text: string; tone: 'info' | 'error'; undo?: () => void } | null>(
 		null
@@ -503,9 +500,17 @@
 		return [
 			...actions,
 			...sourceActions,
-			intfSession.hash
-				? { icon: SignOut, label: 'Sign out of INTF', run: () => signOut('INTF') }
-				: { icon: SignIn, label: 'Sign in to INTF…', run: () => (signingIn = true) },
+			...(intfSession.hash
+				? [{ icon: SignOut, label: 'Sign out of INTF', run: () => signOut('INTF') }]
+				: restrictedDocId
+					? []
+					: [
+							{
+								icon: SignIn,
+								label: 'Sign in to INTF…',
+								run: () => (signingIn = true),
+							},
+						]),
 			...(csntmSession.token
 				? [{ icon: SignOut, label: 'Sign out of CSNTM', run: () => signOut('CSNTM') }]
 				: csntmService
@@ -521,6 +526,12 @@
 				: []),
 		];
 	});
+
+	// Bitwarden alerts and disables its menu if a modal opens beside this many popovers,
+	// so credential forms open inline and take focus themselves.
+	function focusFirstInput(node: HTMLElement) {
+		node.querySelector('input')?.focus();
+	}
 
 	const plugins = [
 		createAnnotationEditorPlugin({
@@ -652,7 +663,7 @@
 							class="btn btn-soft btn-xs"
 							title="Transcribes Greek minuscule"
 							disabled={isReadingShownImage}
-							onclick={readShownImage}>Read this image</button
+							onclick={readShownImage}>HTR this image</button
 						>
 					{/if}
 					{#if focusedPage && pagesWithoutImage.includes(focusedPage)}
@@ -706,6 +717,32 @@
 					onUnlocked={saveUnlockedImages}
 				/>
 			{/key}
+		{:else if signingIn && !intfSession.hash}
+			<section
+				class="border-b border-base-300 bg-base-200 px-3 py-3"
+				{@attach focusFirstInput}
+			>
+				<IntfSignInForm
+					onSignedIn={() => (signingIn = false)}
+					onCancel={() => (signingIn = false)}
+				/>
+			</section>
+		{/if}
+
+		{#if enteringToken}
+			<section
+				class="border-b border-base-300 bg-base-200 px-3 py-3"
+				{@attach focusFirstInput}
+			>
+				<HtrTokenForm
+					onAccepted={() => {
+						const reads = enteringToken === 'to read';
+						enteringToken = null;
+						if (reads) void readShownImage();
+					}}
+					onCancel={() => (enteringToken = null)}
+				/>
+			</section>
 		{/if}
 
 		{#if csntmService}
@@ -731,29 +768,3 @@
 		</div>
 	{/if}
 </section>
-
-{#if signingIn}
-	<SourceDialog label="Sign in to INTF" busy={signInBusy} close={() => (signingIn = false)}>
-		<h2 class="heading-section mb-3">Sign in to INTF</h2>
-		<IntfSignInForm
-			bind:busy={signInBusy}
-			onSignedIn={() => (signingIn = false)}
-			onCancel={() => (signingIn = false)}
-		/>
-	</SourceDialog>
-{/if}
-
-{#if enteringToken}
-	<SourceDialog label="Reading token" busy={tokenBusy} close={() => (enteringToken = null)}>
-		<h2 class="heading-section mb-3">Read manuscript images</h2>
-		<HtrTokenForm
-			bind:busy={tokenBusy}
-			onAccepted={() => {
-				const reads = enteringToken === 'to read';
-				enteringToken = null;
-				if (reads) void readShownImage();
-			}}
-			onCancel={() => (enteringToken = null)}
-		/>
-	</SourceDialog>
-{/if}
