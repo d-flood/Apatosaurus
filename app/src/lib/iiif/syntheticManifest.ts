@@ -1,4 +1,3 @@
-import { restrictedImageUrl } from '$lib/shell/offline-cache-policy';
 import type { IiifSyntheticCanvas } from './types';
 
 const SYNTHETIC_MANIFEST_PREFIX = 'urn:apatopwa:iiif:';
@@ -104,23 +103,19 @@ export function buildSyntheticManifest(input: {
 	};
 }
 
-/** Shows the restricted images this reader may open in place of their placeholders. */
-export function showUnlockedImages(
+/** Shows other images in place of the ones a generated manifest names. */
+export function replaceCanvasImages(
 	manifestJson: Record<string, any>,
-	unlockedImages: Record<string, string>
+	replacements: Record<string, string>
 ): Record<string, any> {
 	return {
 		...manifestJson,
 		items: manifestJson.items.map((canvas: Record<string, any>) => {
 			const page = canvas.items?.[0];
 			const painting = page?.items?.[0];
-			const url = unlockedImages[painting?.body?.id];
+			const url = replacements[painting?.body?.id];
 			if (!url) return canvas;
-			const body = {
-				...painting.body,
-				id: restrictedImageUrl(url),
-				format: guessImageFormat(url),
-			};
+			const body = { ...painting.body, id: url, format: guessImageFormat(url) };
 			return { ...canvas, items: [{ ...page, items: [{ ...painting, body }] }] };
 		}),
 	};

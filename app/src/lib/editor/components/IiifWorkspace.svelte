@@ -48,7 +48,7 @@
 		type PageImagePair,
 	} from '$lib/iiif/linking';
 	import { restoreCachedManifest } from '$lib/iiif/manifestCache';
-	import { showUnlockedImages } from '$lib/iiif/syntheticManifest';
+	import { replaceCanvasImages } from '$lib/iiif/syntheticManifest';
 	import { createTranscriptionAnnotationExtension } from '$lib/iiif/transcriptionAnnotationExtension';
 	import type {
 		CanvasRef,
@@ -176,7 +176,7 @@
 			source.manifestJson,
 			new Map(JSON.parse(pageNamesKey))
 		);
-		return unlockedImages ? showUnlockedImages(labelled, unlockedImages) : labelled;
+		return unlockedImages ? replaceCanvasImages(labelled, unlockedImages) : labelled;
 	});
 	const restrictedDocId = $derived.by(() => {
 		const url = source?.syntheticCanvases.find(

@@ -8,7 +8,6 @@ import {
 	classifyRequest,
 	hasCorpusStorageHeadroom,
 	partitionPrecache,
-	restrictedImageUrl,
 	shouldWarm,
 	shouldRevalidateAsset,
 	type PrecacheManifest,
@@ -98,7 +97,6 @@ describe('offline cache policy', () => {
 		['https://images.test/iiif/p1/0,0,512,512/256,/0/default.jpg', '', 'image'],
 		['https://images.test/iiif/p1/full/max/0/default.jpg', '', 'image'],
 		['https://images.test/iiif/p1/info.json', '', 'image'],
-		[restrictedImageUrl('https://images.test/page.jpg'), 'image', 'bypass'],
 		['https://images.test/manifest.json', '', 'bypass'],
 		['https://www.googleapis.com/drive/v3/files/id?alt=media', '', 'bypass'],
 	])('classifies %s from another site (%s) as %s', (url, destination, disposition) => {

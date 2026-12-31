@@ -39,7 +39,6 @@ export const CORPUS_APPROXIMATE_BYTES = __CORPUS_BYTES__;
 
 export const IMAGE_CACHE_NAME = 'apato-images';
 
-const RESTRICTED_IMAGE_HASH = '#restricted';
 const IIIF_IMAGE_REQUEST =
 	/\/(?:[^/]+\/[^/]+\/!?[\d.]+\/(?:default|native|colou?r|gr[ae]y|bitonal)\.\w+|info\.json)$/i;
 
@@ -79,7 +78,7 @@ export function classifyRequest(
 ): RequestDisposition {
 	if (url.origin !== origin) {
 		const isImage = destination === 'image' || IIIF_IMAGE_REQUEST.test(url.pathname);
-		return isImage && url.hash !== RESTRICTED_IMAGE_HASH ? 'image' : 'bypass';
+		return isImage ? 'image' : 'bypass';
 	}
 
 	if (
@@ -97,11 +96,6 @@ export function classifyRequest(
 	}
 
 	return cacheTierForUrl(url, manifest) === null ? 'bypass' : 'asset';
-}
-
-/** Marks an image that needs the reader's own access, so no copy outlives that access. */
-export function restrictedImageUrl(url: string): string {
-	return url.split('#')[0] + RESTRICTED_IMAGE_HASH;
 }
 
 export function shouldRevalidateAsset(url: URL, destination: string): boolean {
