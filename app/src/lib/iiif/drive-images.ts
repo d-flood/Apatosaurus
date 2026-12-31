@@ -3,10 +3,10 @@ import { CloudProviderError } from '$lib/backup/providers/provider';
 import { accountTokens } from '$lib/backup/storage-account-auth';
 import { listStorageAccounts, type StorageAccount } from '$lib/storage/project-locations';
 import { downloadDropboxImage, dropboxImageSize, dropboxImageUrl } from './dropbox-images';
+import { retryRateLimited } from './rate-limit';
 import { buildSyntheticManifest, syntheticManifestUrl } from './syntheticManifest';
 import type { CloudImage, ImageSourceInput, IiifSyntheticCanvas } from './types';
 
-const RATE_LIMIT_RETRIES = 4;
 const DRIVE_FILE = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\/view$/;
 
 export function imageProvider(manifestUrl: string): StorageAccount['provider'] | null {
@@ -49,29 +49,23 @@ async function driveFile(accountId: string, id: string, query: string, signal?: 
 			);
 		}
 	};
-	let response = await get(await tokens.getAccessToken());
-	if (response.status === 401) response = await get(await tokens.refreshAccessToken());
-	for (let attempt = 0; !response.ok; attempt++) {
-		const error = await responseError(response);
-		if (error.code === 'permission-denied' || error.code === 'not-found')
-			throw new CloudProviderError(
-				error.code,
-				'This image is missing or this account cannot open it. Check sharing and choose it again in Google Drive.',
-				error.providerDetails
-			);
-		if (error.code !== 'rate-limited') throw error;
-		if (attempt === RATE_LIMIT_RETRIES)
-			throw new CloudProviderError(
-				'rate-limited',
-				'Google Drive is receiving too many requests. Try again in a minute.',
-				error.providerDetails
-			);
-		const delay = 1000 * 2 ** attempt * (1 + Math.random());
-		await new Promise(resolve => setTimeout(resolve, delay));
-		signal?.throwIfAborted();
-		response = await get(await tokens.getAccessToken());
-	}
-	return response;
+	return retryRateLimited(
+		'Google Drive',
+		async () => {
+			let response = await get(await tokens.getAccessToken());
+			if (response.status === 401) response = await get(await tokens.refreshAccessToken());
+			if (response.ok) return response;
+			const error = await responseError(response);
+			if (error.code === 'permission-denied' || error.code === 'not-found')
+				throw new CloudProviderError(
+					error.code,
+					'This image is missing or this account cannot open it. Check sharing and choose it again in Google Drive.',
+					error.providerDetails
+				);
+			throw error;
+		},
+		signal
+	);
 }
 
 export async function driveImageSource(
@@ -171,7 +165,13 @@ export async function downloadDriveImage(manifestUrl: string, url: string, signa
 		);
 	if (provider === 'dropbox') return downloadDropboxImage(account, url, signal);
 	const response = await driveFile(account.id, id!, 'alt=media', signal);
-	const blob = await response.blob();
+	const blob = await response.blob().catch(cause => {
+		throw new CloudProviderError(
+			'provider-unavailable',
+			'The Google Drive download was interrupted. Try again.',
+			cause
+		);
+	});
 	if (!['image/jpeg', 'image/png'].includes(blob.type))
 		throw new Error('Choose a JPEG or PNG in Google Drive.');
 	return blob;

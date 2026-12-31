@@ -6,6 +6,7 @@ import {
 	preferredDriveAccount,
 	dropboxImageSource,
 } from './drive-images';
+import { listDropboxFolder } from './dropbox-images';
 import { buildSyntheticManifest, syntheticCanvasesFromManifest } from './syntheticManifest';
 
 vi.mock('$lib/storage/project-locations', () => ({ listStorageAccounts: vi.fn() }));
@@ -151,4 +152,63 @@ it('only downloads Dropbox file IDs using a connected Dropbox account', async ()
 		Response.json({ error_summary: 'path/not_found/' }, { status: 409 })
 	);
 	await expect(downloadDriveImage(manifest, url)).rejects.toThrow('Check access');
+});
+
+it('waits and tries again when Dropbox limits metadata requests and downloads', async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout'] });
+	vi.mocked(listStorageAccounts).mockResolvedValue([dropbox]);
+	const limited = () => Response.json({ error_summary: 'too_many_requests/' }, { status: 429 });
+	const request = vi
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(limited())
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(limited())
+		.mockResolvedValueOnce(new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])));
+
+	const source = dropboxImageSource(dropbox, [{ name: '1r.jpg', id: 'id:abc' }]);
+	await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
+	await vi.runAllTimersAsync();
+	const { manifestUrl } = await source;
+
+	const image = downloadDriveImage(manifestUrl, 'urn:apatopwa:dropbox:id:abc');
+	await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
+	await vi.runAllTimersAsync();
+	expect((await image).type).toBe('image/jpeg');
+	expect(request).toHaveBeenCalledTimes(4);
+});
+
+it.each([
+	['google-drive', 'https://drive.google.com/file/d/abc/view', 'google' as const],
+	['dropbox', 'urn:apatopwa:dropbox:id:abc', 'dropbox' as const],
+])('can resume a %s download that breaks partway', async (kind, url, provider) => {
+	vi.mocked(listStorageAccounts).mockResolvedValue([{ ...dropbox, provider }]);
+	const body = new ReadableStream({
+		start: controller => controller.error(new TypeError('network error')),
+	});
+	vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(body));
+	await expect(downloadDriveImage(`urn:apatopwa:iiif:${kind}:abc`, url)).rejects.toMatchObject({
+		code: 'provider-unavailable',
+	});
+});
+
+it.each(['path/restricted_content/', 'unsupported_file/'])(
+	'treats Dropbox %s as a refused image',
+	async error_summary => {
+		vi.mocked(listStorageAccounts).mockResolvedValue([dropbox]);
+		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({ error_summary }, { status: 409 })
+		);
+		await expect(
+			downloadDriveImage('urn:apatopwa:iiif:dropbox:abc', 'urn:apatopwa:dropbox:id:abc')
+		).rejects.toMatchObject({ code: 'permission-denied' });
+	}
+);
+
+it('lists a Dropbox folder once when it appears on two result pages', async () => {
+	const entry = { '.tag': 'folder', id: 'id:f', name: 'Scans', path_display: '/Scans' };
+	vi.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ entries: [entry], cursor: 'next', has_more: true }))
+		.mockResolvedValueOnce(Response.json({ entries: [entry], cursor: 'end', has_more: false }));
+	const { folders } = await listDropboxFolder(dropbox, '', new AbortController().signal);
+	expect(folders).toEqual([{ path: '/Scans', name: 'Scans' }]);
 });
