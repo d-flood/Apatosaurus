@@ -566,11 +566,11 @@
 				go_to_canvas: 'Go to image',
 			},
 		},
+		controls: 'unified',
+		viewingMode: 'individuals',
 		toolbarOpen: true,
 		showToggle: false,
 		toolbar: {
-			side: 'left',
-			anchor: 'top',
 			showSearch: false,
 			showViewingMode: false,
 			showStructures: false,
