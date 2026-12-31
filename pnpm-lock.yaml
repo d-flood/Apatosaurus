@@ -45,10 +45,10 @@ importers:
         version: 3.28.0
       '@triiiceratops/plugin-annotation-editor':
         specifier: 1.3.0
-        version: 1.3.0(@triiiceratops/plugin-sdk@1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7))(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0)))
+        version: 1.3.0(@triiiceratops/plugin-sdk@1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7))(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0)))
       '@triiiceratops/plugin-sdk':
         specifier: 1.0.3
-        version: 1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7)
+        version: 1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7)
       collatex-tsport:
         specifier: file:../collatex/collatex-tsport
         version: link:../collatex/collatex-tsport
@@ -68,8 +68,8 @@ importers:
         specifier: ^5.1.11
         version: 5.1.16
       triiiceratops:
-        specifier: 1.7.2
-        version: 1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0))
+        specifier: 1.8.0
+        version: 1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0))
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -2724,8 +2724,8 @@ packages:
     resolution: {integrity: sha512-bLVMLPtstlZ4iMQHpFHTR7GAGj2jxi8Dg0s2h2MafAE4uSWF98FC/3MomU51iQAMf8/qDUbKWf5GxuvvVcXEhw==}
     engines: {node: '>=20'}
 
-  triiiceratops@1.7.2:
-    resolution: {integrity: sha512-cdycqegUSHLO+iAHpumgdwTsBDEuf+p+ZwsXjKGVoU1YDW/hvsEeXsikNcRuFcgBR4yzeRTzCplvXx/dDF8ssA==}
+  triiiceratops@1.8.0:
+    resolution: {integrity: sha512-wgijPconjrrscWb86zTsV82ZpDXSm3wBNCLWXLdGLtbM6wRggRXM6IaXiLUMIbxntzogjF/k3msGhlWNSQUJcA==}
     engines: {node: '>=22'}
     peerDependencies:
       react: ^19.0.0
@@ -3870,16 +3870,16 @@ snapshots:
       prosemirror-transform: 1.12.0
       prosemirror-view: 1.42.1
 
-  '@triiiceratops/plugin-annotation-editor@1.3.0(@triiiceratops/plugin-sdk@1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7))(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0)))':
+  '@triiiceratops/plugin-annotation-editor@1.3.0(@triiiceratops/plugin-sdk@1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7))(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0)))':
     dependencies:
-      '@triiiceratops/plugin-sdk': 1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7)
-      triiiceratops: 1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0))
+      '@triiiceratops/plugin-sdk': 1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7)
+      triiiceratops: 1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0))
     optionalDependencies:
       svelte: 5.57.2(@typescript-eslint/types@8.65.0)
 
-  '@triiiceratops/plugin-sdk@1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7)':
+  '@triiiceratops/plugin-sdk@1.0.3(svelte@5.57.2(@typescript-eslint/types@8.65.0))(triiiceratops@1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0)))(vitest@3.2.7)':
     dependencies:
-      triiiceratops: 1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0))
+      triiiceratops: 1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0))
     optionalDependencies:
       svelte: 5.57.2(@typescript-eslint/types@8.65.0)
       vitest: 3.2.7(@types/node@25.9.5)(@vitest/browser@3.2.7)(happy-dom@20.11.0)(jiti@2.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(tsx@4.23.1)
@@ -5454,7 +5454,7 @@ snapshots:
       punycode: 2.3.1
     optional: true
 
-  triiiceratops@1.7.2(svelte@5.57.2(@typescript-eslint/types@8.65.0)):
+  triiiceratops@1.8.0(svelte@5.57.2(@typescript-eslint/types@8.65.0)):
     optionalDependencies:
       svelte: 5.57.2(@typescript-eslint/types@8.65.0)
 

@@ -75,6 +75,6 @@
 		"kysely": "^0.28.8",
 		"lucide-svelte": "^1.0.1",
 		"nanoid": "^5.1.11",
-		"triiiceratops": "1.7.2"
+		"triiiceratops": "1.8.0"
 	}
 }
