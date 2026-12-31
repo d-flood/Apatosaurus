@@ -16,6 +16,9 @@
 		parseGaNumber,
 		type IntfManuscript,
 	} from '$lib/iiif/intf';
+	import { findIgntpBooks, readIgntpEntry, type IgntpBook } from '$lib/igntp/library';
+	import type { IgntpCatalogEntry } from '$lib/igntp/types';
+	import { NT_BOOKS, readByzantineText } from '$lib/reference-editions/byzantine-text';
 	import { listManifestCanvases } from '$lib/iiif/canvases';
 	import { matchPagesToImages, pageCanvasLinkInput } from '$lib/iiif/linking';
 	import { openDestination, type Destination } from '$lib/project/destination';
@@ -26,7 +29,7 @@
 		type TranscriptionRecord,
 	} from '$lib/transcription/model';
 	import type { StoredTranscriptionDocument } from '$lib/transcription/content';
-	import { prepareTeiImport } from '$lib/transcription/tei-import';
+	import { prepareTeiImport, type PreparedTeiImport } from '$lib/transcription/tei-import';
 
 	interface Props {
 		data?: { projectId?: string };
@@ -64,16 +67,27 @@
 		| null
 	>(null);
 	let useImages = $state(true);
-	let useTranscription = $state(false);
+	let igntpBooks = $state.raw<IgntpBook[]>([]);
+	let startFrom = $state.raw<'blank' | 'intf' | 'byzantine' | IgntpCatalogEntry>('blank');
+	let firstBook = $state(0);
+	let lastBook = $state(0);
 	const found = $derived(lookup?.state === 'found' ? lookup.manuscript : null);
+	const defaultTitle = $derived(
+		typeof startFrom === 'object' ? startFrom.title : fields.siglum.trim()
+	);
 
 	$effect(() => {
 		const wanted = gaNumber;
 		lookup = null;
+		igntpBooks = [];
+		startFrom = 'blank';
 		if (!wanted) return;
 		let stale = false;
 		const timer = setTimeout(async () => {
 			lookup = { state: 'loading' };
+			void import('$lib/igntp/catalog').then(({ igntpCatalog }) => {
+				if (!stale) igntpBooks = findIgntpBooks(igntpCatalog, wanted);
+			});
 			try {
 				const manuscript = await fetchIntfManuscript(wanted);
 				if (!stale) lookup = { state: 'found', manuscript };
@@ -129,23 +143,21 @@
 	async function create(): Promise<string | undefined> {
 		if (!destination) return;
 		const manuscript = found;
-		const imported =
-			manuscript?.transcribedPageCount && useTranscription
-				? prepareTeiImport(await fetchIntfTranscription(manuscript.docId), {
-						title: manuscript.gaNumber,
-						siglum: manuscript.gaNumber,
-					})
-				: null;
+		const title = fields.title.trim() || defaultTitle;
+		const imported = await readStartingText(manuscript);
 		const project = await openDestination(destination);
 		const id = await createTranscriptionRecord({
 			projectId: project.id,
 			...fields,
+			title,
 			siglum: gaNumber ?? fields.siglum,
 			tags: parsedTags(),
-			repository: fields.repository || manuscript?.repository,
-			settlement: fields.settlement || manuscript?.settlement,
-			language: fields.language || manuscript?.language,
-			transcriber: fields.transcriber || imported?.metadata.transcriber,
+			repository:
+				fields.repository || manuscript?.repository || imported?.metadata?.repository,
+			settlement:
+				fields.settlement || manuscript?.settlement || imported?.metadata?.settlement,
+			language: fields.language || manuscript?.language || imported?.metadata?.language,
+			transcriber: fields.transcriber || imported?.metadata?.transcriber,
 			document: imported?.document,
 		});
 		if (manuscript?.images.length && useImages) {
@@ -153,6 +165,19 @@
 		}
 		await checkpointLocalDb().catch(() => {});
 		return id;
+	}
+
+	async function readStartingText(
+		manuscript: IntfManuscript | null
+	): Promise<Partial<PreparedTeiImport> | null> {
+		if (typeof startFrom === 'object') return readIgntpEntry(startFrom);
+		if (startFrom === 'byzantine')
+			return { document: await readByzantineText(firstBook, lastBook) };
+		if (startFrom === 'blank' || !manuscript) return null;
+		return prepareTeiImport(await fetchIntfTranscription(manuscript.docId), {
+			title: manuscript.gaNumber,
+			siglum: manuscript.gaNumber,
+		});
 	}
 
 	async function addIntfImages(
@@ -197,10 +222,23 @@
 	</label>
 {/snippet}
 
+{#snippet startOption(value: typeof startFrom, label: string)}
+	<label class="flex items-center gap-2">
+		<input
+			type="radio"
+			class="radio radio-sm"
+			name="start-from"
+			{value}
+			bind:group={startFrom}
+		/>
+		{label}
+	</label>
+{/snippet}
+
 {#snippet details()}
 	<div class="grid gap-4 sm:grid-cols-2">
 		<div class="sm:col-span-2">
-			{@render textField('title', 'Title', fields.siglum.trim())}
+			{@render textField('title', 'Title', defaultTitle)}
 		</div>
 		{@render textField('repository', 'Library', found?.repository)}
 		{@render textField('settlement', 'City', found?.settlement)}
@@ -280,17 +318,61 @@
 							on the next screen.
 						</p>
 					{/if}
-					{#if manuscript.transcribedPageCount}
-						<label class="mt-3 flex items-center gap-2">
-							<input
-								type="checkbox"
-								class="checkbox checkbox-sm"
-								bind:checked={useTranscription}
-							/>
-							Start from INTF’s transcription of {manuscript.transcribedPageCount}
-							{manuscript.transcribedPageCount === 1 ? 'page' : 'pages'}
-						</label>
-					{/if}
+				{/if}
+				{#if lookup.state !== 'loading'}
+					<fieldset class="mt-4 space-y-2">
+						<legend class="mb-2 font-medium">Start from</legend>
+						{@render startOption('blank', 'A blank page')}
+						{#if found?.transcribedPageCount}
+							{@render startOption(
+								'intf',
+								`INTF’s transcription of ${found.transcribedPageCount} ${found.transcribedPageCount === 1 ? 'page' : 'pages'}`
+							)}
+						{/if}
+						{#each igntpBooks as { name, entry } (entry.path)}
+							{@render startOption(entry, `IGNTP’s transcription of ${name}`)}
+						{/each}
+						{@render startOption(
+							'byzantine',
+							'The Robinson–Pierpont Byzantine text, to correct against the manuscript'
+						)}
+						{#if startFrom === 'byzantine'}
+							<div class="grid gap-3 pl-7 sm:grid-cols-2">
+								<label class="select w-full">
+									<span class="label">From</span>
+									<select
+										bind:value={
+											() => firstBook,
+											book => {
+												firstBook = book;
+												lastBook = Math.max(book, lastBook);
+											}
+										}
+									>
+										{#each NT_BOOKS as book, index (book)}
+											<option value={index}>{book}</option>
+										{/each}
+									</select>
+								</label>
+								<label class="select w-full">
+									<span class="label">To</span>
+									<select
+										bind:value={
+											() => lastBook,
+											book => {
+												lastBook = book;
+												firstBook = Math.min(book, firstBook);
+											}
+										}
+									>
+										{#each NT_BOOKS as book, index (book)}
+											<option value={index}>{book}</option>
+										{/each}
+									</select>
+								</label>
+							</div>
+						{/if}
+					</fieldset>
 				{/if}
 			</div>
 		{/if}

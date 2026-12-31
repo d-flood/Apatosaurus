@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { igntpCatalog } from '$lib/igntp/catalog';
 	import IgntpImportPanel from '$lib/igntp/IgntpImportPanel.svelte';
-	import type { IgntpCatalogEntry } from '$lib/igntp/types';
+	import { readIgntpEntry } from '$lib/igntp/library';
 	import ProjectSelector from '$lib/shell/components/ProjectSelector.svelte';
 	import ImportResults from '$lib/transcription/components/ImportResults.svelte';
 	import TeiFileDrop from '$lib/transcription/components/TeiFileDrop.svelte';
 	import { ImportSession } from '$lib/transcription/import-session.svelte';
-	import { prepareTeiImport, readTeiFile } from '$lib/transcription/tei-import';
+	import { readTeiFile } from '$lib/transcription/tei-import';
 	import { resolve } from '$app/paths';
 
 	let { data }: { data: { projectId?: string; source: 'files' | 'igntp' } } = $props();
@@ -17,19 +17,6 @@
 		const params = new URLSearchParams({ source });
 		if (data.projectId) params.set('projectId', data.projectId);
 		return resolve(`/transcription/import?${params}`);
-	}
-
-	async function readLibraryEntry(entry: IgntpCatalogEntry) {
-		const response = await fetch(`/igntp/${entry.path}`, {
-			signal: AbortSignal.timeout(20_000),
-		});
-		if (!response.ok) throw new Error(`This file did not load (${response.status}).`);
-		const prepared = prepareTeiImport(await response.text(), entry);
-		return {
-			...prepared,
-			matchKeys: entry.matchKeys,
-			metadata: { ...prepared.metadata, title: entry.title },
-		};
 	}
 </script>
 
@@ -78,7 +65,7 @@
 					entries.map(entry => ({
 						fileName: entry.fileName,
 						matchKeys: entry.matchKeys,
-						read: () => readLibraryEntry(entry),
+						read: () => readIgntpEntry(entry),
 					}))
 				)}
 		/>
