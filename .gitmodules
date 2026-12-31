@@ -8,3 +8,6 @@
 [submodule "packages/open-cbgm-wasm/vendor/open-cbgm"]
 	path = packages/open-cbgm-wasm/vendor/open-cbgm
 	url = https://github.com/jjmccollum/open-cbgm
+[submodule "greek-nt-finder"]
+	path = greek-nt-finder
+	url = https://github.com/d-flood/greek-nt-finder.git
