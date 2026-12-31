@@ -58,4 +58,4 @@ the old index is removed only after rebuild.
 
 ## Production
 
-The app builds as static SvelteKit output and is deployed by the GitHub Pages workflow in `.github/workflows/app-pages.yml`.
+The app builds as static SvelteKit output and is deployed to Cloudflare, along with the auth Worker, by running `./deploy`.

@@ -4,7 +4,7 @@
 
 <main class="mx-auto max-w-3xl px-4 py-8">
 	<h1 class="heading-page">Privacy Policy</h1>
-	<p class="mt-2 text-sm text-muted">Effective December 30, 2026</p>
+	<p class="mt-2 text-sm text-muted">Effective December 31, 2026</p>
 
 	<div class="mt-6 space-y-8 leading-relaxed text-base-content/80">
 		<section>
@@ -88,10 +88,10 @@
 		<section>
 			<h2 class="heading-section">Hosting and third parties</h2>
 			<p class="mt-3">
-				The site is served by GitHub Pages through Cloudflare, which may log standard
-				request data such as IP addresses under their own privacy policies. IIIF images you
-				view are loaded directly from the institutions that host them. Your browser keeps
-				recently viewed images on this device.
+				The site is served by Cloudflare, which may log standard request data such as IP
+				addresses under its own privacy policy. IIIF images you view are loaded directly
+				from the institutions that host them. Your browser keeps recently viewed images on
+				this device.
 			</p>
 			<p class="mt-3">
 				If you sign in to INTF to open restricted images, your browser sends your username
