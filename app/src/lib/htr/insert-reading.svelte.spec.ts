@@ -74,7 +74,7 @@ const SPREAD: ImageReading = {
 		},
 	},
 	reading: {
-		model: { reader: 'reader-1' },
+		gramma: '3.1.7',
 		image: { width: 1000, height: 700 },
 		pages: [
 			readPage('εν αρχη ην ο λογος και ο λογος ην προς τον', 'θεον και θεος ην ο λογος'),

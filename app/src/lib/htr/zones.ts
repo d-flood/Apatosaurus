@@ -30,7 +30,7 @@ export function buildSurface(
 			...corners([0, 0, width, height]),
 		},
 		[
-			element('desc', { type: 'reader' }, [{ type: 'text', text: reading.model.reader }]),
+			element('desc', { type: 'gramma' }, [{ type: 'text', text: reading.gramma }]),
 			...page.regions.map(region =>
 				element(
 					'zone',

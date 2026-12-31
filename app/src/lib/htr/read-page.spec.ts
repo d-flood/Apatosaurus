@@ -210,7 +210,7 @@ describe('a read page', () => {
 describe('saved positions', () => {
 	const page = plainPage(JOHN);
 	const reading: HtrReading = {
-		model: { reader: 'reader-1' },
+		gramma: '3.1.7',
 		image: { width: 1000, height: 1400 },
 		pages: [page],
 	};
@@ -225,7 +225,7 @@ describe('saved positions', () => {
 			'<zone xml:id="htr-page-a-c1-l1" type="line" points="100,100 900,100 900,140 100,140">'
 		);
 		expect(xml).toContain('<zone type="word" ulx="100" uly="100" lrx="130" lry="140"/>');
-		expect(xml).toContain('<desc type="reader">reader-1</desc>');
+		expect(xml).toContain('<desc type="gramma">3.1.7</desc>');
 		expect(readSurfaces(reopened).get('page-a')).toEqual(surface);
 	});
 

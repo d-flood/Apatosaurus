@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
 	getOfflineCacheSize: vi.fn(async () => 1536),
 	getCorpusCacheEntryCount: vi.fn(async () => 0),
 	releaseCorpusCache: vi.fn(async () => undefined),
+	getImageCacheSize: vi.fn(async () => 0),
+	clearImageCache: vi.fn(async () => undefined),
 	exportAllProjectsZip: vi.fn(),
 	restoreReferenceEditionsArchive: vi.fn(),
 	downloadZipArchive: vi.fn(),
@@ -52,6 +54,11 @@ vi.mock('$lib/shell/capabilities', () => ({
 	isOpfsSupported: vi.fn(() => true),
 	requestPersistentStorageForMeaningfulWrite: mocks.requestPersistence,
 	shouldShowDurabilityWarning: vi.fn(() => false),
+}));
+
+vi.mock('$lib/shell/image-cache', () => ({
+	getImageCacheSize: mocks.getImageCacheSize,
+	clearImageCache: mocks.clearImageCache,
 }));
 
 vi.mock('$lib/shell/sw-registration', () => ({
@@ -411,6 +418,18 @@ describe('/data persistence request', () => {
 			.element(page.getByRole('button', { name: 'Download reference editions' }))
 			.toBeInTheDocument();
 		expect(mocks.getCorpusCacheEntryCount).toHaveBeenCalled();
+	});
+
+	it('clears saved manuscript images', async () => {
+		mocks.getImageCacheSize.mockResolvedValueOnce(1536);
+		await renderPage();
+		await openAdvanced();
+
+		const clear = page.getByRole('button', { name: 'Clear saved images' });
+		await clear.click();
+
+		expect(mocks.clearImageCache).toHaveBeenCalledOnce();
+		await expect.element(clear).not.toBeInTheDocument();
 	});
 
 	it('refuses corpus preparation when the download cannot fit', async () => {

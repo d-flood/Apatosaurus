@@ -13,7 +13,7 @@ export interface PrecacheManifest {
 	shellWorkers?: string[];
 }
 
-export type RequestDisposition = 'navigation' | 'asset' | 'bypass';
+export type RequestDisposition = 'navigation' | 'asset' | 'image' | 'bypass';
 
 type WarmState = 'idle' | 'warming' | 'ready' | 'partial' | 'skipped' | 'failed';
 
@@ -36,6 +36,12 @@ export interface WarmConditions {
 export const WARM_CACHE_MESSAGE = 'OFFLINE_CACHE_WARM';
 export const WARM_PROGRESS_MESSAGE = 'OFFLINE_CACHE_PROGRESS';
 export const CORPUS_APPROXIMATE_BYTES = __CORPUS_BYTES__;
+
+export const IMAGE_CACHE_NAME = 'apato-images';
+
+const RESTRICTED_IMAGE_HASH = '#restricted';
+const IIIF_IMAGE_REQUEST =
+	/\/(?:[^/]+\/[^/]+\/!?[\d.]+\/(?:default|native|colou?r|gr[ae]y|bitonal)\.\w+|info\.json)$/i;
 
 const CACHE_PREFIX = 'apato';
 const CACHE_TIERS: CacheTier[] = ['shell', 'routes', 'corpus'];
@@ -71,8 +77,12 @@ export function classifyRequest(
 	destination: string,
 	manifest: PrecacheManifest
 ): RequestDisposition {
+	if (url.origin !== origin) {
+		const isImage = destination === 'image' || IIIF_IMAGE_REQUEST.test(url.pathname);
+		return isImage && url.hash !== RESTRICTED_IMAGE_HASH ? 'image' : 'bypass';
+	}
+
 	if (
-		url.origin !== origin ||
 		url.pathname.startsWith('/@vite') ||
 		url.pathname.startsWith('/@fs/') ||
 		destination === 'serviceworker' ||
@@ -87,6 +97,11 @@ export function classifyRequest(
 	}
 
 	return cacheTierForUrl(url, manifest) === null ? 'bypass' : 'asset';
+}
+
+/** Marks an image that needs the reader's own access, so no copy outlives that access. */
+export function restrictedImageUrl(url: string): string {
+	return url.split('#')[0] + RESTRICTED_IMAGE_HASH;
 }
 
 export function shouldRevalidateAsset(url: URL, destination: string): boolean {
@@ -120,7 +135,10 @@ export function cacheName(tier: CacheTier, version: string): string {
 }
 
 export function cachesToRetain(existingCacheNames: string[], version: string): string[] {
-	const currentNames = new Set(CACHE_TIERS.map(tier => cacheName(tier, version)));
+	const currentNames = new Set([
+		IMAGE_CACHE_NAME,
+		...CACHE_TIERS.map(tier => cacheName(tier, version)),
+	]);
 	let previousVersion: string | null = null;
 
 	for (const name of existingCacheNames) {

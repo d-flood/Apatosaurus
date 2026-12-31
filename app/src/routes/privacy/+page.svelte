@@ -88,7 +88,8 @@
 			<p class="mt-3">
 				The site is served by GitHub Pages through Cloudflare, which may log standard
 				request data such as IP addresses under their own privacy policies. IIIF images you
-				view are loaded directly from the institutions that host them.
+				view are loaded directly from the institutions that host them. Your browser keeps
+				recently viewed images on this device, except restricted ones.
 			</p>
 			<p class="mt-3">
 				If you sign in to INTF to open restricted images, your browser sends your username

@@ -6,7 +6,7 @@ import { ImageReads } from './image-reads.svelte';
 import { forgetHtrToken, saveHtrToken, type HtrJob } from './service.svelte';
 
 const IMAGE_URL = 'https://library.example/full.jpg';
-const READING = { model: { reader: 'r' }, image: { width: 1, height: 1 }, pages: [] };
+const READING = { gramma: '3.1.7', image: { width: 1, height: 1 }, pages: [] };
 
 let service: {
 	jobs: HtrJob[];

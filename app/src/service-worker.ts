@@ -15,6 +15,7 @@ import {
 	type WarmProgress,
 } from '$lib/shell/offline-cache-policy';
 
+import { handleImageRequest } from '$lib/shell/image-cache';
 import { handleAssetRequest } from '$lib/shell/offline-cache-assets';
 
 const manifest: PrecacheManifest = {
@@ -188,4 +189,6 @@ self.addEventListener('fetch', event => {
 	const disposition = classifyRequest(url, self.location.origin, request.destination, manifest);
 	if (disposition === 'navigation') event.respondWith(handleNavigation(event));
 	if (disposition === 'asset') event.respondWith(handleAssetRequest(request, url, manifest));
+	if (disposition === 'image')
+		event.respondWith(handleImageRequest(request, work => event.waitUntil(work)));
 });

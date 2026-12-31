@@ -8,6 +8,7 @@ import {
 	classifyRequest,
 	hasCorpusStorageHeadroom,
 	partitionPrecache,
+	restrictedImageUrl,
 	shouldWarm,
 	shouldRevalidateAsset,
 	type PrecacheManifest,
@@ -85,14 +86,25 @@ describe('offline cache policy', () => {
 			'bypass'
 		);
 		expect(
-			classifyRequest(new URL('https://images.test/page.jpg'), origin, 'image', manifest)
-		).toBe('bypass');
-		expect(
 			classifyRequest(new URL('/media/clip.webm', origin), origin, 'video', {
 				...manifest,
 				files: [...manifest.files, '/media/clip.webm'],
 			})
 		).toBe('bypass');
+	});
+
+	it.each([
+		['https://images.test/page.jpg', 'image', 'image'],
+		['https://images.test/iiif/p1/0,0,512,512/256,/0/default.jpg', '', 'image'],
+		['https://images.test/iiif/p1/full/max/0/default.jpg', '', 'image'],
+		['https://images.test/iiif/p1/info.json', '', 'image'],
+		[restrictedImageUrl('https://images.test/page.jpg'), 'image', 'bypass'],
+		['https://images.test/manifest.json', '', 'bypass'],
+		['https://www.googleapis.com/drive/v3/files/id?alt=media', '', 'bypass'],
+	])('classifies %s from another site (%s) as %s', (url, destination, disposition) => {
+		expect(
+			classifyRequest(new URL(url), 'https://apatosaurus.test', destination, manifest)
+		).toBe(disposition);
 	});
 
 	it('puts DB dependencies in shell and all other workers in routes', () => {
@@ -167,6 +179,7 @@ describe('offline cache policy', () => {
 					'apato-routes-2026-07-29',
 					'apato-shell-2026-07-29',
 					'apato-corpus-2026-07-27',
+					'apato-images',
 					'unrelated-cache',
 				],
 				'2026-07-29'
@@ -178,6 +191,7 @@ describe('offline cache policy', () => {
 			'apato-routes-2026-07-29',
 			'apato-shell-2026-07-29',
 			'apato-corpus-2026-07-27',
+			'apato-images',
 		]);
 	});
 

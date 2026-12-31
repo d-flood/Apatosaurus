@@ -31,7 +31,8 @@ export interface HtrPage {
 }
 
 export interface HtrReading {
-	model: { reader: string };
+	/** The version that read the image, such as 3.1.7. */
+	gramma: string;
 	image: { width: number; height: number };
 	pages: HtrPage[];
 }

@@ -28,6 +28,7 @@
 		releaseCorpusCache,
 		requestCacheWarmNow,
 	} from '$lib/shell/sw-registration';
+	import { clearImageCache, getImageCacheSize } from '$lib/shell/image-cache';
 	import IndexRepairReport from '$lib/project/components/IndexRepairReport.svelte';
 	import type { IndexRebuildReport } from '$lib/db/repositories/index-rebuild';
 	import { onMount } from 'svelte';
@@ -64,6 +65,8 @@
 	});
 	let corpusMessage = $state<string | null>(null);
 	let isReleasingCorpus = $state(false);
+	let imageCacheBytes = $state<number | null>(null);
+	let isClearingImages = $state(false);
 
 	const projects = $derived(syncService.projects);
 	const storageOverview = $derived.by(() => {
@@ -111,6 +114,20 @@
 
 	async function refreshCorpusCacheState() {
 		corpusCacheEntryCount = await getCorpusCacheEntryCount();
+	}
+
+	async function refreshImageCacheSize() {
+		imageCacheBytes = await getImageCacheSize();
+	}
+
+	async function clearImages() {
+		isClearingImages = true;
+		try {
+			await clearImageCache();
+			await refreshImageCacheSize();
+		} finally {
+			isClearingImages = false;
+		}
 	}
 
 	async function prepareForOffline() {
@@ -286,8 +303,10 @@
 		void loadDeviceName();
 		void refreshOfflineCacheSize();
 		void refreshCorpusCacheState();
+		void refreshImageCacheSize();
 		const refreshCacheState = () => {
 			void refreshCorpusCacheState();
+			void refreshImageCacheSize();
 			void refreshOfflineCacheSize();
 		};
 		window.addEventListener('focus', refreshCacheState);
@@ -337,6 +356,21 @@
 		<span class="text-base-content/80">Offline cache size</span>
 		<span class="font-medium">{offlineCacheSizeLabel}</span>
 	</div>
+	{#if imageCacheBytes}
+		<div class="mt-3 flex items-center justify-between gap-3 text-sm">
+			<span class="text-base-content/80">Saved images</span>
+			<span class="flex items-center gap-2 font-medium">
+				{formatStorageBytes(imageCacheBytes)}
+				<button
+					type="button"
+					class="btn btn-ghost btn-xs"
+					aria-label="Clear saved images"
+					disabled={isClearingImages}
+					onclick={clearImages}>Clear</button
+				>
+			</span>
+		</div>
+	{/if}
 	<button
 		type="button"
 		class="btn btn-outline btn-sm mt-4 w-full"
