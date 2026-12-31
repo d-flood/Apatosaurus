@@ -21,7 +21,7 @@ export async function handleImageRequest(
 	request: Request,
 	waitUntil: (work: Promise<unknown>) => void
 ): Promise<Response> {
-	const url = request.url.split('#')[0];
+	const url = cacheKey(request.url);
 	const isServiceInfo = url.endsWith('/info.json');
 	const cached = isServiceInfo ? undefined : await matchImage(url);
 	if (cached) {
@@ -39,6 +39,13 @@ export async function handleImageRequest(
 		if (fallback) return fallback;
 		throw cause;
 	}
+}
+
+function cacheKey(url: string): string {
+	// CSNTM signs its image links again every hour.
+	return url
+		.split('#')[0]
+		.replace(/^(https:\/\/collections\.csntm\.org\/image-service)\/t\/[^/]+/, '$1');
 }
 
 export async function getImageCacheSize(): Promise<number | null> {

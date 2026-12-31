@@ -96,12 +96,16 @@
 				and password directly to INTF. We never receive them. Your browser keeps the INTF
 				session until it ends or you sign out, and keeps links to the images it opened.
 			</p>
+			<p class="mt-3">
+				You sign in to CSNTM on CSNTM's own site. Your browser keeps the access it grants
+				for up to 30 days, or until you sign out.
+			</p>
 		</section>
 
 		<section>
 			<h2 class="heading-section">Reading manuscript images</h2>
 			<p class="mt-3">
-				If you choose “Read this image”, your browser downloads that image and sends it,
+				If you choose “HTR this image”, your browser downloads that image and sends it,
 				with your access token, to our reading service at
 				<code>htr.apatosaurus.io</code>, hosted on Cloudflare and Fly.io. This includes
 				restricted images you opened with your INTF account. The service deletes the image

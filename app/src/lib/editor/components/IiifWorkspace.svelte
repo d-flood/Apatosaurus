@@ -32,8 +32,16 @@
 	import { forgetHtrToken, htrAccess } from '$lib/htr/service.svelte';
 	import { AppAnnotationAdapter } from '$lib/iiif/AppAnnotationAdapter';
 	import { canvasImageUrls, labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
+	import CsntmImagePrompt from '$lib/iiif/components/CsntmImagePrompt.svelte';
 	import IntfSignInForm from '$lib/iiif/components/IntfSignInForm.svelte';
 	import RestrictedImagePrompt from '$lib/iiif/components/RestrictedImagePrompt.svelte';
+	import {
+		csntmSession,
+		isCsntmUrl,
+		openCsntmSignIn,
+		signOutOfCsntm,
+	} from '$lib/iiif/csntm-session.svelte';
+	import { csntmFullImageUrl, csntmPlugin } from '$lib/iiif/csntmPlugin.svelte';
 	import { fetchManifest, loadImageSource } from '$lib/iiif/image-sources';
 	import { createImageOptionsPlugin, type ImageAction } from '$lib/iiif/imageOptionsPlugin';
 	import { restrictedImageDocId } from '$lib/iiif/intf';
@@ -184,6 +192,11 @@
 		)?.image_url;
 		return url && !unlockedImages?.[url] ? restrictedImageDocId(url) : null;
 	});
+	const csntmService = $derived(
+		canvas?.imageServiceUrl && isCsntmUrl(canvas.imageServiceUrl)
+			? canvas.imageServiceUrl
+			: null
+	);
 	const pairableAfter = $derived.by((): PageImagePair[] => {
 		const last = linkedPages.at(-1);
 		if (!last || !canvas) return [];
@@ -396,10 +409,13 @@
 			return;
 		}
 		if (!shownImage || !labelledManifest) return;
-		notice = null;
-		onRead?.({
-			image: shownImage,
-			urls: canvasImageUrls(labelledManifest, shownImage.canvas.canvasId),
+		const image = shownImage;
+		const urls = canvasImageUrls(labelledManifest, image.canvas.canvasId);
+		void attempt(async () => {
+			onRead?.({
+				image,
+				urls: csntmService ? [await csntmFullImageUrl(csntmService)] : urls,
+			});
 		});
 	}
 
@@ -421,11 +437,11 @@
 		});
 	}
 
-	function signOut() {
-		void signOutOfIntf();
+	function signOut(library: 'INTF' | 'CSNTM') {
+		void (library === 'INTF' ? signOutOfIntf() : signOutOfCsntm());
 		notice = {
 			tone: 'info',
-			text: 'Signed out of INTF. Images already opened stay available on this device.',
+			text: `Signed out of ${library}. Images already opened stay available on this device.`,
 		};
 	}
 
@@ -488,8 +504,13 @@
 			...actions,
 			...sourceActions,
 			intfSession.hash
-				? { icon: SignOut, label: 'Sign out of INTF', run: signOut }
+				? { icon: SignOut, label: 'Sign out of INTF', run: () => signOut('INTF') }
 				: { icon: SignIn, label: 'Sign in to INTF…', run: () => (signingIn = true) },
+			...(csntmSession.token
+				? [{ icon: SignOut, label: 'Sign out of CSNTM', run: () => signOut('CSNTM') }]
+				: csntmService
+					? [{ icon: SignIn, label: 'Sign in to CSNTM…', run: openCsntmSignIn }]
+					: []),
 			{
 				icon: Key,
 				label: htrAccess.token ? 'Change reading token…' : 'Add reading token…',
@@ -523,6 +544,7 @@
 			) as AnnotationEditorExtension,
 		}),
 		createImageOptionsPlugin(() => imageActions),
+		csntmPlugin,
 	];
 
 	const viewerConfig = {
@@ -684,6 +706,10 @@
 					onUnlocked={saveUnlockedImages}
 				/>
 			{/key}
+		{/if}
+
+		{#if csntmService}
+			<CsntmImagePrompt service={csntmService} />
 		{/if}
 
 		<div class="min-h-0 flex-1">

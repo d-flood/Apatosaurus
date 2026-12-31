@@ -56,6 +56,15 @@ it('opens a viewed image again without the network', async () => {
 	expect(await getImageCacheSize()).toBe(4);
 });
 
+it('finds a CSNTM image again under its next signed link', async () => {
+	const signed = (token: string) =>
+		`https://collections.csntm.org/image-service/t/${token}/iiif/GA1/default/1r/1/full/256,/0/default.jpg`;
+	network.mockResolvedValueOnce(image('page'));
+	expect(await load(signed('v2.100.abc'))).toBe('page');
+	expect(await load(signed('v2.200.def'))).toBe('page');
+	expect(network).toHaveBeenCalledOnce();
+});
+
 it('shows but does not save images from a site without CORS, and asks it only once', async () => {
 	network.mockRejectedValueOnce(new TypeError('CORS'));
 	network.mockImplementation(async () => new Response('hidden'));
