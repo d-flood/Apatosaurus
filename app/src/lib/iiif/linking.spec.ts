@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	isPaired,
 	matchPagesToImages,
 	newPageIndex,
 	normalizeFolio,
@@ -32,6 +33,18 @@ describe('normalizeFolio', () => {
 		['fol. 7', '7'],
 		['', null],
 	])('reads %s as %s', (value, expected) => expect(normalizeFolio(value)).toBe(expected));
+});
+
+describe('isPaired', () => {
+	it('ignores links to deleted pages, other images and other sources', () => {
+		const image = { source: { id: 's', manifestUrl: 'm' }, canvas: canvas(1, '1r') };
+		const saved = { pageId: 'p1', manifestSourceId: 's', canvasId: 'c1' } as PageCanvasLink;
+		const pages = [page(1, '1r')];
+		expect(isPaired(image, [saved], pages)).toBe(true);
+		expect(isPaired(image, [saved], [page(2, '1v')])).toBe(false);
+		expect(isPaired(image, [{ ...saved, canvasId: 'c2' }], pages)).toBe(false);
+		expect(isPaired(image, [{ ...saved, manifestSourceId: 't' }], pages)).toBe(false);
+	});
 });
 
 describe('matchPagesToImages', () => {
@@ -97,15 +110,24 @@ describe('newPageIndex', () => {
 
 describe('suggestPageName', () => {
 	it('uses the folio in the image label', () => {
-		expect(suggestPageName('Folio 012 verso', '11v', [])).toBe('12v');
+		expect(suggestPageName(canvas(1, 'Folio 012 verso'), '11v', [])).toBe('12v');
+	});
+
+	it('uses only the folio of a CSNTM label', () => {
+		const csntm = (label: string) => ({
+			...canvas(1, label),
+			manifestId: 'https://collections.csntm.org/manifest/',
+		});
+		expect(suggestPageName(csntm('🔒2️⃣ 016b w1 | Romans 12:10-13:1'), null, [])).toBe('16v');
+		expect(suggestPageName(csntm('0021 | Acts 1:22-26'), null, [])).toBe('0021');
 	});
 
 	it('continues from the previous page when the label is taken or has no folio', () => {
-		expect(suggestPageName('11v', '11v', ['11v'])).toBe('12r');
-		expect(suggestPageName('Image 7', '3r', ['3r'])).toBe('3v');
+		expect(suggestPageName(canvas(1, '11v'), '11v', ['11v'])).toBe('12r');
+		expect(suggestPageName(canvas(7, 'Image 7'), '3r', ['3r'])).toBe('3v');
 	});
 
 	it('falls back to the image label', () => {
-		expect(suggestPageName('Image 7', null, [])).toBe('Image 7');
+		expect(suggestPageName(canvas(7, 'Image 7'), null, [])).toBe('Image 7');
 	});
 });

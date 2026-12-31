@@ -105,7 +105,13 @@
 		type LineLink,
 	} from '$lib/htr/line-link';
 	import { lineHighlights } from '$lib/htr/line-highlights.svelte';
-	import { buildSurface, readSurfaces, withSurfaces, type PageSurfaces } from '$lib/htr/zones';
+	import {
+		buildSurface,
+		readPageId,
+		readSurfaces,
+		withSurfaces,
+		type PageSurfaces,
+	} from '$lib/htr/zones';
 	import { UNCONFIRMED_SEED_META } from '../schema/marks';
 	import { milestoneContextAt } from '../schema/transcription-index';
 	import { insertReferenceEditionRange } from '$lib/reference-editions/insertion';
@@ -950,7 +956,7 @@
 
 	/** Leaves the caret alone, because a reading can arrive while the scholar types elsewhere. */
 	export function insertReading(
-		{ image, reading }: ImageReading,
+		{ ref, image, reading }: ImageReading,
 		index: number,
 		locate: Locate
 	): PageRef[] {
@@ -977,9 +983,8 @@
 		let position = insertAt;
 		surfaces = new Map(surfaces);
 		const added = reading.pages.map((readPage, offset): PageRef => {
-			const pageId = createEditorPageId();
-			const pageName =
-				suggestPageName(image.canvas.canvasLabel, previousName, takenNames) || null;
+			const pageId = readPageId(ref, offset);
+			const pageName = suggestPageName(image.canvas, previousName, takenNames) || null;
 			if (pageName) takenNames.push(pageName);
 			previousName = pageName;
 			const content = buildReadColumns(readPage, {

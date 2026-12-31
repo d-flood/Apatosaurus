@@ -476,7 +476,7 @@ function toWriteResult(file: DriveFile, path: string): CloudWriteResult {
 	return { id, path, revision, modifiedAt, size };
 }
 
-async function responseError(response: Response): Promise<CloudProviderError> {
+export async function responseError(response: Response): Promise<CloudProviderError> {
 	const text = await response.text();
 	const error = parseError(text);
 	const message = error?.message ?? text;

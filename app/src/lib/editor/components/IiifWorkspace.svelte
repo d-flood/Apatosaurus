@@ -233,7 +233,7 @@
 			image: shownImage,
 			index,
 			name: suggestPageName(
-				shownImage.canvas.canvasLabel,
+				shownImage.canvas,
 				pages[index - 1]?.pageName ?? null,
 				pages.flatMap(page => page.pageName ?? [])
 			),

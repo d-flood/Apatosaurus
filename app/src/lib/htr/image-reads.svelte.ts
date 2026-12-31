@@ -6,6 +6,14 @@ import { countPagesLeft, fetchReading, findJob, HtrError, sendImage } from './se
 
 const STORAGE_KEY = 'htrReads';
 const POLL_MS = 5000;
+const RECOVERABLE = [
+	'unreachable',
+	'unauthorized',
+	'quota_exceeded',
+	'too_many_pages',
+	'busy',
+	'library_refused',
+];
 
 /** A read that was started and whose text is not saved yet. */
 interface PendingRead {
@@ -20,6 +28,8 @@ export interface ReadProgress {
 	image: PageImage;
 	state: 'queued' | 'paused' | 'sending' | 'reading' | 'reconnecting' | 'failed';
 	failure?: string;
+	/** The image itself cannot be opened, so trying again may never work. */
+	skippable?: boolean;
 }
 
 export interface ReadNotice {
@@ -122,7 +132,9 @@ export class ImageReads {
 		}
 	}
 
+	/** Hides a failed read. A paused one is also forgotten, so that others can go on without it. */
 	dismiss(ref: string) {
+		if (this.progress.some(read => read.ref === ref && read.state === 'paused')) forget(ref);
 		this.progress = this.progress.filter(read => read.ref !== ref);
 	}
 
@@ -141,8 +153,12 @@ export class ImageReads {
 		);
 	}
 
-	#report({ ref, image }: PendingRead, state: ReadProgress['state'], failure?: string) {
-		const report = { ref, image, state, failure };
+	#report(
+		{ ref, image }: PendingRead,
+		state: ReadProgress['state'],
+		problem?: Pick<ReadProgress, 'failure' | 'skippable'>
+	) {
+		const report = { ref, image, state, ...problem };
 		this.progress = this.progress.some(read => read.ref === ref)
 			? this.progress.map(read => (read.ref === ref ? report : read))
 			: [...this.progress, report];
@@ -165,11 +181,10 @@ export class ImageReads {
 			return exhausted;
 		} catch (cause) {
 			if (signal.aborted) return;
-			this.#report(
-				read,
-				'failed',
-				cause instanceof Error ? cause.message : 'The image was not read.'
-			);
+			this.#report(read, 'failed', {
+				failure: cause instanceof Error ? cause.message : 'The image was not read.',
+				skippable: isImageRefused(cause),
+			});
 		}
 	}
 
@@ -189,18 +204,11 @@ export class ImageReads {
 		} catch (cause) {
 			const isRecoverable =
 				isCloudProviderError(cause) ||
-				(cause instanceof HtrError &&
-					[
-						'unreachable',
-						'unauthorized',
-						'quota_exceeded',
-						'too_many_pages',
-						'busy',
-					].includes(cause.code));
+				(cause instanceof HtrError && RECOVERABLE.includes(cause.code));
 			if (!isRecoverable && !signal.aborted) forget(read.ref);
 			throw cause;
 		}
-		await this.#saveInTurn({ image: read.image, reading });
+		await this.#saveInTurn({ ref: read.ref, image: read.image, reading });
 		forget(read.ref);
 		const pagesLeft = await countPagesLeft().catch(() => null);
 		this.notice = {
@@ -263,6 +271,14 @@ export class ImageReads {
 		this.#saving = saved.catch(() => {});
 		return saved;
 	}
+}
+
+function isImageRefused(cause: unknown): boolean {
+	return (
+		isCloudProviderError(cause, 'permission-denied') ||
+		isCloudProviderError(cause, 'not-found') ||
+		(cause instanceof HtrError && cause.code === 'library_refused')
+	);
 }
 
 function isUnreachable(cause: unknown): cause is HtrError {

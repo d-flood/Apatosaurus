@@ -10,7 +10,11 @@ vi.mock('$lib/backup/storage-account-auth', () => ({
 
 const files = [{ id: 'abcd', name: '001r.png', mimeType: 'image/png' }];
 
+const refuse = (reason: string) =>
+	Response.json({ error: { message: reason, errors: [{ reason }] } }, { status: 403 });
+
 afterEach(() => {
+	vi.useRealTimers();
 	localStorage.clear();
 	vi.restoreAllMocks();
 });
@@ -56,4 +60,23 @@ it('does not send credentials to arbitrary manifest links or access files while 
 		downloadDriveImage(manifest, 'https://drive.google.com/file/d/abcd/view')
 	).rejects.toThrow('Choose a Google account');
 	expect(request).not.toHaveBeenCalled();
+});
+
+it('waits and tries again when Drive limits requests, but not when it refuses a file', async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout'] });
+	const request = vi
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(refuse('userRateLimitExceeded'))
+		.mockResolvedValueOnce(Response.json({}));
+	const source = driveImageSource('personal-account', files);
+	await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
+	await vi.runAllTimersAsync();
+	await expect(source).resolves.toMatchObject({ label: '001r.png' });
+	expect(request).toHaveBeenCalledTimes(2);
+
+	request.mockClear().mockResolvedValueOnce(refuse('insufficientFilePermissions'));
+	await expect(driveImageSource('personal-account', files)).rejects.toMatchObject({
+		code: 'permission-denied',
+	});
+	expect(request).toHaveBeenCalledOnce();
 });

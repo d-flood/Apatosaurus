@@ -16,6 +16,11 @@ export interface ReadLine {
 	words: Box[];
 }
 
+/** Gives a read's pages the same ids each time, so that text already added can be recognized. */
+export function readPageId(ref: string, offset: number): string {
+	return `page-${ref}-${offset + 1}`;
+}
+
 export function lineZoneId(pageId: string, lineId: string): string {
 	return `${surfaceId(pageId)}-${lineId}`;
 }

@@ -1,15 +1,22 @@
 import { cacheManifest, listManifestSources, listPageCanvasLinks } from '$lib/db/client';
 import { canvasImageUrls } from '$lib/iiif/canvases';
 import { isCsntmUrl } from '$lib/iiif/csntm-session.svelte';
-import { csntmFullImageUrl } from '$lib/iiif/csntmPlugin.svelte';
+import { csntmFullImageUrl, isRefusedByCsntm } from '$lib/iiif/csntmPlugin.svelte';
 import { downloadDriveImage, isDriveSource } from '$lib/iiif/drive-images';
 import { fetchManifest } from '$lib/iiif/image-sources';
 import { restrictedImageDocId } from '$lib/iiif/intf';
+import { isPaired } from '$lib/iiif/linking';
 import { restoreCachedManifest } from '$lib/iiif/manifestCache';
-import type { PageImage } from '$lib/iiif/types';
-import { downloadImage, MAX_BYTES } from './service.svelte';
+import type { PageImage, PageRef } from '$lib/iiif/types';
+import { downloadImage, HtrError, MAX_BYTES } from './service.svelte';
 
-export async function downloadForReading(transcriptionId: string, { source, canvas }: PageImage) {
+/** Resolves to null when the image was removed or already has one of the given pages. */
+export async function downloadForReading(
+	transcriptionId: string,
+	image: PageImage,
+	getPages: () => PageRef[]
+) {
+	const { source, canvas } = image;
 	const [sources, links] = await Promise.all([
 		listManifestSources(transcriptionId),
 		listPageCanvasLinks(transcriptionId),
@@ -17,11 +24,7 @@ export async function downloadForReading(transcriptionId: string, { source, canv
 	const saved = sources.find(
 		item => item.id === source.id && item.manifestUrl === source.manifestUrl
 	);
-	if (
-		!saved ||
-		links.some(link => link.manifestSourceId === source.id && link.canvasId === canvas.canvasId)
-	)
-		return null;
+	if (!saved || isPaired(image, links, getPages())) return null;
 	const manifest = await restoreCachedManifest(saved, {
 		fetchManifestJson: fetchManifest,
 		cacheManifest,
@@ -34,7 +37,16 @@ export async function downloadForReading(transcriptionId: string, { source, canv
 		return file;
 	}
 	const service = canvas.imageServiceUrl;
-	if (service && isCsntmUrl(service)) return downloadImage([await csntmFullImageUrl(service)]);
+	if (service && isCsntmUrl(service)) {
+		const url = await csntmFullImageUrl(service).catch(cause => {
+			if (!isRefusedByCsntm(service)) throw cause;
+			throw new HtrError(
+				'library_refused',
+				'CSNTM did not open this image. Sign in to CSNTM, then resume HTR.'
+			);
+		});
+		return downloadImage([url]);
+	}
 	const unlocked = saved.metadata.unlockedImages as Record<string, string> | undefined;
 	const available = urls
 		.map(url => unlocked?.[url] ?? url)

@@ -48,10 +48,10 @@
 	import { lineHighlights } from '$lib/htr/line-highlights.svelte';
 	import { isSameLink, type LineLink } from '$lib/htr/line-link';
 	import { htrAccess } from '$lib/htr/service.svelte';
-	import { linesOnImage, type PageSurfaces } from '$lib/htr/zones';
+	import { linesOnImage, readPageId, type PageSurfaces } from '$lib/htr/zones';
 	import { parseGaNumber } from '$lib/iiif/intf';
 	import { savedImagesOpen, saveImagesOpen } from '$lib/iiif/layout';
-	import { isSameImage, newPageIndex, pageCanvasLinkInput } from '$lib/iiif/linking';
+	import { isPaired, isSameImage, newPageIndex, pageCanvasLinkInput } from '$lib/iiif/linking';
 	import { imagePopupChannel, type ImagePopupChannel } from '$lib/iiif/popup-sync';
 	import type {
 		ImageReading,
@@ -430,9 +430,7 @@
 		]);
 		if (
 			!sources.some(item => item.id === source.id) ||
-			links.some(
-				link => link.manifestSourceId === source.id && link.canvasId === canvas.canvasId
-			)
+			isPaired(reading.image, links, editorPages)
 		)
 			return;
 		if (fileProblem) throw new Error('Saving is blocked, so its text was not added.');
@@ -443,9 +441,8 @@
 			canvas
 		);
 		// A failed pairing can leave the read text saved without its image link.
-		const inserted = editorPages.filter(
-			page => surfaces.get(page.pageId)?.attrs?.sameAs === canvas.canvasId
-		);
+		const readIds = reading.reading.pages.map((_, offset) => readPageId(reading.ref, offset));
+		const inserted = editorPages.filter(page => readIds.includes(page.pageId));
 		const pages = inserted.length
 			? inserted
 			: transcriptionEditorRef.insertReading(reading, index, locate);
@@ -456,12 +453,20 @@
 	}
 
 	const imageReads = new ImageReads(transcriptionId, addReading, image =>
-		downloadForReading(transcriptionId, image)
+		downloadForReading(transcriptionId, image, () => editorPages)
 	);
 
 	function controlQueue(action: 'resume' | 'cancel') {
 		if (action === 'cancel') imageReads.cancelQueued();
-		else imageReads.resume();
+		else if (!fileProblem) imageReads.resume();
+	}
+
+	function dismissRead(ref: string) {
+		const isPaused = imageReads.progress.some(
+			read => read.ref === ref && read.state === 'paused'
+		);
+		imageReads.dismiss(ref);
+		if (isPaused) controlQueue('resume');
 	}
 
 	$effect(() => {
@@ -554,7 +559,7 @@
 		else if (message?.type === 'popup-draft') handleDraftChange(message.draft);
 		else if (message?.type === 'popup-read') imageReads.start(message.request);
 		else if (message?.type === 'popup-queue') controlQueue(message.action);
-		else if (message?.type === 'popup-dismiss-read') imageReads.dismiss(message.ref);
+		else if (message?.type === 'popup-dismiss-read') dismissRead(message.ref);
 		else if (message?.type === 'popup-hover-line') hoveredLine = message.line;
 		else if (message?.type === 'popup-pick-line') goToLine(message.line);
 		else if (message?.type === 'popup-page-jump') handleRequestPageJump(message.pageId);
@@ -691,7 +696,7 @@
 					readNotice={imageReads.notice}
 					onRead={fileProblem ? undefined : request => imageReads.start(request)}
 					onQueue={controlQueue}
-					onDismissRead={ref => imageReads.dismiss(ref)}
+					onDismissRead={dismissRead}
 					onDraftChange={handleDraftChange}
 					onViewChange={view => (imageView = view)}
 					onPopOut={handlePopOutViewer}
@@ -762,7 +767,7 @@
 				<ReadStatus
 					reads={imageReads.progress}
 					onQueue={controlQueue}
-					onDismiss={ref => imageReads.dismiss(ref)}
+					onDismiss={dismissRead}
 				/>
 			{/if}
 

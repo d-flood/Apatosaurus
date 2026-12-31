@@ -66,6 +66,7 @@ function readPage(...texts: string[]): HtrPage {
 }
 
 const SPREAD: ImageReading = {
+	ref: 'read',
 	image: {
 		source: { id: 'source', manifestUrl: 'https://example.org/manifest.json' },
 		canvas: {

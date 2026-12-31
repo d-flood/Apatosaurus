@@ -17,6 +17,16 @@ export function isSameImage(a: PageImage | null | undefined, b: PageImage | null
 	return a?.source.id === b?.source.id && a?.canvas.canvasId === b?.canvas.canvasId;
 }
 
+/** Links outlive their pages, so only those of the given pages count. */
+export function isPaired({ source, canvas }: PageImage, links: PageCanvasLink[], pages: PageRef[]) {
+	return links.some(
+		link =>
+			link.manifestSourceId === source.id &&
+			link.canvasId === canvas.canvasId &&
+			pages.some(page => page.pageId === link.pageId)
+	);
+}
+
 export function pageCanvasLinkInput(
 	transcriptionId: string,
 	source: Pick<ManifestSourceSummary, 'id' | 'manifestUrl'>,
@@ -48,14 +58,19 @@ export function normalizeFolio(value: string | null | undefined): string | null 
 	return normalized || null;
 }
 
+function folioLabel({ manifestId, canvasLabel }: Pick<CanvasRef, 'manifestId' | 'canvasLabel'>) {
+	return manifestId.startsWith(`${CSNTM}/`) ? csntmFolio(canvasLabel) : canvasLabel;
+}
+
 /** Pairs pages with images whose folio is the same and not repeated on either side. */
 export function matchPagesToImages(
 	pages: Array<PageRef & { labels: string[] }>,
 	canvases: CanvasRef[]
 ): PageImagePair[] {
-	const canvasByFolio = uniqueByFolio(canvases, ({ manifestId, canvasLabel }) =>
-		manifestId.startsWith(`${CSNTM}/`) ? [canvasLabel, csntmFolio(canvasLabel)] : [canvasLabel]
-	);
+	const canvasByFolio = uniqueByFolio(canvases, canvas => [
+		canvas.canvasLabel,
+		folioLabel(canvas),
+	]);
 	const pageByFolio = uniqueByFolio(pages, page => page.labels);
 	const paired = new Set<PageRef>();
 	const pairs: PageImagePair[] = [];
@@ -108,16 +123,17 @@ export function newPageIndex(
 
 /** Suggests a page name from the image's folio, else the folio after the previous page. */
 export function suggestPageName(
-	canvasLabel: string,
+	canvas: Pick<CanvasRef, 'manifestId' | 'canvasLabel'>,
 	previousPageName: string | null,
 	takenNames: string[]
 ): string {
 	const taken = new Set(takenNames.map(normalizeFolio));
-	const folio = normalizeFolio(canvasLabel);
+	const label = folioLabel(canvas);
+	const folio = normalizeFolio(label);
 	const candidates = [
 		...(/^(\d+[rv])+$/.test(folio ?? '') ? folio!.match(/\d+[rv]/g)! : []),
 		nextFolio(previousPageName),
-		canvasLabel,
+		label,
 	];
 	return candidates.find(name => name && !taken.has(normalizeFolio(name))) ?? '';
 }

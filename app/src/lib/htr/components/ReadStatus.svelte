@@ -53,6 +53,10 @@
 							aria-label="Dismiss"
 							onclick={() => onDismiss(read.ref)}
 							><X size={16} aria-hidden="true" /></button
+						>{:else if read.skippable}<button
+							type="button"
+							class="btn btn-xs"
+							onclick={() => onDismiss(read.ref)}>Skip image</button
 						>{/if}
 				</div>
 			{:else}

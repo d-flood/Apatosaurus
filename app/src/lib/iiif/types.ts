@@ -77,6 +77,8 @@ export interface PageDraft {
 
 /** What the reading service found in an image. */
 export interface ImageReading {
+	/** Identifies the read, and stays the same when saving its text is tried again. */
+	ref: string;
 	image: PageImage;
 	reading: HtrReading;
 }

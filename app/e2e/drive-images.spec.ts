@@ -161,4 +161,26 @@ test('choose private Drive images, reopen the transcription and read them in fil
 	await expect(page.locator('.ProseMirror .page .line')).toHaveText(['αρχη', 'λογος']);
 	await expect(page.getByRole('button', { name: /HTR .*unpaired/ })).toHaveCount(0);
 	expect(uploads).toEqual(['2', '10']);
+
+	const lines = page.locator('.ProseMirror .page .line');
+	const readAgain = page.getByRole('button', { name: 'HTR this image' });
+	await page.getByRole('button', { name: 'Manuscript images', exact: true }).click();
+	await lines.first().click();
+	await page.getByRole('button', { name: 'Image options', exact: true }).click();
+	await page.getByRole('button', { name: 'Unpair from 2r', exact: true }).click();
+	await readAgain.click();
+	await expect(lines).toHaveText(['αρχη', 'αρχη', 'λογος']);
+	await expect(readAgain).toHaveCount(0);
+
+	page.on('dialog', dialog => dialog.accept());
+	await page.getByLabel('Open transcription metadata modal').click();
+	const metadata = page.locator('#transcription-metadata-modal');
+	await metadata.getByText('Page Metadata (3 pages)').click();
+	await metadata.getByRole('button', { name: 'Remove page 2' }).click();
+	await expect(lines).toHaveText(['αρχη', 'λογος']);
+	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: 'Previous image', exact: true }).click();
+	await readAgain.click();
+	await expect(lines).toHaveText(['αρχη', 'αρχη', 'λογος']);
+	expect(uploads).toEqual(['2', '10', '2', '2']);
 });

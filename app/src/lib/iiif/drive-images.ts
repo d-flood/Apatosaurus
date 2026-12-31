@@ -1,10 +1,12 @@
 import type { PickedImage } from '$lib/backup/google-picker';
+import { responseError } from '$lib/backup/providers/google-drive-provider';
 import { CloudProviderError } from '$lib/backup/providers/provider';
 import { accountTokens } from '$lib/backup/storage-account-auth';
 import { listStorageAccounts } from '$lib/storage/project-locations';
 import { buildSyntheticManifest, syntheticManifestUrl } from './syntheticManifest';
 import type { ImageSourceInput, IiifSyntheticCanvas } from './types';
 
+const RATE_LIMIT_RETRIES = 4;
 const DRIVE_FILE = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\/view$/;
 
 export function isDriveSource(manifestUrl: string) {
@@ -47,16 +49,26 @@ async function driveFile(accountId: string, id: string, query: string, signal?: 
 	};
 	let response = await get(await tokens.getAccessToken());
 	if (response.status === 401) response = await get(await tokens.refreshAccessToken());
-	if (response.status === 403 || response.status === 404)
-		throw new CloudProviderError(
-			'permission-denied',
-			'This image is missing or this account cannot open it. Check sharing and choose it again in Google Drive.'
-		);
-	if (!response.ok)
-		throw new CloudProviderError(
-			'provider-unavailable',
-			`Google Drive could not open this image (${response.status}).`
-		);
+	for (let attempt = 0; !response.ok; attempt++) {
+		const error = await responseError(response);
+		if (error.code === 'permission-denied' || error.code === 'not-found')
+			throw new CloudProviderError(
+				error.code,
+				'This image is missing or this account cannot open it. Check sharing and choose it again in Google Drive.',
+				error.providerDetails
+			);
+		if (error.code !== 'rate-limited') throw error;
+		if (attempt === RATE_LIMIT_RETRIES)
+			throw new CloudProviderError(
+				'rate-limited',
+				'Google Drive is receiving too many requests. Try again in a minute.',
+				error.providerDetails
+			);
+		const delay = 1000 * 2 ** attempt * (1 + Math.random());
+		await new Promise(resolve => setTimeout(resolve, delay));
+		signal?.throwIfAborted();
+		response = await get(await tokens.getAccessToken());
+	}
 	return response;
 }
 

@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { CloudProviderError } from '$lib/backup/providers/provider';
 import type { ImageReading, PageImage } from '$lib/iiif/types';
 
 import { ImageReads } from './image-reads.svelte';
-import { downloadImage, forgetHtrToken, saveHtrToken, type HtrJob } from './service.svelte';
+import {
+	downloadImage,
+	forgetHtrToken,
+	HtrError,
+	saveHtrToken,
+	type HtrJob,
+} from './service.svelte';
 
 const IMAGE_URL = 'https://library.example/full.jpg';
 const READING = { gramma: '3.1.7', image: { width: 1, height: 1 }, pages: [] };
@@ -30,6 +37,12 @@ const image = (n: number): PageImage => ({
 	},
 });
 
+const readingOf = (n: number): ImageReading => ({
+	ref: expect.any(String),
+	image: image(n),
+	reading: READING,
+});
+
 function answer(url: URL, init?: RequestInit): Response {
 	if (!service.online) throw new TypeError('Failed to fetch');
 	if (url.pathname === '/v1/me')
@@ -50,9 +63,12 @@ function answer(url: URL, init?: RequestInit): Response {
 		: Response.json({ error: { code: 'not_found' } }, { status: 404 });
 }
 
-function open(save: (reading: ImageReading) => Promise<void> = async () => {}) {
+function open(
+	save: (reading: ImageReading) => Promise<void> = async () => {},
+	download: (image: PageImage) => Promise<Blob | null> = () => downloadImage([IMAGE_URL])
+) {
 	const saved = vi.fn(save);
-	const reads = new ImageReads('transcription', saved, () => downloadImage([IMAGE_URL]));
+	const reads = new ImageReads('transcription', saved, download);
 	opened.push(reads);
 	return { reads, saved };
 }
@@ -105,7 +121,7 @@ it('adds the text once the service has finished, and says how many pages are lef
 
 	finishJobs();
 	await until(() => expect(reads.notice?.text).toContain('9 pages left'));
-	expect(saved).toHaveBeenCalledExactlyOnceWith({ image: image(1), reading: READING });
+	expect(saved).toHaveBeenCalledExactlyOnceWith(readingOf(1));
 	await until(() => expect(reads.progress).toEqual([]));
 });
 
@@ -148,7 +164,7 @@ it('picks up a read after the transcription was closed, in one window only', asy
 });
 
 it('keeps text that could not be saved, for the next visit', async () => {
-	const { reads } = open(async () => {
+	const { reads, saved } = open(async () => {
 		throw new Error('Local save failed. Try again.');
 	});
 	start(reads);
@@ -160,6 +176,27 @@ it('keeps text that could not be saved, for the next visit', async () => {
 	const next = open();
 	next.reads.resume();
 	await until(() => expect(next.saved).toHaveBeenCalledOnce());
+	expect(next.saved.mock.calls[0][0].ref).toBe(saved.mock.calls[0][0].ref);
+});
+
+it.each([
+	['a Drive file', new CloudProviderError('permission-denied', 'Refused')],
+	['a CSNTM image', new HtrError('library_refused', 'Refused')],
+])('pauses when %s is refused, and goes on once it is skipped', async (_, refusal) => {
+	const { reads, saved } = open(undefined, async ({ canvas }) => {
+		if (canvas.canvasOrder === 1) throw refusal;
+		return downloadImage([IMAGE_URL]);
+	});
+	reads.start([image(1), image(2)]);
+	await until(() => expect(reads.progress.map(item => item.state)).toEqual(['paused', 'paused']));
+	expect(reads.progress.map(item => !!item.skippable)).toEqual([true, false]);
+
+	reads.dismiss(reads.progress[0].ref);
+	reads.resume();
+	await until(() => expect(service.uploads).toBe(1));
+	finishJobs();
+	await until(() => expect(saved).toHaveBeenCalledExactlyOnceWith(readingOf(2)));
+	expect(localStorage.getItem('htrReads')).toBe('[]');
 });
 
 it('reports an image the service could not read, and does not ask for it again', async () => {
@@ -231,7 +268,7 @@ it('stops on quota, retries the same image and cancels only unsent images', asyn
 	reads.cancelQueued();
 	finishJobs();
 	await until(() => expect(reads.progress).toEqual([]));
-	expect(saved).toHaveBeenCalledExactlyOnceWith({ image: image(1), reading: READING });
+	expect(saved).toHaveBeenCalledExactlyOnceWith(readingOf(1));
 	expect(localStorage.getItem('htrReads')).toBe('[]');
 });
 
@@ -247,9 +284,7 @@ it('retries a busy service and continues after an unreadable image', async () =>
 	Object.assign(service.jobs[0], { status: 'failed', error: { code: 'no_text' } });
 	await until(() => expect(service.uploads).toBe(2));
 	finishJobs();
-	await until(() =>
-		expect(saved).toHaveBeenCalledExactlyOnceWith({ image: image(2), reading: READING })
-	);
+	await until(() => expect(saved).toHaveBeenCalledExactlyOnceWith(readingOf(2)));
 	expect(reads.progress[0].failure).toContain('No text');
 });
 
