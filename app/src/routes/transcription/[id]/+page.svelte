@@ -43,7 +43,10 @@
 	import ReadStatus from '$lib/htr/components/ReadStatus.svelte';
 	import { loadLocate, type Locate } from '$lib/htr/finder';
 	import { ImageReads } from '$lib/htr/image-reads.svelte';
+	import { lineHighlights } from '$lib/htr/line-highlights.svelte';
+	import { isSameLink, type LineLink } from '$lib/htr/line-link';
 	import { htrAccess } from '$lib/htr/service.svelte';
+	import { linesOnImage, type PageSurfaces } from '$lib/htr/zones';
 	import { parseGaNumber } from '$lib/iiif/intf';
 	import { isSameImage, newPageIndex, pageCanvasLinkInput } from '$lib/iiif/linking';
 	import { imagePopupChannel, type ImagePopupChannel } from '$lib/iiif/popup-sync';
@@ -81,6 +84,7 @@
 	type TranscriptionEditorHandle = {
 		flushPendingAutosave: () => Promise<boolean>;
 		insertReading: (reading: ImageReading, index: number, locate: Locate) => PageRef[];
+		goToLine: (line: LineLink) => void;
 	};
 
 	let transcription = $state<TranscriptionRecord | null>(null);
@@ -104,6 +108,9 @@
 	let pageFocus = $state.raw<PageFocus | null>(null);
 	let selectedTranscriptionQuote = $state<TranscriptionSelectionQuote | null>(null);
 	let imageView = $state.raw<ImageView | null>(null);
+	let surfaces = $state.raw<PageSurfaces>(new Map());
+	let activeLine = $state.raw<LineLink | null>(null);
+	let hoveredLine = $state.raw<LineLink | null>(null);
 	let pageDraft = $state.raw<PageDraft | null>(null);
 	let pairingImage = $state.raw<PageImage | null>(null);
 	let pairingFailure = $state<string | null>(null);
@@ -443,6 +450,27 @@
 			pageFocus = { pageId: page.pageId, token: (pageFocus?.token ?? 0) + 1 };
 	}
 
+	const readLines = $derived(
+		imageView && (iiifWorkspaceOpen || imagePopup)
+			? linesOnImage(
+					surfaces,
+					imageView.canvasId,
+					editorPages.map(page => page.pageId)
+				)
+			: []
+	);
+	const linkedLine = $derived.by(() => {
+		if (!lineHighlights.lines && !lineHighlights.words) return null;
+		const line = hoveredLine ?? activeLine;
+		return readLines.some(({ id }) => id === line?.lineId) ? line : null;
+	});
+
+	function handleActiveLine(line: LineLink | null) {
+		if (!isSameLink(line, activeLine)) activeLine = line;
+	}
+
+	const goToLine = (line: LineLink) => transcriptionEditorRef?.goToLine(line);
+
 	function setImagesOpen(open: boolean) {
 		iiifWorkspaceOpen = open;
 		window.localStorage.setItem(iiifLayoutStorageKey, JSON.stringify({ open }));
@@ -452,6 +480,7 @@
 		if (!imagePopup) return;
 		imagePopup = null;
 		pageDraft = null;
+		hoveredLine = null;
 		setImagesOpen(true);
 	}
 
@@ -485,14 +514,23 @@
 		});
 	}
 
+	// Sent apart from the main state, which makes the popup return to the focused page.
+	function sendLinesToPopup() {
+		imagePopup?.channel.send(imagePopup.window, { type: 'main-lines', readLines, activeLine });
+	}
+
 	function handleWindowMessage(event: MessageEvent) {
 		if (!imagePopup || event.source !== imagePopup.window) return;
 		const message = imagePopup.channel.read(event);
-		if (message?.type === 'popup-ready') sendStateToPopup();
-		else if (message?.type === 'popup-view') imageView = message.view;
+		if (message?.type === 'popup-ready') {
+			sendStateToPopup();
+			sendLinesToPopup();
+		} else if (message?.type === 'popup-view') imageView = message.view;
 		else if (message?.type === 'popup-draft') handleDraftChange(message.draft);
 		else if (message?.type === 'popup-read') imageReads.start(message.request);
 		else if (message?.type === 'popup-dismiss-read') imageReads.dismiss(message.ref);
+		else if (message?.type === 'popup-hover-line') hoveredLine = message.line;
+		else if (message?.type === 'popup-pick-line') goToLine(message.line);
 		else if (message?.type === 'popup-page-jump') handleRequestPageJump(message.pageId);
 		else if (message?.type === 'popup-closed') handlePopupClosed();
 	}
@@ -581,6 +619,7 @@
 	});
 
 	$effect(sendStateToPopup);
+	$effect(sendLinesToPopup);
 	import { showDocumentOwner } from '$lib/shell/document-owner.svelte';
 	$effect(() => showDocumentOwner(presenceProjectId));
 </script>
@@ -620,6 +659,10 @@
 					selectionQuote={selectedTranscriptionQuote}
 					{gaNumber}
 					initialView={imageView}
+					{readLines}
+					{activeLine}
+					onHoverLine={line => (hoveredLine = line)}
+					onPickLine={goToLine}
 					onPageJump={handleRequestPageJump}
 					reads={imageReads.progress}
 					readNotice={imageReads.notice}
@@ -803,6 +846,9 @@
 							onContentSave={handleContentSave}
 							onPagesChange={pages => (editorPages = pages)}
 							onActivePageChange={handleActivePage}
+							onSurfacesChange={next => (surfaces = next)}
+							onActiveLineChange={handleActiveLine}
+							{linkedLine}
 							pageDraft={visibleDraft}
 							onPairPage={pairPage}
 							onTextSelectionChange={selection =>

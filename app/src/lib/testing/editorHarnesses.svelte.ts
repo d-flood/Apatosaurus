@@ -109,6 +109,9 @@ export async function mountTranscriptionEditor(
 			} as any,
 			data: options.data ?? {},
 			...options.props,
+			get linkedLine() {
+				return options.props?.linkedLine;
+			},
 		},
 	}) as Record<string, any>;
 

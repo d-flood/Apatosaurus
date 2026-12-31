@@ -8,6 +8,14 @@ const FACSIMILE_ID = 'htr';
 
 export type PageSurfaces = Map<string, TeiElementNode>;
 
+/** Where a line was read, in fractions of its image's width and height. */
+export interface ReadLine {
+	id: string;
+	pageId: string;
+	polygon: Polygon;
+	words: Box[];
+}
+
 export function lineZoneId(pageId: string, lineId: string): string {
 	return `${surfaceId(pageId)}-${lineId}`;
 }
@@ -61,6 +69,31 @@ export function readSurfaces(document: StoredTranscriptionDocument): PageSurface
 	);
 }
 
+export function linesOnPage(surfaces: PageSurfaces, pageId: string): ReadLine[] {
+	const surface = surfaces.get(pageId);
+	if (!surface) return [];
+	const [, , width, height] = boxOf(surface);
+	return lineZones(surface).map(zone => ({
+		id: zone.attrs?.['xml:id'] ?? '',
+		pageId,
+		polygon: polygonOf(zone).map(([x, y]) => [x / width, y / height]),
+		words: zonesIn(zone).map(word => {
+			const [x, y, w, h] = boxOf(word);
+			return [x / width, y / height, w / width, h / height];
+		}),
+	}));
+}
+
+export function linesOnImage(
+	surfaces: PageSurfaces,
+	canvasId: string,
+	pageIds: string[]
+): ReadLine[] {
+	return pageIds
+		.filter(pageId => surfaces.get(pageId)?.attrs?.sameAs === canvasId)
+		.flatMap(pageId => linesOnPage(surfaces, pageId));
+}
+
 /** Keeps the positions of the pages a document still has. */
 export function withSurfaces(
 	document: StoredTranscriptionDocument,
@@ -95,6 +128,39 @@ function lineZone(pageId: string, line: HtrLine): TeiElementNode {
 		},
 		(line.words ?? []).map(word => element('zone', { type: 'word', ...corners(word.box) }))
 	);
+}
+
+function zonesIn(node: TeiElementNode): TeiElementNode[] {
+	return (node.children ?? []).filter(
+		child => child.type === 'element' && child.tag === 'zone'
+	) as TeiElementNode[];
+}
+
+function lineZones(node: TeiElementNode): TeiElementNode[] {
+	return zonesIn(node).flatMap(zone => (zone.attrs?.type === 'line' ? [zone] : lineZones(zone)));
+}
+
+function boxOf({ attrs }: TeiElementNode): Box {
+	const [left, top, right, bottom] = ['ulx', 'uly', 'lrx', 'lry'].map(name =>
+		Number(attrs?.[name])
+	);
+	return [left, top, right - left, bottom - top];
+}
+
+function polygonOf(zone: TeiElementNode): Polygon {
+	const points = zone.attrs?.points;
+	if (points)
+		return points.split(' ').map(point => {
+			const [x, y] = point.split(',').map(Number);
+			return [x, y];
+		});
+	const [x, y, width, height] = boxOf(zone);
+	return [
+		[x, y],
+		[x + width, y],
+		[x + width, y + height],
+		[x, y + height],
+	];
 }
 
 function corners([x, y, width, height]: Box): Record<string, string> {

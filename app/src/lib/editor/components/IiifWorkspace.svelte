@@ -6,6 +6,8 @@
 		type AnnotationEditorExtension,
 	} from '@triiiceratops/plugin-annotation-editor';
 	import ArrowsOutSimple from 'phosphor-svelte/lib/ArrowsOutSimple';
+	import Eye from 'phosphor-svelte/lib/Eye';
+	import EyeSlash from 'phosphor-svelte/lib/EyeSlash';
 	import Image from 'phosphor-svelte/lib/Image';
 	import Key from 'phosphor-svelte/lib/Key';
 	import LinkBreak from 'phosphor-svelte/lib/LinkBreak';
@@ -29,7 +31,11 @@
 	import HtrTokenForm from '$lib/htr/components/HtrTokenForm.svelte';
 	import ReadStatus from '$lib/htr/components/ReadStatus.svelte';
 	import type { ReadNotice, ReadProgress } from '$lib/htr/image-reads.svelte';
+	import { lineHighlights } from '$lib/htr/line-highlights.svelte';
+	import type { LineLink } from '$lib/htr/line-link';
+	import { createLineOverlayPlugin } from '$lib/htr/lineOverlayPlugin';
 	import { forgetHtrToken, htrAccess } from '$lib/htr/service.svelte';
+	import type { ReadLine } from '$lib/htr/zones';
 	import { AppAnnotationAdapter } from '$lib/iiif/AppAnnotationAdapter';
 	import { canvasImageUrls, labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
 	import CsntmImagePrompt from '$lib/iiif/components/CsntmImagePrompt.svelte';
@@ -82,6 +88,10 @@
 		selectionQuote = null,
 		gaNumber = null,
 		initialView = null,
+		readLines,
+		activeLine,
+		onHoverLine,
+		onPickLine,
 		onPageJump,
 		reads,
 		readNotice,
@@ -98,6 +108,11 @@
 		selectionQuote?: TranscriptionSelectionQuote | null;
 		gaNumber?: string | null;
 		initialView?: ImageView | null;
+		/** The lines that were read from the shown image. */
+		readLines: ReadLine[];
+		activeLine: LineLink | null;
+		onHoverLine: (line: LineLink | null) => void;
+		onPickLine: (line: LineLink) => void;
 		onPageJump: (pageId: string) => void;
 		reads: ReadProgress[];
 		readNotice: ReadNotice | null;
@@ -497,6 +512,15 @@
 				label: 'Open in a second window',
 				run: onPopOut,
 			});
+		if (readLines.length)
+			for (const highlight of ['lines', 'words'] as const) {
+				const isShown = lineHighlights[highlight];
+				actions.push({
+					icon: isShown ? EyeSlash : Eye,
+					label: `${isShown ? 'Stop highlighting' : 'Highlight'} ${highlight}`,
+					run: () => lineHighlights.toggle(highlight),
+				});
+			}
 		return [
 			...actions,
 			...sourceActions,
@@ -555,6 +579,19 @@
 			) as AnnotationEditorExtension,
 		}),
 		createImageOptionsPlugin(() => imageActions),
+		createLineOverlayPlugin({
+			get canvasId() {
+				return canvas?.canvasId;
+			},
+			get lines() {
+				return readLines;
+			},
+			get activeLine() {
+				return activeLine;
+			},
+			onHover: line => onHoverLine(line),
+			onPick: line => onPickLine(line),
+		}),
 		csntmPlugin,
 	];
 

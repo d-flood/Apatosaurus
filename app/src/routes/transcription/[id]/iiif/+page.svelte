@@ -9,6 +9,7 @@
 	const channel = imagePopupChannel(transcriptionId, page.url.searchParams.get('session') ?? '');
 
 	let main = $state.raw<Extract<ImagePopupMessage, { type: 'main-state' }> | null>(null);
+	let lines = $state.raw<Extract<ImagePopupMessage, { type: 'main-lines' }> | null>(null);
 	let ready = $state(false);
 	let loadError = $state<string | null>(null);
 
@@ -19,6 +20,7 @@
 	function receive(event: MessageEvent) {
 		const message = event.source === window.opener ? channel.read(event) : null;
 		if (message?.type === 'main-state') main = message;
+		else if (message?.type === 'main-lines') lines = message;
 	}
 
 	onMount(() => {
@@ -50,6 +52,10 @@
 			selectionQuote={main.selectionQuote}
 			gaNumber={main.gaNumber}
 			initialView={main.view}
+			readLines={lines?.readLines ?? []}
+			activeLine={lines?.activeLine ?? null}
+			onHoverLine={line => send({ type: 'popup-hover-line', line })}
+			onPickLine={line => send({ type: 'popup-pick-line', line })}
 			onPageJump={pageId => send({ type: 'popup-page-jump', pageId })}
 			reads={main.reads}
 			readNotice={main.readNotice}

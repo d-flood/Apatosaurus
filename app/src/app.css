@@ -177,6 +177,15 @@
 	text-decoration-line: none;
 }
 
+.show-linked-lines .linked-line {
+	background-color: color-mix(in oklab, var(--color-primary) 16%, var(--color-base-200));
+}
+
+.show-linked-words .linked-word {
+	border-radius: 2px;
+	background-color: color-mix(in oklab, var(--color-primary) 32%, transparent);
+}
+
 .page,
 .ProseMirror:has(> .marginalia-column) {
 	counter-reset: transcription-column;

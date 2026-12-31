@@ -97,6 +97,14 @@
 	import { suggestPageName } from '$lib/iiif/linking';
 	import type { Locate } from '$lib/htr/finder';
 	import { buildReadColumns, SCHOLIA, type VerseContext } from '$lib/htr/read-page';
+	import {
+		findLinkedText,
+		lineLinkAtCaret,
+		lineLinkPlugin,
+		showLineLink,
+		type LineLink,
+	} from '$lib/htr/line-link';
+	import { lineHighlights } from '$lib/htr/line-highlights.svelte';
 	import { buildSurface, readSurfaces, withSurfaces, type PageSurfaces } from '$lib/htr/zones';
 	import { UNCONFIRMED_SEED_META } from '../schema/marks';
 	import { milestoneContextAt } from '../schema/transcription-index';
@@ -114,6 +122,9 @@
 		onActivePageChange,
 		onTextSelectionChange,
 		onReferenceEditionsUsedChange,
+		onSurfacesChange,
+		onActiveLineChange,
+		linkedLine = null,
 		onToggleIiifWorkspace,
 		iiifWorkspaceOpen = false,
 		toolbarTarget = null,
@@ -138,6 +149,12 @@
 		onActivePageChange?: (page: PageEditorMetadata | null, moved: boolean) => void;
 		onTextSelectionChange?: (selection: TranscriptionSelectionQuote | null) => void;
 		onReferenceEditionsUsedChange?: (editionIds: string[]) => void;
+		/** Reports where the pages were read on their images. */
+		onSurfacesChange?: (surfaces: PageSurfaces) => void;
+		/** Reports the read line that the caret is in. */
+		onActiveLineChange?: (line: LineLink | null) => void;
+		/** The line that is highlighted on the image. */
+		linkedLine?: LineLink | null;
 		onToggleIiifWorkspace?: () => void;
 		iiifWorkspaceOpen?: boolean;
 		toolbarTarget?: HTMLElement | null;
@@ -588,6 +605,7 @@
 				EMPTY_TRANSCRIPTION_DOC;
 			canonicalDocument = initialDocument;
 			surfaces = readSurfaces(initialDocument);
+			onSurfacesChange?.(surfaces);
 			const initialPm = toProseMirror(initialDocument) as any;
 			const repairResult = prepareManuscriptDocumentEntry(initialPm);
 			if (repairResult.repaired && repairResult.issues.length > 0) {
@@ -634,6 +652,7 @@
 			rebuildPageList();
 			updateSelectionDerivedState(editor, true);
 			editor.registerPlugin(pageDraftPlugin(renderPageDraft));
+			editor.registerPlugin(lineLinkPlugin(() => surfaces));
 
 			const handleVisibilityChange = () => {
 				if (document.visibilityState === 'hidden') {
@@ -956,6 +975,7 @@
 		let before: VerseContext = milestoneContextAt(state, insertAt);
 		const tr = state.tr;
 		let position = insertAt;
+		surfaces = new Map(surfaces);
 		const added = reading.pages.map((readPage, offset): PageRef => {
 			const pageId = createEditorPageId();
 			const pageName =
@@ -987,8 +1007,32 @@
 				// Inserting into an empty document looks like replacing all of it.
 				.setMeta('allowFullDocumentReplacement', true)
 		);
+		onSurfacesChange?.(surfaces);
 		return added;
 	}
+
+	/** Moves the caret to a line that was picked on the image. */
+	export function goToLine(link: LineLink) {
+		const editor = editorState.editor;
+		if (!editor) return;
+		const { lines, words } = findLinkedText(editor.state.doc, link, surfaces);
+		if (!lines.length) return;
+		editor.commands.setTextSelection(words[0]?.from ?? lines[0].from + 1);
+		moveBrowserCaret(editor);
+		const target = editor.view.nodeDOM(lines[0].from);
+		if (!(target instanceof HTMLElement)) return;
+		jumpScroll?.abort();
+		jumpScroll = jumpToNode(
+			target,
+			getVerticalScrollHost(target.closest<HTMLElement>('[data-page-id]') ?? target),
+			{ behavior: 'smooth', block: 'center', offset: 0 }
+		);
+	}
+
+	$effect(() => {
+		const editor = editorState.editor;
+		if (editor) editor.view.dispatch(showLineLink(editor.state, linkedLine));
+	});
 
 	$effect(() => {
 		const editor = editorState.editor;
@@ -1069,6 +1113,7 @@
 	function updateSelectionDerivedState(editor: Editor | null, moved: boolean) {
 		cursorPosition = getCurrentCursorPosition();
 		onActivePageChange?.(getActivePageMetadata(editor), moved);
+		onActiveLineChange?.(editor && lineLinkAtCaret(editor.state, surfaces));
 		updateSelectedTeiNode(editor);
 		updateSelectedTextQuote(editor);
 	}
@@ -1410,6 +1455,8 @@
 		class:show-verse={markVisibility.verse}
 		class:show-wrappedArrow={markVisibility.wrappedArrow}
 		class:show-paragraphStart={markVisibility.paragraphStart}
+		class:show-linked-lines={lineHighlights.lines}
+		class:show-linked-words={lineHighlights.words}
 	></div>
 </div>
 

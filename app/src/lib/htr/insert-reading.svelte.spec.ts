@@ -13,6 +13,7 @@ import {
 import type { StoredTranscriptionDocument } from '$lib/transcription/content';
 
 import { loadLocate } from './finder';
+import type { LineLink } from './line-link';
 import type { HtrPage } from './service.svelte';
 
 const { saved } = vi.hoisted(() => ({ saved: [] as { document: unknown }[] }));
@@ -45,7 +46,10 @@ function readPage(...texts: string[]): HtrPage {
 		text,
 		box: [0, index * 50, 500, 40] as [number, number, number, number],
 		polygon: [],
-		words: [],
+		words: text.split(' ').map((word, position) => ({
+			text: word,
+			box: [position * 40, index * 50, 30, 40] as [number, number, number, number],
+		})),
 	}));
 	return {
 		regions: [
@@ -83,17 +87,22 @@ const SPREAD: ImageReading = {
 	},
 };
 
+const onActiveLineChange = vi.fn();
+const props = $state({ linkedLine: null as LineLink | null, onActiveLineChange });
+
 async function withEditor(
 	test: (harness: TranscriptionEditorHarness) => unknown,
 	pageNames = ['1r', '2v']
 ) {
 	saved.length = 0;
+	props.linkedLine = null;
 	const harness = await mountTranscriptionEditor({
 		document: transcriptionDocument({
 			pages: pageNames.map(id =>
 				transcriptionPlainPage({ id, pageId: `page-${id}`, texts: [[id]] })
 			),
 		}),
+		props,
 	});
 	try {
 		await test(harness);
@@ -156,5 +165,46 @@ describe('adding what was read from an image', () => {
 			await waitFor(() => pageElements(harness).length === 2 || null);
 			await harness.component.flushPendingAutosave();
 			expect(latest().resourceNodes ?? []).toEqual([]);
+		}));
+
+	it('links the caret and the image to the same line and word', () =>
+		withEditor(async harness => {
+			const added = harness.component.insertReading(SPREAD, 1, await loadLocate());
+			const { pageId } = added[0];
+			const second = { pageId, lineId: `htr-${pageId}-c1-l2`, words: [2] };
+			harness.component.goToLine(second);
+			await tick();
+
+			expect(onActiveLineChange).toHaveBeenLastCalledWith(second);
+			const line = lineElement(harness.container, 1, 0, 1);
+			expect(line.contains(getSelection()!.anchorNode)).toBe(true);
+
+			props.linkedLine = second;
+			await tick();
+			expect(harness.container.querySelectorAll('.linked-line')).toHaveLength(1);
+			expect(line.classList.contains('linked-line')).toBe(true);
+			expect(line.querySelector('.linked-word')!.textContent).toBe('θεος');
+
+			props.linkedLine = null;
+			await tick();
+			expect(harness.container.querySelector('.linked-line, .linked-word')).toBeNull();
+		}));
+
+	it('keeps both halves of a split line linked to its place on the image', () =>
+		withEditor(async harness => {
+			const [{ pageId }] = harness.component.insertReading(SPREAD, 1, await loadLocate());
+			const link = { pageId, lineId: `htr-${pageId}-c1-l2`, words: [2] };
+			harness.component.goToLine(link);
+			await tick();
+			harness.container
+				.querySelector('.ProseMirror')!
+				.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+			await tick();
+
+			expect(onActiveLineChange).toHaveBeenLastCalledWith(link);
+			props.linkedLine = link;
+			await tick();
+			expect(harness.container.querySelectorAll('.linked-line')).toHaveLength(2);
+			expect(harness.container.querySelector('.linked-word')!.textContent).toBe('θεος');
 		}));
 });
