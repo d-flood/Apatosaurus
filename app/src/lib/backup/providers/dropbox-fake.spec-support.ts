@@ -2,6 +2,7 @@ import { CloudProviderError } from './provider';
 import type { AccessTokenSource } from './dropbox-provider';
 
 interface FakeEntry {
+	id: string;
 	pathDisplay: string;
 	isFolder: boolean;
 	content: Uint8Array<ArrayBuffer>;
@@ -73,6 +74,21 @@ export class FakeDropboxApi {
 		this.failures.push({ endpoint, status });
 	}
 
+	moveFile(path: string, destination: string) {
+		const entry = this.entries.get(lower(path));
+		if (!entry || entry.isFolder) throw new Error('File missing.');
+		this.entries.delete(lower(path));
+		if (parent(destination)) this.ensureFolder(parent(destination));
+		entry.pathDisplay = destination;
+		this.entries.set(lower(destination), entry);
+	}
+
+	private find(path: string) {
+		return path.startsWith('id:')
+			? [...this.entries.values()].find(entry => entry.id === path)
+			: this.entries.get(lower(path));
+	}
+
 	private issueToken(): string {
 		this.currentToken = `access-${++this.counter}`;
 		this.validTokens.add(this.currentToken);
@@ -90,7 +106,7 @@ export class FakeDropboxApi {
 			case 'files/list_folder/continue':
 				return this.page(String(args.cursor));
 			case 'files/download': {
-				const entry = this.entries.get(lower(String(args.path)));
+				const entry = this.find(String(args.path));
 				if (!entry || entry.isFolder) return notFound('path');
 				return new Response(entry.content);
 			}
@@ -108,7 +124,7 @@ export class FakeDropboxApi {
 				});
 			}
 			case 'files/get_metadata': {
-				const entry = this.entries.get(lower(String(args.path)));
+				const entry = this.find(String(args.path));
 				return entry ? Response.json(this.metadata(entry)) : notFound('path');
 			}
 			default:
@@ -153,6 +169,7 @@ export class FakeDropboxApi {
 		}
 		if (parent(path)) this.ensureFolder(parent(path));
 		const entry: FakeEntry = {
+			id: existing?.id ?? 'id:' + crypto.randomUUID(),
 			pathDisplay: path,
 			isFolder: false,
 			content,
@@ -184,6 +201,7 @@ export class FakeDropboxApi {
 			entry = this.entries.get(lower(current));
 			if (!entry) {
 				entry = {
+					id: 'id:' + crypto.randomUUID(),
 					pathDisplay: current,
 					isFolder: true,
 					content: new Uint8Array(),
@@ -200,6 +218,7 @@ export class FakeDropboxApi {
 	private metadata(entry: FakeEntry): object {
 		const name = entry.pathDisplay.slice(entry.pathDisplay.lastIndexOf('/') + 1);
 		const common = {
+			id: entry.id,
 			name,
 			path_lower: lower(entry.pathDisplay),
 			path_display: entry.pathDisplay,

@@ -1,7 +1,8 @@
+import { providerLabel } from '$lib/backup/storage-account-auth';
 import { syncService } from '$lib/backup/sync-service.svelte';
 import {
 	downloadDriveImage,
-	isDriveSource,
+	imageProvider,
 	preferredDriveAccount,
 	rememberDriveAccount,
 } from './drive-images';
@@ -23,11 +24,10 @@ export function driveViewer(
 	getCanvasId: () => string | undefined
 ) {
 	const source = $derived(getSource());
-	const manifestUrl = $derived(
-		source && isDriveSource(source.manifestUrl) ? source.manifestUrl : null
-	);
+	const provider = $derived(source && imageProvider(source.manifestUrl));
+	const manifestUrl = $derived(provider && source ? source.manifestUrl : null);
 	const accounts = $derived(
-		syncService.storage.accounts.filter(a => a.provider === 'google' && a.signedIn)
+		syncService.storage.accounts.filter(a => a.provider === provider && a.signedIn)
 	);
 	let revision = $state(0);
 	const accountId = $derived.by(() => {
@@ -77,10 +77,7 @@ export function driveViewer(
 			})
 			.catch(cause => {
 				if (!controller.signal.aborted)
-					error =
-						cause instanceof Error
-							? cause.message
-							: 'Google Drive could not open this image.';
+					error = cause instanceof Error ? cause.message : 'Could not open this image.';
 			});
 		return () => {
 			controller.abort();
@@ -89,8 +86,14 @@ export function driveViewer(
 	});
 
 	return {
-		get active() {
-			return !!manifestUrl;
+		get provider() {
+			return provider;
+		},
+		get label() {
+			return provider && providerLabel(provider);
+		},
+		get accountLabel() {
+			return provider === 'dropbox' ? 'Dropbox' : 'Google';
 		},
 		get accounts() {
 			return accounts;

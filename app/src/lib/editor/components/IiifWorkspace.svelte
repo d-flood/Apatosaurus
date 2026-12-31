@@ -742,7 +742,7 @@
 					{/if}
 				{:else}
 					<p class="text-muted">No page yet. Type in the empty page to start it.</p>
-					{#if onRead && !restrictedDocId && (!drive.active || drive.accountId)}
+					{#if onRead && !restrictedDocId && (!drive.provider || drive.accountId)}
 						<button
 							type="button"
 							class="btn btn-soft btn-xs"
@@ -767,7 +767,7 @@
 					>
 				{/each}
 			{/if}
-			{#if eligible.length && (!drive.active || drive.accountId) && batch?.sourceId !== source.id}
+			{#if eligible.length && (!drive.provider || drive.accountId) && batch?.sourceId !== source.id}
 				<button
 					type="button"
 					disabled={checking || !!drive.error}
@@ -819,26 +819,27 @@
 				</div>
 			</section>
 		{/if}
-		{#if drive.active}
+		{#if drive.provider}
+			{@const provider = drive.provider}
 			<div class="flex flex-wrap items-center gap-2 px-3 py-1 text-sm">
 				{#if !drive.accounts.length}
-					<button type="button" class="btn btn-sm" onclick={() => beginSignIn('google')}
-						>Sign in to Google Drive</button
+					<button type="button" class="btn btn-sm" onclick={() => beginSignIn(provider)}
+						>Sign in to {drive.label}</button
 					>
 				{:else if drive.accounts.length > 1}
 					<select
-						aria-label="Google account for images"
+						aria-label="{drive.accountLabel} account for images"
 						class="select select-sm w-auto"
 						value={drive.accountId ?? ''}
 						onchange={event => drive.useAccount(event.currentTarget.value)}
 					>
-						<option disabled value="">Choose a Google account</option>
+						<option disabled value="">Choose a {drive.accountLabel} account</option>
 						{#each drive.accounts as account (account.id)}<option value={account.id}
 								>{account.email}</option
 							>{/each}
 					</select>
 				{/if}
-				{#if drive.loading}<span role="status">Opening image from Google Drive…</span>
+				{#if drive.loading}<span role="status">Opening image from {drive.label}…</span>
 				{:else if drive.error}
 					<span class="text-error" role="alert">{drive.error}</span>
 					<button
@@ -846,13 +847,13 @@
 						class="btn btn-xs"
 						onclick={() => drive.useAccount(drive.accountId ?? '')}>Retry</button
 					>
-					{#if drivePickerConfigured}<button
+					{#if drive.provider === 'google' && drivePickerConfigured}<button
 							type="button"
 							class="btn btn-xs"
 							onclick={reopenDrive}>Choose again in Drive</button
 						>{/if}
-					<button type="button" class="btn btn-xs" onclick={() => beginSignIn('google')}
-						>Reconnect Google Drive</button
+					<button type="button" class="btn btn-xs" onclick={() => beginSignIn(provider)}
+						>Reconnect {drive.label}</button
 					>
 				{/if}
 			</div>

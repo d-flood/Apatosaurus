@@ -352,10 +352,12 @@
 						{#if intfCount}
 							{@render imageOption('intf', 'INTF', intfCount)}
 						{/if}
-						{#if drivePickerConfigured}{@render imageOption(
-								'drive',
-								'Choose from Google Drive on the next screen'
-							)}{/if}
+						{@render imageOption(
+							'drive',
+							drivePickerConfigured
+								? 'Choose from Google Drive or Dropbox on the next screen'
+								: 'Choose from Dropbox on the next screen'
+						)}
 						{@render imageOption('none', 'No images')}
 					</fieldset>
 				{:else if csntm && lookup.state !== 'loading'}

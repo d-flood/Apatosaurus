@@ -18,15 +18,21 @@ export interface AccessTokenSource {
 	refreshAccessToken(): Promise<string>;
 }
 
-export interface DropboxStorageProviderOptions {
-	rootPath: string;
+interface DropboxClientOptions {
 	tokens: AccessTokenSource;
 	rootNamespaceId?: string;
 	fetch?: typeof fetch;
 	pageSize?: number;
 }
 
+export interface DropboxStorageProviderOptions extends DropboxClientOptions {
+	rootPath: string;
+}
+
 interface DropboxMetadata {
+	id: string;
+	is_downloadable?: boolean;
+	media_info?: { metadata?: { dimensions?: { width: number; height: number } } };
 	'.tag': 'file' | 'folder' | 'deleted';
 	name: string;
 	path_lower: string;
@@ -42,6 +48,134 @@ interface DropboxListResult {
 	has_more: boolean;
 }
 
+export class DropboxClient {
+	private readonly fetch: typeof fetch;
+
+	constructor(private readonly options: DropboxClientOptions) {
+		this.fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
+	}
+
+	async listFolder(
+		path: string,
+		{
+			recursive = false,
+			cursor,
+			signal,
+		}: { recursive?: boolean; cursor?: string; signal?: AbortSignal }
+	): Promise<DropboxListResult> {
+		return (
+			cursor
+				? await this.rpc('files/list_folder/continue', { cursor }, signal)
+				: await this.rpc(
+						'files/list_folder',
+						{
+							path,
+							recursive,
+							include_deleted: false,
+							...(this.options.pageSize ? { limit: this.options.pageSize } : {}),
+						},
+						signal
+					)
+		) as DropboxListResult;
+	}
+
+	async imageMetadata(id: string, signal: AbortSignal) {
+		return (await this.rpc(
+			'files/get_metadata',
+			{ path: id, include_media_info: true },
+			signal
+		)) as DropboxMetadata;
+	}
+
+	async download(path: string, signal?: AbortSignal): Promise<Response> {
+		return this.request(
+			`${CONTENT_API}/files/download`,
+			{
+				'Dropbox-API-Arg': headerJson({ path }),
+			},
+			undefined,
+			signal
+		);
+	}
+
+	async rpc(endpoint: string, args: unknown, signal?: AbortSignal): Promise<unknown> {
+		const response = await this.request(
+			`${API}/${endpoint}`,
+			{ 'Content-Type': 'application/json' },
+			JSON.stringify(args),
+			signal
+		);
+		return response.json();
+	}
+
+	async upload(args: unknown, content: string | Uint8Array) {
+		return this.request(
+			`${CONTENT_API}/files/upload`,
+			{
+				'Content-Type': 'application/octet-stream',
+				'Dropbox-API-Arg': headerJson(args),
+			},
+			content
+		);
+	}
+
+	private async request(
+		url: string,
+		headers: Record<string, string>,
+		body?: string | Uint8Array,
+		signal?: AbortSignal
+	): Promise<Response> {
+		let response = await this.send(
+			url,
+			headers,
+			body,
+			await this.options.tokens.getAccessToken(),
+			signal
+		);
+		if (response.status === 401) {
+			response = await this.send(
+				url,
+				headers,
+				body,
+				await this.options.tokens.refreshAccessToken(),
+				signal
+			);
+		}
+		if (response.ok) return response;
+		throw await responseError(response);
+	}
+
+	private async send(
+		url: string,
+		headers: Record<string, string>,
+		body: string | Uint8Array | undefined,
+		accessToken: string,
+		signal?: AbortSignal
+	): Promise<Response> {
+		try {
+			return await this.fetch(url, {
+				method: 'POST',
+				signal,
+				headers: {
+					...headers,
+					...(this.options.rootNamespaceId
+						? {
+								'Dropbox-API-Path-Root': JSON.stringify({
+									'.tag': 'root',
+									root: this.options.rootNamespaceId,
+								}),
+							}
+						: {}),
+					Authorization: `Bearer ${accessToken}`,
+				},
+				body: body as BodyInit | undefined,
+			});
+		} catch (error) {
+			throw new CloudProviderError('provider-unavailable', 'Dropbox is unreachable.', error);
+		}
+	}
+}
+
 export class DropboxStorageProvider implements CloudStorageProvider {
 	id = 'dropbox';
 	name = 'Dropbox';
@@ -49,17 +183,20 @@ export class DropboxStorageProvider implements CloudStorageProvider {
 
 	readonly rootFolderId = LOCATION_ROOT_FOLDER_ID;
 	private readonly rootPath: string;
-	private readonly fetch: typeof fetch;
+	private readonly client: DropboxClient;
 
-	constructor(private readonly options: DropboxStorageProviderOptions) {
+	constructor(options: DropboxStorageProviderOptions) {
 		this.rootPath = options.rootPath.replace(/\/+$/, '');
-		this.fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
+		this.client = new DropboxClient(options);
 	}
 
 	async createFolder(folderName: string, parentFolderId = this.rootFolderId): Promise<string> {
 		const id = joinId(parentFolderId, normalizeSegments(folderName).join('/'));
 		try {
-			await this.rpc('files/create_folder_v2', { path: this.apiPath(id), autorename: false });
+			await this.client.rpc('files/create_folder_v2', {
+				path: this.apiPath(id),
+				autorename: false,
+			});
 		} catch (error) {
 			if (!isCloudProviderError(error, 'conflict')) throw error;
 			const existing = await this.metadata(id);
@@ -72,20 +209,11 @@ export class DropboxStorageProvider implements CloudStorageProvider {
 		folderId: string,
 		options: { recursive?: boolean; cursor?: string } = {}
 	): Promise<CloudListResult> {
-		const folderPath = this.apiPath(folderId).toLowerCase();
-		const result = (
-			options.cursor
-				? await this.rpc('files/list_folder/continue', { cursor: options.cursor })
-				: await this.rpc('files/list_folder', {
-						path: this.apiPath(folderId),
-						recursive: options.recursive === true,
-						include_deleted: false,
-						...(this.options.pageSize ? { limit: this.options.pageSize } : {}),
-					})
-		) as DropboxListResult;
+		const folderPath = this.apiPath(folderId);
+		const result = await this.client.listFolder(folderPath, options);
 		return {
 			entries: result.entries
-				.filter(entry => entry.path_lower !== folderPath)
+				.filter(entry => entry.path_lower !== folderPath.toLowerCase())
 				.map(entry => this.toMetadata(entry)),
 			cursor: result.cursor,
 			hasMore: result.has_more,
@@ -93,11 +221,13 @@ export class DropboxStorageProvider implements CloudStorageProvider {
 	}
 
 	async downloadFile(fileId: string): Promise<string> {
-		return (await this.download(fileId)).text();
+		return (await this.client.download(this.apiPath(fileId))).text();
 	}
 
 	async downloadFileBytes(fileId: string): Promise<Uint8Array> {
-		return new Uint8Array(await (await this.download(fileId)).arrayBuffer());
+		return new Uint8Array(
+			await (await this.client.download(this.apiPath(fileId))).arrayBuffer()
+		);
 	}
 
 	async createFile(
@@ -118,7 +248,7 @@ export class DropboxStorageProvider implements CloudStorageProvider {
 
 	async deleteFile(fileId: string, expectedRevision?: string): Promise<void> {
 		try {
-			await this.rpc('files/delete_v2', {
+			await this.client.rpc('files/delete_v2', {
 				path: this.apiPath(fileId),
 				...(expectedRevision ? { parent_rev: expectedRevision } : {}),
 			});
@@ -136,28 +266,18 @@ export class DropboxStorageProvider implements CloudStorageProvider {
 		}
 	}
 
-	private async download(id: string): Promise<Response> {
-		return this.request(`${CONTENT_API}/files/download`, {
-			'Dropbox-API-Arg': headerJson({ path: this.apiPath(id) }),
-		});
-	}
-
 	private async upload(
 		id: string,
 		content: string | Uint8Array,
 		mode: 'add' | { '.tag': 'update'; update: string }
 	): Promise<CloudWriteResult> {
-		const response = await this.request(
-			`${CONTENT_API}/files/upload`,
+		const response = await this.client.upload(
 			{
-				'Content-Type': 'application/octet-stream',
-				'Dropbox-API-Arg': headerJson({
-					path: this.apiPath(id),
-					mode,
-					autorename: false,
-					mute: true,
-					strict_conflict: true,
-				}),
+				path: this.apiPath(id),
+				mode,
+				autorename: false,
+				mute: true,
+				strict_conflict: true,
 			},
 			content
 		);
@@ -173,72 +293,12 @@ export class DropboxStorageProvider implements CloudStorageProvider {
 
 	private async metadata(id: string): Promise<DropboxMetadata | null> {
 		try {
-			return (await this.rpc('files/get_metadata', {
+			return (await this.client.rpc('files/get_metadata', {
 				path: this.apiPath(id),
 			})) as DropboxMetadata;
 		} catch (error) {
 			if (isCloudProviderError(error, 'not-found')) return null;
 			throw error;
-		}
-	}
-
-	private async rpc(endpoint: string, args: unknown): Promise<unknown> {
-		const response = await this.request(
-			`${API}/${endpoint}`,
-			{ 'Content-Type': 'application/json' },
-			JSON.stringify(args)
-		);
-		return response.json();
-	}
-
-	private async request(
-		url: string,
-		headers: Record<string, string>,
-		body?: string | Uint8Array
-	): Promise<Response> {
-		let response = await this.send(
-			url,
-			headers,
-			body,
-			await this.options.tokens.getAccessToken()
-		);
-		if (response.status === 401) {
-			response = await this.send(
-				url,
-				headers,
-				body,
-				await this.options.tokens.refreshAccessToken()
-			);
-		}
-		if (response.ok) return response;
-		throw await responseError(response);
-	}
-
-	private async send(
-		url: string,
-		headers: Record<string, string>,
-		body: string | Uint8Array | undefined,
-		accessToken: string
-	): Promise<Response> {
-		try {
-			return await this.fetch(url, {
-				method: 'POST',
-				headers: {
-					...headers,
-					...(this.options.rootNamespaceId
-						? {
-								'Dropbox-API-Path-Root': JSON.stringify({
-									'.tag': 'root',
-									root: this.options.rootNamespaceId,
-								}),
-							}
-						: {}),
-					Authorization: `Bearer ${accessToken}`,
-				},
-				body: body as BodyInit | undefined,
-			});
-		} catch (error) {
-			throw new CloudProviderError('provider-unavailable', 'Dropbox is unreachable.', error);
 		}
 	}
 

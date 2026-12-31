@@ -1,6 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { listStorageAccounts } from '$lib/storage/project-locations';
-import { downloadDriveImage, driveImageSource, preferredDriveAccount } from './drive-images';
+import {
+	downloadDriveImage,
+	driveImageSource,
+	preferredDriveAccount,
+	dropboxImageSource,
+} from './drive-images';
 import { buildSyntheticManifest, syntheticCanvasesFromManifest } from './syntheticManifest';
 
 vi.mock('$lib/storage/project-locations', () => ({ listStorageAccounts: vi.fn() }));
@@ -79,4 +84,71 @@ it('waits and tries again when Drive limits requests, but not when it refuses a 
 		code: 'permission-denied',
 	});
 	expect(request).toHaveBeenCalledOnce();
+});
+
+const dropbox = {
+	id: 'dropbox-private-account',
+	displayName: 'Scholar',
+	provider: 'dropbox' as const,
+	email: 'scholar@example.com',
+	signedIn: true,
+	grantedScopes: [],
+	rootNamespaceId: '123',
+};
+
+it('keeps only stable Dropbox links, image dimensions and labels in the transcription', async () => {
+	const request = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			media_info: {
+				'.tag': 'metadata',
+				metadata: { dimensions: { width: 431, height: 790 } },
+			},
+		})
+	);
+	const source = await dropboxImageSource(dropbox, [{ name: '2v.JPEG', id: 'id:abc_-12' }]);
+	expect(JSON.parse(String(request.mock.calls[0][1]?.body))).toEqual({
+		path: 'id:abc_-12',
+		include_media_info: true,
+	});
+	expect(syntheticCanvasesFromManifest(source.manifestJson)[0]).toMatchObject({
+		label: '2v',
+		width: 431,
+		height: 790,
+		image_url: 'urn:apatopwa:dropbox:id:abc_-12',
+	});
+	expect(JSON.stringify(source)).not.toMatch(
+		/private-token|private-account|scholar@example|blob:/
+	);
+	vi.mocked(listStorageAccounts).mockResolvedValue([dropbox]);
+	request.mockResolvedValueOnce(new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])));
+	const image = await downloadDriveImage(source.manifestUrl, 'urn:apatopwa:dropbox:id:abc_-12');
+	expect(image.type).toBe('image/jpeg');
+});
+
+it('only downloads Dropbox file IDs using a connected Dropbox account', async () => {
+	const request = vi.spyOn(globalThis, 'fetch');
+	const manifest = 'urn:apatopwa:iiif:dropbox:abcd';
+	const url = 'urn:apatopwa:dropbox:id:abc';
+	vi.mocked(listStorageAccounts).mockResolvedValue([
+		{ ...dropbox, signedIn: false },
+		{ ...dropbox, id: 'google', provider: 'google' },
+	]);
+	await expect(downloadDriveImage(manifest, url)).rejects.toThrow('Choose a Dropbox account');
+	vi.mocked(listStorageAccounts).mockResolvedValue([dropbox]);
+	for (const invalid of [
+		'https://example.com/abc',
+		'urn:apatopwa:dropbox:/notes.txt',
+		'urn:apatopwa:dropbox:id:abc/path',
+	]) {
+		await expect(downloadDriveImage(manifest, invalid)).rejects.toThrow(
+			'Invalid Dropbox image link'
+		);
+	}
+	expect(request).not.toHaveBeenCalled();
+	request.mockResolvedValueOnce(new Response('not an image'));
+	await expect(downloadDriveImage(manifest, url)).rejects.toThrow('JPEG or PNG');
+	request.mockResolvedValueOnce(
+		Response.json({ error_summary: 'path/not_found/' }, { status: 409 })
+	);
+	await expect(downloadDriveImage(manifest, url)).rejects.toThrow('Check access');
 });

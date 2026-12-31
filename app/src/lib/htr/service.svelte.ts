@@ -1,3 +1,5 @@
+import { imageType } from '$lib/iiif/image-type';
+
 const API = 'https://htr.apatosaurus.io/v1/';
 const STORAGE_KEY = 'htrToken';
 export const MAX_BYTES = 50 * 1024 * 1024;
@@ -127,12 +129,6 @@ export async function downloadImage(urls: string[]): Promise<Blob> {
 	throw new Error(
 		'This image did not download as a JPEG or PNG. Its library may only allow viewing it.'
 	);
-}
-
-function imageType(start: Uint8Array): string | null {
-	if (start[0] === 0xff && start[1] === 0xd8) return 'image/jpeg';
-	if (start[0] === 0x89 && start[1] === 0x50) return 'image/png';
-	return null;
 }
 
 async function request<T>(

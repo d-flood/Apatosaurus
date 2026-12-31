@@ -1,16 +1,16 @@
 <script lang="ts">
+	import DropboxLogo from 'phosphor-svelte/lib/DropboxLogo';
+	import GoogleDriveLogo from 'phosphor-svelte/lib/GoogleDriveLogo';
 	import Image from 'phosphor-svelte/lib/Image';
 
-	import {
-		drivePickerConfigured,
-		pickDriveImages,
-		type PickedImage,
-	} from '$lib/backup/google-picker';
-	import { beginSignIn } from '$lib/backup/storage-account-auth';
+	import { drivePickerConfigured, pickDriveImages } from '$lib/backup/google-picker';
+	import { beginSignIn, providerLabel } from '$lib/backup/storage-account-auth';
 	import { syncService } from '$lib/backup/sync-service.svelte';
-	import { driveImageSource } from '$lib/iiif/drive-images';
+	import { driveImageSource, dropboxImageSource } from '$lib/iiif/drive-images';
 	import { loadImageSource } from '$lib/iiif/image-sources';
-	import type { ImageSourceInput } from '$lib/iiif/types';
+	import type { CloudImage, ImageSourceInput } from '$lib/iiif/types';
+	import type { StorageAccount } from '$lib/storage/project-locations';
+	import DropboxImagePicker from './DropboxImagePicker.svelte';
 
 	let {
 		gaNumber,
@@ -28,16 +28,12 @@
 	let busy = $state(false);
 	let failure = $state('');
 
-	const accounts = $derived(
-		syncService.storage.accounts.filter(
-			account => account.signedIn && account.provider === 'google'
-		)
-	);
-	let selected = $state('');
-	const accountId = $derived(
-		accounts.find(account => account.id === selected)?.id ?? accounts[0]?.id
-	);
-	let files = $state.raw<PickedImage[]>([]);
+	type Provider = StorageAccount['provider'];
+	const providers: Provider[] = drivePickerConfigured ? ['google', 'dropbox'] : ['dropbox'];
+	let selected = $state({ google: '', dropbox: '' });
+	let browsing = $state.raw<StorageAccount | null>(null);
+	let reviewAccount = $state.raw<StorageAccount | null>(null);
+	let files = $state.raw<CloudImage[]>([]);
 	let reversed = $state(false);
 	const ordered = $derived(reversed ? files.toReversed() : files);
 
@@ -45,13 +41,36 @@
 		if (source.trim()) return attempt(async () => onAdd(await loadImageSource(source)));
 	}
 
-	function chooseDrive() {
-		if (!accountId) return beginSignIn('google');
-		const id = accountId;
-		return attempt(async () => {
-			files = await pickDriveImages(id);
-			reversed = false;
-		});
+	function review(account: StorageAccount, images: CloudImage[]) {
+		if (!images.length) return;
+		reviewAccount = account;
+		files = images;
+		reversed = false;
+	}
+
+	function choose(provider: Provider, account?: StorageAccount) {
+		failure = '';
+		if (!account) return beginSignIn(provider);
+		if (provider === 'dropbox') {
+			browsing = account;
+			return;
+		}
+		return attempt(async () => review(account, await pickDriveImages(account.id)));
+	}
+
+	function submit() {
+		const account = reviewAccount;
+		if (!account) {
+			if (!browsing) void add(text);
+			return;
+		}
+		void attempt(async () =>
+			onAdd(
+				account.provider === 'dropbox'
+					? await dropboxImageSource(account, ordered)
+					: await driveImageSource(account.id, ordered)
+			)
+		);
 	}
 
 	async function attempt(run: () => Promise<void>) {
@@ -74,10 +93,7 @@
 		aria-busy={busy}
 		onsubmit={event => {
 			event.preventDefault();
-			if (ordered.length && accountId) {
-				const id = accountId;
-				void attempt(async () => onAdd(await driveImageSource(id, ordered)));
-			} else void add(text);
+			submit();
 		}}
 	>
 		<div class="space-y-1">
@@ -87,15 +103,27 @@
 			</p>
 		</div>
 
-		{#if ordered.length}
+		{#if browsing}
+			{@const account = browsing}
+			<div hidden={!!reviewAccount}>
+				<DropboxImagePicker
+					{account}
+					onPick={images => review(account, images)}
+					onCancel={() => (browsing = null)}
+				/>
+			</div>
+		{/if}
+
+		{#if reviewAccount}
+			{@const service = providerLabel(reviewAccount.provider)}
 			<div class="space-y-2">
 				<h3 class="font-medium">
 					{ordered.length}
-					{ordered.length === 1 ? 'image' : 'images'} from Google Drive
+					{ordered.length === 1 ? 'image' : 'images'} from {service}
 				</h3>
 				<p class="text-muted text-sm">
-					Check the filename order. Images stay in Drive. Anyone opening them needs access
-					to the originals.
+					Check the filename order. Images stay in {service}. Anyone opening them needs
+					access to the originals.
 				</p>
 				<ol
 					class="max-h-48 list-decimal overflow-auto rounded-box bg-base-200 py-2 pr-3 pl-10 text-sm"
@@ -113,14 +141,18 @@
 					>
 				{/if}
 			</div>
-		{:else}
-			{#if drivePickerConfigured}
+		{:else if !browsing}
+			{#each providers as provider (provider)}
+				{@const accounts = syncService.storage.accounts.filter(
+					a => a.signedIn && a.provider === provider
+				)}
+				{@const current = accounts.find(a => a.id === selected[provider]) ?? accounts[0]}
 				{#if accounts.length > 1}
 					<select
 						class="select w-full"
-						aria-label="Google account"
-						value={accountId}
-						onchange={event => (selected = event.currentTarget.value)}
+						aria-label={provider === 'google' ? 'Google account' : 'Dropbox account'}
+						value={current.id}
+						onchange={event => (selected[provider] = event.currentTarget.value)}
 						disabled={busy}
 					>
 						{#each accounts as account (account.id)}<option value={account.id}
@@ -132,11 +164,16 @@
 					type="button"
 					class="btn btn-outline w-full"
 					disabled={busy || !syncService.storageReady}
-					onclick={chooseDrive}
+					onclick={() => choose(provider, current)}
 				>
-					{accountId ? 'Choose from Google Drive' : 'Sign in to Google Drive'}
+					{#if provider === 'google'}<GoogleDriveLogo
+							size={18}
+							aria-hidden="true"
+						/>{:else}<DropboxLogo size={18} aria-hidden="true" />{/if}
+					{current ? 'Choose from' : 'Sign in to'}
+					{providerLabel(provider)}
 				</button>
-			{/if}
+			{/each}
 			{#if gaNumber}
 				<button
 					type="button"
@@ -180,27 +217,33 @@
 			<div class="alert alert-error text-sm" role="alert">{failure}</div>
 		{/if}
 
-		<div class="flex justify-end gap-2">
-			{#if files.length}
+		{#if !browsing || reviewAccount}
+			<div class="flex justify-end gap-2">
+				{#if files.length}
+					<button
+						class="btn btn-ghost"
+						type="button"
+						disabled={busy}
+						onclick={() => {
+							files = [];
+							reviewAccount = null;
+							failure = '';
+						}}>Back</button
+					>
+				{:else if onCancel}
+					<button type="button" class="btn btn-ghost" disabled={busy} onclick={onCancel}
+						>{cancelLabel}</button
+					>
+				{/if}
 				<button
-					class="btn btn-ghost"
-					type="button"
-					disabled={busy}
-					onclick={() => (files = [])}>Back</button
+					type="submit"
+					class={['btn', gaNumber && !files.length ? 'btn-outline' : 'btn-primary']}
+					disabled={busy || (!files.length && !text.trim())}
 				>
-			{:else if onCancel}
-				<button type="button" class="btn btn-ghost" disabled={busy} onclick={onCancel}
-					>{cancelLabel}</button
-				>
-			{/if}
-			<button
-				type="submit"
-				class={['btn', gaNumber && !files.length ? 'btn-outline' : 'btn-primary']}
-				disabled={busy || (!files.length && !text.trim())}
-			>
-				{#if busy}<span class="loading loading-spinner loading-sm"></span>{/if}
-				{busy ? 'Getting images…' : 'Add images'}
-			</button>
-		</div>
+					{#if busy}<span class="loading loading-spinner loading-sm"></span>{/if}
+					{busy ? 'Getting images…' : 'Add images'}
+				</button>
+			</div>
+		{/if}
 	</form>
 </div>

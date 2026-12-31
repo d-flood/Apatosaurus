@@ -33,8 +33,8 @@
 				browser talks directly to Dropbox or Google to list folders so you can pick a
 				location, and to read and write the project files you sync there. Project sync sends
 				files directly to your storage provider. When you choose manuscript images in Google
-				Drive, your transcription stores file links and labels. People you share the
-				transcription with need their own access to the images.
+				Drive or Dropbox, your transcription stores file links and labels. People you share
+				the transcription with need their own access to the images.
 			</p>
 			<ul class="mt-3 list-inside list-disc space-y-1">
 				<li>
@@ -47,8 +47,8 @@
 				</li>
 				<li>
 					<strong>Dropbox:</strong> we request your account name and email and permission to
-					read and write files. Dropbox grants this for your whole Dropbox; Apatosaurus only
-					uses it to browse folders and to sync the project folders you choose.
+					read and write files. Dropbox grants this for your whole Dropbox. Apatosaurus uses
+					it to browse folders, open images you select and sync the project folders you choose.
 				</li>
 			</ul>
 			<p class="mt-3">
@@ -110,11 +110,11 @@
 				When you start HTR for one image or a batch, your browser downloads each selected
 				image and sends it, with your access token, to our reading service at
 				<code>htr.apatosaurus.io</code>, hosted on Cloudflare and Fly.io. This includes
-				private Google Drive images and restricted images you opened with your INTF account.
-				The service deletes the image once it has been read, or after a day at most. It
-				keeps the text it finds for 7 days, so that you can still receive it if your
-				connection fails, and counts the pages your token has used. Your transcriptions are
-				not sent. Your browser keeps the token until you remove it.
+				private Google Drive and Dropbox images and restricted images you opened with your
+				INTF account. The service deletes the image once it has been read, or after a day at
+				most. It keeps the text it finds for 7 days, so that you can still receive it if
+				your connection fails, and counts the pages your token has used. Your transcriptions
+				are not sent. Your browser keeps the token until you remove it.
 			</p>
 		</section>
 

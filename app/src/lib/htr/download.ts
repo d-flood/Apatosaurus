@@ -2,7 +2,7 @@ import { cacheManifest, listManifestSources, listPageCanvasLinks } from '$lib/db
 import { canvasImageUrls } from '$lib/iiif/canvases';
 import { isCsntmUrl } from '$lib/iiif/csntm-session.svelte';
 import { csntmFullImageUrl, isRefusedByCsntm } from '$lib/iiif/csntmPlugin.svelte';
-import { downloadDriveImage, isDriveSource } from '$lib/iiif/drive-images';
+import { downloadDriveImage, imageProvider } from '$lib/iiif/drive-images';
 import { fetchManifest } from '$lib/iiif/image-sources';
 import { restrictedImageDocId } from '$lib/iiif/intf';
 import { isPaired } from '$lib/iiif/linking';
@@ -30,7 +30,7 @@ export async function downloadForReading(
 		cacheManifest,
 	});
 	const urls = canvasImageUrls(manifest, canvas.canvasId);
-	if (isDriveSource(saved.manifestUrl)) {
+	if (imageProvider(saved.manifestUrl)) {
 		const file = await downloadDriveImage(saved.manifestUrl, urls[0]);
 		if (file.size > MAX_BYTES)
 			throw new Error('This image is larger than 50 MB, too large to read.');

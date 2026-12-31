@@ -40,6 +40,11 @@ export interface IiifSyntheticCanvas {
 	metadata: Array<{ label: string; value: string }>;
 }
 
+export interface CloudImage {
+	id: string;
+	name: string;
+}
+
 export interface ImageSourceInput {
 	manifestUrl: string;
 	label: string;
