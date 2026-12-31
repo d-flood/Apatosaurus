@@ -31,8 +31,10 @@
 			<p class="mt-3">
 				Connecting a storage account is optional. When you connect one, the app in your
 				browser talks directly to Dropbox or Google to list folders so you can pick a
-				location, and to read and write the project files you sync there. File contents
-				never pass through our servers.
+				location, and to read and write the project files you sync there. Project sync sends
+				files directly to your storage provider. When you choose manuscript images in Google
+				Drive, your transcription stores file links and labels. People you share the
+				transcription with need their own access to the images.
 			</p>
 			<ul class="mt-3 list-inside list-disc space-y-1">
 				<li>
@@ -105,14 +107,14 @@
 		<section>
 			<h2 class="heading-section">Reading manuscript images</h2>
 			<p class="mt-3">
-				If you choose “HTR this image”, your browser downloads that image and sends it,
-				with your access token, to our reading service at
+				When you start HTR for one image or a batch, your browser downloads each selected
+				image and sends it, with your access token, to our reading service at
 				<code>htr.apatosaurus.io</code>, hosted on Cloudflare and Fly.io. This includes
-				restricted images you opened with your INTF account. The service deletes the image
-				once it has been read, or after a day at most. It keeps the text it finds for 7
-				days, so that you can still receive it if your connection fails, and counts the
-				pages your token has used. Your transcriptions are not sent. Your browser keeps the
-				token until you remove it.
+				private Google Drive images and restricted images you opened with your INTF account.
+				The service deletes the image once it has been read, or after a day at most. It
+				keeps the text it finds for 7 days, so that you can still receive it if your
+				connection fails, and counts the pages your token has used. Your transcriptions are
+				not sent. Your browser keeps the token until you remove it.
 			</p>
 		</section>
 

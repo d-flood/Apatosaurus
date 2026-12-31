@@ -1,13 +1,13 @@
-import { cloudflareTest } from '@cloudflare/vitest-pool-workers';
+import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [
 		cloudflareTest({
-			wrangler: { configPath: './wrangler.jsonc' },
+			config: true,
 			miniflare: {
 				bindings: {
-					APP_ORIGIN: 'https://app.example',
+					APP_ORIGINS: 'https://app.example https://second.example',
 					DROPBOX_CLIENT_ID: 'dropbox-client',
 					DROPBOX_CLIENT_SECRET: 'dropbox-secret',
 					GOOGLE_CLIENT_ID: 'google-client',

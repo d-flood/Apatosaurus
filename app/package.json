@@ -34,6 +34,7 @@
 		"@vitest/browser": "^3.2.4",
 		"@xmldom/xmldom": "^0.9.10",
 		"better-sqlite3": "^12.5.0",
+		"cf": "^1.4.0",
 		"daisyui": "^5.5.8",
 		"eslint": "^10.2.1",
 		"eslint-config-prettier": "^10.1.8",

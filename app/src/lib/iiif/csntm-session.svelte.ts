@@ -1,6 +1,6 @@
 import { resolve } from '$app/paths';
+import { CSNTM } from './csntm';
 
-const CSNTM = 'https://collections.csntm.org';
 const CLIENT_ID = 'apatosaurus';
 const SESSION_KEY = 'csntmSession';
 const SIGN_IN_KEY = 'csntmSignIn';

@@ -209,6 +209,35 @@ describe('auth worker', () => {
 		expect(withoutPending.headers.get('Location')).toBe(`${APP}/data#auth-error=access_denied`);
 	});
 
+	it('keeps sign-in on whichever listed origin started it, else the first', async () => {
+		stubDropbox(async () =>
+			Response.json({
+				access_token: 'access',
+				refresh_token: REFRESH_TOKEN,
+				account_id: 'dbid:AAH4f99',
+			})
+		);
+		for (const [origin, expected] of [
+			[APP, APP],
+			['https://second.example', 'https://second.example'],
+			['https://unlisted.example', APP],
+		]) {
+			const started = await call(new Request(`${origin}/auth/dropbox/start`));
+			const authorize = new URL(started.headers.get('Location') ?? '');
+			const state = authorize.searchParams.get('state');
+			const callback = await call(
+				new Request(`${origin}/auth/dropbox/callback?code=code&state=${state}`, {
+					headers: { Cookie: cookiePairs(started).join('; ') },
+				})
+			);
+
+			expect(authorize.searchParams.get('redirect_uri')).toBe(
+				`${expected}/auth/dropbox/callback`
+			);
+			expect(new URL(callback.headers.get('Location') ?? '').origin).toBe(expected);
+		}
+	});
+
 	it('signs out by clearing the cookie and revoking at the provider', async () => {
 		const accountCookie = await signIn();
 		const fetchSpy = stubDropbox(async () => Response.json({ access_token: 'access-3' }));

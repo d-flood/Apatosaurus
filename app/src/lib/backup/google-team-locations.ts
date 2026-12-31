@@ -1,11 +1,10 @@
 import type { StorageAccount } from '$lib/storage/project-locations';
+import { loadPicker } from './google-picker';
 import { beginSignIn } from './storage-account-auth';
 
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
 const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
 const PENDING_DRIVE_ACCESS_KEY = 'apatosaurus.pending-drive-access';
-
-let pickerLoad: Promise<any> | null = null;
 
 export function googleTeamLocationsEnabled(): boolean {
 	return import.meta.env.PUBLIC_GOOGLE_TEAM_LOCATIONS === 'true';
@@ -62,20 +61,4 @@ export async function pickGoogleFolder(accessToken: string): Promise<string | nu
 			.build()
 			.setVisible(true);
 	});
-}
-
-function loadPicker(): Promise<any> {
-	pickerLoad ??= new Promise((resolve, reject) => {
-		const script = document.createElement('script');
-		script.src = 'https://apis.google.com/js/api.js';
-		script.onload = () =>
-			(window as any).gapi.load('picker', {
-				callback: () => resolve((window as any).google.picker),
-				onerror: () => reject(new Error('Google Picker could not be loaded.')),
-			});
-		script.onerror = () => reject(new Error('Google Picker could not be loaded.'));
-		document.head.append(script);
-	});
-	pickerLoad.catch(() => (pickerLoad = null));
-	return pickerLoad;
 }

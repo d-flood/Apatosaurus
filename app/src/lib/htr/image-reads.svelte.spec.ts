@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ImageReading, PageImage } from '$lib/iiif/types';
 
 import { ImageReads } from './image-reads.svelte';
-import { forgetHtrToken, saveHtrToken, type HtrJob } from './service.svelte';
+import { downloadImage, forgetHtrToken, saveHtrToken, type HtrJob } from './service.svelte';
 
 const IMAGE_URL = 'https://library.example/full.jpg';
 const READING = { gramma: '3.1.7', image: { width: 1, height: 1 }, pages: [] };
@@ -13,6 +13,8 @@ let service: {
 	online: boolean;
 	losesAnswers: boolean;
 	uploads: number;
+	refusal?: string;
+	remaining?: number;
 };
 let opened: ImageReads[];
 
@@ -30,8 +32,11 @@ const image = (n: number): PageImage => ({
 
 function answer(url: URL, init?: RequestInit): Response {
 	if (!service.online) throw new TypeError('Failed to fetch');
-	if (url.pathname === '/v1/me') return Response.json({ pages: { remaining: 9 } });
+	if (url.pathname === '/v1/me')
+		return Response.json({ pages: { remaining: service.remaining ?? 9 } });
 	if (init?.method === 'POST') {
+		if (service.refusal)
+			return Response.json({ error: { code: service.refusal } }, { status: 429 });
 		const id = `job-${++service.uploads}`;
 		service.jobs.push({ id, status: 'queued', query: url.search });
 		if (service.losesAnswers) throw new TypeError('Failed to fetch');
@@ -47,12 +52,12 @@ function answer(url: URL, init?: RequestInit): Response {
 
 function open(save: (reading: ImageReading) => Promise<void> = async () => {}) {
 	const saved = vi.fn(save);
-	const reads = new ImageReads('transcription', saved);
+	const reads = new ImageReads('transcription', saved, () => downloadImage([IMAGE_URL]));
 	opened.push(reads);
 	return { reads, saved };
 }
 
-const start = (reads: ImageReads, n = 1) => reads.start({ image: image(n), urls: [IMAGE_URL] });
+const start = (reads: ImageReads, n = 1) => reads.start([image(n)]);
 
 function finishJobs() {
 	for (const job of service.jobs) Object.assign(job, { status: 'done', result: READING });
@@ -184,4 +189,77 @@ it('adds the texts of several images one at a time', async () => {
 	finishJobs();
 	await until(() => expect(saved).toHaveBeenCalledTimes(2));
 	expect(mostAtOnce).toBe(1);
+});
+
+it('resumes unsent images in order without uploading the first image twice', async () => {
+	const before = open();
+	before.reads.start([image(1), image(2), image(2), image(3)]);
+	await until(() =>
+		expect(before.reads.progress.map(item => item.state)).toEqual([
+			'reading',
+			'queued',
+			'queued',
+		])
+	);
+	expect(service.uploads).toBe(1);
+	before.reads.close();
+	finishJobs();
+	const next = open();
+	next.reads.resume();
+	await until(() => expect(service.uploads).toBe(2));
+	expect(next.saved.mock.calls.map(([item]) => item.image)).toEqual([image(1)]);
+	finishJobs();
+	await until(() => expect(service.uploads).toBe(3));
+	finishJobs();
+	await until(() => expect(next.reads.progress).toEqual([]));
+	expect(next.saved.mock.calls.map(([item]) => item.image)).toEqual([
+		image(1),
+		image(2),
+		image(3),
+	]);
+});
+
+it('stops on quota, retries the same image and cancels only unsent images', async () => {
+	service.refusal = 'quota_exceeded';
+	const { reads, saved } = open();
+	reads.start([image(1), image(2)]);
+	await until(() => expect(reads.progress.map(item => item.state)).toEqual(['paused', 'paused']));
+	expect(reads.progress[0].failure).toContain('too few pages');
+	service.refusal = undefined;
+	reads.resume();
+	await until(() => expect(service.uploads).toBe(1));
+	reads.cancelQueued();
+	finishJobs();
+	await until(() => expect(reads.progress).toEqual([]));
+	expect(saved).toHaveBeenCalledExactlyOnceWith({ image: image(1), reading: READING });
+	expect(localStorage.getItem('htrReads')).toBe('[]');
+});
+
+it('retries a busy service and continues after an unreadable image', async () => {
+	service.refusal = 'busy';
+	const { reads, saved } = open();
+	reads.start([image(1), image(2)]);
+	await until(() =>
+		expect(vi.mocked(fetch).mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true)
+	);
+	service.refusal = undefined;
+	await until(() => expect(service.uploads).toBe(1));
+	Object.assign(service.jobs[0], { status: 'failed', error: { code: 'no_text' } });
+	await until(() => expect(service.uploads).toBe(2));
+	finishJobs();
+	await until(() =>
+		expect(saved).toHaveBeenCalledExactlyOnceWith({ image: image(2), reading: READING })
+	);
+	expect(reads.progress[0].failure).toContain('No text');
+});
+
+it('pauses before sending another image after spending the last page', async () => {
+	service.remaining = 0;
+	const { reads } = open();
+	reads.start([image(1), image(2)]);
+	await until(() => expect(service.uploads).toBe(1));
+	finishJobs();
+	await until(() => expect(reads.progress.map(item => item.state)).toEqual(['paused']));
+	expect(service.uploads).toBe(1);
+	expect(reads.notice?.text).toContain('0 pages left');
 });

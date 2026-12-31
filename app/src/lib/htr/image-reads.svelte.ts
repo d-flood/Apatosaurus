@@ -1,14 +1,8 @@
+import { isCloudProviderError } from '$lib/backup/providers/provider';
 import { isSameImage } from '$lib/iiif/linking';
-import type { ImageReading, ImageToRead, PageImage } from '$lib/iiif/types';
+import type { ImageReading, PageImage } from '$lib/iiif/types';
 
-import {
-	countPagesLeft,
-	downloadImage,
-	fetchReading,
-	findJob,
-	HtrError,
-	sendImage,
-} from './service.svelte';
+import { countPagesLeft, fetchReading, findJob, HtrError, sendImage } from './service.svelte';
 
 const STORAGE_KEY = 'htrReads';
 const POLL_MS = 5000;
@@ -24,7 +18,7 @@ interface PendingRead {
 export interface ReadProgress {
 	ref: string;
 	image: PageImage;
-	state: 'sending' | 'reading' | 'reconnecting' | 'failed';
+	state: 'queued' | 'paused' | 'sending' | 'reading' | 'reconnecting' | 'failed';
 	failure?: string;
 }
 
@@ -40,33 +34,92 @@ export class ImageReads {
 
 	readonly #transcriptionId: string;
 	readonly #save: (reading: ImageReading) => Promise<void>;
+	readonly #download: (image: PageImage) => Promise<Blob | null>;
 	readonly #closed = new AbortController();
 	#saving: Promise<void> = Promise.resolve();
 
 	/** `save` must reject unless the text is stored, because the read is then forgotten. */
-	constructor(transcriptionId: string, save: (reading: ImageReading) => Promise<void>) {
+	constructor(
+		transcriptionId: string,
+		save: (reading: ImageReading) => Promise<void>,
+		download: (image: PageImage) => Promise<Blob | null>
+	) {
 		this.#transcriptionId = transcriptionId;
 		this.#save = save;
+		this.#download = download;
 	}
 
-	start({ image, urls }: ImageToRead) {
-		if (this.#isActive(image)) return;
-		this.progress = this.progress.filter(read => !isSameImage(read.image, image));
-		let read = this.#pending().find(candidate => isSameImage(candidate.image, image));
-		if (!read) {
-			read = {
-				ref: crypto.randomUUID(),
-				jobId: null,
-				transcriptionId: this.#transcriptionId,
-				image,
-			};
-			savePending([...loadPending(), read]);
+	start(images: PageImage[]) {
+		const all = loadPending();
+		const reads: PendingRead[] = [];
+		for (const image of images) {
+			if (this.#isActive(image)) continue;
+			let read = all.find(
+				item =>
+					item.transcriptionId === this.#transcriptionId && isSameImage(item.image, image)
+			);
+			if (!read) {
+				read = {
+					ref: crypto.randomUUID(),
+					jobId: null,
+					transcriptionId: this.#transcriptionId,
+					image,
+				};
+				all.push(read);
+			}
+			if (!reads.includes(read)) reads.push(read);
 		}
-		void this.#run(read, urls);
+		try {
+			savePending(all);
+		} catch {
+			this.notice = {
+				ref: crypto.randomUUID(),
+				text: 'There is not enough space to queue these images in this browser.',
+			};
+			return;
+		}
+		void this.#runInOrder(reads);
 	}
 
 	resume() {
-		for (const read of this.#pending()) if (!this.#isActive(read.image)) void this.#run(read);
+		void this.#runInOrder(this.#pending().filter(read => !this.#isActive(read.image)));
+	}
+
+	cancelQueued() {
+		const queued = new Set(
+			this.progress
+				.filter(read => read.state === 'queued' || read.state === 'paused')
+				.map(read => read.ref)
+		);
+		savePending(loadPending().filter(read => !queued.has(read.ref) || read.jobId));
+		this.progress = this.progress.filter(read => !queued.has(read.ref));
+	}
+
+	async #runInOrder(reads: PendingRead[]) {
+		if (!reads.length) return;
+		this.progress = [
+			...this.progress.filter(
+				item => !reads.some(read => isSameImage(read.image, item.image))
+			),
+			...reads.map(({ ref, image }) => ({ ref, image, state: 'queued' as const })),
+		];
+		// The preceding page determines the next folio name and verse context.
+		for (const read of reads) {
+			if (this.#closed.signal.aborted) return;
+			if (!this.progress.some(item => item.ref === read.ref && item.state === 'queued'))
+				continue;
+			const exhausted = await this.#run(read);
+			if (this.#closed.signal.aborted) return;
+			if (exhausted || this.#pending().some(item => item.ref === read.ref)) {
+				this.progress = this.progress.map(item =>
+					(item.state === 'queued' || item.ref === read.ref) &&
+					reads.some(r => r.ref === item.ref)
+						? { ...item, state: 'paused' }
+						: item
+				);
+				return;
+			}
+		}
 	}
 
 	dismiss(ref: string) {
@@ -83,7 +136,8 @@ export class ImageReads {
 
 	#isActive(image: PageImage) {
 		return this.progress.some(
-			read => read.state !== 'failed' && isSameImage(read.image, image)
+			read =>
+				read.state !== 'failed' && read.state !== 'paused' && isSameImage(read.image, image)
 		);
 	}
 
@@ -94,16 +148,21 @@ export class ImageReads {
 			: [...this.progress, report];
 	}
 
-	async #run(read: PendingRead, urls?: string[]) {
-		this.#report(read, urls ? 'sending' : 'reading');
+	async #run(read: PendingRead) {
+		this.#report(read, read.jobId ? 'reading' : 'sending');
 		const { signal } = this.#closed;
 		try {
 			// Another window may be waiting for the same read, and only one may add its text.
-			await navigator.locks.request(`htr-read:${read.ref}`, { signal }, async () => {
-				const current = loadPending().find(({ ref }) => ref === read.ref);
-				if (current) await this.#finish(current, urls);
-			});
+			const exhausted = await navigator.locks.request(
+				`htr-read:${read.ref}`,
+				{ signal },
+				async () => {
+					const current = loadPending().find(({ ref }) => ref === read.ref);
+					if (current) return this.#finish(current);
+				}
+			);
 			this.dismiss(read.ref);
+			return exhausted;
 		} catch (cause) {
 			if (signal.aborted) return;
 			this.#report(
@@ -114,18 +173,30 @@ export class ImageReads {
 		}
 	}
 
-	async #finish(read: PendingRead, urls?: string[]) {
+	async #finish(read: PendingRead) {
 		const { signal } = this.#closed;
 		let reading;
 		try {
-			const jobId = read.jobId ?? (await this.#findOrSend(read.ref, urls));
+			const jobId = read.jobId ?? (await this.#findOrSend(read));
+			if (!jobId) {
+				forget(read.ref);
+				return;
+			}
 			savePending(
 				loadPending().map(item => (item.ref === read.ref ? { ...item, jobId } : item))
 			);
 			reading = await this.#waitForReading(read, jobId);
 		} catch (cause) {
 			const isRecoverable =
-				cause instanceof HtrError && ['unreachable', 'unauthorized'].includes(cause.code);
+				isCloudProviderError(cause) ||
+				(cause instanceof HtrError &&
+					[
+						'unreachable',
+						'unauthorized',
+						'quota_exceeded',
+						'too_many_pages',
+						'busy',
+					].includes(cause.code));
 			if (!isRecoverable && !signal.aborted) forget(read.ref);
 			throw cause;
 		}
@@ -141,23 +212,30 @@ export class ImageReads {
 				.filter(Boolean)
 				.join(' '),
 		};
+		return pagesLeft === 0;
 	}
 
-	async #findOrSend(ref: string, urls?: string[]): Promise<string> {
+	async #findOrSend({ ref, image }: PendingRead): Promise<string | null> {
 		const found = await findJob(ref);
 		if (found) return found;
-		if (!urls)
-			throw new Error('This image was not sent to the reading service. Read it again.');
-		const file = await downloadImage(urls);
-		try {
-			return await sendImage(file, ref);
-		} catch (cause) {
-			if (!isUnreachable(cause)) throw cause;
-			// The image may have arrived although the answer did not.
-			await wait(POLL_MS);
-			const arrived = await findJob(ref);
-			if (arrived) return arrived;
-			throw new Error(cause.message, { cause });
+		const file = await this.#download(image);
+		if (!file) return null;
+		for (let attempt = 0; ; attempt++) {
+			this.#closed.signal.throwIfAborted();
+			try {
+				return await sendImage(file, ref);
+			} catch (cause) {
+				if (cause instanceof HtrError && cause.code === 'busy' && attempt < 2) {
+					await wait(30000);
+					continue;
+				}
+				if (!isUnreachable(cause)) throw cause;
+				// The image may have arrived although the answer did not.
+				await wait(POLL_MS);
+				const arrived = await findJob(ref);
+				if (arrived) return arrived;
+				throw cause;
+			}
 		}
 	}
 

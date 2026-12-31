@@ -6,6 +6,7 @@
 		createCommittedTranscriptionCheckpoint,
 		getProjectTranscriptionStatusForOwnedTranscription,
 		getTranscription,
+		listManifestSources,
 		listDocumentFileProblems,
 		listPageCanvasLinks,
 		listTranscriptionVersions,
@@ -42,12 +43,14 @@
 	import TranscriptionLineage from '$lib/transcription/components/TranscriptionLineage.svelte';
 	import ReadStatus from '$lib/htr/components/ReadStatus.svelte';
 	import { loadLocate, type Locate } from '$lib/htr/finder';
+	import { downloadForReading } from '$lib/htr/download';
 	import { ImageReads } from '$lib/htr/image-reads.svelte';
 	import { lineHighlights } from '$lib/htr/line-highlights.svelte';
 	import { isSameLink, type LineLink } from '$lib/htr/line-link';
 	import { htrAccess } from '$lib/htr/service.svelte';
 	import { linesOnImage, type PageSurfaces } from '$lib/htr/zones';
 	import { parseGaNumber } from '$lib/iiif/intf';
+	import { savedImagesOpen, saveImagesOpen } from '$lib/iiif/layout';
 	import { isSameImage, newPageIndex, pageCanvasLinkInput } from '$lib/iiif/linking';
 	import { imagePopupChannel, type ImagePopupChannel } from '$lib/iiif/popup-sync';
 	import type {
@@ -165,8 +168,6 @@
 	);
 	let optionsToggle = $state<HTMLButtonElement>();
 
-	const iiifLayoutStorageKey = `transcription:${transcriptionId}:iiif-layout`;
-
 	const transcriptionTitle = $derived(
 		typeof transcription?.title === 'string' ? transcription.title : 'Untitled transcription'
 	);
@@ -271,8 +272,9 @@
 			editorKey++;
 		workingHash = nextTranscription?.workingHash;
 		const parsed = nextTranscription ? parseLocalTranscriptionRecord(nextTranscription) : null;
-		if (!transcription && parsed?.document?.pages.length === 0)
-			iiifWorkspaceOpen ||= !window.localStorage.getItem(iiifLayoutStorageKey);
+		if (!transcription)
+			iiifWorkspaceOpen =
+				savedImagesOpen(transcriptionId) ?? parsed?.document?.pages.length === 0;
 		transcriptionDocument = parsed?.document ?? null;
 		transcription = parsed?.transcription ?? null;
 		loadError = null;
@@ -421,10 +423,18 @@
 
 	async function addReading(reading: ImageReading) {
 		const { source, canvas } = reading.image;
-		const [locate, links] = await Promise.all([
+		const [sources, locate, links] = await Promise.all([
+			listManifestSources(transcriptionId),
 			loadLocate(),
 			listPageCanvasLinks(transcriptionId),
 		]);
+		if (
+			!sources.some(item => item.id === source.id) ||
+			links.some(
+				link => link.manifestSourceId === source.id && link.canvasId === canvas.canvasId
+			)
+		)
+			return;
 		if (fileProblem) throw new Error('Saving is blocked, so its text was not added.');
 		if (!transcriptionEditorRef) throw new Error('The editor is closed.');
 		const index = newPageIndex(
@@ -432,16 +442,31 @@
 			links.filter(link => link.manifestSourceId === source.id),
 			canvas
 		);
-		const pages = transcriptionEditorRef.insertReading(reading, index, locate);
+		// A failed pairing can leave the read text saved without its image link.
+		const inserted = editorPages.filter(
+			page => surfaces.get(page.pageId)?.attrs?.sameAs === canvas.canvasId
+		);
+		const pages = inserted.length
+			? inserted
+			: transcriptionEditorRef.insertReading(reading, index, locate);
 		await pairPages(pages, reading.image);
+		if (pairingFailure) throw new Error(pairingFailure);
 		await flushEditor();
 		if (imageView?.canvasId === canvas.canvasId) handleRequestPageJump(pages[0].pageId);
 	}
 
-	const imageReads = new ImageReads(transcriptionId, addReading);
+	const imageReads = new ImageReads(transcriptionId, addReading, image =>
+		downloadForReading(transcriptionId, image)
+	);
+
+	function controlQueue(action: 'resume' | 'cancel') {
+		if (action === 'cancel') imageReads.cancelQueued();
+		else imageReads.resume();
+	}
 
 	$effect(() => {
-		if (transcriptionEditorRef && htrAccess.token) untrack(() => imageReads.resume());
+		if (transcriptionEditorRef && !fileProblem && htrAccess.token)
+			untrack(() => imageReads.resume());
 	});
 
 	function handleActivePage(page: PageEditorMetadata | null, moved: boolean) {
@@ -473,7 +498,7 @@
 
 	function setImagesOpen(open: boolean) {
 		iiifWorkspaceOpen = open;
-		window.localStorage.setItem(iiifLayoutStorageKey, JSON.stringify({ open }));
+		saveImagesOpen(transcriptionId, open);
 	}
 
 	function handlePopupClosed() {
@@ -528,6 +553,7 @@
 		} else if (message?.type === 'popup-view') imageView = message.view;
 		else if (message?.type === 'popup-draft') handleDraftChange(message.draft);
 		else if (message?.type === 'popup-read') imageReads.start(message.request);
+		else if (message?.type === 'popup-queue') controlQueue(message.action);
 		else if (message?.type === 'popup-dismiss-read') imageReads.dismiss(message.ref);
 		else if (message?.type === 'popup-hover-line') hoveredLine = message.line;
 		else if (message?.type === 'popup-pick-line') goToLine(message.line);
@@ -537,9 +563,6 @@
 
 	onMount(() => {
 		window.addEventListener('message', handleWindowMessage);
-
-		const layout = window.localStorage.getItem(iiifLayoutStorageKey);
-		if (layout) iiifWorkspaceOpen = JSON.parse(layout).open;
 
 		const timer = window.setInterval(() => {
 			nowMs = Date.now();
@@ -667,6 +690,7 @@
 					reads={imageReads.progress}
 					readNotice={imageReads.notice}
 					onRead={fileProblem ? undefined : request => imageReads.start(request)}
+					onQueue={controlQueue}
 					onDismissRead={ref => imageReads.dismiss(ref)}
 					onDraftChange={handleDraftChange}
 					onViewChange={view => (imageView = view)}
@@ -737,6 +761,7 @@
 			{#if !iiifWorkspaceOpen && !imagePopup}
 				<ReadStatus
 					reads={imageReads.progress}
+					onQueue={controlQueue}
 					onDismiss={ref => imageReads.dismiss(ref)}
 				/>
 			{/if}

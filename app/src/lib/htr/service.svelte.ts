@@ -1,6 +1,6 @@
 const API = 'https://htr.apatosaurus.io/v1/';
 const STORAGE_KEY = 'htrToken';
-const MAX_BYTES = 50 * 1024 * 1024;
+export const MAX_BYTES = 50 * 1024 * 1024;
 
 export type Box = [x: number, y: number, width: number, height: number];
 export type Polygon = [x: number, y: number][];

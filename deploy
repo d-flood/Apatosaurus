@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+pnpm --filter app build
+pnpm --filter auth-worker exec cf deploy "$@"
+pnpm --filter app exec cf deploy ./build "$@"

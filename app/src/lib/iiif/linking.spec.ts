@@ -35,6 +35,23 @@ describe('normalizeFolio', () => {
 });
 
 describe('matchPagesToImages', () => {
+	it('reads CSNTM folios without their filename, access or scripture labels', () => {
+		const labels = [
+			'M_BI_GRC_CodexSinaiticus_1r',
+			'🔒2️⃣ 016b w1 | Romans 12:10-13:1',
+			'0021 | Acts 1:22-26',
+		];
+		const images = labels.map((label, index) => ({
+			...canvas(index + 1, label),
+			manifestId: 'https://collections.csntm.org/manifest/',
+		}));
+		const pages = [page(1, '1r'), page(2, '16v'), page(3, '21')];
+		expect(matchPagesToImages(pages, images).map(pair => pair.canvas.canvasLabel)).toEqual(
+			labels
+		);
+		expect(matchPagesToImages(pages, [canvas(1, labels[1])])).toEqual([]);
+	});
+
 	it('pairs equal folios and leaves repeated ones alone', () => {
 		const pairs = matchPagesToImages(
 			[page(1, '1r'), page(2, '1v'), page(3, '2r')],

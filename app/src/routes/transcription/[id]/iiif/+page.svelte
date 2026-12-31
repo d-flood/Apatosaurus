@@ -60,6 +60,7 @@
 			reads={main.reads}
 			readNotice={main.readNotice}
 			onRead={main.readOnly ? undefined : request => send({ type: 'popup-read', request })}
+			onQueue={action => send({ type: 'popup-queue', action })}
 			onDismissRead={ref => send({ type: 'popup-dismiss-read', ref })}
 			onDraftChange={draft => send({ type: 'popup-draft', draft })}
 			onViewChange={view => send({ type: 'popup-view', view })}

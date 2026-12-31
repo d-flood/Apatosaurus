@@ -1,7 +1,7 @@
 import { base64UrlDecode, base64UrlEncode, seal, unseal } from './seal';
 
 export interface Env {
-	APP_ORIGIN: string;
+	APP_ORIGINS: string;
 	COOKIE_SECRET: string;
 	DROPBOX_CLIENT_ID: string;
 	DROPBOX_CLIENT_SECRET: string;
@@ -138,7 +138,7 @@ async function start(
 	for (const [key, value] of Object.entries({
 		client_id: provider.clientId(env),
 		response_type: 'code',
-		redirect_uri: redirectUri(env, providerName),
+		redirect_uri: redirectUri(url, env, providerName),
 		state,
 		code_challenge: challenge,
 		code_challenge_method: 'S256',
@@ -180,19 +180,19 @@ async function callback(
 		!code
 	) {
 		return redirect(
-			appRedirect(env, returnTo, { 'auth-error': url.searchParams.get('error') ?? 'state' }),
+			appRedirect(url, env, returnTo, { 'auth-error': url.searchParams.get('error') ?? 'state' }),
 			[clearPending]
 		);
 	}
 	const exchanged = await requestToken(provider, env, {
 		grant_type: 'authorization_code',
 		code,
-		redirect_uri: redirectUri(env, providerName),
+		redirect_uri: redirectUri(url, env, providerName),
 		code_verifier: pending.verifier,
 	});
 	const accountId = exchanged.ok ? provider.accountId(exchanged.body) : null;
 	if (!exchanged.ok || !accountId || !exchanged.body.refresh_token) {
-		return redirect(appRedirect(env, returnTo, { 'auth-error': 'exchange' }), [clearPending]);
+		return redirect(appRedirect(url, env, returnTo, { 'auth-error': 'exchange' }), [clearPending]);
 	}
 	const account: AccountCookie = {
 		provider: providerName,
@@ -201,7 +201,7 @@ async function callback(
 		scopes: splitScopes(exchanged.body.scope),
 		issuedAt: new Date().toISOString(),
 	};
-	return redirect(appRedirect(env, returnTo, { account: accountId, provider: providerName }), [
+	return redirect(appRedirect(url, env, returnTo, { account: accountId, provider: providerName }), [
 		clearPending,
 		cookie(
 			accountCookieName(accountId),
@@ -313,8 +313,14 @@ function readCookie(request: Request, name: string): string | null {
 	return null;
 }
 
-function redirectUri(env: Env, providerName: string): string {
-	return `${env.APP_ORIGIN}/auth/${providerName}/callback`;
+// Development proxies change the request host, so an unlisted origin means the first listed one.
+function appOrigin(url: URL, env: Env): string {
+	const origins = env.APP_ORIGINS.split(' ');
+	return origins.includes(url.origin) ? url.origin : origins[0];
+}
+
+function redirectUri(url: URL, env: Env, providerName: string): string {
+	return `${appOrigin(url, env)}/auth/${providerName}/callback`;
 }
 
 function returnPath(value: string | null): string {
@@ -323,8 +329,13 @@ function returnPath(value: string | null): string {
 		: DEFAULT_RETURN_TO;
 }
 
-function appRedirect(env: Env, returnTo: string, params: Record<string, string>): string {
-	return `${env.APP_ORIGIN}${returnTo}#${new URLSearchParams(params)}`;
+function appRedirect(
+	url: URL,
+	env: Env,
+	returnTo: string,
+	params: Record<string, string>
+): string {
+	return `${appOrigin(url, env)}${returnTo}#${new URLSearchParams(params)}`;
 }
 
 function redirect(location: string, cookies: string[]): Response {

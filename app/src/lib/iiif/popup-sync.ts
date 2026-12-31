@@ -3,7 +3,7 @@ import type { ReadNotice, ReadProgress } from '$lib/htr/image-reads.svelte';
 import type { LineLink } from '$lib/htr/line-link';
 import type { ReadLine } from '$lib/htr/zones';
 import type {
-	ImageToRead,
+	PageImage,
 	ImageView,
 	PageDraft,
 	PageFocus,
@@ -27,7 +27,8 @@ export type ImagePopupMessage =
 	| { type: 'popup-ready' }
 	| { type: 'popup-view'; view: ImageView | null }
 	| { type: 'popup-draft'; draft: PageDraft | null }
-	| { type: 'popup-read'; request: ImageToRead }
+	| { type: 'popup-read'; request: PageImage[] }
+	| { type: 'popup-queue'; action: 'resume' | 'cancel' }
 	| { type: 'popup-dismiss-read'; ref: string }
 	| { type: 'popup-hover-line'; line: LineLink | null }
 	| { type: 'popup-pick-line'; line: LineLink }

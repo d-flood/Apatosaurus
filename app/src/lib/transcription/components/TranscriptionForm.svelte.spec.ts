@@ -1,6 +1,7 @@
 import { page } from '@vitest/browser/context';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { savedImagesOpen } from '$lib/iiif/layout';
 import type { TranscriptionRecord } from '$lib/transcription/model';
 import { buildHarnessTranscriptionCreatePayload } from '$lib/testing/transcriptionEditorHarness';
 
@@ -34,6 +35,32 @@ vi.mock('$lib/reference-editions/byzantine-text', async importOriginal => ({
 }));
 
 import TranscriptionForm from './TranscriptionForm.svelte';
+
+afterEach(() => {
+	localStorage.removeItem('transcription:new-id:iiif-layout');
+	vi.restoreAllMocks();
+	vi.clearAllMocks();
+});
+
+const csntmUrl = (id: string) =>
+	`https://collections.csntm.org/image-service/iiif/artifacts/${id}/default/manifest/`;
+
+function csntmManifest(id: string, label: string, folio: string) {
+	const url = csntmUrl(id);
+	return Response.json({
+		id: url,
+		type: 'Manifest',
+		label: { en: [label] },
+		items: [
+			{
+				id: `${url}canvas`,
+				type: 'Canvas',
+				label: { en: [folio] },
+				items: [{ items: [{ body: { service: [{ id: `${url}image` }] } }] }],
+			},
+		],
+	});
+}
 
 it('keeps an edit-session title draft when the transcription record is replaced', async () => {
 	const transcription: TranscriptionRecord = {
@@ -69,7 +96,6 @@ it('starts a manuscript that has no GA number from its name alone', async () => 
 });
 
 it('fills in details from INTF for a GA number', async () => {
-	mocks.create.mockClear();
 	vi.spyOn(globalThis, 'fetch').mockResolvedValue(
 		new Response(
 			JSON.stringify({
@@ -104,46 +130,109 @@ it('fills in details from INTF for a GA number', async () => {
 	);
 });
 
-it('starts from the INTF transcription with its pages paired to their images', async () => {
-	mocks.create.mockClear();
-	const pageWith = (pageID: number, folio: string) => ({
-		pageID,
-		folio,
-		sortOrder: pageID,
-		transcriptions: { transcription: { uri: 'x' } },
-		images: { image: { webFriendlyURL: `https://ntmss.info/${folio}.jpg` } },
-	});
-	const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async input =>
-		String(input).includes('transcript/get')
-			? new Response(
+it.each([true, false])(
+	'pairs INTF text with the preferred images (CSNTM available: %s)',
+	async available => {
+		const pageWith = (pageID: number, folio: string) => ({
+			pageID,
+			folio,
+			sortOrder: pageID,
+			transcriptions: { transcription: { uri: 'x' } },
+			images: { image: { webFriendlyURL: `https://ntmss.info/${folio}.jpg` } },
+		});
+		const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+			if (String(input) === csntmUrl('MNTGRCP46_1') && available)
+				return csntmManifest(
+					'MNTGRCP46_1',
+					'GA P46 (Dublin)',
+					'008-097a w | Romans 5:17-6:4'
+				);
+			if (String(input).startsWith('https://collections.csntm.org/'))
+				return Response.json({ status: 404, message: 'Manifest not found.' });
+			if (String(input).includes('transcript/get'))
+				return new Response(
 					'<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader/><text><body><pb n="008r" type="folio"/><cb n="1"/><lb n="1"/><ab><w>λογοσ</w></ab></body></text></TEI>'
-				)
-			: new Response(
-					JSON.stringify({
-						data: {
-							manuscript: {
-								docID: 10046,
-								primaryName: 'P46',
-								pages: { page: [pageWith(10, '8r'), pageWith(20, '8v')] },
-							},
+				);
+			return new Response(
+				JSON.stringify({
+					data: {
+						manuscript: {
+							docID: 10046,
+							primaryName: 'P46',
+							pages: { page: [pageWith(10, '8r'), pageWith(20, '8v')] },
 						},
-					})
-				)
-	);
+					},
+				})
+			);
+		});
+		render(TranscriptionForm, { data: {} });
+		await page.getByRole('textbox', { name: /^Manuscript/ }).fill('P46');
+		await page.getByRole('radio', { name: /INTF’s transcription of 2 pages/ }).click();
+		await expect
+			.element(
+				page.getByRole('radio', { name: available ? 'CSNTM (1 image)' : 'INTF (2 images)' })
+			)
+			.toBeChecked();
+		await page.getByRole('button', { name: 'Start transcribing' }).click();
+		await vi.waitFor(() => expect(mocks.pair).toHaveBeenCalled());
+		await vi.waitFor(() => expect(savedImagesOpen('new-id')).toBe(true));
+		expect(String(fetched.mock.lastCall?.[0])).toContain(
+			'docID=10046&pageID=ALL&format=teiraw'
+		);
+		expect(mocks.create.mock.lastCall?.[0].contentJson).toContain('λογοσ');
+		expect(mocks.pair).toHaveBeenCalledWith([
+			expect.objectContaining({
+				pageNameSnapshot: '008r',
+				canvasLabel: available ? '008-097a w | Romans 5:17-6:4' : '8r',
+				manifestUrlSnapshot: available
+					? csntmUrl('MNTGRCP46_1')
+					: expect.stringContaining('intf:P46'),
+			}),
+		]);
+	}
+);
+
+it('opens both parts of P46 from CSNTM when INTF is offline', async () => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+		if (String(input) === csntmUrl('MNTGRCP46_1'))
+			return csntmManifest('MNTGRCP46_1', 'GA P46 (Dublin)', '011a w');
+		if (String(input) === csntmUrl('MNTGRCP46_2'))
+			return csntmManifest('MNTGRCP46_2', 'GA P46 (Ann Arbor)', '016a w1');
+		throw new TypeError('Failed to fetch');
+	});
 	render(TranscriptionForm, { data: {} });
-	await page.getByRole('textbox', { name: /^Manuscript/ }).fill('P46');
-	await page.getByRole('radio', { name: /INTF’s transcription of 2 pages/ }).click();
+	await page.getByRole('textbox', { name: /^Manuscript/ }).fill('GA p46');
+	await expect.element(page.getByRole('radio', { name: 'CSNTM (2 images)' })).toBeChecked();
 	await page.getByRole('button', { name: 'Start transcribing' }).click();
-	await vi.waitFor(() => expect(mocks.pair).toHaveBeenCalled());
-	expect(String(fetched.mock.lastCall?.[0])).toContain('docID=10046&pageID=ALL&format=teiraw');
-	expect(mocks.create.mock.lastCall?.[0].contentJson).toContain('λογοσ');
-	expect(mocks.pair).toHaveBeenCalledWith([
-		expect.objectContaining({ pageNameSnapshot: '008r', canvasLabel: '8r' }),
+	await vi.waitFor(() => expect(mocks.goto).toHaveBeenCalled());
+	expect(mocks.ensureSource.mock.calls.map(([source]) => source)).toEqual([
+		expect.objectContaining({
+			label: 'GA P46 (Ann Arbor) (CSNTM)',
+			manifestUrl: csntmUrl('MNTGRCP46_2'),
+		}),
+		expect.objectContaining({
+			label: 'GA P46 (Dublin) (CSNTM)',
+			manifestUrl: csntmUrl('MNTGRCP46_1'),
+		}),
 	]);
 });
 
+it('can skip the suggested CSNTM images', async () => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+		if (String(input) === csntmUrl('MNTGRCGA01'))
+			return csntmManifest('MNTGRCGA01', 'Codex Sinaiticus', '1r');
+		throw new TypeError('Failed to fetch');
+	});
+	render(TranscriptionForm, { data: {} });
+	await page.getByRole('textbox', { name: /^Manuscript/ }).fill('01');
+	await page.getByRole('radio', { name: 'No images' }).click();
+	await page.getByRole('button', { name: 'Start transcribing' }).click();
+	await vi.waitFor(() => expect(mocks.goto).toHaveBeenCalled());
+	expect(mocks.ensureSource).not.toHaveBeenCalled();
+	expect(savedImagesOpen('new-id')).toBe(false);
+});
+
 it('starts from a bundled IGNTP book even when INTF does not answer', async () => {
-	mocks.create.mockClear();
 	const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
 		if (!String(input).startsWith('/igntp/')) throw new TypeError('Failed to fetch');
 		return new Response(
@@ -169,7 +258,6 @@ it('starts from a bundled IGNTP book even when INTF does not answer', async () =
 });
 
 it('forgets the chosen book when the manuscript changes', async () => {
-	mocks.create.mockClear();
 	vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
 	render(TranscriptionForm, { data: {} });
 	const manuscript = page.getByRole('textbox', { name: /^Manuscript/ });
@@ -186,7 +274,6 @@ it('forgets the chosen book when the manuscript changes', async () => {
 });
 
 it('starts from a range of books of the Byzantine text', async () => {
-	mocks.create.mockClear();
 	mocks.readByzantineText.mockResolvedValue({ type: 'transcriptionDocument', pages: [] });
 	vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
 	render(TranscriptionForm, { data: {} });

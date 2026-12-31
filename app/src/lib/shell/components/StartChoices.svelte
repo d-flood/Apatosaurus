@@ -12,7 +12,7 @@
 			href: resolve(`/transcription/new${query}`),
 			icon: PencilSimple,
 			title: 'Transcribe a manuscript',
-			description: 'Work beside its images from INTF, a IIIF library or image links.',
+			description: 'Work beside images from CSNTM, INTF, a IIIF library or image links.',
 		},
 		{
 			href: resolve(`/transcription/import${query}`),

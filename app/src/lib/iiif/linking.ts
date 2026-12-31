@@ -1,3 +1,4 @@
+import { CSNTM, csntmFolio } from './csntm';
 import type {
 	CanvasRef,
 	ManifestSourceSummary,
@@ -52,7 +53,9 @@ export function matchPagesToImages(
 	pages: Array<PageRef & { labels: string[] }>,
 	canvases: CanvasRef[]
 ): PageImagePair[] {
-	const canvasByFolio = uniqueByFolio(canvases, canvas => [canvas.canvasLabel]);
+	const canvasByFolio = uniqueByFolio(canvases, ({ manifestId, canvasLabel }) =>
+		manifestId.startsWith(`${CSNTM}/`) ? [canvasLabel, csntmFolio(canvasLabel)] : [canvasLabel]
+	);
 	const pageByFolio = uniqueByFolio(pages, page => page.labels);
 	const paired = new Set<PageRef>();
 	const pairs: PageImagePair[] = [];

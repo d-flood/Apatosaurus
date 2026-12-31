@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { drivePickerConfigured } from '$lib/backup/google-picker';
 	import ProjectSelector from '$lib/shell/components/ProjectSelector.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -9,6 +10,9 @@
 		updateTranscriptionMetadata,
 	} from '$lib/db/client';
 	import { checkpointLocalDb, ensureLocalDbRuntime } from '$lib/db/runtime';
+	import { fetchCsntmImages, type CsntmImageSource } from '$lib/iiif/csntm';
+	import { saveImagesOpen } from '$lib/iiif/layout';
+	import type { ImageSourceInput } from '$lib/iiif/types';
 	import {
 		fetchIntfManuscript,
 		fetchIntfTranscription,
@@ -66,12 +70,19 @@
 		| { state: 'found'; manuscript: IntfManuscript }
 		| null
 	>(null);
-	let useImages = $state(true);
+	let csntm = $state.raw<CsntmImageSource[] | null>(null);
+	let imageChoice = $state<'csntm' | 'intf' | 'drive' | 'none' | null>(null);
 	let igntpBooks = $state.raw<IgntpBook[]>([]);
 	let startFrom = $state.raw<'blank' | 'intf' | 'byzantine' | IgntpCatalogEntry>('blank');
 	let firstBook = $state(0);
 	let lastBook = $state(0);
 	const found = $derived(lookup?.state === 'found' ? lookup.manuscript : null);
+	const csntmCount = $derived(csntm?.reduce((sum, source) => sum + source.imageCount, 0) ?? 0);
+	const intfCount = $derived(found?.images.length ?? 0);
+	const waitingForImages = $derived(
+		!!gaNumber && (!csntm || (!csntmCount && lookup?.state === 'loading'))
+	);
+	const images = $derived(imageChoice ?? (csntmCount ? 'csntm' : intfCount ? 'intf' : 'none'));
 	const defaultTitle = $derived(
 		typeof startFrom === 'object' ? startFrom.title : fields.siglum.trim()
 	);
@@ -79,31 +90,39 @@
 	$effect(() => {
 		const wanted = gaNumber;
 		lookup = null;
+		csntm = null;
+		imageChoice = null;
 		igntpBooks = [];
 		startFrom = 'blank';
 		if (!wanted) return;
-		let stale = false;
+		const controller = new AbortController();
+		const { signal } = controller;
 		const timer = setTimeout(async () => {
 			lookup = { state: 'loading' };
+			void fetchCsntmImages(wanted, AbortSignal.any([signal, AbortSignal.timeout(10_000)]))
+				.catch(() => [])
+				.then(sources => {
+					if (!signal.aborted) csntm = sources;
+				});
 			void import('$lib/igntp/catalog').then(({ igntpCatalog }) => {
-				if (!stale) igntpBooks = findIgntpBooks(igntpCatalog, wanted);
+				if (!signal.aborted) igntpBooks = findIgntpBooks(igntpCatalog, wanted);
 			});
 			try {
 				const manuscript = await fetchIntfManuscript(wanted);
-				if (!stale) lookup = { state: 'found', manuscript };
+				if (!signal.aborted) lookup = { state: 'found', manuscript };
 			} catch (cause) {
 				const message = cause instanceof Error ? cause.message : 'INTF did not answer.';
-				if (!stale) lookup = { state: 'failed', message };
+				if (!signal.aborted) lookup = { state: 'failed', message };
 			}
 		}, LOOKUP_DELAY);
 		return () => {
-			stale = true;
+			controller.abort();
 			clearTimeout(timer);
 		};
 	});
 
 	async function handleSubmit() {
-		if (saving) return;
+		if (saving || waitingForImages) return;
 		if (!fields.siglum.trim()) {
 			error = 'Name the manuscript.';
 			return;
@@ -143,6 +162,12 @@
 	async function create(): Promise<string | undefined> {
 		if (!destination) return;
 		const manuscript = found;
+		const sources =
+			images === 'csntm'
+				? (csntm ?? [])
+				: images === 'intf' && manuscript
+					? [intfImageSource(manuscript)]
+					: [];
 		const title = fields.title.trim() || defaultTitle;
 		const imported = await readStartingText(manuscript);
 		const project = await openDestination(destination);
@@ -160,9 +185,10 @@
 			transcriber: fields.transcriber || imported?.metadata?.transcriber,
 			document: imported?.document,
 		});
-		if (manuscript?.images.length && useImages) {
-			await addIntfImages(id, manuscript, imported?.document);
-		}
+		// The viewer opens the most recently added source first.
+		for (const source of sources.toReversed()) await addImages(id, source, imported?.document);
+		if (imageChoice === 'drive') saveImagesOpen(id, true);
+		else if (sources.length || imageChoice === 'none') saveImagesOpen(id, sources.length > 0);
 		await checkpointLocalDb().catch(() => {});
 		return id;
 	}
@@ -180,12 +206,11 @@
 		});
 	}
 
-	async function addIntfImages(
+	async function addImages(
 		transcriptionId: string,
-		manuscript: IntfManuscript,
+		{ manifestUrl, label, manifestJson, unlockedImages }: ImageSourceInput,
 		document?: StoredTranscriptionDocument
 	) {
-		const { manifestUrl, label, manifestJson, unlockedImages } = intfImageSource(manuscript);
 		const source = await ensureManifestSource({
 			transcriptionId,
 			manifestUrl,
@@ -219,6 +244,20 @@
 	<label class="block space-y-1.5">
 		<span class="font-medium">{label}</span>
 		<input type="text" class="input w-full" {name} {placeholder} bind:value={fields[name]} />
+	</label>
+{/snippet}
+
+{#snippet imageOption(value: 'csntm' | 'intf' | 'drive' | 'none', label: string, count = 0)}
+	<label class="flex items-center gap-2">
+		<input
+			type="radio"
+			class="radio radio-sm"
+			name="images"
+			{value}
+			checked={images === value}
+			onchange={() => (imageChoice = value)}
+		/>
+		{label}{count ? ` (${count} ${count === 1 ? 'image' : 'images'})` : ''}
 	</label>
 {/snippet}
 
@@ -287,13 +326,13 @@
 
 		{#if lookup}
 			<div class="rounded-box bg-base-200 p-4" role="status">
-				{#if lookup.state === 'loading'}
+				{#if lookup.state === 'loading' || !csntm}
 					<span class="loading loading-spinner loading-sm mr-2 align-middle"></span>
-					Looking up {gaNumber} at INTF…
-				{:else if lookup.state === 'failed'}
+					Looking up {gaNumber}…
+				{/if}
+				{#if lookup.state === 'failed'}
 					<p>{lookup.message}</p>
-					<p class="text-muted text-sm">You can start anyway and add images later.</p>
-				{:else}
+				{:else if lookup.state === 'found'}
 					{@const { manuscript } = lookup}
 					<p class="font-medium">
 						{[manuscript.repository, manuscript.settlement]
@@ -303,21 +342,26 @@
 					<p class="text-muted text-sm">
 						{manuscript.shelfmark ? `${manuscript.shelfmark}, details` : 'Details'} from INTF
 					</p>
-					{#if manuscript.images.length}
-						<label class="mt-3 flex items-center gap-2">
-							<input
-								type="checkbox"
-								class="checkbox checkbox-sm"
-								bind:checked={useImages}
-							/>
-							Open its {manuscript.images.length} INTF images beside the text
-						</label>
-					{:else}
-						<p class="mt-3">
-							INTF has no images of this manuscript. You can add images from elsewhere
-							on the next screen.
-						</p>
-					{/if}
+				{/if}
+				{#if csntm && (csntmCount || intfCount)}
+					<fieldset class="mt-4 space-y-2">
+						<legend class="mb-2 font-medium">Images beside the text</legend>
+						{#if csntmCount}
+							{@render imageOption('csntm', 'CSNTM', csntmCount)}
+						{/if}
+						{#if intfCount}
+							{@render imageOption('intf', 'INTF', intfCount)}
+						{/if}
+						{#if drivePickerConfigured}{@render imageOption(
+								'drive',
+								'Choose from Google Drive on the next screen'
+							)}{/if}
+						{@render imageOption('none', 'No images')}
+					</fieldset>
+				{:else if csntm && lookup.state !== 'loading'}
+					<p class="text-muted mt-3 text-sm">
+						No images found. You can add images on the next screen.
+					</p>
 				{/if}
 				{#if lookup.state !== 'loading'}
 					<fieldset class="mt-4 space-y-2">
@@ -398,7 +442,7 @@
 
 		<button
 			type="submit"
-			disabled={saving || (!isEditMode && !destination)}
+			disabled={saving || (!isEditMode && !destination) || waitingForImages}
 			class="btn btn-primary btn-lg w-full"
 		>
 			{#if isEditMode}

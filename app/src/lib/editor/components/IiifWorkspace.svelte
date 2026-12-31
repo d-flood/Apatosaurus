@@ -34,10 +34,13 @@
 	import { lineHighlights } from '$lib/htr/line-highlights.svelte';
 	import type { LineLink } from '$lib/htr/line-link';
 	import { createLineOverlayPlugin } from '$lib/htr/lineOverlayPlugin';
-	import { forgetHtrToken, htrAccess } from '$lib/htr/service.svelte';
+	import { countPagesLeft, forgetHtrToken, htrAccess } from '$lib/htr/service.svelte';
 	import type { ReadLine } from '$lib/htr/zones';
 	import { AppAnnotationAdapter } from '$lib/iiif/AppAnnotationAdapter';
-	import { canvasImageUrls, labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
+	import { beginSignIn } from '$lib/backup/storage-account-auth';
+	import { drivePickerConfigured, pickDriveImages } from '$lib/backup/google-picker';
+	import { driveViewer } from '$lib/iiif/drive-viewer.svelte';
+	import { labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
 	import CsntmImagePrompt from '$lib/iiif/components/CsntmImagePrompt.svelte';
 	import IntfSignInForm from '$lib/iiif/components/IntfSignInForm.svelte';
 	import RestrictedImagePrompt from '$lib/iiif/components/RestrictedImagePrompt.svelte';
@@ -47,13 +50,12 @@
 		openCsntmSignIn,
 		signOutOfCsntm,
 	} from '$lib/iiif/csntm-session.svelte';
-	import { csntmFullImageUrl, csntmPlugin } from '$lib/iiif/csntmPlugin.svelte';
-	import { fetchManifest, loadImageSource } from '$lib/iiif/image-sources';
+	import { csntmPlugin } from '$lib/iiif/csntmPlugin.svelte';
+	import { fetchManifest } from '$lib/iiif/image-sources';
 	import { createImageOptionsPlugin, type ImageAction } from '$lib/iiif/imageOptionsPlugin';
 	import { restrictedImageDocId } from '$lib/iiif/intf';
 	import { intfSession, signOutOfIntf } from '$lib/iiif/intf-session.svelte';
 	import {
-		isSameImage,
 		matchPagesToImages,
 		newPageIndex,
 		pageCanvasLinkInput,
@@ -66,7 +68,7 @@
 	import { createTranscriptionAnnotationExtension } from '$lib/iiif/transcriptionAnnotationExtension';
 	import type {
 		CanvasRef,
-		ImageToRead,
+		ImageSourceInput,
 		ImageView,
 		ManifestSourceSummary,
 		PageCanvasLink,
@@ -96,6 +98,7 @@
 		reads,
 		readNotice,
 		onRead,
+		onQueue,
 		onDismissRead,
 		onDraftChange,
 		onViewChange,
@@ -117,7 +120,8 @@
 		reads: ReadProgress[];
 		readNotice: ReadNotice | null;
 		/** Without it, images cannot be read. */
-		onRead?: (request: ImageToRead) => void;
+		onRead?: (request: PageImage[]) => void;
+		onQueue: (action: 'resume' | 'cancel') => void;
 		onDismissRead: (ref: string) => void;
 		onDraftChange: (draft: PageDraft | null) => void;
 		onViewChange: (view: ImageView | null) => void;
@@ -132,7 +136,7 @@
 	let reveal = $state(false);
 	let adding = $state(false);
 	let signingIn = $state(false);
-	let enteringToken = $state<'to read' | 'to save' | null>(null);
+	let enteringToken = $state<'to read' | 'to batch' | 'to save' | null>(null);
 	let wantsAnotherPage = $state(false);
 	let notice = $state.raw<{ text: string; tone: 'info' | 'error'; undo?: () => void } | null>(
 		null
@@ -161,9 +165,6 @@
 			? { source: { id: source.id, manifestUrl: source.manifestUrl }, canvas }
 			: null
 	);
-	const isReadingShownImage = $derived(
-		reads.some(read => read.state !== 'failed' && isSameImage(read.image, shownImage))
-	);
 	const linkedPages = $derived(
 		pages.filter(page =>
 			sourceLinks.some(
@@ -190,13 +191,19 @@
 	const unlockedImages = $derived(
 		source?.metadata.unlockedImages as Record<string, string> | undefined
 	);
+	const drive = driveViewer(
+		() => source,
+		() => canvas?.canvasId
+	);
 	const labelledManifest = $derived.by(() => {
 		if (!source?.manifestJson) return null;
 		const labelled = labelPairedCanvases(
 			source.manifestJson,
 			new Map(JSON.parse(pageNamesKey))
 		);
-		return unlockedImages ? replaceCanvasImages(labelled, unlockedImages) : labelled;
+		return unlockedImages
+			? replaceCanvasImages(labelled, unlockedImages)
+			: drive.display(labelled);
 	});
 	const restrictedDocId = $derived.by(() => {
 		const url = source?.syntheticCanvases.find(
@@ -330,8 +337,7 @@
 		if (linkedPages[0]) onPageJump(linkedPages[0].pageId);
 	}
 
-	async function addImages(text: string) {
-		const input = await loadImageSource(text);
+	async function addImages(input: ImageSourceInput) {
 		const added = await ensureManifestSource({
 			transcriptionId,
 			manifestUrl: input.manifestUrl,
@@ -415,19 +421,59 @@
 		});
 	}
 
+	const hasActiveReads = $derived(reads.some(read => read.state !== 'failed'));
+	const eligible = $derived.by(() => {
+		if (!source || !onRead || hasActiveReads || canvases.length < 2) return [];
+		const restricted = new Set(
+			source.syntheticCanvases
+				.filter(
+					item =>
+						restrictedImageDocId(item.image_url) && !unlockedImages?.[item.image_url]
+				)
+				.map(item => item.canvas_id)
+		);
+		return canvases.filter(
+			item => !pageNamesByCanvas.has(item.canvasId) && !restricted.has(item.canvasId)
+		);
+	});
+	let batch = $state.raw<{ sourceId: string; remaining: number } | null>(null);
+	let checking = $state(false);
+
 	function readShownImage() {
+		if (!htrAccess.token) enteringToken = 'to read';
+		else if (shownImage && !linkedPages.length) onRead?.([shownImage]);
+	}
+
+	function reviewBatch() {
 		if (!htrAccess.token) {
-			enteringToken = 'to read';
+			enteringToken = 'to batch';
 			return;
 		}
-		if (!shownImage || !labelledManifest) return;
-		const image = shownImage;
-		const urls = canvasImageUrls(labelledManifest, image.canvas.canvasId);
+		if (!source || checking) return;
+		const sourceId = source.id;
+		checking = true;
 		void attempt(async () => {
-			onRead?.({
-				image,
-				urls: csntmService ? [await csntmFullImageUrl(csntmService)] : urls,
-			});
+			try {
+				batch = { sourceId, remaining: await countPagesLeft() };
+			} finally {
+				checking = false;
+			}
+		});
+	}
+
+	function startBatch() {
+		if (!source || batch?.sourceId !== source.id || !eligible.length) return;
+		const ref = { id: source.id, manifestUrl: source.manifestUrl };
+		batch = null;
+		onRead?.(eligible.map(canvas => ({ source: ref, canvas })));
+	}
+
+	async function reopenDrive() {
+		const id = drive.accountId;
+		if (!id) return;
+		await attempt(async () => {
+			const files = await pickDriveImages(id);
+			if (files.length) drive.useAccount(id);
 		});
 	}
 
@@ -439,6 +485,8 @@
 	function removeSource() {
 		return attempt(async () => {
 			if (!source) return;
+			if (reads.some(read => read.image.source.id === source?.id && read.state !== 'failed'))
+				throw new Error('Finish HTR or cancel queued images before removing this set.');
 			const confirmed = window.confirm(
 				`Remove the images “${source.label}”? Their page pairings and annotations are removed too. The transcribed text stays.`
 			);
@@ -694,12 +742,12 @@
 					{/if}
 				{:else}
 					<p class="text-muted">No page yet. Type in the empty page to start it.</p>
-					{#if onRead && !restrictedDocId}
+					{#if onRead && !restrictedDocId && (!drive.active || drive.accountId)}
 						<button
 							type="button"
 							class="btn btn-soft btn-xs"
 							title="Transcribes Greek minuscule"
-							disabled={isReadingShownImage}
+							disabled={hasActiveReads || drive.loading || !!drive.error}
 							onclick={readShownImage}>HTR this image</button
 						>
 					{/if}
@@ -719,9 +767,96 @@
 					>
 				{/each}
 			{/if}
+			{#if eligible.length && (!drive.active || drive.accountId) && batch?.sourceId !== source.id}
+				<button
+					type="button"
+					disabled={checking || !!drive.error}
+					class="btn btn-primary btn-xs"
+					onclick={reviewBatch}
+					>{checking
+						? 'Checking allowance…'
+						: `HTR ${eligible.length} unpaired ${eligible.length === 1 ? 'image' : 'images'}…`}</button
+				>
+			{/if}
 		</div>
 
-		<ReadStatus {reads} onDismiss={onDismissRead} />
+		<ReadStatus
+			{reads}
+			onQueue={action => {
+				if (action === 'resume' && !htrAccess.token) enteringToken = 'to save';
+				else onQueue(action);
+			}}
+			onDismiss={onDismissRead}
+		/>
+		{#if batch && batch.sourceId === source.id && eligible.length}
+			<section
+				class="space-y-2 border-b border-base-300 bg-base-200 px-3 py-3 text-sm"
+				aria-label="Confirm batch HTR"
+			>
+				<h3 class="font-medium">
+					Read {eligible.length} unpaired {eligible.length === 1 ? 'image' : 'images'} in order?
+				</h3>
+				<p>
+					{batch.remaining} pages left on your token. A two-page image uses two pages. HTR stops
+					when the allowance runs out.
+				</p>
+				<p>
+					These images will be sent to the reading service for Greek minuscule. If you
+					close the transcription, the queue resumes when you reopen it in this browser.
+				</p>
+				<div class="flex justify-end gap-2">
+					<button
+						type="button"
+						class="btn btn-sm btn-ghost"
+						onclick={() => (batch = null)}>Cancel</button
+					>
+					<button
+						type="button"
+						class="btn btn-sm btn-primary"
+						disabled={batch.remaining === 0 || !!drive.error}
+						onclick={startBatch}>Start HTR</button
+					>
+				</div>
+			</section>
+		{/if}
+		{#if drive.active}
+			<div class="flex flex-wrap items-center gap-2 px-3 py-1 text-sm">
+				{#if !drive.accounts.length}
+					<button type="button" class="btn btn-sm" onclick={() => beginSignIn('google')}
+						>Sign in to Google Drive</button
+					>
+				{:else if drive.accounts.length > 1}
+					<select
+						aria-label="Google account for images"
+						class="select select-sm w-auto"
+						value={drive.accountId ?? ''}
+						onchange={event => drive.useAccount(event.currentTarget.value)}
+					>
+						<option disabled value="">Choose a Google account</option>
+						{#each drive.accounts as account (account.id)}<option value={account.id}
+								>{account.email}</option
+							>{/each}
+					</select>
+				{/if}
+				{#if drive.loading}<span role="status">Opening image from Google Drive…</span>
+				{:else if drive.error}
+					<span class="text-error" role="alert">{drive.error}</span>
+					<button
+						type="button"
+						class="btn btn-xs"
+						onclick={() => drive.useAccount(drive.accountId ?? '')}>Retry</button
+					>
+					{#if drivePickerConfigured}<button
+							type="button"
+							class="btn btn-xs"
+							onclick={reopenDrive}>Choose again in Drive</button
+						>{/if}
+					<button type="button" class="btn btn-xs" onclick={() => beginSignIn('google')}
+						>Reconnect Google Drive</button
+					>
+				{/if}
+			</div>
+		{/if}
 
 		{#if notice}
 			<div
@@ -773,9 +908,10 @@
 			>
 				<HtrTokenForm
 					onAccepted={() => {
-						const reads = enteringToken === 'to read';
+						const action = enteringToken;
 						enteringToken = null;
-						if (reads) void readShownImage();
+						if (action === 'to read') readShownImage();
+						if (action === 'to batch') reviewBatch();
 					}}
 					onCancel={() => (enteringToken = null)}
 				/>
