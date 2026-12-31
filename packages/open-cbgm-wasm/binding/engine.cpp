@@ -868,7 +868,7 @@ val optimize_substemma(const string & wit_id) {
 		require_open();
 		require_witness(cache_db, wit_id);
 		witness wit = get_witness(cache_db, wit_id, filter_excluded_wit_ids);
-		list<set_cover_solution> substemmata = wit.get_substemmata(0, true);
+		list<set_cover_solution> substemmata = wit.get_substemmata(0, true, set_cover_tie_policy::any_minimum);
 		if (substemmata.empty()) {
 			return val::null();
 		}

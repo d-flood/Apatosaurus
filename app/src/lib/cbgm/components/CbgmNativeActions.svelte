@@ -61,7 +61,7 @@
 
 <div class="space-y-4">
 	<p class="text-sm text-muted">
-		Export the frozen input XML with the open-cbgm v2.1 commands for this analysis's settings,
+		Export the frozen input XML with the open-cbgm v3.0 commands for this analysis's settings,
 		to compute it on a workstation or cluster.
 	</p>
 	<div class="flex flex-wrap gap-2">

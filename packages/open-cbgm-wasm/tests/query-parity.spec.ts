@@ -52,7 +52,7 @@ function nativeSubstemmata(output: string, witness: string) {
 }
 
 describe.each(runs)(
-	'query parity with native open-cbgm v2.1: $fixture',
+	'query parity with native open-cbgm v3.0: $fixture',
 	({ fixture, settings }) => {
 		let engine: CbgmEngine;
 		let cache: Uint8Array;

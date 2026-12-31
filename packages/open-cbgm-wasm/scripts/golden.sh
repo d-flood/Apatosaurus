@@ -5,7 +5,7 @@ EMSDK_IMAGE=emscripten/emsdk:4.0.10
 PACKAGE_DIR=$(cd "$(dirname "$0")/.." && pwd)
 
 docker run --rm -u "$(id -u):$(id -g)" -v "$PACKAGE_DIR:/package" -w /package "$EMSDK_IMAGE" sh -euc '
-git -c advice.detachedHead=false clone -q --depth 1 --branch v2.1 https://github.com/jjmccollum/open-cbgm-standalone /tmp/upstream
+git -c advice.detachedHead=false clone -q --depth 1 --branch v3.0 https://github.com/jjmccollum/open-cbgm-standalone /tmp/upstream
 rm -rf /tmp/upstream/lib/open-cbgm
 cp -r vendor/open-cbgm /tmp/upstream/lib/open-cbgm
 cmake -S /tmp/upstream -B /tmp/build -DCMAKE_BUILD_TYPE=Release > /dev/null

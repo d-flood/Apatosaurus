@@ -5,7 +5,7 @@ import { createCbgmEngine, type CbgmEngine } from '../src/index';
 import { computeCache, dumpTables, expectedTable, readFixture, runs } from './support';
 
 describe.each(runs)(
-	'coherence parity with native open-cbgm v2.1: $fixture',
+	'coherence parity with native open-cbgm v3.0: $fixture',
 	({ fixture, settings }) => {
 		let engine: CbgmEngine;
 		let cache: Uint8Array;

@@ -20,7 +20,7 @@ export type WitnessResult = Uint8Array | SubstemmaRow;
 type CheckpointKey = { analysisId: string; phase: ComputationPhase };
 
 export const CBGM_ENGINE_BUILD =
-	'sha256:25d60cbf3db57a2eafa095932611443dd90f6160893626ba9590043288098f77';
+	'sha256:e7fde88611dd7a2607cabb356b5902e1c296a2f703c38b574e2f431a343c7478';
 
 type StoredRequest = {
 	analysisId: string;
