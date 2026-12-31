@@ -274,7 +274,7 @@ describe('offline cache policy', () => {
 		expect(
 			hasCorpusStorageHeadroom({
 				usage: 10 * 1024 * 1024,
-				quota: 100 * 1024 * 1024,
+				quota: 10 * 1024 * 1024 + CORPUS_APPROXIMATE_BYTES,
 			})
 		).toBe(true);
 		expect(hasCorpusStorageHeadroom({ usage: null, quota: null })).toBe(true);
