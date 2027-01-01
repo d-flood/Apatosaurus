@@ -1954,6 +1954,21 @@ describe('tei-transcription package', () => {
 		);
 	});
 
+	it.each(['altZ', 'comm'])('round-trips %s corrector readings', type => {
+		const xml = wrapInTei(`
+			<pb n="1r"/><cb n="1"/><lb/>
+			<app>
+				<rdg type="orig" hand="firsthand"><w>δι</w></rdg>
+				<rdg type="${type}" hand="corrector3"><w>δια</w></rdg>
+			</app>
+		`);
+
+		const exported = serializeTei(fromProseMirror(toProseMirror(parseTei(xml))));
+		expect(compactXml(exported)).toContain(
+			compactXml(`<rdg type="${type}" hand="corrector3"><w>δια</w></rdg>`)
+		);
+	});
+
 	it('round-trips mixed corr and alt readings from 1739-style apparatus', () => {
 		const xml = wrapInTei(`
 			<pb n="1r"/>

@@ -20,10 +20,6 @@ export function isSimpleCorrectionApp(appElement: Element): boolean {
 	}
 
 	for (const rdg of Array.from(appElement.getElementsByTagName('rdg')) as Element[]) {
-		const type = rdg.getAttribute('type');
-		if (type && type !== 'orig' && type !== 'corr' && type !== 'alt') {
-			return false;
-		}
 		if (rdg.getAttribute('wit')) {
 			return false;
 		}
