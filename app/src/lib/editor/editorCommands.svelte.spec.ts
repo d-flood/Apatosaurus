@@ -1,3 +1,4 @@
+import { parseTei, serializeProseMirrorToTei, toProseMirror } from '@apatosaurus/tei-transcription';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { describe, expect, it } from 'vitest';
 
@@ -18,6 +19,7 @@ import {
 	buildMetamarkAttrs,
 	buildSpaceAttrs,
 	buildTeiMilestoneAttrs,
+	deletePage,
 	describeMetamarkTarget,
 	getCurrentMilestoneValues,
 	getMetamarkInsertContext,
@@ -430,5 +432,91 @@ describe('editorCommands against a multi-page fixture', () => {
 		} finally {
 			editor.destroy();
 		}
+	});
+});
+
+describe('deletePage', () => {
+	const book = { type: 'book', attrs: { book: 'Rom' } };
+	const chapter = (n: string) => ({ type: 'chapter', attrs: { book: 'Rom', chapter: n } });
+	const verse = (c: string, n: string) => ({
+		type: 'verse',
+		attrs: { book: 'Rom', chapter: c, verse: n },
+	});
+	const text = (value: string) => ({ type: 'text', text: value });
+	const label = { type: 'fw', attrs: { type: 'pageNum', content: [text('12')] } };
+
+	function readingsAfterDeletingSecondPage(pages: any[][]): string[] {
+		const editor = createTestEditor(
+			editorDocument({
+				pages: pages.map((content, index) =>
+					editorPlainPage({
+						pageId: `page-${index}`,
+						pageName: `${index}r`,
+						columns: [editorColumn({ lines: [editorLine({ content })] })],
+					})
+				),
+			})
+		);
+		try {
+			const [first, second] = [0, 1].map(index => editor.state.doc.child(index));
+			const tr = editor.state.tr;
+			deletePage(tr, { node: second, pos: first.nodeSize });
+			editor.view.dispatch(tr);
+			const readings: string[] = [];
+			const saved = toProseMirror(parseTei(serializeProseMirrorToTei(editor.getJSON())));
+			for (const page of saved.content ?? [])
+				for (const column of page.content ?? [])
+					for (const line of column.content ?? [])
+						for (const { type, attrs, text } of line.content ?? []) {
+							if (type === 'verse')
+								readings.push(`${attrs!.chapter}:${attrs!.verse} `);
+							else if (text?.trim()) readings[readings.length - 1] += text.trim();
+						}
+			return readings;
+		} finally {
+			editor.destroy();
+		}
+	}
+
+	it.each([
+		{
+			name: 'keeps later verses in the chapter the page began',
+			pages: [
+				[book, chapter('4'), verse('4', '25'), text('a')],
+				[chapter('5'), verse('5', '1'), text('b')],
+				[verse('5', '2'), text('c')],
+			],
+			expected: ['4:25 a', '5:2 c'],
+		},
+		{
+			name: 'keeps the rest of a verse that the page began, past a page label',
+			pages: [
+				[book, chapter('4'), verse('4', '25'), text('a')],
+				[chapter('5'), verse('5', '1'), text('b')],
+				[label, text('c'), verse('5', '2'), text('d')],
+			],
+			expected: ['4:25 a', '5:1 c', '5:2 d'],
+		},
+		{
+			name: 'carries nothing when the next page begins its own chapter',
+			pages: [
+				[book, chapter('4'), verse('4', '25'), text('a')],
+				[chapter('5'), verse('5', '1'), text('b')],
+				[chapter('6'), verse('6', '1'), text('c')],
+			],
+			expected: ['4:25 a', '6:1 c'],
+		},
+		{
+			name: 'keeps later verses in a chapter when a blank page follows',
+			pages: [
+				[book, chapter('4'), verse('4', '25'), text('a')],
+				[chapter('5'), verse('5', '1'), text('b')],
+				[],
+				[verse('5', '2'), text('c')],
+			],
+			expected: ['4:25 a', '5:2 c'],
+		},
+	])('$name', ({ pages, expected }) => {
+		expect(readingsAfterDeletingSecondPage(pages)).toEqual(expected);
 	});
 });

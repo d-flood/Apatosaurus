@@ -1,5 +1,6 @@
 import type { Editor } from '@tiptap/core';
-import { NodeSelection } from '@tiptap/pm/state';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
+import { NodeSelection, type Transaction } from '@tiptap/pm/state';
 import { nanoid } from 'nanoid';
 
 import {
@@ -385,6 +386,37 @@ export function insertMilestoneNode(
 
 	editor.chain().focus().insertContent({ type, attrs }).run();
 	return 'ok';
+}
+
+const MILESTONE_RANKS: Record<string, number> = { book: 0, chapter: 1, verse: 2 };
+
+/** Keeps the text after the page under the book, chapter and verse the page began. */
+export function deletePage(
+	tr: Transaction,
+	{ node: page, pos }: { node: ProseMirrorNode; pos: number }
+): void {
+	let milestones: ProseMirrorNode[] = [];
+	page.descendants(node => {
+		const rank = MILESTONE_RANKS[node.type.name];
+		if (rank === undefined) return;
+		milestones = [...milestones.filter(({ type }) => MILESTONE_RANKS[type.name] < rank), node];
+	});
+	tr.delete(pos, pos + page.nodeSize);
+	if (!milestones.length) return;
+
+	let found = false;
+	tr.doc.nodesBetween(pos, tr.doc.content.size, (node, nodePos) => {
+		if (found) return false;
+		if (!node.isInline) return true;
+		if (node.type.name === 'fw' || (node.isText && !node.text?.trim())) return false;
+		found = true;
+		const rank = MILESTONE_RANKS[node.type.name] ?? Infinity;
+		tr.insert(
+			nodePos,
+			milestones.filter(({ type }) => MILESTONE_RANKS[type.name] < rank)
+		);
+		return false;
+	});
 }
 
 function selectionHasMeaningfulText(editor: Editor): boolean {

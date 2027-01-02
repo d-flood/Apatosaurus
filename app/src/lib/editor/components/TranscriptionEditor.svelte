@@ -47,6 +47,7 @@
 		buildSpaceAttrs,
 		buildTeiMilestoneAttrs,
 		countUnconfirmedVerses,
+		deletePage as deletePageCommand,
 		getCurrentMilestoneValues,
 		hasUnconfirmedText,
 		insertMetamarkForSelection,
@@ -496,7 +497,7 @@
 				const page = findPageById(state.doc, pageId);
 				if (!page) return false;
 
-				tr.delete(page.pos, page.pos + page.node.nodeSize);
+				deletePageCommand(tr, page);
 				return true;
 			})
 			.run();
