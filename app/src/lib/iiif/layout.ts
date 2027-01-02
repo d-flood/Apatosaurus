@@ -3,8 +3,11 @@ function layoutKey(transcriptionId: string) {
 }
 
 export function savedImagesOpen(transcriptionId: string): boolean | undefined {
-	const layout = window.localStorage.getItem(layoutKey(transcriptionId));
-	return layout ? JSON.parse(layout).open : undefined;
+	try {
+		return JSON.parse(window.localStorage.getItem(layoutKey(transcriptionId)) ?? '{}').open;
+	} catch {
+		return undefined;
+	}
 }
 
 export function saveImagesOpen(transcriptionId: string, open: boolean) {

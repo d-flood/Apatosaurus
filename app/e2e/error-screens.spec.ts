@@ -49,19 +49,20 @@ test('missing documents link back to their lists', async ({ page }) => {
 test('a crashed page keeps the navbar working', async ({ page }) => {
 	await page.goto('/transcription/new');
 	await startTranscribing(page, 'Crash test', 'P1');
-	const id = new URL(page.url()).pathname.split('/').at(-1);
-	await page.evaluate(
-		key => localStorage.setItem(key, 'not json'),
-		`transcription:${id}:iiif-layout`
-	);
-	await page.reload();
+	const primary = page.getByRole('navigation', { name: 'Primary' });
+	const transcriptions = await primary
+		.getByRole('link', { name: 'Transcriptions' })
+		.getAttribute('href');
+	await page.addInitScript(() => {
+		// The transcriptions list formats dates while it renders.
+		Date.prototype.toLocaleDateString = () => {
+			throw new Error('Render failed');
+		};
+	});
+	await page.goto(transcriptions!);
 	await expect(page.getByRole('heading', { name: 'This page stopped working' })).toBeVisible();
 
-	await page
-		.getByRole('navigation', { name: 'Primary' })
-		.getByRole('link', { name: 'Transcriptions' })
-		.click();
-	await expect(page).toHaveURL('/projects');
+	await primary.getByRole('link', { name: 'Collations' }).click();
+	await expect(page.getByRole('heading', { name: 'Collations', exact: true })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'This page stopped working' })).toHaveCount(0);
-	await expect(page.getByRole('main')).toBeVisible();
 });
