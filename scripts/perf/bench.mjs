@@ -338,17 +338,22 @@ function collationListQueryMetrics(name) {
 async function measureCollationList(projectId, collationUrl) {
 	const path = new URL(collationUrl).pathname.replace(/\/alignment$/, '');
 	const row = `ul.list > li.list-row a[href$="${path}"]`;
+	const section = name =>
+		page
+			.getByRole('navigation', { name: 'Primary' })
+			.getByRole('link', { name, exact: true })
+			.click();
 	await pageLoad(
 		'collations list (1)',
 		`${BASE}/projects/${projectId}/collations`,
 		row,
 		1,
-		'Open',
+		undefined,
 		collationListQueryMetrics
 	);
 	for (let i = 1; i <= 3; i++) {
 		phase = 'prepare collation list navigation';
-		await page.locator('.tabs').getByRole('link', { name: 'Transcriptions', exact: true }).click();
+		await section('Transcriptions');
 		await waitRendered('ul[aria-label="Transcriptions"] > li', WITS.length);
 		await workerIdle();
 		const name = `collations list (1): client navigation ${i}`;
@@ -357,8 +362,8 @@ async function measureCollationList(projectId, collationUrl) {
 			window.__actionStart = null;
 			window.__armed = true;
 		});
-		await page.locator('.tabs').getByRole('link', { name: 'Collations', exact: true }).click();
-		const readyAt = await waitRendered(row, 1, 'Open');
+		await section('Collations');
+		const readyAt = await waitRendered(row, 1);
 		const clickedAt = await page.evaluate(() => window.__actionStart);
 		if (clickedAt == null || readyAt < clickedAt) throw new Error('Missing collation navigation timing.');
 		await workerIdle();
@@ -536,7 +541,7 @@ const waitSaved = () =>
 
 async function benchmark() {
 	console.log('witnesses', WITS.length, WITS.join(' '));
-	await pageLoad('dashboard: first visit', `${BASE}/`, 'main a', 1, 'Create your first project');
+	await pageLoad('dashboard: first visit', `${BASE}/`, 'main h1', 1, 'What would you like to do?');
 	let projectId;
 	await step('create project', async () => {
 		await hardGoto(`${BASE}/projects`);
@@ -546,18 +551,17 @@ async function benchmark() {
 		projectId = page.url().match(/projects\/([^/]+)\//)[1];
 	});
 
-	await hardGoto(`${BASE}/transcription/igntp?projectId=${projectId}`);
-	await page.getByRole('heading', { name: 'Import Provided Transcriptions' }).waitFor();
+	await hardGoto(`${BASE}/transcription/import?projectId=${projectId}&source=igntp`);
+	await page.getByRole('searchbox', { name: 'Search the IGNTP library' }).fill('_Rom.xml');
 	await workerIdle();
 	for (const witness of WITS)
-		await page.getByRole('checkbox', { name: `NT_GRC_${witness}_Rom.xml`, exact: true }).check();
+		await page.getByRole('checkbox', { name: `NT_GRC_${witness}_Rom.xml` }).check();
 	phase = 'import';
 	const importStart = performance.now();
-	await page.getByRole('button', { name: /Import Selected/ }).click();
+	await page.getByRole('button', { name: `Add ${WITS.length} transcriptions` }).click();
 	await page
-		.getByText(new RegExp(`^Imported ${WITS.length}, skipped 0,\\s+failed 0`))
-		.first()
-		.waitFor({ state: 'attached', timeout: T });
+		.getByRole('heading', { name: `${WITS.length} added`, exact: true })
+		.waitFor({ timeout: T });
 	record('import', performance.now() - importStart);
 	await workerIdle();
 	storage.afterImport = await storageUse();
@@ -577,20 +581,21 @@ async function benchmark() {
 	);
 	await step('settings page', async () => {
 		await hardGoto(`${BASE}/projects/${projectId}/settings`);
-		await page.getByRole('heading', { name: 'Project Collation Settings' }).waitFor({ timeout: T });
+		await page.getByRole('heading', { name: 'How texts are compared' }).waitFor({ timeout: T });
 	});
 	await pageLoad(
 		'collations list (empty)',
 		`${BASE}/projects/${projectId}/collations`,
-		'div.rounded-box',
+		'p.font-medium',
 		1,
 		'No collations in this project yet.',
 		collationListQueryMetrics
 	);
-	await step('setup: verses listed', async () => {
-		await page.locator('a.btn-primary', { hasText: 'New Collation' }).click();
-		await page.getByRole('heading', { name: 'Textual Scope' }).waitFor({ timeout: T });
-		await page.getByText('Loading verses...').waitFor({ state: 'hidden', timeout: T });
+	await step('new collation: verses listed', async () => {
+		await page.getByRole('link', { name: 'New collation', exact: true }).click();
+		await page
+			.getByRole('button', { name: /^Rom(ans)? 8:28, / })
+			.waitFor({ timeout: T });
 	});
 	const dismiss = page
 		.getByRole('region', { name: 'Storage' })
@@ -598,33 +603,13 @@ async function benchmark() {
 		.filter({ visible: true });
 	if (await dismiss.count()) await dismiss.first().click();
 
-	await step('setup: pick Rom 8:28 → witnesses', async () => {
-		await page.getByPlaceholder('Search by book, chapter, verse, or identifier').fill('8:28');
-		await page
-			.locator('section', { has: page.getByRole('heading', { name: 'Verse Selector' }) })
-			.getByRole('button', { name: /Rom 8:28\b/ })
-			.first()
-			.click();
-		await page.getByText('Loading witnesses...').waitFor({ timeout: 5000 }).catch(() => {});
-		await page.getByText('Loading witnesses...').waitFor({ state: 'hidden', timeout: T });
-		await page.locator('tbody tr').nth(WITS.length - 1).waitFor({ timeout: T });
-	});
-	const rows = page.locator('tbody tr');
-	await rows.filter({ hasText: '20001' }).first().getByRole('radio').click();
-	await page.getByRole('textbox', { name: /Segment name/ }).fill('Rom 8:28');
+	await page.getByRole('button', { name: /^Rom(ans)? 8:28, / }).click();
 	await workerIdle();
-
 	let collationUrl;
-	await step(
-		'proceed → alignment visible',
-		async () => {
-			await page.getByRole('button', { name: 'Proceed to Alignment' }).click();
-			await page.getByRole('button', { name: 'Re-align', exact: true }).waitFor({ timeout: T });
-		},
-		{ idle: false }
-	);
-	await step('proceed → URL settled', async () => {
+	await step('collate → alignment visible', async () => {
+		await page.getByRole('button', { name: 'Collate 1 verse', exact: true }).click();
 		await page.waitForURL(/\/collation\/[^/]+\/alignment$/, { timeout: T });
+		await page.getByRole('button', { name: 'Re-align', exact: true }).waitFor({ timeout: T });
 		collationUrl = page.url();
 	});
 	console.log('heap after alignment', await heapMb(), 'MB');
@@ -666,7 +651,7 @@ async function benchmark() {
 	await measureCollationList(projectId, collationUrl);
 	await step('settings page (with collation)', async () => {
 		await hardGoto(`${BASE}/projects/${projectId}/settings`);
-		await page.getByRole('heading', { name: 'Project Collation Settings' }).waitFor({ timeout: T });
+		await page.getByRole('heading', { name: 'How texts are compared' }).waitFor({ timeout: T });
 	});
 
 	for (const witness of ['01', '2006'].filter(witness => WITS.includes(witness))) {
@@ -675,8 +660,7 @@ async function benchmark() {
 		await workerIdle();
 		await step(`editor: open ${witness}`, async () => {
 			await transcriptionRows()
-				.filter({ has: page.locator('div.font-serif', { hasText: new RegExp(`Romans in ${witness}$`) }) })
-				.getByRole('link', { name: 'Open' })
+				.getByRole('link', { name: new RegExp(`Romans in ${witness}$`) })
 				.click();
 			await page.locator('.ProseMirror').first().waitFor({ timeout: T });
 		});
@@ -978,15 +962,18 @@ async function benchmark() {
 		import.meta.url
 	);
 	await new FakeGoogleSignIn().install(context);
+	// Navigation preload bypasses Playwright routes, including the fake sign-in.
+	await page.evaluate(async () =>
+		(await navigator.serviceWorker.ready).navigationPreload.disable()
+	);
 	await workerIdle();
 	await step('sync: move into project location', async () => {
-		await page
-			.getByRole('region', { name: 'Storage', exact: true })
-			.getByRole('button', { name: 'Sign in with Google Drive' })
-			.click();
-		const dialog = page.getByRole('dialog', { name: 'Back up projects' });
+		await page.goto(`${BASE}/data`);
+		await page.getByRole('button', { name: 'Sign in with Google Drive' }).click();
+		const dialog = page.getByRole('dialog', { name: 'Sync projects' });
 		await dialog.waitFor({ timeout: T });
-		await dialog.getByRole('button', { name: 'Move', exact: true }).click();
+		await dialog.getByRole('checkbox', { name: `Bench ${N}` }).check();
+		await dialog.getByRole('button', { name: 'Start syncing', exact: true }).click();
 		await dialog.waitFor({ state: 'hidden', timeout: T });
 	});
 
@@ -1004,7 +991,7 @@ async function benchmark() {
 	phase = `after ${idle}`;
 
 	await hardGoto(`${BASE}/projects/${projectId}/settings`);
-	await page.getByRole('heading', { name: 'Project Collation Settings' }).waitFor({ timeout: T });
+	await page.getByRole('heading', { name: 'How texts are compared' }).waitFor({ timeout: T });
 	await workerIdle();
 	const duringSync = 'sync: transcriptions page during sync';
 	await step(
