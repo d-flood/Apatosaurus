@@ -4,11 +4,14 @@ import { render } from 'vitest-browser-svelte';
 
 import type { CollationDocument } from '$lib/collation/collation-document';
 import type { CoherenceSettings } from '@apatosaurus/open-cbgm-wasm';
-import type { CbgmInput } from '$lib/cbgm/cbgm-input';
+import type { CbgmCollationApparatus, CbgmInput } from '$lib/cbgm/cbgm-input';
 import type { CbgmCollationSnapshot } from '$lib/db/repositories/cbgm-analyses';
 
-const mocks = vi.hoisted(() => ({ buildCbgmInput: vi.fn() }));
-vi.mock('$lib/cbgm/cbgm-input', () => ({ buildCbgmInput: mocks.buildCbgmInput }));
+const mocks = vi.hoisted(() => ({ assembleCbgmInput: vi.fn() }));
+vi.mock('$lib/cbgm/cbgm-input', () => ({
+	buildCbgmCollationApparatus: (document: CollationDocument) => ({ document }),
+	assembleCbgmInput: mocks.assembleCbgmInput,
+}));
 
 import CbgmAnalysisForm from './CbgmAnalysisForm.svelte';
 
@@ -22,8 +25,8 @@ function snapshot(collationId: string): CbgmCollationSnapshot {
 	};
 }
 
-function input(documents: CollationDocument[]): CbgmInput {
-	const blocked = documents.some(document => document.meta.collationId === 'rom-2');
+function input(collations: CbgmCollationApparatus[]): CbgmInput {
+	const blocked = collations.some(({ document }) => document.meta.collationId === 'rom-2');
 	return {
 		tei: blocked ? null : '<TEI/>',
 		witnesses: ['P46', '01'],
@@ -40,7 +43,7 @@ const onStart = vi.fn(async () => undefined);
 
 beforeEach(() => {
 	onStart.mockClear();
-	mocks.buildCbgmInput.mockImplementation(input);
+	mocks.assembleCbgmInput.mockImplementation(input);
 });
 
 function renderForm(collations: CbgmCollationSnapshot[]) {
@@ -80,8 +83,8 @@ it('defaults manual exclusions, lets scholars change them, and keeps recompute e
 		{ id: 'version', siglum: 'Syriac', treatment: 'full' as const, includeInCbgm: false },
 		{ id: 'father', siglum: 'Origen', treatment: 'fragmentary' as const, includeInCbgm: true },
 	];
-	mocks.buildCbgmInput.mockImplementation((documents, settings: CoherenceSettings) => ({
-		...input(documents),
+	mocks.assembleCbgmInput.mockImplementation((collations, settings: CoherenceSettings) => ({
+		...input(collations),
 		witnesses: ['P46', '01', 'Syriac', 'Origen'],
 		blockingUnits: settings.excludedWitnesses.includes('Syriac')
 			? []

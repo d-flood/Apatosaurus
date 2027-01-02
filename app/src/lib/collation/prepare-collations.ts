@@ -4,6 +4,7 @@ import {
 	getProject,
 	getProjectTranscriptionIds,
 } from '$lib/db/client';
+import type { CreateCollationInput } from '$lib/db/repositories/collations';
 import type { CollationSegment } from './collation-document';
 import { gatherWitnessesForSegment } from './collation-runner';
 import { parseProjectCollationSettings } from './project-settings';
@@ -30,6 +31,8 @@ export interface PrepareCollationsResult {
 	failures: { verseIdentifier: string; message: string }[];
 }
 
+type PreparedCollation = CreateCollationInput & { id: string };
+
 /** Aligns and saves one collation for each verse. Verses saved before an abort stay. */
 export async function prepareCollations(input: {
 	projectId: string;
@@ -55,7 +58,10 @@ export async function prepareCollations(input: {
 	const createdIds: string[] = [];
 	const failures: PrepareCollationsResult['failures'] = [];
 
-	async function prepare({ verseIdentifier, groupPath }: PrepareVerseEntry) {
+	async function prepare({
+		verseIdentifier,
+		groupPath,
+	}: PrepareVerseEntry): Promise<PreparedCollation> {
 		const gathered = await gatherWitnessesForSegment(
 			{ members: [verseIdentifier] },
 			transcriptionIds,
@@ -80,7 +86,6 @@ export async function prepareCollations(input: {
 			},
 			align: input.align,
 		});
-		if (input.signal?.aborted) return;
 
 		const collationId = crypto.randomUUID();
 		const segment: CollationSegment = {
@@ -100,7 +105,7 @@ export async function prepareCollations(input: {
 			// A scholar who collates a single verse is already looking at it.
 			markUnconfirmed: input.verses.length > 1,
 		});
-		await createCollation({
+		return {
 			id: collationId,
 			projectId: input.projectId,
 			title: verseIdentifier,
@@ -108,22 +113,34 @@ export async function prepareCollations(input: {
 			segment,
 			document,
 			groupPath,
-			sortKey: firstSortKey + createdIds.length,
-			now: new Date().toISOString(),
-		});
-		createdIds.push(collationId);
+		};
 	}
 
-	for (const [completed, entry] of input.verses.entries()) {
+	// Settles rather than rejects, as nothing awaits the verse after the one that stops the run.
+	const start = (entry: PrepareVerseEntry | undefined) =>
+		entry && Promise.allSettled([prepare(entry)]);
+
+	let next = start(input.verses[0]);
+	for (const [completed, { verseIdentifier }] of input.verses.entries()) {
 		if (input.signal?.aborted) break;
-		const { verseIdentifier } = entry;
 		input.onProgress?.({
 			completed,
 			total: input.verses.length,
 			currentVerse: verseIdentifier,
 		});
+		// Aligns the following verse while this one saves.
+		const current = next!;
+		next = start(input.verses[completed + 1]);
 		try {
-			await prepare(entry);
+			const [prepared] = await current;
+			if (prepared.status === 'rejected') throw prepared.reason;
+			if (input.signal?.aborted) break;
+			await createCollation({
+				...prepared.value,
+				sortKey: firstSortKey + createdIds.length,
+				now: new Date().toISOString(),
+			});
+			createdIds.push(prepared.value.id);
 		} catch (cause) {
 			failures.push({
 				verseIdentifier,

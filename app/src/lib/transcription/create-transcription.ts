@@ -47,36 +47,57 @@ function buildTranscriptionRecord(input: CreateTranscriptionInput) {
 
 const BATCH_CHARACTERS = 2_000_000;
 const BATCH_COUNT = 8;
+const MAX_SENDING = 4;
 
+/** Groups new transcriptions into requests, and keeps a few requests under way at once. */
 export function createTranscriptionBatch() {
 	type Entry = {
 		record: ReturnType<typeof buildTranscriptionRecord>;
 		settled: (outcome: { id: string } | { error: unknown }) => void;
 	};
-	const pending: Entry[] = [];
+	const sending = new Set<Promise<void>>();
+	let pending: Entry[] = [];
 	let characters = 0;
-	async function flush() {
-		if (!pending.length) return;
-		const batch = pending.splice(0);
-		characters = 0;
+	let unsettled = 0;
+
+	async function create(batch: Entry[]) {
+		const settle = (outcome: (index: number) => Parameters<Entry['settled']>[0]) => {
+			unsettled -= batch.length;
+			for (const [index, entry] of batch.entries()) entry.settled(outcome(index));
+		};
 		try {
 			const ids = await createTranscriptions(batch.map(entry => entry.record));
-			for (const [index, entry] of batch.entries()) entry.settled({ id: ids[index] });
+			settle(index => ({ id: ids[index] }));
 		} catch (error) {
-			for (const entry of batch) entry.settled({ error });
+			settle(() => ({ error }));
 		}
+	}
+
+	async function send() {
+		if (!pending.length) return;
+		const request = create(pending).finally(() => sending.delete(request));
+		sending.add(request);
+		pending = [];
+		characters = 0;
+		if (sending.size >= MAX_SENDING) await Promise.race(sending);
 	}
 
 	async function add(input: CreateTranscriptionInput, settled: Entry['settled']) {
 		const record = buildTranscriptionRecord(input);
 		const size = record.contentJson.length;
-		if (characters + size > BATCH_CHARACTERS) await flush();
+		if (characters + size > BATCH_CHARACTERS) await send();
 		pending.push({ record, settled });
+		unsettled += 1;
 		characters += size;
-		if (pending.length >= BATCH_COUNT || characters >= BATCH_CHARACTERS) await flush();
+		if (pending.length >= BATCH_COUNT || characters >= BATCH_CHARACTERS) await send();
 	}
 
-	return { add, flush };
+	async function flush() {
+		await send();
+		await Promise.all(sending);
+	}
+
+	return { add, flush, unsettled: () => unsettled };
 }
 
 export async function createTranscriptionRecord(input: CreateTranscriptionInput): Promise<string> {

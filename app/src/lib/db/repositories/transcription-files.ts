@@ -1,3 +1,4 @@
+import type { Memo } from '@apatosaurus/tei-transcription';
 import type { Kysely } from 'kysely';
 
 import {
@@ -6,8 +7,8 @@ import {
 	TRANSCRIPTION_FORMAT,
 	type StoredTranscriptionDocument,
 } from '$lib/transcription/content';
+import { createPageReuse } from '$lib/transcription/page-reuse';
 import {
-	parseTranscriptionTei,
 	parseTranscriptionTeiVersion,
 	rewriteTranscriptionTeiVersion,
 	serializeTranscriptionTei,
@@ -24,14 +25,20 @@ import { documentCanonicalPath, documentVersionPath } from '$lib/storage/documen
 import type { Database } from '../types.generated';
 import { createId } from './id';
 import {
+	insertPreparedTranscription,
+	prepareNewTranscription,
+	type PreparedTranscription,
+} from './new-transcription';
+import {
 	assertNoDocumentFileProblem,
 	getTranscriptionContentHash,
 	upsertDocumentFingerprint,
 	writeTeiFile,
 } from './document-fingerprints';
 import { replaceIiifRows } from './iiif';
-import { transcriptionIndexRowsFromPrimary } from './index-rebuild';
+import { transcriptionIndexRowsFromPrimary } from './index-documents';
 import { ensureDefaultProject } from './project-bootstrap';
+import { loadIndexedTranscriptionContent } from './transcription-content';
 import { withNewProjectDocuments, writeProjectManifestFile } from './project-files';
 import { withProjectWriteLock } from './project-locks';
 import {
@@ -59,6 +66,7 @@ import {
 	type VerseIndexRebuildFailure,
 	type VerseIndexRebuildResult,
 } from './transcriptions';
+import { documentJobs } from '../document-jobs';
 import type { DbExecutor } from '../worker-kysely';
 import type { TranscriptionIiif } from '$lib/storage/formats/transcription-tei-iiif';
 
@@ -85,7 +93,7 @@ export async function saveWorkingTranscriptionContent(
 	input: UpdateTranscriptionContentInput,
 	storeOptions: StoreOperationOptions = {}
 ): Promise<{ verseSetChanged: boolean }> {
-	const document = normalizeWorkingTranscriptionContent(input, input.id);
+	const { document, memo } = workingTranscriptionContent(input);
 	const updatedAt = input.updatedAt ?? new Date().toISOString();
 	const context = await loadTranscriptionFileContext(db, input.id);
 	const metadata = await loadProjectTranscriptionMetadata(db, context.projectTranscriptionId);
@@ -99,7 +107,7 @@ export async function saveWorkingTranscriptionContent(
 			updatedAt
 		),
 		storeOptions,
-		true
+		{ contentCoerced: true, memo }
 	);
 	await touchProject(db, context.projectId, updatedAt);
 	return result;
@@ -200,12 +208,13 @@ async function writeTeiCurrent(
 	context: TranscriptionFileContext,
 	payload: ProjectTranscriptionPayload,
 	storeOptions: StoreOperationOptions,
-	contentCoerced = false
+	{ contentCoerced = false, memo }: { contentCoerced?: boolean; memo?: Memo } = {}
 ): Promise<{ verseSetChanged: boolean }> {
 	const path = documentCanonicalPath('transcription', context.projectTranscriptionId);
 	await assertNoDocumentFileProblem(db, path);
 	const { record, ...serialized } = await serializeTranscriptionTeiWithRecord(payload, {
 		contentCoerced,
+		memo,
 	});
 	const fingerprint = await writeTeiFile(
 		{
@@ -217,13 +226,18 @@ async function writeTeiCurrent(
 		},
 		storeOptions
 	);
-	const rows = transcriptionIndexRowsFromPrimary(context.projectId, record);
+	const document = record.content_json as unknown as StoredTranscriptionDocument;
+	const rows = transcriptionIndexRowsFromPrimary(context.projectId, record, {
+		...record,
+		content_json: null,
+	});
 	return inTransaction(db, async trx => {
 		const result = await replaceTranscriptionIndexRows(
 			trx,
 			context.transcriptionId,
 			rows,
-			record.content_json as unknown as StoredTranscriptionDocument
+			document,
+			memo
 		);
 		await upsertDocumentFingerprint(trx, { ...fingerprint, rows_verified: 0 });
 		return result;
@@ -262,7 +276,8 @@ export async function verifyTranscriptionIndexRows(
 	db: Kysely<Database>,
 	transcriptionId: string,
 	storeOptions: StoreOperationOptions = {},
-	schedule: <T>(run: () => Promise<T>) => Promise<T> = run => run()
+	schedule: <T>(run: () => Promise<T>) => Promise<T> = run => run(),
+	readRows: typeof documentJobs.readTranscriptionRows = documentJobs.readTranscriptionRows
 ): Promise<VerificationResult> {
 	const skipped = { status: 'skipped' as const, warnings: [] };
 	const read = await schedule(async () => {
@@ -284,9 +299,7 @@ export async function verifyTranscriptionIndexRows(
 		storeOptions
 	);
 	if ((await hashContent(xml)) !== fingerprint.file_hash) return skipped;
-	const payload = parseTranscriptionTei(xml);
-	const rows = transcriptionIndexRowsFromPrimary(context.projectId, payload);
-	const contentHash = await hashContent(rows.transcription.content_json);
+	const { rows, contentHash } = await readRows(context.projectId, xml);
 	return schedule(() =>
 		inTransaction<VerificationResult>(db, async trx => {
 			// Another tab can replace Current while this worker parses the file.
@@ -298,13 +311,18 @@ export async function verifyTranscriptionIndexRows(
 			if (!current || current.rows_verified || current.file_hash !== fingerprint.file_hash)
 				return skipped;
 			const matches = await indexRowsMatch(trx, transcriptionId, rows, contentHash);
-			if (!matches)
-				await replaceTranscriptionIndexRows(
-					trx,
-					transcriptionId,
-					rows,
-					payload.content_json as unknown as StoredTranscriptionDocument
-				);
+			if (!matches) {
+				// A replace keeps chunks by their recorded hash, which damaged chunks still carry.
+				await trx
+					.deleteFrom('transcription_slice_chunks')
+					.where('transcription_id', '=', transcriptionId)
+					.execute();
+				await trx
+					.deleteFrom('transcription_verse_index_state')
+					.where('transcription_id', '=', transcriptionId)
+					.execute();
+				await replaceTranscriptionIndexRows(trx, transcriptionId, rows);
+			}
 			await trx
 				.updateTable('document_file_fingerprints')
 				.set({ rows_verified: 1 })
@@ -340,12 +358,8 @@ async function indexRowsMatch(
 		.where('id', '=', transcriptionId)
 		.executeTakeFirst();
 	if (!stored || !sameFields(stored, rows.transcription)) return false;
-	const state = await db
-		.selectFrom('transcription_verse_index_state')
-		.select('indexed_content_hash')
-		.where('transcription_id', '=', transcriptionId)
-		.executeTakeFirst();
-	if (state?.indexed_content_hash !== contentHash) return false;
+	const content = await loadIndexedTranscriptionContent(db, transcriptionId).catch(() => null);
+	if (content?.contentHash !== contentHash) return false;
 	for (const [table, expected] of iiifTables(rows)) {
 		const changes = await changedRowsById(db, table, transcriptionId, expected);
 		if (changes.changed.length || changes.stale.length) return false;
@@ -370,7 +384,8 @@ export async function replaceTranscriptionIndexRows(
 	trx: DbExecutor,
 	transcriptionId: string,
 	rows: TranscriptionIndexRows,
-	document?: StoredTranscriptionDocument
+	document?: StoredTranscriptionDocument,
+	memo?: Memo
 ): Promise<{ verseSetChanged: boolean }> {
 	const { id: _id, ...transcription } = rows.transcription;
 	await trx
@@ -419,11 +434,10 @@ export async function replaceTranscriptionIndexRows(
 			.insertInto('iiif_canvas_annotations')
 			.values(annotations.changed as TranscriptionIndexRows['canvasAnnotations'])
 			.execute();
-	const contentJson = rows.transcription.content_json;
 	return replaceTranscriptionVerseIndexRows(
 		trx,
 		transcriptionId,
-		document ? { document, contentJson } : contentJson
+		document ? { document, memo } : rows.contentJson
 	);
 }
 
@@ -545,21 +559,38 @@ export async function createTranscriptionsWithFilesResult(
 	const defaultId = inputs.some(input => !input.projectId?.trim())
 		? await ensureDefaultProject(db, storeOptions)
 		: '';
-	const prepared = inputs.map(input =>
-		splitImportedIiif({ ...input, projectId: input.projectId?.trim() || defaultId })
+	const resolved = inputs.map(input => ({
+		...input,
+		projectId: input.projectId?.trim() || defaultId,
+	}));
+	return insertNewTranscriptions(
+		db,
+		resolved,
+		await Promise.all(resolved.map(prepareNewTranscription)),
+		storeOptions
 	);
-	const projectIds = inputs.map(input => input.projectId?.trim() || defaultId);
+}
+
+/** Writes each transcription as prepared, or from its input where `prepared` holds null. */
+export async function insertNewTranscriptions(
+	db: Kysely<Database>,
+	inputs: Array<CreateTranscriptionInput & { projectId: string }>,
+	prepared: Array<PreparedTranscription | null>,
+	storeOptions: StoreOperationOptions = {}
+): Promise<PersistenceResult<string[]>> {
+	const projectIds = inputs.map(input => input.projectId);
 	return withNewProjectDocuments(db, projectIds, storeOptions, async (trx, staged) => {
-		const ids = await createTranscriptions(
-			trx,
-			prepared.map(entry => entry.input)
-		);
+		const ids: string[] = [];
 		const warnings: PersistenceWarning[] = [];
-		for (const [index, id] of ids.entries()) {
-			const iiif = prepared[index].iiif;
+		for (const [index, entry] of prepared.entries()) {
+			if (entry) {
+				ids.push(await insertPreparedTranscription(trx, entry, staged));
+				continue;
+			}
+			const { input, iiif } = splitImportedIiif(inputs[index]);
+			const [id] = await createTranscriptions(trx, [input]);
+			ids.push(id);
 			if (iiif) await replaceIiifRows(trx, id, iiif, new Date().toISOString());
-		}
-		for (const id of ids) {
 			const context = await loadTranscriptionFileContext(trx, id);
 			const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
 				trx,
@@ -860,7 +891,6 @@ export async function loadTranscriptionWithWorkingFile(
 	const basedOn = currentRevisionId && currentContentHash;
 	return {
 		...record,
-		workingHash: await hashContent(record.content_json),
 		current_revision_id: basedOn ? currentRevisionId : '',
 		current_content_hash: basedOn ? currentContentHash : '',
 	};
@@ -1077,19 +1107,21 @@ async function assertFileMissing(path: string, storeOptions: StoreOperationOptio
 	throw new Error(`Refusing to overwrite existing history file ${path}.`);
 }
 
-function normalizeWorkingTranscriptionContent(
-	input: {
-		contentJson?: string;
-		document?: StoredTranscriptionDocument | null;
-	},
-	transcriptionId: string
-): StoredTranscriptionDocument {
-	const document = input.document
-		? coerceTranscriptionDocument(input.document)
-		: coerceTranscriptionDocument(input.contentJson || EMPTY_TRANSCRIPTION_DOC);
-	if (!document)
-		throw new Error(`Transcription ${transcriptionId} content is missing or invalid.`);
-	return document;
+const reusePages = createPageReuse();
+
+function workingTranscriptionContent({
+	id,
+	document: given,
+	contentJson,
+}: UpdateTranscriptionContentInput): { document: StoredTranscriptionDocument; memo?: Memo } {
+	if (!given && contentJson) {
+		const content = reusePages(id, contentJson);
+		if (content) return content;
+	}
+	const document = coerceTranscriptionDocument(given ?? EMPTY_TRANSCRIPTION_DOC);
+	if (!document || (!given && contentJson))
+		throw new Error(`Transcription ${id} content is missing or invalid.`);
+	return { document };
 }
 
 function emptyToNull(value: string | null): string | null {

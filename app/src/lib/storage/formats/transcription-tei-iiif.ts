@@ -1,4 +1,10 @@
-import type { TeiElementNode, TeiNode, TranscriptionPage } from '@apatosaurus/tei-transcription';
+import {
+	unmemoized,
+	type Memo,
+	type TeiElementNode,
+	type TeiNode,
+	type TranscriptionPage,
+} from '@apatosaurus/tei-transcription';
 
 import type { JsonObject, JsonValue } from '../envelope';
 import type { ProjectTranscriptionPayload } from './project-transcription';
@@ -68,7 +74,8 @@ export function buildIiifNodes(iiif: TranscriptionIiif): TeiElementNode[] {
 
 export function withIiifPageFacs(
 	pages: TranscriptionPage[],
-	links: PageCanvasLink[]
+	links: PageCanvasLink[],
+	memo: Memo = unmemoized
 ): TranscriptionPage[] {
 	const pointers = new Map<string, string[]>();
 	for (const link of [...links].sort(comparePageCanvasLinks)) {
@@ -79,13 +86,16 @@ export function withIiifPageFacs(
 	}
 	return pages.map(page => {
 		const appFacs = page.pageId ? pointers.get(page.pageId) : undefined;
-		if (!appFacs) return page;
-		const facs = [
-			...facsTokens(page.teiAttrs?.facs).filter(token => !appFacs.includes(token)),
-			...appFacs,
-		].join(' ');
-		return { ...page, teiAttrs: { ...pbAttrsAsSerialized(page), facs } };
+		return appFacs ? memo(pageWithFacs, page, ...appFacs) : page;
 	});
+}
+
+function pageWithFacs(page: TranscriptionPage, ...appFacs: string[]): TranscriptionPage {
+	const facs = [
+		...facsTokens(page.teiAttrs?.facs).filter(token => !appFacs.includes(token)),
+		...appFacs,
+	].join(' ');
+	return { ...page, teiAttrs: { ...pbAttrsAsSerialized(page), facs } };
 }
 
 // Mirrors the attributes the pb serializer adds so a parsed pb keeps the same attribute order.
@@ -99,22 +109,26 @@ function pbAttrsAsSerialized(page: TranscriptionPage): Record<string, string> {
 
 export function withoutIiifPageFacs(
 	pages: TranscriptionPage[],
-	appSurfaceIds: Set<string>
+	appSurfaceIds: Set<string>,
+	memo: Memo = unmemoized
 ): TranscriptionPage[] {
 	const isAppFacs = (token: string) => token.startsWith('#') && appSurfaceIds.has(token.slice(1));
 	return pages.map(page => {
 		const tokens = facsTokens(page.teiAttrs?.facs);
 		if (!tokens.some(isAppFacs)) return page;
-		const kept = tokens.filter(token => !isAppFacs(token)).join(' ');
-		const teiAttrs = Object.fromEntries(
-			Object.entries(page.teiAttrs!).flatMap(([key, value]) =>
-				key !== 'facs' ? [[key, value]] : kept ? [[key, kept]] : []
-			)
-		);
-		return Object.keys(teiAttrs).length > 0
-			? { ...page, teiAttrs }
-			: { ...page, teiAttrs: undefined };
+		return memo(pageKeepingFacs, page, tokens.filter(token => !isAppFacs(token)).join(' '));
 	});
+}
+
+function pageKeepingFacs(page: TranscriptionPage, kept: string): TranscriptionPage {
+	const teiAttrs = Object.fromEntries(
+		Object.entries(page.teiAttrs!).flatMap(([key, value]) =>
+			key !== 'facs' ? [[key, value]] : kept ? [[key, kept]] : []
+		)
+	);
+	return Object.keys(teiAttrs).length > 0
+		? { ...page, teiAttrs }
+		: { ...page, teiAttrs: undefined };
 }
 
 export function parseIiifNodes(nodes: TeiElementNode[]): TranscriptionIiif {

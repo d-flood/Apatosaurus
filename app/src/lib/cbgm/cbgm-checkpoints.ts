@@ -20,7 +20,7 @@ export type WitnessResult = Uint8Array | SubstemmaRow;
 type CheckpointKey = { analysisId: string; phase: ComputationPhase };
 
 export const CBGM_ENGINE_BUILD =
-	'sha256:e7fde88611dd7a2607cabb356b5902e1c296a2f703c38b574e2f431a343c7478';
+	'sha256:dc9dc56d01d3a20ac836146282c226ad6e33e196f7a3a534cfff9429d0204e94';
 
 type StoredRequest = {
 	analysisId: string;
@@ -36,8 +36,32 @@ const REQUEST_FILE = 'request.json';
 const INPUT_FILE = 'input.xml';
 const CACHE_FILE = 'cache.sqlite';
 const WITNESSES_FOLDER = 'witnesses';
-const ROWS_SUFFIX = '.rows';
-const SUBSTEMMA_SUFFIX = '.json';
+const ROWS_SUFFIX = '.batch';
+const SUBSTEMMATA_SUFFIX = '.batch.json';
+
+function packRows(batch: [string, Uint8Array][]): Uint8Array {
+	const index = new TextEncoder().encode(
+		JSON.stringify(batch.map(([siglum, rows]) => [siglum, rows.byteLength]))
+	);
+	const size = batch.reduce((total, [, rows]) => total + rows.byteLength, 4 + index.byteLength);
+	const packed = new Uint8Array(size);
+	new DataView(packed.buffer).setUint32(0, index.byteLength);
+	packed.set(index, 4);
+	let offset = 4 + index.byteLength;
+	for (const [, rows] of batch) {
+		packed.set(rows, offset);
+		offset += rows.byteLength;
+	}
+	return packed;
+}
+
+function unpackRows(packed: Uint8Array): [string, Uint8Array][] {
+	let offset = 4 + new DataView(packed.buffer, packed.byteOffset).getUint32(0);
+	const index: [string, number][] = JSON.parse(
+		new TextDecoder().decode(packed.subarray(4, offset))
+	);
+	return index.map(([siglum, size]) => [siglum, packed.slice(offset, (offset += size))]);
+}
 
 export type CbgmCheckpoints = ReturnType<typeof cbgmCheckpoints>;
 
@@ -141,27 +165,39 @@ export function cbgmCheckpoints(backend?: StoreBackend) {
 			const results = new Map<string, WitnessResult>();
 			for (const entry of await list(file(key, WITNESSES_FOLDER))) {
 				if (entry.name.endsWith(ROWS_SUFFIX)) {
-					const siglum = decodeURIComponent(entry.name.slice(0, -ROWS_SUFFIX.length));
-					results.set(siglum, await readFileBytes(entry.path, options));
-				} else if (entry.name.endsWith(SUBSTEMMA_SUFFIX)) {
-					const row: SubstemmaRow = JSON.parse(await readTextFile(entry.path, options));
-					results.set(row.witness, row);
+					for (const [siglum, rows] of unpackRows(
+						await readFileBytes(entry.path, options)
+					))
+						results.set(siglum, rows);
+				} else if (entry.name.endsWith(SUBSTEMMATA_SUFFIX)) {
+					const rows: SubstemmaRow[] = JSON.parse(
+						await readTextFile(entry.path, options)
+					);
+					for (const row of rows) results.set(row.witness, row);
 				}
 			}
 			return results;
 		},
 
-		saveResult(key: CheckpointKey, siglum: string, result: WitnessResult): Promise<void> {
-			const stem = encodeURIComponent(siglum);
-			return result instanceof Uint8Array
+		saveResults(
+			{ analysisId, phase }: CheckpointKey,
+			results: ReadonlyMap<string, WitnessResult>
+		): Promise<void> {
+			const batch = [...results];
+			const stem = encodeURIComponent(batch[0][0]);
+			return phase === 'coherence'
 				? writeFileBytesAtomic(
-						file(key, WITNESSES_FOLDER, `${stem}${ROWS_SUFFIX}`),
-						result,
+						file({ analysisId, phase }, WITNESSES_FOLDER, `${stem}${ROWS_SUFFIX}`),
+						packRows(batch as [string, Uint8Array][]),
 						options
 					)
 				: writeTextFileAtomic(
-						file(key, WITNESSES_FOLDER, `${stem}${SUBSTEMMA_SUFFIX}`),
-						JSON.stringify(result),
+						file(
+							{ analysisId, phase },
+							WITNESSES_FOLDER,
+							`${stem}${SUBSTEMMATA_SUFFIX}`
+						),
+						JSON.stringify(batch.map(([, row]) => row)),
 						options
 					);
 		},

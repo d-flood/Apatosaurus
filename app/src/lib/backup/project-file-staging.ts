@@ -30,7 +30,7 @@ import { hashCanonicalPayload } from '$lib/storage/canonical-json';
 import {
 	isCbgmSidecarFile,
 	projectFileText,
-	writeProjectFileAtomic,
+	writeProjectFilesManifestLast,
 	type ProjectFileContent,
 } from './project-archive';
 
@@ -108,13 +108,7 @@ export async function stageAndValidateProjectFiles(
 		}),
 		storeOptions
 	);
-	for (const entry of normalized) {
-		await writeProjectFileAtomic(
-			joinStorePath(stagingPath, entry.path),
-			entry.content,
-			storeOptions
-		);
-	}
+	await writeProjectFilesManifestLast(stagingPath, normalized, storeOptions);
 
 	const quarantinedFiles: StoreQuarantineRecord[] = [];
 	const entries: ValidatedStagedProjectEntry[] = [];

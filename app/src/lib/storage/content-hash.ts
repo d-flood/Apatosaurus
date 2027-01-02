@@ -11,6 +11,16 @@ export async function hashContent(content: string | Uint8Array): Promise<string>
 		.join('')}`;
 }
 
+export function concatBytes(parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
+	const bytes = new Uint8Array(parts.reduce((length, part) => length + part.byteLength, 0));
+	let offset = 0;
+	for (const part of parts) {
+		bytes.set(part, offset);
+		offset += part.byteLength;
+	}
+	return bytes;
+}
+
 export interface FileFingerprint {
 	contentHash: string;
 	size: number;

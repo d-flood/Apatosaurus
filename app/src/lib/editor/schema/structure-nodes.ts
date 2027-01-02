@@ -4,7 +4,8 @@ import {
 	setLineWrapped,
 } from '$lib/editor/structure';
 import { Node } from '@tiptap/core';
-import { parseJsonAttr } from './node-views';
+import type { NodeViewConstructor } from '@tiptap/pm/view';
+import { nodeViewPlugin, parseJsonAttr, renderNodeDom } from './node-views';
 
 export const Manuscript = Node.create({
 	name: 'manuscript',
@@ -186,6 +187,23 @@ function buildContentExpression(content: readonly string[]): string {
 	return `(${content.join(' | ')})*`;
 }
 
+function createLineNodeView(): NodeViewConstructor {
+	const templates = new Map<string, HTMLElement>();
+	return node => {
+		const { lineId, wrapped, 'paragraph-start': paragraphStart, teiAttrs } = node.attrs;
+		const shape = `${!lineId} ${!wrapped} ${!paragraphStart}`;
+		let template = templates.get(shape);
+		if (!template) {
+			template = renderNodeDom(node);
+			templates.set(shape, template);
+		}
+		const dom = template.cloneNode(true) as HTMLElement;
+		if (lineId) dom.setAttribute('data-line-id', lineId);
+		dom.setAttribute('data-tei-attrs', JSON.stringify(teiAttrs || {}));
+		return { dom, contentDOM: dom.firstChild as HTMLElement };
+	};
+}
+
 export const Line = Node.create({
 	name: 'line',
 	content: buildContentExpression(MAIN_LINE_CONTENT_NODES),
@@ -212,6 +230,9 @@ export const Line = Node.create({
 				0,
 			],
 		];
+	},
+	addProseMirrorPlugins() {
+		return [nodeViewPlugin(this.name, createLineNodeView())];
 	},
 	addAttributes() {
 		return {

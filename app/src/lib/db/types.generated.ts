@@ -303,7 +303,6 @@ export interface Transcriptions {
 	title: string;
 	siglum: string;
 	description: string;
-	content_json: string;
 	format: string;
 	created_at: string;
 	updated_at: string;

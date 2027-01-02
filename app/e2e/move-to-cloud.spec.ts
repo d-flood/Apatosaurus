@@ -29,20 +29,8 @@ async function createTranscription(page: Page, projectId: string): Promise<void>
 async function apatosaurusFilePaths(harness: FakeGoogleSignIn): Promise<string[]> {
 	const root = harness.drive.findByName('Apatosaurus');
 	if (!root) return [];
-	const token = await harness.drive.tokens.getAccessToken();
 	const list = async (parentId: string, prefix: string): Promise<string[]> => {
-		const params = new URLSearchParams({
-			q: `'${parentId}' in parents and trashed = false`,
-			pageSize: '100',
-			supportsAllDrives: 'true',
-		});
-		const response = await harness.drive.fetch(
-			`https://www.googleapis.com/drive/v3/files?${params}`,
-			{ headers: { Authorization: `Bearer ${token}` } }
-		);
-		const { files } = (await response.json()) as {
-			files: { id: string; name: string; mimeType: string }[];
-		};
+		const files = await harness.listDriveFolder(parentId);
 		const nested = await Promise.all(
 			files.map(file =>
 				file.mimeType === 'application/vnd.google-apps.folder'

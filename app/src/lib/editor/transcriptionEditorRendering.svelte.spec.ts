@@ -5,7 +5,12 @@ import { NodeSelection } from '@tiptap/pm/state';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { importTEIDocument } from '$lib/tei/tei-importer';
-import { editorDocument } from '$lib/testing/editorFixtures';
+import {
+	editorColumn,
+	editorDocument,
+	editorLine,
+	editorPlainPage,
+} from '$lib/testing/editorFixtures';
 import { createTestEditor, mountTranscriptionEditor } from '$lib/testing/editorHarnesses.svelte';
 import { coerceTranscriptionDocument } from '$lib/transcription/content';
 import witness2006Tei from '../../../static/igntp/Romans_Greek_transcriptions/NT_GRC_2006_Rom.xml?raw';
@@ -602,6 +607,67 @@ function elementSignatures(root: Element): string[] {
 			])
 		);
 }
+
+describe('repeated lines and notes', () => {
+	const note = { type: 'teiAtom', attrs: { tag: 'note', summary: 'note', text: 'commentary' } };
+
+	function createRepeatedLinesEditor() {
+		const lines = [
+			{},
+			{ teiAttrs: { n: '2' } },
+			{ wrapped: true },
+			{ 'paragraph-start': true },
+			{ lineId: null },
+			{ wrapped: true, 'paragraph-start': true },
+		].map((attrs, index) =>
+			editorLine({ lineId: `line-${index}`, attrs, content: [structuredClone(note)] })
+		);
+		return createTestEditor(
+			editorDocument({ pages: [editorPlainPage({ columns: [editorColumn({ lines })] })] })
+		);
+	}
+
+	function expectRenderedDom(editor: Editor) {
+		const rendered = document.createElement('div');
+		rendered.appendChild(
+			DOMSerializer.fromSchema(editor.schema).serializeFragment(editor.state.doc.content)
+		);
+		expect(elementSignatures(editor.view.dom)).toEqual(elementSignatures(rendered));
+	}
+
+	it('renders every line shape as renderHTML does', () => {
+		const editor = createRepeatedLinesEditor();
+		try {
+			expectRenderedDom(editor);
+		} finally {
+			editor.destroy();
+		}
+	});
+
+	it('updates one of several equal notes without touching the others', () => {
+		const editor = createRepeatedLinesEditor();
+		try {
+			const positions: number[] = [];
+			editor.state.doc.descendants((node, pos) => {
+				if (node.type.name === 'teiAtom') positions.push(pos);
+			});
+			const notes = () => [...editor.view.dom.querySelectorAll('.tei-atom-node')];
+			const before = notes();
+			for (const text of ['first edit', 'second edit']) {
+				editor.view.dispatch(
+					editor.state.tr.setNodeMarkup(positions[1], undefined, { ...note.attrs, text })
+				);
+				expect(notes().map(element => element.getAttribute('data-text'))).toEqual(
+					positions.map((_, index) => (index === 1 ? text : 'commentary'))
+				);
+				expectRenderedDom(editor);
+			}
+			expect(notes().every((element, index) => element === before[index])).toBe(true);
+		} finally {
+			editor.destroy();
+		}
+	});
+});
 
 describe('large transcription rendering', () => {
 	it('opens witness 2006 with the same document, structure and ids as its eager build', async () => {

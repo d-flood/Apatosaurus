@@ -8,6 +8,7 @@ import {
 	escapeAttribute,
 	escapeText,
 	textContent,
+	type ApparatusTeiExportInput,
 	type ApparatusTeiUnit,
 } from '$lib/collation/collation-tei';
 import { variationUnitId } from '$lib/collation/collation-unit-id';
@@ -94,10 +95,39 @@ function serializeApp(
 	return `<app n="${escapeAttribute(id)}">${readings.join('')}<note><label>${escapeText(label)}</label>${connectivity}<graph type="directed">${nodes}${arcs}</graph></note></app>`;
 }
 
+export type CbgmCollationApparatus = {
+	document: CollationDocument;
+	apparatus: ApparatusTeiExportInput;
+};
+
+export function buildCbgmCollationApparatus(
+	document: CollationDocument,
+	manualWitnesses: readonly ManualWitnessDefinition[] = []
+): CbgmCollationApparatus {
+	return {
+		document,
+		apparatus: buildApparatusTeiExportInput(document, {
+			manualWitnesses: [...manualWitnesses],
+		}),
+	};
+}
+
 export function buildCbgmInput(
 	collations: CollationDocument[],
 	settings: CoherenceSettings,
 	manualWitnesses: readonly ManualWitnessDefinition[] = []
+): CbgmInput {
+	return assembleCbgmInput(
+		collations.map(document => buildCbgmCollationApparatus(document, manualWitnesses)),
+		settings,
+		manualWitnesses
+	);
+}
+
+export function assembleCbgmInput(
+	collations: CbgmCollationApparatus[],
+	settings: CoherenceSettings,
+	manualWitnesses: readonly ManualWitnessDefinition[]
 ): CbgmInput {
 	const includedCorrectors = new Set(settings.includedCorrectors.map(compactSiglum));
 	const excludedWitnesses = new Set(settings.excludedWitnesses.map(compactSiglum));
@@ -108,7 +138,7 @@ export function buildCbgmInput(
 	const claimedPrefixes = new Set<string>();
 	const blocks: string[] = [];
 
-	for (const document of collations) {
+	for (const { document, apparatus: input } of collations) {
 		const siglumOf = new Map<string, string>();
 		for (const witness of document.setup.witnesses) {
 			if (witness.isExcluded) continue;
@@ -127,9 +157,6 @@ export function buildCbgmInput(
 
 		const segmentName = document.setup.segment.name;
 		const prefix = claimUnitPrefix(segmentName, claimedPrefixes);
-		const input = buildApparatusTeiExportInput(document, {
-			manualWitnesses: [...manualWitnesses],
-		});
 		for (const witness of input.witnesses) {
 			if (witness.isExcluded || siglumOf.has(witness.witnessId)) continue;
 			if (!manualWitnesses.some(manual => manual.id === witness.witnessId)) continue;

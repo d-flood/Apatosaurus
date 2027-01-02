@@ -4,7 +4,11 @@
 	import { untrack } from 'svelte';
 
 	import type { CbgmAnalysisPrefill } from '$lib/cbgm/cbgm-analysis-runs';
-	import { buildCbgmInput } from '$lib/cbgm/cbgm-input';
+	import {
+		assembleCbgmInput,
+		buildCbgmCollationApparatus,
+		type CbgmCollationApparatus,
+	} from '$lib/cbgm/cbgm-input';
 	import type { ManualWitnessDefinition } from '$lib/collation/collation-types';
 	import {
 		resolveReadingTypeVocabulary,
@@ -73,13 +77,18 @@
 	const chosen = $derived(
 		collations.filter(collation => !deselectedCollationIds.includes(collation.collationId))
 	);
-	const input = $derived(
-		buildCbgmInput(
-			chosen.map(collation => collation.document),
-			draft,
-			manualWitnesses
-		)
-	);
+	const apparatusOf = $derived.by(() => {
+		const definitions = manualWitnesses;
+		const built = new Map<CbgmCollationSnapshot, CbgmCollationApparatus>();
+		return (collation: CbgmCollationSnapshot) => {
+			const apparatus =
+				built.get(collation) ??
+				buildCbgmCollationApparatus(collation.document, definitions);
+			built.set(collation, apparatus);
+			return apparatus;
+		};
+	});
+	const input = $derived(assembleCbgmInput(chosen.map(apparatusOf), draft, manualWitnesses));
 	const vocabulary = $derived(
 		resolveReadingTypeVocabulary(readingTypes).filter(type => type.id !== 'omission')
 	);

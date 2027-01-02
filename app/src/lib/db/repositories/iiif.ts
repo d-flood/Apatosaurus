@@ -130,17 +130,6 @@ export async function ensureManifestSource(
 	return rowToManifestSource(row);
 }
 
-export async function getManifestSource(
-	db: DbExecutor,
-	input: ManifestSourceIdInput
-): Promise<ManifestSourceSummary | null> {
-	const row = await selectManifestSources(db)
-		.where('iiif_manifest_sources.transcription_id', '=', input.transcriptionId)
-		.where('iiif_manifest_sources.id', '=', input.manifestSourceId)
-		.executeTakeFirst();
-	return row ? rowToManifestSource(row) : null;
-}
-
 export async function listPageCanvasLinks(
 	db: DbExecutor,
 	transcriptionId: string

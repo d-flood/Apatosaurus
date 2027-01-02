@@ -2,6 +2,7 @@ import {
 	listDirectory,
 	readFileBytes,
 	readTextFile,
+	withDocumentStoreWriterLock,
 	writeFileBytesAtomic,
 	writeTextFileAtomic,
 	type StoreDirectoryEntry,
@@ -10,6 +11,9 @@ import {
 import { isLegacyPath, isPresencePath, joinStorePath, projectFolder } from '$lib/storage/layout';
 import { classifyDocumentPath, documentStorageOfPath } from '$lib/storage/document-files';
 import type { DbExecutor } from '$lib/db/worker-kysely';
+import { mapConcurrently } from './map-concurrently';
+
+const PARALLEL_STORE_WRITES = 4;
 
 export type ProjectFileContent = string | Uint8Array;
 
@@ -137,6 +141,28 @@ export async function writeProjectFileAtomic(
 	return typeof content === 'string'
 		? writeTextFileAtomic(storePath, content, storeOptions)
 		: writeFileBytesAtomic(storePath, content, storeOptions);
+}
+
+/** One writer lock covers the whole batch, since taking it per file would serialize the writes. */
+export async function writeProjectFilesManifestLast(
+	folder: string,
+	files: ReadonlyArray<{ path: string; content: ProjectFileContent }>,
+	storeOptions: StoreOperationOptions = {}
+): Promise<void> {
+	const writeAll = async (lockedOptions: StoreOperationOptions) => {
+		const write = (file: (typeof files)[number]) =>
+			writeProjectFileAtomic(joinStorePath(folder, file.path), file.content, lockedOptions);
+		const isManifest = (file: (typeof files)[number]) => file.path === 'project.json';
+		await mapConcurrently(
+			files.filter(file => !isManifest(file)),
+			write,
+			PARALLEL_STORE_WRITES
+		);
+		for (const manifest of files.filter(isManifest)) await write(manifest);
+	};
+	await (storeOptions.writerLockHeld
+		? writeAll(storeOptions)
+		: withDocumentStoreWriterLock(writeAll, storeOptions));
 }
 
 export function isMissingStoreEntryError(error: unknown): boolean {

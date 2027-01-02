@@ -3,9 +3,9 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
-#include <iterator>
 #include <list>
+#include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -13,11 +13,13 @@
 #include <vector>
 
 #include <emscripten/bind.h>
+#include <emscripten/em_js.h>
 #include <emscripten/val.h>
 #include <roaring/roaring.hh>
 
 #include "apparatus.h"
 #include "compare_witnesses_table.h"
+#include "cover_enumeration.h"
 #include "find_relatives_table.h"
 #include "global_stemma.h"
 #include "local_stemma.h"
@@ -32,6 +34,16 @@ using namespace std;
 using namespace emscripten;
 using roaring::Roaring;
 
+EM_JS_DEPS(file_io, "$FS,$Emval,$UTF8ToString");
+
+EM_JS(void, write_js_bytes, (const char * path, EM_VAL bytes, bool can_own), {
+	FS.writeFile(UTF8ToString(path), Emval.toValue(bytes), { canOwn: can_own });
+});
+
+EM_JS(EM_VAL, read_js_bytes, (const char * path), {
+	return Emval.toHandle(FS.readFile(UTF8ToString(path)));
+});
+
 namespace {
 
 const char * ASSEMBLE_PATH = "/assemble.db";
@@ -43,6 +55,7 @@ bool classic = false;
 bool prepared = false;
 sqlite3 * cache_db = nullptr;
 set<string> filter_excluded_wit_ids;
+optional<list<witness>> flow_witnesses;
 
 class database {
 public:
@@ -115,17 +128,13 @@ string from_uint8_array(const val & array) {
 	return string(bytes.begin(), bytes.end());
 }
 
-void write_file(const char * path, const string & bytes) {
-	ofstream file(path, ios::binary | ios::trunc);
-	file.write(bytes.data(), bytes.size());
-	if (!file) {
-		throw runtime_error(string("Error writing ") + path);
-	}
+// An owned array backs the file directly, so only a file that is never written may own its array.
+void write_file(const char * path, const val & bytes, bool can_own) {
+	write_js_bytes(path, bytes.as_handle(), can_own);
 }
 
-string read_file(const char * path) {
-	ifstream file(path, ios::binary);
-	return string(istreambuf_iterator<char>(file), istreambuf_iterator<char>());
+val read_file(const char * path) {
+	return val::take_ownership(read_js_bytes(path));
 }
 
 void require_prepared() {
@@ -157,6 +166,12 @@ void put_bitmap(string & out, Roaring bitmap) {
 	put_bytes(out, buf);
 }
 
+void put_f32(string & out, float value) {
+	uint32_t bits;
+	memcpy(&bits, &value, sizeof bits);
+	put_u32(out, bits);
+}
+
 class row_reader {
 	const string & bytes;
 	size_t pos = 0;
@@ -184,6 +199,10 @@ public:
 		string value = bytes.substr(pos, size);
 		pos += size;
 		return value;
+	}
+	Roaring bitmap() {
+		string value = chunk();
+		return Roaring::readSafe(value.data(), value.size());
 	}
 	float f32() {
 		uint32_t bits = u32();
@@ -393,31 +412,36 @@ list<string> get_list_wit(sqlite3 * db, const set<string> & excluded_wit_ids) {
 }
 
 bool witness_exists(sqlite3 * db, const string & wit_id) {
-	statement select(db, "SELECT * FROM GENEALOGICAL_COMPARISONS WHERE PRIMARY_WIT=? ORDER BY ROW_ID");
+	statement select(db, "SELECT 1 FROM GENEALOGICAL_COMPARISONS WHERE PRIMARY_WIT=?");
 	sqlite3_bind_text(select.stmt, 1, wit_id.c_str(), -1, SQLITE_STATIC);
 	return select.next_row();
 }
 
 void add_fragmentary_witnesses_to_excluded_set(sqlite3 * db, const int min_extant, set<string> & excluded_wit_ids) {
-	statement select(db, "SELECT * FROM GENEALOGICAL_COMPARISONS WHERE PRIMARY_WIT=SECONDARY_WIT ORDER BY ROW_ID");
+	// Finding the rows in the index first avoids scanning every comparison's blobs.
+	statement select(db, "SELECT COMPARISON.PRIMARY_WIT, COMPARISON.EXTANT FROM GENEALOGICAL_COMPARISONS AS INDEXED "
+			"JOIN GENEALOGICAL_COMPARISONS AS COMPARISON ON COMPARISON.ROWID=INDEXED.ROWID "
+			"WHERE INDEXED.PRIMARY_WIT=INDEXED.SECONDARY_WIT");
 	while (select.next_row()) {
-		if (select.bitmap(3).cardinality() < (uint64_t) min_extant) {
-			excluded_wit_ids.insert(select.text(1));
+		if (select.bitmap(1).cardinality() < (uint64_t) min_extant) {
+			excluded_wit_ids.insert(select.text(0));
 		}
 	}
 }
 
-witness get_witness(sqlite3 * db, const string & wit_id, const set<string> & excluded_wit_ids) {
-	list<genealogical_comparison> comps;
-	statement select(db, "SELECT * FROM GENEALOGICAL_COMPARISONS WHERE PRIMARY_WIT=? ORDER BY ROW_ID");
+list<genealogical_comparison> get_comparisons(sqlite3 * db, const string & wit_id, const set<string> & excluded_wit_ids) {
+	// Ordering here keeps the blobs out of SQLite's sorter.
+	map<int, genealogical_comparison> ordered;
+	statement select(db, "SELECT * FROM GENEALOGICAL_COMPARISONS WHERE PRIMARY_WIT=?");
 	sqlite3_bind_text(select.stmt, 1, wit_id.c_str(), -1, SQLITE_STATIC);
 	while (select.next_row()) {
-		genealogical_comparison comp;
-		comp.primary_wit = select.text(1);
-		comp.secondary_wit = select.text(2);
-		if (excluded_wit_ids.find(comp.secondary_wit) != excluded_wit_ids.end()) {
+		string secondary_wit = select.text(2);
+		if (excluded_wit_ids.find(secondary_wit) != excluded_wit_ids.end()) {
 			continue;
 		}
+		genealogical_comparison & comp = ordered[sqlite3_column_int(select.stmt, 0)];
+		comp.primary_wit = select.text(1);
+		comp.secondary_wit = secondary_wit;
 		comp.extant = select.bitmap(3);
 		comp.agreements = select.bitmap(4);
 		comp.prior = select.bitmap(5);
@@ -426,9 +450,16 @@ witness get_witness(sqlite3 * db, const string & wit_id, const set<string> & exc
 		comp.unclear = select.bitmap(8);
 		comp.explained = select.bitmap(9);
 		comp.cost = float(sqlite3_column_double(select.stmt, 10));
-		comps.push_back(comp);
 	}
-	return witness(wit_id, comps);
+	list<genealogical_comparison> comps;
+	for (auto & entry : ordered) {
+		comps.push_back(std::move(entry.second));
+	}
+	return comps;
+}
+
+witness get_witness(sqlite3 * db, const string & wit_id, const set<string> & excluded_wit_ids) {
+	return witness(wit_id, get_comparisons(db, wit_id, excluded_wit_ids));
 }
 
 void require_witness(sqlite3 * db, const string & wit_id) {
@@ -505,12 +536,27 @@ variation_unit get_variation_unit(sqlite3 * db, const string & vu_id) {
 	return variation_unit(vu_id, label, readings, reading_support, connectivity, ls);
 }
 
-list<witness> get_witnesses(sqlite3 * db, const list<string> & list_wit, const set<string> & excluded_wit_ids) {
-	list<witness> witnesses;
-	for (const string & wit_id : list_wit) {
-		witnesses.push_back(get_witness(db, wit_id, excluded_wit_ids));
+// Textual flow and the global stemma read only the cardinalities of these bitmaps, which ranges keep without their passages.
+Roaring cardinality_range(const Roaring & bitmap) {
+	Roaring range;
+	range.addRange(0, bitmap.cardinality());
+	return range;
+}
+
+list<witness> & get_flow_witnesses() {
+	if (!flow_witnesses) {
+		list<witness> witnesses;
+		for (const string & wit_id : get_list_wit(cache_db, filter_excluded_wit_ids)) {
+			list<genealogical_comparison> comps;
+			for (genealogical_comparison & comp : get_comparisons(cache_db, wit_id, filter_excluded_wit_ids)) {
+				comps.push_back({comp.primary_wit, comp.secondary_wit, cardinality_range(comp.extant), cardinality_range(comp.agreements),
+					cardinality_range(comp.prior), cardinality_range(comp.posterior), Roaring(), Roaring(), Roaring(), comp.cost});
+			}
+			witnesses.push_back(witness(wit_id, comps));
+		}
+		flow_witnesses = std::move(witnesses);
 	}
-	return witnesses;
+	return *flow_witnesses;
 }
 
 unordered_map<string, Roaring> get_undecided_units(sqlite3 * db, const val & undecided) {
@@ -565,6 +611,7 @@ void close_cache() {
 		sqlite3_close(cache_db);
 		cache_db = nullptr;
 	}
+	flow_witnesses.reset();
 	remove(CACHE_PATH);
 }
 
@@ -652,9 +699,7 @@ val compute_witness(const string & siglum) {
 			put_bitmap(out, comp.norel);
 			put_bitmap(out, comp.unclear);
 			put_bitmap(out, comp.explained);
-			uint32_t cost_bits;
-			memcpy(&cost_bits, &comp.cost, sizeof cost_bits);
-			put_u32(out, cost_bits);
+			put_f32(out, comp.cost);
 		}
 		return to_uint8_array(out);
 	});
@@ -666,6 +711,7 @@ val assemble(const val & rows_by_siglum) {
 		remove(ASSEMBLE_PATH);
 		try {
 			database out(ASSEMBLE_PATH, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
+			exec(out.db, "PRAGMA journal_mode=OFF");
 			populate_readings_table(out.db);
 			populate_reading_relations_table(out.db);
 			populate_reading_support_table(out.db);
@@ -676,9 +722,9 @@ val assemble(const val & rows_by_siglum) {
 			remove(ASSEMBLE_PATH);
 			throw;
 		}
-		string bytes = read_file(ASSEMBLE_PATH);
+		val bytes = read_file(ASSEMBLE_PATH);
 		remove(ASSEMBLE_PATH);
-		return to_uint8_array(bytes);
+		return bytes;
 	});
 }
 
@@ -689,7 +735,7 @@ val open_cache(const val & cache, const val & excluded, float proportion_extant)
 		if (proportion_extant < 0.0 || proportion_extant > 1.0) {
 			throw runtime_error("The proportion of extant variation units " + to_string(proportion_extant) + " is not between 0 and 1.");
 		}
-		write_file(CACHE_PATH, from_uint8_array(cache));
+		write_file(CACHE_PATH, cache, true);
 		if (sqlite3_open_v2(CACHE_PATH, &cache_db, SQLITE_OPEN_READONLY, nullptr) != SQLITE_OK) {
 			string message = sqlite3_errmsg(cache_db);
 			close_cache();
@@ -811,6 +857,58 @@ val find_relatives(const string & primary_wit_id, const string & vu_id, const va
 	});
 }
 
+// Upstream breaks ties between equally good substemmata by this row order.
+vector<set_cover_row> get_substemma_rows(const witness & wit) {
+	vector<set_cover_row> rows;
+	for (const string & ancestor_id : wit.get_potential_ancestor_ids()) {
+		genealogical_comparison comp = wit.get_genealogical_comparison_for_witness(ancestor_id);
+		rows.push_back({ancestor_id, comp.agreements, comp.explained, comp.cost});
+	}
+	stable_sort(rows.begin(), rows.end(), [](const set_cover_row & r1, const set_cover_row & r2) {
+		return r1.cost != r2.cost ? r1.cost < r2.cost : r1.agreements.cardinality() > r2.agreements.cardinality();
+	});
+	return rows;
+}
+
+void substemmata_to_json(ostream & out, const string & wit_id, uint64_t primary_extant, const vector<set_cover_row> & rows, const vector<vector<unsigned int>> & covers) {
+	struct substemma {
+		const vector<unsigned int> * members;
+		float cost;
+		uint64_t agreements;
+	};
+	vector<substemma> substemmata;
+	for (const vector<unsigned int> & members : covers) {
+		float cost = 0;
+		Roaring agreements;
+		for (unsigned int member : members) {
+			cost += rows[member].cost;
+			agreements |= rows[member].agreements;
+		}
+		substemmata.push_back({&members, cost, agreements.cardinality()});
+	}
+	sort(substemmata.begin(), substemmata.end(), [](const substemma & s1, const substemma & s2) {
+		if (s1.cost != s2.cost) {
+			return s1.cost < s2.cost;
+		}
+		if (s1.members->size() != s2.members->size()) {
+			return s1.members->size() < s2.members->size();
+		}
+		if (s1.agreements != s2.agreements) {
+			return s1.agreements > s2.agreements;
+		}
+		return *s1.members < *s2.members;
+	});
+	out << "{\"primary_wit\":\"" << wit_id << "\",\"primary_extant\":" << primary_extant << ",\"rows\":[";
+	for (const substemma & s : substemmata) {
+		out << (&s == &substemmata.front() ? "" : ",") << "{\"ancestors\":[";
+		for (unsigned int member : *s.members) {
+			out << (member == s.members->front() ? "\"" : ",\"") << rows[member].id << "\"";
+		}
+		out << "],\"cost\":" << s.cost << ",\"agreements\":" << s.agreements << "}";
+	}
+	out << "]}";
+}
+
 val optimize_substemmata(const string & wit_id, float fixed_ub) {
 	return guarded([&] {
 		require_open();
@@ -819,19 +917,28 @@ val optimize_substemmata(const string & wit_id, float fixed_ub) {
 		if (wit.get_potential_ancestor_ids().empty()) {
 			return val(string("{\"kind\":\"no-potential-ancestors\"}"));
 		}
-		optimize_substemmata_table table(wit, fixed_ub);
-		if (table.get_rows().empty()) {
-			Roaring extant = wit.get_genealogical_comparison_for_witness(wit_id).extant;
+		const vector<set_cover_row> rows = get_substemma_rows(wit);
+		Roaring extant = wit.get_genealogical_comparison_for_witness(wit_id).extant;
+		stringstream out;
+		bool found = false;
+		const auto covers = cover_enumeration(rows, !(fixed_ub > 0)).find(extant, fixed_ub);
+		if (covers) {
+			found = !covers->empty();
+			substemmata_to_json(out, wit_id, extant.cardinality(), rows, *covers);
+		} else {
+			optimize_substemmata_table table(wit, fixed_ub);
+			found = !table.get_rows().empty();
+			table.to_json(out);
+		}
+		if (!found) {
 			Roaring covered;
-			for (const string & potential_ancestor_id : wit.get_potential_ancestor_ids()) {
-				covered |= wit.get_genealogical_comparison_for_witness(potential_ancestor_id).explained;
+			for (const set_cover_row & row : rows) {
+				covered |= row.explained;
 			}
 			if (!(extant ^ covered).isEmpty()) {
 				return val(string("{\"kind\":\"no-data\"}"));
 			}
 		}
-		stringstream out;
-		table.to_json(out);
 		return val(out.str());
 	});
 }
@@ -847,7 +954,7 @@ val textual_flow_dot(const string & vu_id, const string & kind, const val & conn
 			throw runtime_error("The connectivity limit must be a positive integer.");
 		}
 		variation_unit vu = get_variation_unit(cache_db, vu_id);
-		list<witness> witnesses = get_witnesses(cache_db, get_list_wit(cache_db, filter_excluded_wit_ids), filter_excluded_wit_ids);
+		const list<witness> & witnesses = get_flow_witnesses();
 		textual_flow tf = connectivity == -1 ? textual_flow(vu, witnesses) : textual_flow(vu, witnesses, connectivity);
 		stringstream out;
 		if (kind == "flow") {
@@ -863,12 +970,34 @@ val textual_flow_dot(const string & vu_id, const string & kind, const val & conn
 	});
 }
 
-val optimize_substemma(const string & wit_id) {
+val substemma_candidates(const string & wit_id) {
 	return guarded([&] {
 		require_open();
 		require_witness(cache_db, wit_id);
 		witness wit = get_witness(cache_db, wit_id, filter_excluded_wit_ids);
-		list<set_cover_solution> substemmata = wit.get_substemmata(0, true, set_cover_tie_policy::any_minimum);
+		string out;
+		put_bitmap(out, wit.get_genealogical_comparison_for_witness(wit_id).extant);
+		for (const set_cover_row & row : get_substemma_rows(wit)) {
+			put_bytes(out, row.id);
+			put_bitmap(out, row.agreements);
+			put_bitmap(out, row.explained);
+			put_f32(out, row.cost);
+		}
+		return to_uint8_array(out);
+	});
+}
+
+val optimize_substemma(const val & candidates) {
+	return guarded([&] {
+		const string bytes = from_uint8_array(candidates);
+		row_reader reader(bytes);
+		const Roaring extant = reader.bitmap();
+		vector<set_cover_row> rows;
+		while (!reader.done()) {
+			rows.push_back({reader.chunk(), reader.bitmap(), reader.bitmap(), reader.f32()});
+		}
+		list<set_cover_solution> substemmata;
+		set_cover_solver(rows, extant).solve(substemmata, true, set_cover_tie_policy::any_minimum);
 		if (substemmata.empty()) {
 			return val::null();
 		}
@@ -882,7 +1011,7 @@ val optimize_substemma(const string & wit_id) {
 
 val write_substemmata(const val & cache, const val & rows) {
 	return guarded([&] {
-		write_file(SUBSTEMMATA_PATH, from_uint8_array(cache));
+		write_file(SUBSTEMMATA_PATH, cache, false);
 		try {
 			database out(SUBSTEMMATA_PATH, SQLITE_OPEN_READWRITE);
 			exec(out.db, "DROP TABLE IF EXISTS APATOSAURUS_SUBSTEMMATA;"
@@ -902,15 +1031,15 @@ val write_substemmata(const val & cache, const val & rows) {
 			remove(SUBSTEMMATA_PATH);
 			throw;
 		}
-		string bytes = read_file(SUBSTEMMATA_PATH);
+		val bytes = read_file(SUBSTEMMATA_PATH);
 		remove(SUBSTEMMATA_PATH);
-		return to_uint8_array(bytes);
+		return bytes;
 	});
 }
 
 val read_substemmata(const val & cache) {
 	return guarded([&] {
-		write_file(SUBSTEMMATA_PATH, from_uint8_array(cache));
+		write_file(SUBSTEMMATA_PATH, cache, true);
 		val rows = val::array();
 		try {
 			database in(SUBSTEMMATA_PATH, SQLITE_OPEN_READONLY);
@@ -938,7 +1067,7 @@ val global_stemma_dot(const val & substemmata, bool print_lengths, bool flow_str
 		require_open();
 		list<string> list_wit = get_list_wit(cache_db, filter_excluded_wit_ids);
 		set<string> wit_ids(list_wit.begin(), list_wit.end());
-		list<witness> witnesses = get_witnesses(cache_db, list_wit, filter_excluded_wit_ids);
+		list<witness> & witnesses = get_flow_witnesses();
 		for (witness & wit : witnesses) {
 			val ancestors = substemmata.call<val>("get", wit.get_id());
 			if (ancestors.isUndefined()) {
@@ -974,6 +1103,7 @@ EMSCRIPTEN_BINDINGS(open_cbgm) {
 	emscripten::function("findRelatives", &find_relatives);
 	emscripten::function("optimizeSubstemmata", &optimize_substemmata);
 	emscripten::function("textualFlow", &textual_flow_dot);
+	emscripten::function("substemmaCandidates", &substemma_candidates);
 	emscripten::function("optimizeSubstemma", &optimize_substemma);
 	emscripten::function("writeSubstemmata", &write_substemmata);
 	emscripten::function("readSubstemmata", &read_substemmata);

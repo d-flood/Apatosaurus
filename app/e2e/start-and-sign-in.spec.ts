@@ -6,16 +6,7 @@ test.use({ serviceWorkers: 'block' });
 async function apatosaurusFolderNames(harness: FakeGoogleSignIn): Promise<string[]> {
 	const root = harness.drive.findByName('Apatosaurus');
 	if (!root) return [];
-	const params = new URLSearchParams({
-		q: `'${root.id}' in parents and trashed = false`,
-		pageSize: '100',
-		supportsAllDrives: 'true',
-	});
-	const response = await harness.drive.fetch(
-		`https://www.googleapis.com/drive/v3/files?${params}`,
-		{ headers: { Authorization: `Bearer ${await harness.drive.tokens.getAccessToken()}` } }
-	);
-	const { files } = (await response.json()) as { files: { name: string }[] };
+	const files = await harness.listDriveFolder(root.id);
 	return files.map(file => file.name);
 }
 

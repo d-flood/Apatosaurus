@@ -27,6 +27,8 @@ export interface CloudWriteResult {
 
 export interface CloudProviderCapabilities {
 	supportsExpectedRevisionDelete: boolean;
+	parallelReads: number;
+	parallelWrites: number;
 }
 
 export type CloudProviderErrorCode =
@@ -57,6 +59,11 @@ export function isCloudProviderError(
 	return error instanceof CloudProviderError && (code === undefined || error.code === code);
 }
 
+export interface CreateFileOptions {
+	/** The caller found the folder empty and checks it for duplicates afterwards. */
+	intoEmptyFolder?: boolean;
+}
+
 export interface CloudStorageProvider {
 	id: string;
 	name: string;
@@ -73,7 +80,8 @@ export interface CloudStorageProvider {
 	createFile(
 		folderId: string,
 		path: string,
-		content: string | Uint8Array
+		content: string | Uint8Array,
+		options?: CreateFileOptions
 	): Promise<CloudWriteResult>;
 	updateFile(
 		fileId: string,

@@ -89,7 +89,8 @@ export interface CbgmEngine {
 		kind: 'flow' | 'attestations' | 'variants',
 		opts: { connectivityLimit?: number; strengths: boolean }
 	): string;
-	optimizeSubstemma(witness: string): string[] | null;
+	substemmaCandidates(witness: string): Uint8Array;
+	optimizeSubstemma(candidates: Uint8Array): string[] | null;
 	writeSubstemmata(
 		cache: Uint8Array,
 		rows: { witness: string; ancestors: string[]; completedAt: string }[]
@@ -151,7 +152,8 @@ export async function createCbgmEngine(options: CbgmEngineOptions = {}): Promise
 			JSON.parse(unwrap(module.optimizeSubstemmata(witness, maxCost ?? 0))),
 		textualFlow: (unit, kind, opts) =>
 			unwrap(module.textualFlow(unit, kind, opts.connectivityLimit, opts.strengths)),
-		optimizeSubstemma: witness => unwrap(module.optimizeSubstemma(witness)),
+		substemmaCandidates: witness => unwrap(module.substemmaCandidates(witness)),
+		optimizeSubstemma: candidates => unwrap(module.optimizeSubstemma(candidates)),
 		writeSubstemmata: (cache, rows) =>
 			unwrap(
 				module.writeSubstemmata(

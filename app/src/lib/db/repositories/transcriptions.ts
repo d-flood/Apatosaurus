@@ -2,10 +2,12 @@ import { sql, type Kysely, type Selectable } from 'kysely';
 
 import {
 	coerceTranscriptionDocument,
+	encodeTranscriptionDocument,
 	EMPTY_TRANSCRIPTION_DOC,
 	TRANSCRIPTION_FORMAT,
 	type StoredTranscriptionDocument,
 } from '$lib/transcription/content';
+import type { Memo } from '@apatosaurus/tei-transcription';
 import { hashContent } from '$lib/storage/content-hash';
 import { collectDocumentHandOptions } from '$lib/transcription/hands';
 import {
@@ -20,11 +22,13 @@ import type {
 	ProjectTranscriptions,
 	TranscriptionSliceChunks,
 	TranscriptionVerseIndex,
+	TranscriptionVerseIndexState,
 	Transcriptions,
 } from '../types.generated';
 import { ensureDefaultProject } from './project-bootstrap';
 import { createId, requireId } from './id';
-import { loadTranscriptionContentHash } from './revisions';
+import { insertRows, statementBatches } from './insert-rows';
+import { loadIndexedTranscriptionContent } from './transcription-content';
 import type { DbExecutor } from '../worker-kysely';
 
 export type TranscriptionSummary = Omit<
@@ -34,6 +38,7 @@ export type TranscriptionSummary = Omit<
 
 export type TranscriptionRecord = Omit<Selectable<Transcriptions>, 'is_public' | 'tags'> & {
 	workingHash?: string;
+	content_json: string;
 	id: string;
 	is_public: boolean;
 	tags: string[];
@@ -112,7 +117,13 @@ export interface NormalizedTranscriptionContent {
 	document: StoredTranscriptionDocument;
 }
 
-interface ReplaceVerseIndexRowsInput extends NormalizedTranscriptionContent {
+interface VerseIndexContent {
+	document: StoredTranscriptionDocument;
+	contentJson?: string;
+	memo?: Memo;
+}
+
+interface ReplaceVerseIndexRowsInput extends VerseIndexContent {
 	indexedAt?: string;
 	force?: boolean;
 }
@@ -161,7 +172,7 @@ export async function getTranscription(
 		.selectAll()
 		.where('id', '=', id)
 		.executeTakeFirst();
-	return row ? mapTranscription(row) : null;
+	return row ? loadTranscriptionRecord(db, row) : null;
 }
 
 export async function getTranscriptionsByIds(
@@ -175,11 +186,13 @@ export async function getTranscriptionsByIds(
 		.selectAll()
 		.where('id', 'in', uniqueIds)
 		.execute();
-	const byId = new Map(rows.map(row => [row.id, mapTranscription(row)]));
-	return uniqueIds.flatMap(id => {
+	const byId = new Map(rows.map(row => [row.id, row]));
+	const records: TranscriptionRecord[] = [];
+	for (const id of uniqueIds) {
 		const row = byId.get(id);
-		return row ? [row] : [];
-	});
+		if (row) records.push(await loadTranscriptionRecord(db, row));
+	}
+	return records;
 }
 
 export async function createTranscription(
@@ -206,6 +219,7 @@ export async function createTranscriptions(
 				input,
 				projectId,
 				transcription: buildTranscriptionRow(input, projectId),
+				content: normalizeTranscriptionContent(input),
 			};
 		});
 		const transcriptionRows = rows.map(row => row.transcription);
@@ -218,10 +232,12 @@ export async function createTranscriptions(
 			added_at: row.transcription.created_at,
 		}));
 		await trx.insertInto('project_transcriptions').values(projectTranscriptionRows).execute();
-		for (const row of transcriptionRows)
-			await replaceVerseIndexRows(trx, requireId(row.id, 'transcription'), {
-				...normalizeTranscriptionContent({ contentJson: row.content_json }),
-			});
+		for (const row of rows)
+			await replaceVerseIndexRows(
+				trx,
+				requireId(row.transcription.id, 'transcription'),
+				row.content
+			);
 		const touchedAt = new Date().toISOString();
 		for (const projectId of [...new Set(rows.map(row => row.projectId))]) {
 			await trx
@@ -252,7 +268,6 @@ export async function updateTranscriptionContent(
 		const result = await trx
 			.updateTable('transcriptions')
 			.set({
-				content_json: content.contentJson,
 				format: input.format ?? TRANSCRIPTION_FORMAT,
 				updated_at: updatedAt,
 			})
@@ -348,7 +363,7 @@ export async function getCurrentVerseSources(
 				.onRef('transcription_verse_index.transcription_id', '=', 'transcriptions.id')
 				.on('transcription_verse_index.verse_identifier', '=', verseIdentifier)
 		)
-		.select([
+		.select(eb => [
 			'transcriptions.id as id',
 			'transcriptions.siglum as siglum',
 			'project_transcriptions.id as project_transcription_id',
@@ -356,6 +371,13 @@ export async function getCurrentVerseSources(
 			'transcription_verse_index.id as verse_index_id',
 			'transcription_verse_index.slice_first_chunk as slice_first_chunk',
 			'transcription_verse_index.slice_last_chunk as slice_last_chunk',
+			eb
+				.selectFrom('document_file_fingerprints')
+				.select('content_hash')
+				.where('entity_type', '=', 'transcription')
+				.whereRef('entity_id', '=', 'project_transcriptions.id')
+				.limit(1)
+				.as('content_hash'),
 		])
 		.where('transcriptions.id', 'in', ids)
 		.execute();
@@ -378,6 +400,10 @@ export async function getCurrentVerseSources(
 	for (const id of ids) {
 		const row = byId.get(id);
 		if (!row) continue;
+		if (!row.content_hash)
+			throw new Error(
+				`Transcription ${row.project_transcription_id} has no indexed TEI file.`
+			);
 		sources.push({
 			transcriptionId: id,
 			siglum: row.siglum,
@@ -388,10 +414,7 @@ export async function getCurrentVerseSources(
 							pages: sliceVerseFromChunks(chunksById.get(id) ?? [], verseIdentifier),
 						}
 					: await sliceStoredContent(db, id, verseIdentifier),
-			contentHash: await loadTranscriptionContentHash(
-				db,
-				requireId(row.project_transcription_id, 'project transcription')
-			),
+			contentHash: row.content_hash,
 		});
 	}
 	return sources;
@@ -427,12 +450,9 @@ async function sliceStoredContent(
 	transcriptionId: string,
 	verseIdentifier: string
 ): Promise<StoredTranscriptionDocument> {
-	const row = await db
-		.selectFrom('transcriptions')
-		.select('content_json')
-		.where('id', '=', transcriptionId)
-		.executeTakeFirstOrThrow();
-	const { document } = normalizeTranscriptionContent({ contentJson: row.content_json });
+	const { document } = normalizeTranscriptionContent(
+		await loadIndexedTranscriptionContent(db, transcriptionId)
+	);
 	const pages = sliceDocumentByVerse(document, [verseIdentifier]).get(verseIdentifier) ?? [];
 	return { ...document, pages };
 }
@@ -512,15 +532,17 @@ export async function rebuildVerseIndexForTranscriptions(
 		for (const id of ids) {
 			const row = await trx
 				.selectFrom('transcriptions')
-				.select(['id', 'siglum', 'title', 'content_json'])
+				.select(['id', 'siglum', 'title'])
 				.where('id', '=', id)
 				.executeTakeFirst();
 			const label = row ? formatTranscriptionLabel(row) : id;
 			try {
 				if (!row) throw new Error('Transcription was not found');
-				await replaceVerseIndexRows(trx, id, {
-					...normalizeTranscriptionContent({ contentJson: row.content_json }),
-				});
+				await replaceVerseIndexRows(
+					trx,
+					id,
+					normalizeTranscriptionContent(await loadIndexedTranscriptionContent(trx, id))
+				);
 				succeeded += 1;
 			} catch (error) {
 				failures.push({
@@ -544,7 +566,7 @@ export async function rebuildVerseIndexForTranscriptions(
 export async function replaceTranscriptionVerseIndexRows(
 	db: DbExecutor,
 	transcriptionId: string,
-	content: string | NormalizedTranscriptionContent,
+	content: string | VerseIndexContent,
 	indexedAt: string = new Date().toISOString()
 ): Promise<{ verseSetChanged: boolean }> {
 	return replaceVerseIndexRows(db, transcriptionId, {
@@ -574,7 +596,6 @@ function buildTranscriptionRow(
 		title: input.title.trim(),
 		siglum: input.siglum.trim(),
 		description: input.description?.trim() || '',
-		content_json: getContentJson(input),
 		format: input.format ?? TRANSCRIPTION_FORMAT,
 		created_at: input.createdAt ?? now,
 		updated_at: input.updatedAt ?? input.createdAt ?? now,
@@ -595,18 +616,13 @@ async function replaceVerseIndexRows(
 ): Promise<{ verseSetChanged: boolean }> {
 	const indexedAt = input.indexedAt ?? new Date().toISOString();
 	// A key-order change only costs a redundant reindex, so skip canonical JSON.
-	const contentHash = await hashContent(input.contentJson);
+	const contentHash = await hashContent(
+		input.contentJson ?? encodeTranscriptionDocument(input.document, input.memo)
+	);
 	if (!input.force && (await isVerseIndexCurrent(db, transcriptionId, contentHash)))
 		return { verseSetChanged: false };
 
-	const uniqueByIdentifier = new Map<string, VerseNode>();
-	for (const verse of extractVersesFromDocument(input.document)) {
-		const identifier = normalizeVerseIdentifier(verse);
-		if (!identifier || uniqueByIdentifier.has(identifier)) continue;
-		uniqueByIdentifier.set(identifier, verse);
-	}
-
-	const slices = indexVerseSlices(input.document, uniqueByIdentifier.keys(), SLICE_CHUNK_LENGTH);
+	const { verses, chunks } = indexVerses(input.document, input.memo);
 	const stored = new Map<string, Omit<Selectable<TranscriptionVerseIndex>, 'last_indexed_at'>>();
 	const deleted: Array<string | null> = [];
 	for (const row of await db
@@ -628,15 +644,7 @@ async function replaceVerseIndexRows(
 	}
 	const written: Selectable<TranscriptionVerseIndex>[] = [];
 	let inserted = 0;
-	for (const [identifier, verse] of uniqueByIdentifier) {
-		const range = slices.ranges.get(identifier);
-		const fields = {
-			book: verse.book,
-			chapter: verse.chapter,
-			verse: verse.verse,
-			slice_first_chunk: range?.[0] ?? null,
-			slice_last_chunk: range?.[1] ?? null,
-		};
+	for (const [identifier, fields] of verses) {
 		const previous = stored.get(identifier);
 		stored.delete(identifier);
 		if (previous && verseRowUnchanged(previous, fields)) continue;
@@ -653,10 +661,10 @@ async function replaceVerseIndexRows(
 
 	if (deleted.length > 0)
 		await db.deleteFrom('transcription_verse_index').where('id', 'in', deleted).execute();
-	if (written.length > 0)
+	for (const batch of statementBatches(written))
 		await db
 			.insertInto('transcription_verse_index')
-			.values(written)
+			.values(batch)
 			.onConflict(oc =>
 				oc.column('id').doUpdateSet({
 					book: eb => eb.ref('excluded.book'),
@@ -668,15 +676,8 @@ async function replaceVerseIndexRows(
 				})
 			)
 			.execute();
-	await replaceSliceChunks(db, transcriptionId, slices.chunks);
-	const { pages: _pages, ...documentShell } = input.document;
-	const state = {
-		indexed_content_hash: contentHash,
-		verse_count: uniqueByIdentifier.size,
-		last_indexed_at: indexedAt,
-		document_shell_json: JSON.stringify(documentShell),
-		hands_json: JSON.stringify(collectDocumentHandOptions(input.document)),
-	};
+	await replaceSliceChunks(db, transcriptionId, chunks, input.memo);
+	const state = verseIndexState(input.document, contentHash, verses.size, indexedAt);
 	await db
 		.insertInto('transcription_verse_index_state')
 		.values({ transcription_id: transcriptionId, ...state })
@@ -685,13 +686,111 @@ async function replaceVerseIndexRows(
 	return { verseSetChanged: inserted > 0 || deleted.length > 0 };
 }
 
-function verseRowUnchanged(
-	previous: Pick<
-		Selectable<TranscriptionVerseIndex>,
-		'book' | 'chapter' | 'verse' | 'slice_first_chunk' | 'slice_last_chunk'
-	>,
-	next: typeof previous
-): boolean {
+export interface TranscriptionContentRows {
+	state: Selectable<TranscriptionVerseIndexState>;
+	verses: Selectable<TranscriptionVerseIndex>[];
+	chunks: Selectable<TranscriptionSliceChunks>[];
+}
+
+/** Builds the rows `insertTranscriptionContentRows` stores for a transcription the index lacks. */
+export async function transcriptionContentRows(
+	transcriptionId: string,
+	contentJson: string
+): Promise<TranscriptionContentRows> {
+	const indexedAt = new Date().toISOString();
+	const content = normalizeTranscriptionContent({ contentJson });
+	const { verses, chunks } = indexVerses(content.document);
+	return {
+		state: {
+			transcription_id: transcriptionId,
+			...verseIndexState(
+				content.document,
+				await hashContent(content.contentJson),
+				verses.size,
+				indexedAt
+			),
+		},
+		verses: [...verses].map(([identifier, fields]) => ({
+			id: createId(),
+			transcription_id: transcriptionId,
+			verse_identifier: identifier,
+			...fields,
+			last_indexed_at: indexedAt,
+		})),
+		chunks: await Promise.all(
+			chunks.map(async (json, chunkIndex) => ({
+				transcription_id: transcriptionId,
+				chunk_index: chunkIndex,
+				chunk_hash: await sliceChunkHash(json),
+				chunk_deflated: compressVerseSliceChunk(json),
+			}))
+		),
+	};
+}
+
+export async function insertTranscriptionContentRows(
+	db: DbExecutor,
+	rows: TranscriptionContentRows
+): Promise<void> {
+	await insertRows(db, 'transcription_verse_index', rows.verses);
+	await insertRows(db, 'transcription_slice_chunks', rows.chunks);
+	await insertRows(db, 'transcription_verse_index_state', [rows.state]);
+}
+
+type VerseFields = Pick<
+	Selectable<TranscriptionVerseIndex>,
+	'book' | 'chapter' | 'verse' | 'slice_first_chunk' | 'slice_last_chunk'
+>;
+
+function indexVerses(
+	document: StoredTranscriptionDocument,
+	memo?: Memo
+): {
+	verses: Map<string, VerseFields>;
+	chunks: string[];
+} {
+	const uniqueByIdentifier = new Map<string, VerseNode>();
+	for (const verse of extractVersesFromDocument(document)) {
+		const identifier = normalizeVerseIdentifier(verse);
+		if (!identifier || uniqueByIdentifier.has(identifier)) continue;
+		uniqueByIdentifier.set(identifier, verse);
+	}
+	const { chunks, ranges } = indexVerseSlices(
+		document,
+		uniqueByIdentifier.keys(),
+		SLICE_CHUNK_LENGTH,
+		memo
+	);
+	const verses = new Map<string, VerseFields>();
+	for (const [identifier, { book, chapter, verse }] of uniqueByIdentifier) {
+		const range = ranges.get(identifier);
+		verses.set(identifier, {
+			book,
+			chapter,
+			verse,
+			slice_first_chunk: range?.[0] ?? null,
+			slice_last_chunk: range?.[1] ?? null,
+		});
+	}
+	return { verses, chunks };
+}
+
+function verseIndexState(
+	document: StoredTranscriptionDocument,
+	contentHash: string,
+	verseCount: number,
+	indexedAt: string
+): Omit<Selectable<TranscriptionVerseIndexState>, 'transcription_id'> {
+	return {
+		indexed_content_hash: contentHash,
+		verse_count: verseCount,
+		last_indexed_at: indexedAt,
+		document_shell_json: JSON.stringify({ ...document, pages: [] }),
+		hands_json: JSON.stringify(collectDocumentHandOptions(document)),
+	};
+}
+
+function verseRowUnchanged(previous: VerseFields, next: VerseFields): boolean {
 	return (
 		previous.book === next.book &&
 		previous.chapter === next.chapter &&
@@ -701,10 +800,27 @@ function verseRowUnchanged(
 	);
 }
 
+async function sliceChunkHash(json: string): Promise<string> {
+	return (await hashContent(json)).slice(-16);
+}
+
+const heldChunkHashes = new WeakMap<Memo, Map<string, string>>();
+
+async function hashChunks(chunks: string[], memo?: Memo): Promise<string[]> {
+	const held = memo && heldChunkHashes.get(memo);
+	const hashes = await Promise.all(
+		chunks.map(async json => held?.get(json) ?? sliceChunkHash(json))
+	);
+	if (memo)
+		heldChunkHashes.set(memo, new Map(chunks.map((json, index) => [json, hashes[index]])));
+	return hashes;
+}
+
 async function replaceSliceChunks(
 	db: DbExecutor,
 	transcriptionId: string,
-	chunks: string[]
+	chunks: string[],
+	memo?: Memo
 ): Promise<void> {
 	const stale = new Map(
 		(
@@ -715,9 +831,7 @@ async function replaceSliceChunks(
 				.execute()
 		).map(row => [row.chunk_index, row.chunk_hash])
 	);
-	const hashes = await Promise.all(
-		chunks.map(async json => (await hashContent(json)).slice(-16))
-	);
+	const hashes = await hashChunks(chunks, memo);
 	const changed: Selectable<TranscriptionSliceChunks>[] = [];
 	chunks.forEach((json, chunkIndex) => {
 		const previous = stale.get(chunkIndex);
@@ -736,10 +850,10 @@ async function replaceSliceChunks(
 			.where('transcription_id', '=', transcriptionId)
 			.where('chunk_index', 'in', [...stale.keys()])
 			.execute();
-	if (changed.length > 0)
+	for (const batch of statementBatches(changed))
 		await db
 			.insertInto('transcription_slice_chunks')
-			.values(changed)
+			.values(batch)
 			.onConflict(oc =>
 				oc.columns(['transcription_id', 'chunk_index']).doUpdateSet({
 					chunk_hash: eb => eb.ref('excluded.chunk_hash'),
@@ -806,10 +920,6 @@ function normalizeVerseIdentifier(verse: VerseNode): string {
 	return `${book} ${chapter}:${verseNum}`;
 }
 
-function getContentJson(input: Pick<CreateTranscriptionInput, 'contentJson' | 'document'>): string {
-	return normalizeTranscriptionContent(input).contentJson;
-}
-
 function normalizeTranscriptionContent(
 	input: Pick<CreateTranscriptionInput, 'contentJson' | 'document'>
 ): NormalizedTranscriptionContent {
@@ -820,10 +930,17 @@ function normalizeTranscriptionContent(
 	return { document, contentJson: JSON.stringify(document) };
 }
 
-function mapTranscription(row: Selectable<Transcriptions>): TranscriptionRecord {
+async function loadTranscriptionRecord(
+	db: DbExecutor,
+	row: Selectable<Transcriptions>
+): Promise<TranscriptionRecord> {
+	const id = requireId(row.id, 'transcription');
+	const { contentJson, contentHash } = await loadIndexedTranscriptionContent(db, id);
 	return {
 		...row,
-		id: requireId(row.id, 'transcription'),
+		id,
+		content_json: contentJson,
+		workingHash: contentHash,
 		is_public: row.is_public === 1,
 		tags: parseTags(row.tags),
 	};

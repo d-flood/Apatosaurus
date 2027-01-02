@@ -170,7 +170,7 @@ async function writeFileAtomicUnlocked(
 	const targetPath = normalizeStoreFilePath(path);
 	if (
 		typeof content === 'string' &&
-		!(await assertAppendOnlyHistoryWrite(backend, targetPath, content))
+		!(await assertAppendOnlyHistoryWrite(backend, targetPath, async () => content))
 	)
 		return;
 	const parentPath = storePathDirname(targetPath);
@@ -276,12 +276,13 @@ async function moveFileUnlocked(
 	const normalizedToPath = normalizeStoreFilePath(toPath);
 	const fromBackendPath = toBackendPath(normalizedFromPath);
 	const toBackendPathValue = toBackendPath(normalizedToPath);
-	if (isCanonicalHistoryPath(normalizedToPath)) {
-		const content = await backend.readTextFile(fromBackendPath);
-		if (!(await assertAppendOnlyHistoryWrite(backend, normalizedToPath, content))) {
-			await backend.deleteFile(fromBackendPath);
-			return;
-		}
+	if (
+		!(await assertAppendOnlyHistoryWrite(backend, normalizedToPath, () =>
+			backend.readTextFile(fromBackendPath)
+		))
+	) {
+		await backend.deleteFile(fromBackendPath);
+		return;
 	}
 	try {
 		await moveBackendFile(backend, fromBackendPath, toBackendPathValue);
@@ -355,7 +356,7 @@ function isUnsupportedMoveError(error: unknown): boolean {
 async function assertAppendOnlyHistoryWrite(
 	backend: StoreBackend,
 	targetPath: string,
-	content: string
+	readContent: () => Promise<string>
 ): Promise<boolean> {
 	if (!isCanonicalHistoryPath(targetPath)) return true;
 	const targetBackendPath = toBackendPath(targetPath);
@@ -366,6 +367,7 @@ async function assertAppendOnlyHistoryWrite(
 		if (isMissingStoreEntryError(error)) return true;
 		throw error;
 	}
+	const content = await readContent();
 	if (existing === content) return false;
 	const existingKey = versionContentKey(existing);
 	if (existingKey !== null && existingKey === versionContentKey(content)) return true;
@@ -396,9 +398,7 @@ async function assertContentMatches(
 ): Promise<void> {
 	const [expectedHash, actualHash] = await Promise.all([
 		hashContent(expectedContent),
-		typeof expectedContent === 'string'
-			? backend.readTextFile(path).then(hashContent)
-			: backend.readFileBytes(path).then(hashContent),
+		backend.readFileBytes(path).then(hashContent),
 	]);
 	if (expectedHash !== actualHash) {
 		throw new Error(`${label} hash verification failed.`);

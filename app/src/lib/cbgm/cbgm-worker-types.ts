@@ -9,9 +9,10 @@ export type CbgmWorkerRequest =
 	| { type: 'prepare'; inputTei: string; settings: CoherenceSettings }
 	| { type: 'open'; cache: Uint8Array; settings: CoherenceSettings }
 	| { type: 'compute-witness'; siglum: string }
-	| { type: 'optimize-substemma'; siglum: string }
+	| { type: 'read-substemma-candidates'; siglum: string }
+	| { type: 'optimize-substemma'; siglum: string; candidates: Uint8Array }
 	| { type: 'assemble'; rows: Map<string, Uint8Array> }
-	| { type: 'write-substemmata'; cache: Uint8Array; rows: SubstemmaRow[] }
+	| { type: 'write-substemmata'; rows: SubstemmaRow[] }
 	| {
 			type: 'check-native-cache';
 			inputTei: string;

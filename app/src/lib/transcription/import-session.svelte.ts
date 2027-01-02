@@ -44,7 +44,8 @@ async function importOne(
 	existing: Map<string, string | null>,
 	imported: Set<string>,
 	batch: ReturnType<typeof createTranscriptionBatch>,
-	replace: boolean
+	replace: boolean,
+	onSettled: () => void
 ): Promise<ImportResult> {
 	if (!replace && source.matchKeys?.some(key => existing.has(key)))
 		return { source, status: 'duplicate' };
@@ -54,6 +55,8 @@ async function importOne(
 	const found = { source, siglum, title, verses: describeVerseCoverage(document) };
 	// The shelfmark only identifies stored copies; files in one import can share it.
 	const [key] = matchKeys;
+	// The earlier file may still fail, and then this one takes its place.
+	if (key && imported.has(key)) await batch.flush();
 	if (key && imported.has(key)) return { ...found, status: 'repeated' };
 	const match = matchKeys.find(candidate => existing.has(candidate));
 	if (match) {
@@ -70,6 +73,7 @@ async function importOne(
 	const result: ImportResult = { ...found, status: 'created' };
 	if (key) imported.add(key);
 	await batch.add({ projectId, ...metadata, document }, outcome => {
+		onSettled();
 		if ('id' in outcome) {
 			result.id = outcome.id;
 			return;
@@ -152,11 +156,25 @@ export class ImportSession {
 			const existing = await existingTranscriptions(project.id);
 			const imported = new Set<string>();
 			const batch = createTranscriptionBatch();
-			for (const [index, source] of sources.entries()) {
-				this.progress = { done: index, total: sources.length };
+			const report = () => {
+				this.progress = {
+					done: results.length - batch.unsettled(),
+					total: sources.length,
+				};
+			};
+			for (const source of sources) {
+				report();
 				try {
 					results.push(
-						await importOne(source, project.id, existing, imported, batch, replace)
+						await importOne(
+							source,
+							project.id,
+							existing,
+							imported,
+							batch,
+							replace,
+							report
+						)
 					);
 				} catch (error) {
 					results.push({ source, status: 'failed', error: messageOf(error) });

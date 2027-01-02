@@ -117,7 +117,9 @@
 				<ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
 					{#each group.entries as entry (entry.path)}
 						{@const importedAlready = isAlreadyImported(entry)}
-						<li>
+						<li
+							class="[contain-intrinsic-block-size:auto_4rem] [content-visibility:auto]"
+						>
 							<label
 								class={[
 									'flex items-center gap-3 px-4 py-2.5',

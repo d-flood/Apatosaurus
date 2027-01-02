@@ -46,6 +46,7 @@ import {
 	projectFileText,
 	readProjectFile,
 	writeProjectFileAtomic,
+	writeProjectFilesManifestLast,
 	type ProjectFileContent,
 } from './project-archive';
 import {
@@ -475,13 +476,7 @@ async function placePreparedImport(
 		const oldFiles = await readDirectoryFiles(targetFolder, lockedOptions);
 		const newPaths = new Set(prepared.entries.map(entry => entry.path));
 		try {
-			for (const entry of manifestLast(prepared.entries)) {
-				await writeProjectFileAtomic(
-					joinStorePath(targetFolder, entry.path),
-					entry.content,
-					lockedOptions
-				);
-			}
+			await writeProjectFilesManifestLast(targetFolder, prepared.entries, lockedOptions);
 			for (const path of oldFiles.keys()) {
 				if (!newPaths.has(path))
 					await deleteFile(joinStorePath(targetFolder, path), lockedOptions);
@@ -509,13 +504,6 @@ async function placePreparedImport(
 			throw error;
 		}
 	}, storeOptions);
-}
-
-function manifestLast(entries: ValidatedStagedProjectEntry[]): ValidatedStagedProjectEntry[] {
-	return [...entries].sort(
-		(left, right) =>
-			Number(left.path === 'project.json') - Number(right.path === 'project.json')
-	);
 }
 
 async function readDirectoryFiles(

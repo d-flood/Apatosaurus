@@ -5,21 +5,21 @@ import { load as loadProjectWorkspace } from './projects/[id]/+layout';
 import { load as loadProjectRoot } from './projects/[id]/+page';
 import { load as loadTranscriptionIgntp } from './transcription/(library)/igntp/+page';
 import { load as loadTranscriptionList } from './transcription/(library)/+page';
-import {
-	convertProjectToTei,
-	getProject,
-	listProjects,
-	refreshChangedDocumentFiles,
-} from '$lib/db/client';
+import { getProject, listProjects } from '$lib/db/client';
+import { databaseStart } from '$lib/shell/database-start';
 
 vi.mock('$lib/db/client', () => ({
-	convertProjectToTei: vi.fn(async () => ({ status: 'not-needed', files: 0 })),
 	getProject: vi.fn(),
 	listProjects: vi.fn(),
-	refreshChangedDocumentFiles: vi.fn(async () => undefined),
 }));
 
-type TestLoad = (event: { params?: { id: string }; url: URL }) => unknown;
+vi.mock('$lib/db/runtime', () => ({ ensureLocalDbRuntime: vi.fn(async () => {}) }));
+
+type TestLoad = (event: {
+	params?: { id: string };
+	url: URL;
+	depends: (key: string) => void;
+}) => unknown;
 
 async function expectRedirect(
 	load: TestLoad,
@@ -28,7 +28,11 @@ async function expectRedirect(
 	params?: { id: string }
 ) {
 	try {
-		await load({ params, url: new URL(`https://apatosaurus.test${path}`) });
+		await load({
+			params,
+			url: new URL(`https://apatosaurus.test${path}`),
+			depends: vi.fn(),
+		});
 	} catch (error) {
 		expect(error).toMatchObject({ status: 302, location });
 		return;
@@ -39,6 +43,7 @@ async function expectRedirect(
 beforeEach(() => {
 	vi.mocked(getProject).mockReset();
 	vi.mocked(listProjects).mockReset();
+	databaseStart.settled = true;
 	vi.unstubAllGlobals();
 });
 
@@ -117,41 +122,25 @@ describe('project-first navigation redirects', () => {
 			(loadProjectWorkspace as TestLoad)({
 				params: { id: 'project-a' },
 				url: new URL('https://apatosaurus.test/projects/project-a/settings'),
+				depends: vi.fn(),
 			})
 		).resolves.toEqual({ project });
 		expect(values.get('lastOpenedProjectId')).toBe('project-a');
 	});
 
-	it('resolves before TEI conversion and the changed-file refresh settle, still requesting both in order', async () => {
-		vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn() });
-		const project = {
-			id: 'project-a',
-			storageSlug: 'project-a',
-			name: 'Project A',
-			description: '',
-			charter: '',
-			collationSettings: {},
-			createdAt: '2026-01-01T00:00:00.000Z',
-			updatedAt: '2026-01-01T00:00:00.000Z',
-		};
-		vi.mocked(getProject).mockResolvedValue(project);
-		const requests: string[] = [];
-		vi.mocked(convertProjectToTei).mockImplementationOnce(id => {
-			requests.push(`convert:${id}`);
-			return new Promise(() => {});
-		});
-		vi.mocked(refreshChangedDocumentFiles).mockImplementationOnce(id => {
-			requests.push(`refresh:${id}`);
-			return new Promise(() => {});
-		});
+	it('renders the project workspace without waiting for the database to start', async () => {
+		databaseStart.settled = false;
+		const depends = vi.fn();
 
 		await expect(
 			(loadProjectWorkspace as TestLoad)({
 				params: { id: 'project-a' },
 				url: new URL('https://apatosaurus.test/projects/project-a/transcriptions'),
+				depends,
 			})
-		).resolves.toEqual({ project });
-		expect(requests).toEqual(['convert:project-a', 'refresh:project-a']);
+		).resolves.toEqual({ project: null });
+		expect(getProject).not.toHaveBeenCalled();
+		expect(depends).toHaveBeenCalledWith('app:database-start');
 	});
 
 	it.each(['project-a', 'also-deleted', null])(

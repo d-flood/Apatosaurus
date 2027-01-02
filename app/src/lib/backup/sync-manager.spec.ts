@@ -22,6 +22,7 @@ import {
 	saveWorkingCollationMetadata,
 } from '$lib/db/repositories/collation-files';
 import { createTranscription } from '$lib/db/repositories/transcriptions';
+import { loadIndexedTranscriptionContent } from '$lib/db/repositories/transcription-content';
 import { convertProjectToTei } from '$lib/db/repositories/tei-conversion';
 import { rebuildIndexFromStore } from '$lib/db/repositories/index-rebuild';
 import jsonProject from '$lib/storage/legacy-json/fixtures/json-project.json';
@@ -71,9 +72,11 @@ import { FakeDropboxApi } from './providers/dropbox-fake.spec-support';
 import { FakeGoogleDriveApi } from './providers/google-drive-fake.spec-support';
 import { GoogleDriveStorageProvider } from './providers/google-drive-provider';
 import {
+	CloudProviderError,
 	LOCATION_ROOT_FOLDER_ID,
 	type CloudFileMetadata,
 	type CloudListResult,
+	type CloudProviderErrorCode,
 	type CloudStorageProvider,
 	type CloudWriteResult,
 } from './providers/provider';
@@ -1252,6 +1255,56 @@ describe('sync manager', () => {
 		expect(manifest).not.toBeNull();
 	});
 
+	it('finishes every Version before any Current and everything before the manifest', async () => {
+		await createProjectWithCollations(6);
+		const { provider, context } = await createConnectedProvider();
+		const { slow, started, finished, peak } = slowUploads(provider);
+
+		const result = await backupProject(harness.db, slow, context, syncOptions());
+
+		expect(result.uiState).toBe('synced');
+		expect(peak()).toBe(provider.capabilities.parallelWrites);
+		const firstCurrent = Math.min(...timesOf(started, 'collations/'));
+		const lastVersion = Math.max(...timesOf(finished, 'history/'));
+		expect(timesOf(finished, 'history/')).toHaveLength(6);
+		expect(lastVersion).toBeLessThan(firstCurrent);
+		expect(started.get('project.json')).toBeGreaterThan(
+			Math.max(
+				...[...finished].filter(([path]) => path !== 'project.json').map(([, at]) => at)
+			)
+		);
+		expect(result.uploadedPaths).toEqual([
+			...result.uploadedPaths.filter(path => path.startsWith('history/')).sort(),
+			...result.uploadedPaths.filter(path => path.startsWith('collations/')).sort(),
+			'project.json',
+		]);
+	});
+
+	it('resumes after an upload fails, keeping what finished beside it', async () => {
+		await createProjectWithCollations(6);
+		const { provider, context } = await createConnectedProvider();
+		const failing = 'history/collations/col-1/cp-1.tei.xml';
+		const { slow, started } = slowUploads(provider, path => path === failing);
+
+		const first = await backupProject(harness.db, slow, context, syncOptions());
+
+		expect(first.providerError).toBe('rate-limited');
+		expect(first.uploadedPaths).toEqual(
+			[0, 2, 3].map(n => `history/collations/col-${n}/cp-${n}.tei.xml`)
+		);
+		expect([...started.keys()]).toHaveLength(provider.capabilities.parallelWrites);
+		expect(await remoteFile(provider, context, 'project.json')).toBeNull();
+		provider.calls = [];
+
+		const second = await backupProject(harness.db, provider, context, syncOptions());
+
+		expect(second.uiState).toBe('synced');
+		expect(second.uploadedPaths).toContain(failing);
+		expect(second.uploadedPaths).not.toContain('history/collations/col-0/cp-0.tei.xml');
+		expect(second.uploadedPaths.at(-1)).toBe('project.json');
+		expect(provider.calls.filter(call => call.operation === 'download-file')).toEqual([]);
+	});
+
 	it('backs up projects into the selected local folder provider layout', async () => {
 		await createCommittedProjectCollation('Initial notes', 'col-cp-1');
 		const { provider, context } = await createConnectedLocalFolderProvider();
@@ -2076,11 +2129,65 @@ describe('sync manager', () => {
 				locationId: 'google-personal',
 				projects: [{ projectId: 'project-g', folderName: slug, imported: true }],
 			});
+			const download = vi.spyOn(deviceB, 'downloadFile');
 			const resync = await backupProject(storeB.db, deviceB, context, {
 				storeOptions: storeOptionsB,
 			});
 			expect(resync.uiState).toBe('synced');
 			expect(resync.uploadedPaths).toEqual([]);
+			expect(download).not.toHaveBeenCalled();
+			expect(await listPendingUploadPaths(storeB.db, context, storeOptionsB)).toEqual([]);
+		} finally {
+			await storeB.destroy();
+		}
+	});
+
+	it('restores a file missing after a second device imported it instead of deleting it remotely', async () => {
+		await createProjectWithCollations(2);
+		const { provider, context } = await createConnectedProvider();
+		await ensureLocationMarker(
+			provider,
+			provider.rootFolderId,
+			'lab',
+			'2026-10-03T12:00:00.000Z'
+		);
+		await backupProject(harness.db, provider, context, syncOptions());
+		const remoteBefore = await snapshotRemote(provider);
+
+		const storeB = createLocalDbTestHarness();
+		const backend = new MemoryStoreBackend();
+		const storeOptionsB = { backend };
+		try {
+			const { locationId, projects } = await discoverLocationProjects(
+				storeB.db,
+				provider,
+				provider.rootFolderId,
+				{ storeOptions: storeOptionsB }
+			);
+			expect(projects).toEqual([
+				{ projectId: 'project-1', folderName: 'Project', imported: true },
+			]);
+			const missing = [...backend.files.keys()].find(path =>
+				path.endsWith('/collations/col-0.tei.xml')
+			)!;
+			await backend.deleteFile(missing);
+			provider.calls = [];
+
+			const resync = await backupProject(
+				storeB.db,
+				provider,
+				{ ...context, connectionId: locationId },
+				{ storeOptions: storeOptionsB }
+			);
+
+			expect(resync.uiState).toBe('synced');
+			expect(resync.deletedPaths).toEqual([]);
+			expect(resync.downloadedPaths).toEqual(['collations/col-0.tei.xml']);
+			expect(provider.calls.filter(call => call.operation === 'download-file')).toHaveLength(
+				1
+			);
+			expect(backend.files.has(missing)).toBe(true);
+			expect(await snapshotRemote(provider)).toEqual(remoteBefore);
 		} finally {
 			await storeB.destroy();
 		}
@@ -2685,6 +2792,82 @@ describe('sync manager', () => {
 		expect(destination.calls.filter(call => call.operation === 'download-file')).toEqual([]);
 	});
 
+	it('moves the manifest only after every other file has arrived', async () => {
+		await createProjectWithCollations(6);
+		const provider = new MockCloudStorageProvider();
+		const { slow, started, finished, peak } = slowUploads(provider);
+
+		await moveToMock(slow, provider.rootFolderId);
+
+		expect(peak()).toBe(provider.capabilities.parallelWrites);
+		expect(started.get('project.json')).toBeGreaterThan(
+			Math.max(
+				...[...finished].filter(([path]) => path !== 'project.json').map(([, at]) => at)
+			)
+		);
+	});
+
+	it('removes uploads still running when another one fails during a move', async () => {
+		await createProjectWithCollations(6);
+		const provider = new MockCloudStorageProvider();
+		const { slow } = slowUploads(
+			provider,
+			path => path === 'collations/col-0.tei.xml',
+			'permission-denied'
+		);
+
+		await expect(moveToMock(slow, provider.rootFolderId)).rejects.toMatchObject({
+			code: 'permission-denied',
+		});
+
+		expect((await provider.listFiles(provider.rootFolderId)).entries).toEqual([]);
+		expect(await listProjectPlacements(storeOptions)).toEqual([]);
+	});
+
+	it('waits and retries when the destination limits the rate of a move', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout'] });
+		try {
+			await createProjectWithCollations(1);
+			const provider = new MockCloudStorageProvider();
+			provider.failNext('rate-limited', 'create-file');
+			provider.failNext('rate-limited', 'download-file');
+
+			const moved = moveToMock(provider, provider.rootFolderId);
+			await vi.runAllTimersAsync();
+			await vi.waitFor(async () => {
+				await vi.runAllTimersAsync();
+				expect(await listProjectPlacements(storeOptions)).toHaveLength(1);
+			});
+			await moved;
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('fails a move when another device wrote the same path into the new Drive folder', async () => {
+		await createProjectWithCollations(1);
+		const api = new FakeGoogleDriveApi();
+		const connect = () =>
+			new GoogleDriveStorageProvider({
+				driveRootId: 'root',
+				tokens: api.tokens,
+				fetch: api.fetch,
+			});
+		const provider = connect();
+		const createFile = provider.createFile.bind(provider);
+		provider.createFile = async (folderId, path, content, options) => {
+			if (path === 'collations/col-0.tei.xml')
+				await connect().createFile(folderId, path, 'theirs');
+			return createFile(folderId, path, content, options);
+		};
+
+		await expect(moveToMock(provider, provider.rootFolderId)).rejects.toThrow(
+			/could not verify collations\/col-0\.tei\.xml/
+		);
+
+		expect((await connect().listFiles(provider.rootFolderId)).entries).toEqual([]);
+	});
+
 	it('leaves the source intact and removes the partial destination when verification fails', async () => {
 		const now = () => '2026-10-03T12:00:00.000Z';
 		const source = new MockCloudStorageProvider({ now });
@@ -2940,16 +3123,21 @@ describe('sync manager with TEI-canonical transcriptions', () => {
 					'transcriptions.id',
 					'project_transcriptions.transcription_id'
 				)
-				.select(['project_transcriptions.id as id', 'transcriptions.content_json'])
+				.select(['project_transcriptions.id as id', 'transcriptions.id as transcriptionId'])
 				.orderBy('project_transcriptions.id')
 				.execute();
 			expect(contents).toHaveLength(2);
-			const verseOf = (id: string) =>
+			const verseOf = async (id: string) =>
 				/"verse":"(\d+)"/.exec(
-					contents.find(row => row.id === id)?.content_json ?? ''
+					(
+						await loadIndexedTranscriptionContent(
+							stores.storeB.db,
+							contents.find(row => row.id === id)?.transcriptionId ?? ''
+						)
+					).contentJson
 				)?.[1];
-			expect(verseOf('pt-1')).toBe('2');
-			expect(verseOf(copyId)).toBe('3');
+			expect(await verseOf('pt-1')).toBe('2');
+			expect(await verseOf(copyId)).toBe('3');
 			expect((await stores.syncB()).uiState).toBe('synced');
 		} finally {
 			await stores.storeB.destroy();
@@ -3855,6 +4043,85 @@ function rewriteStoredFile(
 	expect(next).not.toBe(content);
 	backend.files.set(path, next);
 	if (time === 'touch') backend.touch(path);
+}
+
+async function createProjectWithCollations(count: number): Promise<void> {
+	await createProject(harness.db, { id: 'project-1', name: 'Project' });
+	for (let n = 0; n < count; n++) {
+		await createCollation(harness.db, {
+			id: `col-${n}`,
+			projectId: 'project-1',
+			title: `Romans 1:${n}`,
+			verseIdentifier: `Romans 1:${n}`,
+			now: '2026-06-10T12:00:00.000Z',
+		});
+		await saveCanonicalCollation(harness.db, storeOptions, 'Project', `col-${n}`);
+		await createCommittedCollationCheckpointWithFiles(
+			harness.db,
+			{
+				collationId: `col-${n}`,
+				checkpointId: `cp-${n}`,
+				createdAt: '2026-06-10T12:02:00.000Z',
+			},
+			storeOptions
+		);
+	}
+}
+
+async function moveToMock(provider: CloudStorageProvider, rootFolderId: string): Promise<void> {
+	await moveProject(
+		harness.db,
+		{
+			projectId: 'project-1',
+			source: null,
+			destination: {
+				provider,
+				rootFolderId,
+				locationId: 'team-location',
+				folderName: await loadProjectStorageSlug('project-1'),
+				label: 'Drive/Lab',
+			},
+			movedBy: 'Ada',
+		},
+		syncOptions()
+	);
+}
+
+/** Earlier uploads take longest, so only waiting for a phase keeps the order. */
+function slowUploads(
+	provider: MockCloudStorageProvider,
+	fails: (path: string) => boolean = () => false,
+	failure: CloudProviderErrorCode = 'rate-limited'
+) {
+	const started = new Map<string, number>();
+	const finished = new Map<string, number>();
+	let clock = 0;
+	let active = 0;
+	let peak = 0;
+	const slow = new Proxy(provider, {
+		get(target, property) {
+			const value = Reflect.get(target, property, target);
+			if (property !== 'createFile')
+				return typeof value === 'function' ? value.bind(target) : value;
+			return async (...args: Parameters<MockCloudStorageProvider['createFile']>) => {
+				const path = args[1];
+				started.set(path, ++clock);
+				peak = Math.max(peak, ++active);
+				const delay = fails(path) ? 1 : Math.max(5, 40 - clock);
+				await new Promise(resolve => setTimeout(resolve, delay));
+				active--;
+				if (fails(path)) throw new CloudProviderError(failure, `No ${path}.`);
+				const written = await target.createFile(...args);
+				finished.set(path, ++clock);
+				return written;
+			};
+		},
+	});
+	return { slow, started, finished, peak: () => peak };
+}
+
+function timesOf(times: ReadonlyMap<string, number>, folder: string): number[] {
+	return [...times].filter(([path]) => path.startsWith(folder)).map(([, at]) => at);
 }
 
 function syncOptions(options: SyncManagerOptions = {}): SyncManagerOptions {

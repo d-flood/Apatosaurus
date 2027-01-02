@@ -1,7 +1,9 @@
-import type {
-	TranscriptionColumn,
-	TranscriptionLine,
-	TranscriptionPage,
+import {
+	unmemoized,
+	type Memo,
+	type TranscriptionColumn,
+	type TranscriptionLine,
+	type TranscriptionPage,
 } from '@apatosaurus/tei-transcription';
 import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate';
 import type { StoredTranscriptionDocument } from './content';
@@ -36,6 +38,7 @@ export interface IndexedVerseSlices {
 }
 
 const dictionary = strToU8(dictionaryText);
+const inflateBuffer = new Uint8Array(1 << 17);
 // Never pushed into a slice: it stands in for lines the verse is not active in.
 const SKIPPED_LINE = { type: 'line', items: [] } as unknown as TranscriptionLine;
 
@@ -56,48 +59,52 @@ export function sliceDocumentByVerse(
 export function indexVerseSlices(
 	document: StoredTranscriptionDocument,
 	verseIdentifiers: Iterable<string>,
-	targetLength: number
+	targetLength: number,
+	memo: Memo = unmemoized
 ): IndexedVerseSlices {
 	const chunks: string[] = [];
 	const chunkStarts: number[] = [];
 	const state = emptyState();
 	let entries: string[] = [];
 	let chunkState = '';
+	let chunkOpener: object = document;
 	let length = 0;
 	let position = 0;
 
-	function open(restated: string[]) {
+	function open(restated: string[], opener: object) {
 		if (entries.length > 0) return;
+		chunkOpener = opener;
 		chunkStarts.push(position);
 		chunkState = JSON.stringify([state.book, state.chapter, state.verse]);
 		entries = [...restated];
 	}
 
 	function close() {
-		chunks.push(`${chunkState}\n${entries.join('\n')}`);
+		chunks.push(memo(chunkText, chunkOpener, chunkState, ...entries));
 		entries = [];
 		length = 0;
 	}
 
 	document.pages.forEach((page, pageIndex) => {
+		const lineJson = memo(pageLineJson, page);
 		const pageEntry = JSON.stringify(['page', pageIndex, { ...page, columns: [] }]);
-		open([]);
+		open([], page);
 		entries.push(pageEntry);
 		position++;
 		page.columns.forEach((column, columnIndex) => {
 			const columnEntry = JSON.stringify(['column', columnIndex, { ...column, lines: [] }]);
-			open([pageEntry]);
+			open([pageEntry], column);
 			entries.push(columnEntry);
 			position++;
-			for (const line of column.lines) {
-				open([pageEntry, columnEntry]);
-				const lineJson = JSON.stringify(line);
-				entries.push(lineJson);
-				length += lineJson.length;
+			column.lines.forEach((line, lineIndex) => {
+				open([pageEntry, columnEntry], line);
+				const entry = lineJson[columnIndex][lineIndex];
+				entries.push(entry);
+				length += entry.length;
 				position++;
 				for (const item of line.items) advanceState(state, item);
 				if (length >= targetLength) close();
-			}
+			});
 		});
 	});
 	if (entries.length > 0) close();
@@ -117,6 +124,14 @@ export function indexVerseSlices(
 				: [chunkAt(builder.firstPosition), chunkAt(builder.lastPosition)]
 		);
 	return { chunks, ranges };
+}
+
+function chunkText(_opener: object, state: string, ...entries: string[]): string {
+	return `${state}\n${entries.join('\n')}`;
+}
+
+function pageLineJson(page: TranscriptionPage): string[][] {
+	return page.columns.map(column => column.lines.map(line => JSON.stringify(line)));
 }
 
 /**
@@ -160,12 +175,57 @@ export function sliceVerseFromChunks(
 	return walkVerseSlices(pages, [verseIdentifier], initialState).get(verseIdentifier)!.pages;
 }
 
+/** Joins every chunk back into the JSON of the document `indexVerseSlices` split. */
+export function documentJsonFromChunks(shellJson: string, chunkTexts: string[]): string {
+	const pages: Array<{
+		shell: object;
+		columns: Array<{ shell: object; lines: string[] }>;
+	}> = [];
+	for (const text of chunkTexts)
+		for (const entry of text.split('\n').slice(1)) {
+			if (entry.startsWith('{')) {
+				pages.at(-1)!.columns.at(-1)!.lines.push(entry);
+				continue;
+			}
+			const [kind, index, shell] = JSON.parse(entry) as ShellEntry;
+			if (kind === 'page') {
+				if (index === pages.length) pages.push({ shell, columns: [] });
+			} else {
+				const { columns } = pages.at(-1)!;
+				if (index === columns.length) columns.push({ shell, lines: [] });
+			}
+		}
+	return shellJsonWith(
+		JSON.parse(shellJson),
+		'pages',
+		pages.map(page =>
+			shellJsonWith(
+				page.shell,
+				'columns',
+				page.columns.map(column => shellJsonWith(column.shell, 'lines', column.lines))
+			)
+		)
+	);
+}
+
+function shellJsonWith(shell: object, key: string, entries: string[]): string {
+	const fields = Object.entries(shell).map(
+		([name, value]) =>
+			`${JSON.stringify(name)}:${name === key ? `[${entries.join(',')}]` : JSON.stringify(value)}`
+	);
+	return `{${fields.join(',')}}`;
+}
+
 export function compressVerseSliceChunk(json: string): Uint8Array {
 	return deflateSync(strToU8(json), { dictionary });
 }
 
 export function decompressVerseSliceChunk(bytes: Uint8Array): string {
-	return strFromU8(inflateSync(bytes, { dictionary }));
+	const inflated = inflateSync(bytes, { dictionary, out: inflateBuffer });
+	// fflate drops whatever does not fit in `out`.
+	return strFromU8(
+		inflated.length < inflateBuffer.length ? inflated : inflateSync(bytes, { dictionary })
+	);
 }
 
 function walkVerseSlices(

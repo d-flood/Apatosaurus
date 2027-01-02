@@ -150,6 +150,7 @@ function skippedReason(conditions: WarmConditions): WarmProgress['reason'] {
 self.addEventListener('activate', event => {
 	event.waitUntil(
 		(async () => {
+			await self.registration.navigationPreload?.enable();
 			const cacheNames = await caches.keys();
 			const retained = new Set(cachesToRetain(cacheNames, version));
 			await Promise.all(
@@ -161,20 +162,11 @@ self.addEventListener('activate', event => {
 });
 
 async function handleNavigation(event: FetchEvent): Promise<Response> {
-	const cache = await caches.open(cacheName('shell', version));
-	const cachedResponse = await cache.match(SHELL_URL);
-
 	try {
-		const networkResponse = await fetch(event.request);
-		event.waitUntil(
-			fetch(SHELL_URL)
-				.then(response => cache.put(SHELL_URL, response))
-				.catch(error => {
-					console.warn('[Service Worker] Failed to revalidate shell', error);
-				})
-		);
-		return networkResponse;
+		return (await event.preloadResponse) ?? (await fetch(event.request));
 	} catch (cause) {
+		const cache = await caches.open(cacheName('shell', version));
+		const cachedResponse = await cache.match(SHELL_URL);
 		if (cachedResponse) return cachedResponse;
 		throw new Error('[Service Worker] Cached shell is unavailable.', { cause });
 	}

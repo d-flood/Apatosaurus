@@ -220,7 +220,7 @@ async function exerciseImages(page: Page, provider: 'google' | 'dropbox') {
 	await expect(page.locator('ol li')).toHaveText(['10r.png', '2r.png']);
 	await page.getByLabel('Reverse order').uncheck();
 	await page.getByRole('button', { name: 'Add images', exact: true }).click();
-	await expect.poll(() => downloads).toEqual(['2']);
+	await expect.poll(() => downloads).toEqual(['2', '10']);
 	await expect(page.getByRole('button', { name: 'HTR this image' })).toBeEnabled();
 	const viewer = page.getByRole('region', { name: 'Manuscript images' });
 	const renderedColor = () =>

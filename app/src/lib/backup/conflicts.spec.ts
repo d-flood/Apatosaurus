@@ -21,7 +21,7 @@ import {
 	loadTranscriptionContentWithFiles,
 	saveWorkingTranscriptionContent,
 } from '$lib/db/repositories/transcription-files';
-import { createTranscription } from '$lib/db/repositories/transcriptions';
+import { createTranscription, getTranscription } from '$lib/db/repositories/transcriptions';
 import { compareCollations, compareTranscriptions } from '$lib/shell/version-compare';
 import { COLLATION_FIXTURE } from '$lib/storage/formats/payload-fixtures';
 import {
@@ -95,6 +95,12 @@ describe('local sync conflicts and tombstones', () => {
 			currentRevisionId: 'tx-conflict-cp-1',
 			siglum: '01 (Conflicted Copy from User B)',
 		});
+		const [primary, copy] = await Promise.all(
+			['tx-1', 'tx-conflict-1'].map(async id =>
+				JSON.parse((await getTranscription(harness.db, id))!.content_json)
+			)
+		);
+		expect(copy.pages).toEqual(primary.pages);
 		expect(collationCopy).toMatchObject({
 			collationId: 'col-conflict-1',
 			currentRevisionId: 'col-conflict-cp-1',

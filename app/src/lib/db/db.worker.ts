@@ -286,7 +286,10 @@ function getKyselyDb(): Kysely<Database> {
 }
 
 function postResponse(response: DbResponse): void {
-	postMessage(response);
+	const result = response.ok ? response.result : undefined;
+	postMessage(response, {
+		transfer: result instanceof Uint8Array ? [result.buffer as ArrayBuffer] : [],
+	});
 }
 
 function requestLabel(request: DbRequest): string {

@@ -17,12 +17,17 @@ const pending = new Map<
 	}
 >();
 
+const loadedEditions = new Map<string, Promise<ParsedReferenceEdition>>();
+
 export function loadReferenceEdition(
 	entry: ReferenceEditionCatalogEntry
 ): Promise<ParsedReferenceEdition> {
-	return parseReferenceEditionWithMetadataInWorker({ assetPath: entry.assetPath }).then(
-		result => result.source
-	);
+	const loaded = loadedEditions.get(entry.id);
+	if (loaded) return loaded;
+	const edition = parseReferenceEditionInWorker({ assetPath: entry.assetPath });
+	loadedEditions.set(entry.id, edition);
+	edition.catch(() => loadedEditions.delete(entry.id));
+	return edition;
 }
 
 export function parseReferenceEditionInWorker(input: {

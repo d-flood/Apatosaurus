@@ -179,7 +179,12 @@ export class DropboxClient {
 export class DropboxStorageProvider implements CloudStorageProvider {
 	id = 'dropbox';
 	name = 'Dropbox';
-	capabilities: CloudProviderCapabilities = { supportsExpectedRevisionDelete: true };
+	capabilities: CloudProviderCapabilities = {
+		supportsExpectedRevisionDelete: true,
+		parallelReads: 4,
+		// Dropbox locks the namespace per commit and rejects overlapping ones.
+		parallelWrites: 1,
+	};
 
 	readonly rootFolderId = LOCATION_ROOT_FOLDER_ID;
 	private readonly rootPath: string;

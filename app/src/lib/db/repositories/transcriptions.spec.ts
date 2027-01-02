@@ -287,9 +287,9 @@ describe('transcriptions repository', () => {
 			document: documentWithVerses(['Romans 1:1']),
 		});
 		await harness.db
-			.updateTable('transcriptions')
-			.set({ content_json: '{not-json' })
-			.where('id', '=', 'tx-1')
+			.updateTable('transcription_verse_index_state')
+			.set({ document_shell_json: '{}' })
+			.where('transcription_id', '=', 'tx-1')
 			.execute();
 
 		const result = await rebuildVerseIndexForTranscriptions(harness.db, ['tx-1', 'tx-missing']);
@@ -302,7 +302,7 @@ describe('transcriptions repository', () => {
 				{
 					transcriptionId: 'tx-1',
 					label: '01',
-					message: 'Transcription content is missing or invalid',
+					message: 'Indexed content of transcription tx-1 is damaged.',
 				},
 				{
 					transcriptionId: 'tx-missing',

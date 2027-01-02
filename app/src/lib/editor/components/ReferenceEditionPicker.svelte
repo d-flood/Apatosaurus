@@ -55,7 +55,7 @@
 	let entries = $state(listReferenceEditions());
 	let selectedEntryId = $state(listReferenceEditions()[0]?.id || '');
 	let filter = $state('');
-	let source = $state<ParsedReferenceEdition | null>(null);
+	let source = $state.raw<ParsedReferenceEdition | null>(null);
 	let startPosition = $state<number | null>(null);
 	let endPosition = $state<number | null>(null);
 	let levelSelections = $state<Partial<Record<LevelKind, string>>>({});

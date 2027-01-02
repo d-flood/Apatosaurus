@@ -71,7 +71,12 @@ import {
 	saveWorkingTranscriptionMetadata,
 	updateTranscriptionVersionNote,
 } from './transcription-files';
-import { createTranscription, getCurrentVerseSources, listVerseIndexRows } from './transcriptions';
+import {
+	createTranscription,
+	getCurrentVerseSources,
+	listVerseIndexRows,
+	replaceTranscriptionVerseIndexRows,
+} from './transcriptions';
 import { COLLATION_FIXTURE } from '$lib/storage/formats/payload-fixtures';
 
 let harness: LocalDbTestHarness;
@@ -428,12 +433,14 @@ describe('rebuildIndexFromStore', () => {
 
 		await harness.db
 			.updateTable('transcriptions')
-			.set({
-				title: 'Stale cache title',
-				content_json: JSON.stringify(documentWithVerses(['Romans 9:9'])),
-			})
+			.set({ title: 'Stale cache title' })
 			.where('id', '=', 'tx-1')
 			.execute();
+		await replaceTranscriptionVerseIndexRows(
+			harness.db,
+			'tx-1',
+			JSON.stringify(documentWithVerses(['Romans 9:9']))
+		);
 		await harness.db
 			.deleteFrom('collation_artifacts')
 			.where('collation_id', '=', 'col-1')

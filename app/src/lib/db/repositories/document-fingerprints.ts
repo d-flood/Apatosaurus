@@ -59,18 +59,20 @@ export async function writeTeiFile(
 	}
 	const storePath = staged?.get(target) ?? target;
 	await writeTextFileAtomic(storePath, write.xml, storeOptions);
-	return documentFingerprintRow(write, (await statFile(storePath, storeOptions)).lastModified);
+	const { lastModified, size } = await statFile(storePath, storeOptions);
+	return documentFingerprintRow(write, lastModified, size);
 }
 
 export function documentFingerprintRow(
 	write: Omit<TeiFileWrite, 'projectSlug'>,
-	lastModified: number
+	lastModified: number,
+	size = new TextEncoder().encode(write.xml).byteLength
 ): Insertable<DocumentFileFingerprints> {
 	return {
 		path: write.path,
 		entity_type: write.entityType,
 		entity_id: write.entityId,
-		size: new TextEncoder().encode(write.xml).byteLength,
+		size,
 		last_modified: lastModified,
 		file_hash: write.fileHash,
 		content_hash: write.contentHash,

@@ -14,7 +14,6 @@ import type { WitnessSource } from '$lib/collation/collation-types';
 import { type EntityCloudBackupState, type SyncProjectContext } from '$lib/backup/backup-status';
 import {
 	deriveSourceFreshness,
-	loadTranscriptionSourceState,
 	type EntityCheckpointHead,
 	type EntityCommitState,
 	type TranscriptionSourceState,
@@ -117,6 +116,8 @@ export interface CollationVersionStatus {
 	witnesses: CollationWitnessSourceStatus[];
 	cloudBackupState?: EntityCloudBackupState;
 }
+
+export type CollationListStatus = Omit<CollationVersionStatus, 'witnesses'>;
 
 export interface CollationVersionStatusOptions {
 	syncContext?: SyncProjectContext | null;
@@ -695,10 +696,12 @@ function diffByKey(
 	}
 	const upserts: ProjectionRow[] = [];
 	const idByKey = new Map<string, string>();
+	// Random ids would scatter new rows over the whole id index, rewriting most of its pages.
+	const idPrefix = crypto.randomUUID();
 	for (const { key, row } of desired) {
 		const match = storedByKey.get(key);
 		storedByKey.delete(key);
-		const id = match?.id ?? crypto.randomUUID();
+		const id = match?.id ?? `${idPrefix}:${upserts.length}`;
 		idByKey.set(key, id);
 		if (!match || columns.some(column => match.row[column] !== row[column]))
 			upserts.push({ ...row, id });
@@ -766,49 +769,30 @@ interface CollationWitnessSourceStatusQueryRow {
 	source_revision_id: string;
 	source_content_hash: string;
 	source_captured_at: string;
+	existing_transcription_id: string | null;
+	current_content_hash: string | null;
+	versions: string;
 }
 
-const witnessStatusMemo = new Map<
-	string,
-	{ inputs: string; witnesses: CollationWitnessSourceStatus[] }
->();
-
-/**
- * Computes witness source statuses and remembers them with their inputs. With `reuse`, returns the
- * remembered statuses while the inputs are unchanged.
- */
 export async function getCollationWitnessSourceStatuses(
 	db: DbExecutor,
-	collationId: string,
-	{ reuse = false }: { reuse?: boolean } = {}
+	collationId: string
 ): Promise<CollationWitnessSourceStatus[]> {
-	const inputs = await loadWitnessSourceStatusInputs(db, collationId);
-	const memo = witnessStatusMemo.get(collationId);
-	if (reuse && memo?.inputs === inputs) return memo.witnesses;
-	const witnesses = await computeCollationWitnessSourceStatuses(db, collationId);
-	witnessStatusMemo.set(collationId, { inputs, witnesses });
-	return witnesses;
-}
-
-// Selects everything the statuses derive from, so equal inputs always mean equal statuses.
-async function loadWitnessSourceStatusInputs(db: DbExecutor, collationId: string): Promise<string> {
-	const { rows } = await sql<Record<string, unknown>>`
+	const { rows } = await sql<CollationWitnessSourceStatusQueryRow>`
 		select
 			cw.witness_id, cw.position, cw.project_transcription_id, cw.transcription_id,
 			cw.source_kind, cw.source_revision_id, cw.source_content_hash, cw.source_captured_at,
 			t.id as existing_transcription_id,
-			pt.transcription_id as owned_transcription_id,
 			(
 				select content_hash from document_file_fingerprints
 				where entity_type = 'transcription' and entity_id = cw.project_transcription_id
-			) as content_hash,
+			) as current_content_hash,
 			(
-				select group_concat(id || char(31) || label || char(31) || created_at, char(30))
-				from (
-					select id, label, created_at from transcription_checkpoints
-					where transcription_id = pt.transcription_id and is_committed = 1
-					order by created_at, id
+				select json_group_array(
+					json_object('id', id, 'label', label, 'createdAt', created_at)
 				)
+				from transcription_checkpoints
+				where transcription_id = t.id and is_committed = 1
 			) as versions
 		from collation_witnesses cw
 		left join project_transcriptions pt on pt.id = cw.project_transcription_id
@@ -816,46 +800,12 @@ async function loadWitnessSourceStatusInputs(db: DbExecutor, collationId: string
 		where cw.collation_id = ${collationId}
 		order by cw.position asc, cw.id asc
 	`.execute(db);
-	return JSON.stringify(rows);
+	return rows.map(mapCollationWitnessSourceStatus);
 }
 
-async function computeCollationWitnessSourceStatuses(
-	db: DbExecutor,
-	collationId: string
-): Promise<CollationWitnessSourceStatus[]> {
-	const rows = await db
-		.selectFrom('collation_witnesses')
-		.select([
-			'witness_id',
-			'position',
-			'project_transcription_id',
-			'transcription_id',
-			'source_kind',
-			'source_revision_id',
-			'source_content_hash',
-			'source_captured_at',
-		])
-		.where('collation_id', '=', collationId)
-		.orderBy('position', 'asc')
-		.orderBy('id', 'asc')
-		.execute();
-	const sourceStates = new Map<string, Promise<TranscriptionSourceState>>();
-	const loadSourceState = (projectTranscriptionId: string) => {
-		let state = sourceStates.get(projectTranscriptionId);
-		if (!state) {
-			state = loadTranscriptionSourceState(db, projectTranscriptionId);
-			sourceStates.set(projectTranscriptionId, state);
-		}
-		return state;
-	};
-	return Promise.all(rows.map(row => mapCollationWitnessSourceStatus(db, row, loadSourceState)));
-}
-
-async function mapCollationWitnessSourceStatus(
-	db: DbExecutor,
-	row: CollationWitnessSourceStatusQueryRow,
-	loadSourceState: (projectTranscriptionId: string) => Promise<TranscriptionSourceState>
-): Promise<CollationWitnessSourceStatus> {
+function mapCollationWitnessSourceStatus(
+	row: CollationWitnessSourceStatusQueryRow
+): CollationWitnessSourceStatus {
 	const projectTranscriptionId = row.project_transcription_id;
 	const source = witnessSourceFromRow(row);
 	const base = {
@@ -868,23 +818,21 @@ async function mapCollationWitnessSourceStatus(
 	};
 
 	if (!projectTranscriptionId || !source) return { ...base, versionState: 'no-source' };
+	if (!row.existing_transcription_id) return { ...base, versionState: 'source-missing' };
+	if (!row.current_content_hash)
+		throw new Error(`Transcription ${projectTranscriptionId} has no indexed TEI file.`);
 
-	const exists = await db
-		.selectFrom('project_transcriptions')
-		.innerJoin('transcriptions', 'transcriptions.id', 'project_transcriptions.transcription_id')
-		.select('project_transcriptions.id')
-		.where('project_transcriptions.id', '=', projectTranscriptionId)
-		.executeTakeFirst();
-	if (!exists) return { ...base, versionState: 'source-missing' };
-
-	const state = await loadSourceState(projectTranscriptionId);
+	const versions: TranscriptionSourceState['versions'] = JSON.parse(row.versions);
 	return {
 		...base,
 		sourceVersionLabel:
 			source.kind === 'version'
-				? (state.versions.find(version => version.id === source.versionId)?.label ?? null)
+				? (versions.find(version => version.id === source.versionId)?.label ?? null)
 				: null,
-		versionState: deriveSourceFreshness(source, state),
+		versionState: deriveSourceFreshness(source, {
+			currentContentHash: row.current_content_hash,
+			versions,
+		}),
 	};
 }
 

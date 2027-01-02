@@ -1,13 +1,17 @@
 import { DOMParser as XmlDomParser } from '@xmldom/xmldom';
 import {
+	independentPageRuns,
 	isWholeWordWrapperTag,
+	normalizeDocument,
 	parseElementTree,
 	parseTei,
 	serializeTei,
 	serializeTeiNode,
+	unmemoized,
 	type TeiElementNode,
 	type InlineItem,
 	type LineItem,
+	type Memo,
 	type TeiNode,
 	type TextMark,
 	type TranscriptionDocument,
@@ -15,8 +19,7 @@ import {
 	type TranscriptionPage,
 } from '@apatosaurus/tei-transcription';
 
-import { hashContent } from '$lib/storage/content-hash';
-import { teiContentHash } from '$lib/storage/tei-content';
+import { teiHashes } from '$lib/storage/tei-content';
 import { findGaNumber, findShelfmark, SIGLUM_IDNO_TYPE } from '$lib/tei/witness-names';
 import {
 	coerceTranscriptionDocument,
@@ -95,40 +98,66 @@ export async function serializeTranscriptionTei(
 
 /**
  * Also returns the record that parsing the written XML yields: pages as written, the rest from
- * parsing a page-less copy. `contentCoerced` skips coercing content that already was.
+ * parsing a page-less copy. `contentCoerced` skips coercing content that already was; only then can
+ * `memo` carry the work on unchanged pages from one call to the next.
  */
 export async function serializeTranscriptionTeiWithRecord(
 	record: TranscriptionTeiRecord,
-	{ contentCoerced = false } = {}
+	{ contentCoerced = false, memo = unmemoized }: { contentCoerced?: boolean; memo?: Memo } = {}
 ): Promise<SerializedTranscriptionTei & { record: TranscriptionTeiRecord }> {
-	const document = teiDocument(record, null, contentCoerced);
-	const xml = finalizeXml(serializeTei(document));
+	const document = teiDocument(record, null, contentCoerced, memo);
+	const xml = finalizeXml(serializeTei(document, undefined, memo));
+	return { ...(await withHashes(xml)), record: recordAsParsed(document, memo) };
+}
+
+function recordAsParsed(
+	document: TranscriptionDocument,
+	memo: Memo = unmemoized
+): TranscriptionTeiRecord {
 	const shell = withXmlDom(() => parseTei(finalizeXml(serializeTei({ ...document, pages: [] }))));
-	const { document: parsed, iiif } = splitTranscriptionTeiIiif({
-		...shell,
-		pages: asParsedPages(document.pages),
-	});
-	return { ...(await withHashes(xml)), record: transcriptionRecordFromTei(parsed, iiif) };
+	const { document: parsed, iiif } = splitTranscriptionTeiIiif(
+		{ ...shell, pages: asParsedPages(document.pages, memo) },
+		memo
+	);
+	return transcriptionRecordFromTei(parsed, iiif, memo);
 }
 
 const FRAME_ZONES = new Set(['top', 'left', 'center', 'right', 'bottom']);
 
 // Adds what the parser derives from serialized pb, cb, lb and milestones, which pages the editor
 // built lack. Mirrors pageBreakXml, columnBreakXml, lineBreakXml and the div and ab labels.
-function asParsedPages(pages: TranscriptionPage[]): TranscriptionPage[] {
+function asParsedPages(pages: TranscriptionPage[], memo: Memo): TranscriptionPage[] {
+	let carried: CarriedParse = { book: '', hang: false, divs: [] };
+	return independentPageRuns(pages).flatMap(([first, ...rest]) => {
+		const run = memo(parsedPageRun, first, JSON.stringify(carried), ...rest);
+		carried = run.carried;
+		return run.pages;
+	});
+}
+
+interface CarriedParse {
+	book: string;
+	// The parser drops empty lines but keeps their hang for the next line with content.
+	hang: boolean;
+	// Book and chapter milestones open their <div> only before the next content, where they parse.
+	divs: LineItem[];
+}
+
+function parsedPageRun(
+	first: TranscriptionPage,
+	carriedJson: string,
+	...rest: TranscriptionPage[]
+): { pages: TranscriptionPage[]; carried: CarriedParse } {
+	const pages = [first, ...rest];
 	const correctionLeads: CorrectionLeads = new WeakMap();
 	const parsedLines = parsedLineItems(
 		pages.flatMap(page => page.columns.flatMap(column => column.lines)),
 		correctionLeads
 	);
 	let nextLine = 0;
-	let book = '';
-	// The parser drops empty lines but keeps their hang for the next line with content, and the wrap
-	// their <lb> took inside a word for the next line in the column.
-	let carriedHang = false;
+	const carried: CarriedParse = JSON.parse(carriedJson);
+	// The wrap an empty line's <lb> took inside a word goes to the next line in the column.
 	let carriedWrap = false;
-	// Book and chapter milestones open their <div> only before the next content, where they parse.
-	let pendingDivs: LineItem[] = [];
 	// Lists each line's items for correction spans, with an empty entry where an empty line writes
 	// its own break.
 	const written: LineItem[][] = [];
@@ -172,21 +201,22 @@ function asParsedPages(pages: TranscriptionPage[]): TranscriptionPage[] {
 						return rest;
 					}
 					if (item.type !== 'milestone') return item;
-					const label = item.sourceLabel ?? milestoneLabel(item.kind, item.attrs, book);
-					if (item.kind === 'book') book = item.attrs.book || '';
+					const label =
+						item.sourceLabel ?? milestoneLabel(item.kind, item.attrs, carried.book);
+					if (item.kind === 'book') carried.book = item.attrs.book || '';
 					return item.sourceLabel === undefined && label
 						? { ...item, sourceLabel: label }
 						: item;
 				});
 				if (lineIndex === 0) carriedWrap = false;
 				const hangs = lineAttrs?.rend === 'hang';
-				const items = pendingDivs.length > 0 ? [...pendingDivs, ...own] : own;
+				const items = carried.divs.length > 0 ? [...carried.divs, ...own] : own;
 				let end = items.length;
 				while (end > 0 && isDivMilestone(items[end - 1])) end -= 1;
-				pendingDivs = end < items.length ? items.splice(end) : [];
+				carried.divs = end < items.length ? items.splice(end) : [];
 				if (items[items.length - 1]?.type === 'boundary') items.pop();
 				if (items.length === 0) {
-					carriedHang ||= hangs;
+					carried.hang ||= hangs;
 					carriedWrap ||= wraps;
 					if (!wraps) written.push(items);
 					return;
@@ -205,12 +235,12 @@ function asParsedPages(pages: TranscriptionPage[]): TranscriptionPage[] {
 					type,
 					number: lines.length + 1,
 					wrapped: wraps || carriedWrap || undefined,
-					paragraphStart: hangs || carriedHang || undefined,
+					paragraphStart: hangs || carried.hang || undefined,
 					teiAttrs: lineAttrs,
 					items,
 					...rest,
 				});
-				carriedHang = carriedWrap = false;
+				carried.hang = carriedWrap = false;
 			});
 			const { type, number: _n, wrapped, zone, teiAttrs: _a, lines: _l, ...rest } = column;
 			const teiAttrs = Object.keys(columnAttrs ?? {}).length ? columnAttrs : undefined;
@@ -236,7 +266,7 @@ function asParsedPages(pages: TranscriptionPage[]): TranscriptionPage[] {
 		};
 	});
 	withParsedCorrectionOrder(written, correctionLeads);
-	return parsedPages;
+	return { pages: parsedPages, carried };
 }
 
 // A wrapped line's breaks go inside the <w> that ends the line before it, which then spans both
@@ -596,13 +626,14 @@ function parsedAttrs(
 function teiDocument(
 	record: TranscriptionTeiRecord,
 	version: TranscriptionTeiVersion | null,
-	contentCoerced: boolean
+	contentCoerced: boolean,
+	memo: Memo = unmemoized
 ): TranscriptionDocument {
-	const normalized = nfcDeep(record) as TranscriptionTeiRecord;
-	const document =
-		contentCoerced && normalized.content_json === record.content_json
-			? (record.content_json as unknown as StoredTranscriptionDocument)
-			: coerceTranscriptionDocument(structuredClone(normalized.content_json));
+	const { content_json, ...fields } = record;
+	const normalized = { ...(nfcDeep(fields) as typeof fields), content_json };
+	const document = contentCoerced
+		? nfcDocument(content_json as unknown as StoredTranscriptionDocument, memo)
+		: coerceTranscriptionDocument(structuredClone(nfcDeep(content_json)));
 	if (!document) {
 		throw new Error(
 			`Project transcription ${record.project_transcription_id} has invalid content.`
@@ -615,7 +646,7 @@ function teiDocument(
 	);
 	return {
 		...document,
-		pages: withIiifPageFacs(withPageIds(document.pages), normalized.page_canvas_links),
+		pages: withIiifPageFacs(withPageIds(document.pages), normalized.page_canvas_links, memo),
 		teiHeader: header,
 		textAttrs: withLanguage(document.textAttrs, normalized.language),
 		resourceNodes: [...nonAppResources(document), ...buildIiifNodes(normalized)],
@@ -625,13 +656,31 @@ function teiDocument(
 	};
 }
 
+// NFC can make neighbouring items equal, so changed parts are coerced again.
+function nfcDocument(
+	document: StoredTranscriptionDocument,
+	memo: Memo
+): StoredTranscriptionDocument | null {
+	const shell = { ...document, pages: [] };
+	const nfcShell = nfcDeep(shell);
+	const coerced = nfcShell === shell ? shell : coerceTranscriptionDocument(nfcShell);
+	return coerced && { ...coerced, pages: document.pages.map(page => memo(nfcPage, page)) };
+}
+
+function nfcPage(page: TranscriptionPage): TranscriptionPage {
+	const nfc = nfcDeep(page) as TranscriptionPage;
+	if (nfc === page) return page;
+	return normalizeDocument({ type: 'transcriptionDocument', pages: [structuredClone(nfc)] })
+		.pages[0];
+}
+
 async function withHashes(xml: string): Promise<SerializedTranscriptionTei> {
-	const [fileHash, contentHash] = await Promise.all([hashContent(xml), teiContentHash(xml)]);
-	return { xml, fileHash, contentHash };
+	return { xml, ...(await teiHashes(xml)) };
 }
 
 export function splitTranscriptionTeiIiif<T extends TranscriptionDocument>(
-	parsed: T
+	parsed: T,
+	memo: Memo = unmemoized
 ): { document: T; iiif: TranscriptionIiif } {
 	const appNodes = (parsed.resourceNodes ?? []).filter(isAppIiifNode);
 	const appSurfaceIds = new Set(
@@ -646,7 +695,7 @@ export function splitTranscriptionTeiIiif<T extends TranscriptionDocument>(
 	return {
 		document: {
 			...parsed,
-			pages: withoutIiifPageFacs(parsed.pages, appSurfaceIds),
+			pages: withoutIiifPageFacs(parsed.pages, appSurfaceIds, memo),
 			resourceNodes: kept(parsed.resourceNodes),
 			facsimile: kept(parsed.facsimile),
 			standOff: kept(parsed.standOff),
@@ -663,7 +712,8 @@ export function parseTranscriptionTei(xml: string): TranscriptionTeiRecord {
 
 function transcriptionRecordFromTei(
 	parsed: TranscriptionDocument,
-	iiif: TranscriptionIiif
+	iiif: TranscriptionIiif,
+	memo: Memo = unmemoized
 ): TranscriptionTeiRecord {
 	const header = parsed.teiHeader ?? element('teiHeader');
 	const fileDesc = child(header, 'fileDesc');
@@ -686,11 +736,14 @@ function transcriptionRecordFromTei(
 			return text ? [[node.attrs!['xml:id'], text]] : [];
 		})
 	);
-	const document = coerceTranscriptionDocument({
-		...parsed,
-		referenceEditionsUsed: editions.map(node => node.attrs!['xml:id']),
-		referenceEditionAttributions: attributions,
-	});
+	const document = coerceTranscriptionDocument(
+		{
+			...parsed,
+			referenceEditionsUsed: editions.map(node => node.attrs!['xml:id']),
+			referenceEditionAttributions: attributions,
+		},
+		memo
+	);
 	if (!document) throw new Error('Transcription TEI has invalid content.');
 	const capturedAt = child(origin, 'date');
 
@@ -755,6 +808,44 @@ export function parseTranscriptionTeiVersion(xml: string): TranscriptionTeiVersi
 	};
 }
 
+/** Serializes the first Version of already coerced content, and the Current based on it. */
+export async function serializeNewTranscriptionTei(
+	record: TranscriptionTeiRecord,
+	version: TranscriptionTeiVersion
+): Promise<{
+	version: SerializedTranscriptionTei;
+	current: SerializedTranscriptionTei & { record: TranscriptionTeiRecord };
+}> {
+	const versionDocument = teiDocument(record, version, true);
+	const versionHeader = serializeTeiNode(versionDocument.teiHeader!);
+	const versionXml = serializeTei(versionDocument);
+	const serializedVersion = await withHashes(finalizeXml(versionXml));
+	const based_on_checkpoint = {
+		id: version.id,
+		content_hash: serializedVersion.contentHash,
+	};
+	const { teiHeader } = teiDocument(
+		{ ...record, based_on_checkpoint, content_json: withoutPages(record.content_json) },
+		null,
+		true
+	);
+	const headerStart = versionXml.indexOf(versionHeader);
+	// The two files differ only in their headers.
+	const currentXml =
+		versionXml.slice(0, headerStart) +
+		serializeTeiNode(teiHeader!) +
+		versionXml.slice(headerStart + versionHeader.length);
+	return {
+		version: serializedVersion,
+		current: {
+			...(await withHashes(finalizeXml(currentXml))),
+			record: recordAsParsed({ ...versionDocument, teiHeader }),
+		},
+	};
+}
+
+const withoutPages = (content: JsonValue) => ({ ...(content as object), pages: [] }) as JsonValue;
+
 export async function rewriteTranscriptionTeiVersion(
 	xml: string,
 	version: TranscriptionTeiVersion
@@ -768,11 +859,7 @@ export async function rewriteTranscriptionTeiVersion(
 		xml.slice(0, start) +
 		serializeTeiNode(versionChange(nfcDeep(version) as TranscriptionTeiVersion)) +
 		xml.slice(start + change[0].length);
-	const [fileHash, contentHash] = await Promise.all([
-		hashContent(rewritten),
-		teiContentHash(rewritten),
-	]);
-	return { xml: rewritten, fileHash, contentHash };
+	return withHashes(rewritten);
 }
 
 function readVersionChange(header: TeiElementNode): TranscriptionTeiVersion | null {

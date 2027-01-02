@@ -32,7 +32,6 @@ import {
 	listTranscriptionVersions,
 	loadCommittedTranscriptionCheckpointPayload,
 	loadTranscriptionContentHash,
-	loadTranscriptionSourceState,
 } from './revisions';
 import type { StoredTranscriptionDocument } from '$lib/transcription/content';
 import {
@@ -260,9 +259,7 @@ describe('transcription file persistence', () => {
 		const [loaded] = await getCurrentVerseSources(harness.db, 'Romans 1:2', ['tx-1']);
 
 		expect(loaded.contentHash).toMatch(/^sha256:/);
-		expect(loaded.contentHash).toBe(
-			(await loadTranscriptionSourceState(harness.db, 'pt-1')).currentContentHash
-		);
+		expect(loaded.contentHash).toBe(await loadTranscriptionContentHash(harness.db, 'pt-1'));
 	});
 
 	it('creates a transcription through the initial committed file path', async () => {

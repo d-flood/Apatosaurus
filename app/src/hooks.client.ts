@@ -1,9 +1,10 @@
 import type { ClientInit, HandleClientError } from '@sveltejs/kit';
-import { ensureLocalDbRuntime } from '$lib/db/runtime';
+import { startDatabase } from '$lib/shell/database-start';
+import { trackOpenModals } from '$lib/shell/open-modals';
 
 export const init: ClientInit = () => {
-	// The runtime reports its own start-up failure.
-	ensureLocalDbRuntime().catch(() => {});
+	void startDatabase();
+	trackOpenModals();
 };
 
 export const handleError: HandleClientError = ({ error, status, message }) => {

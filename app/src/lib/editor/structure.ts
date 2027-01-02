@@ -63,14 +63,12 @@ export function setLineWrapped(attrs: JsonNode, wrapped: boolean): JsonNode {
 	return { ...attrs, wrapped, teiAttrs: wrapped ? { ...teiAttrs, break: 'no' } : teiAttrs };
 }
 
+const sessionId = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2, 12);
 let generatedNodeIdCount = 0;
 
 function createStableEditorNodeId(prefix: string): string {
 	generatedNodeIdCount += 1;
-	if (typeof crypto?.randomUUID === 'function') {
-		return `${prefix}-${crypto.randomUUID()}`;
-	}
-	return `${prefix}-${Math.random().toString(36).slice(2, 12)}`;
+	return `${prefix}-${sessionId}-${generatedNodeIdCount}`;
 }
 
 export interface ManuscriptStructureRepairResult {

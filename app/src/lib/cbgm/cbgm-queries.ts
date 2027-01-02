@@ -53,25 +53,28 @@ export async function openCbgmQueries(
 		}
 		pending.clear();
 	};
-	const request = <T>(message: CbgmQueryRequest) =>
+	const request = <T>(message: CbgmQueryRequest, transfer: Transferable[] = []) =>
 		new Promise<T>((resolve, reject) => {
 			const id = nextId++;
 			pending.set(id, { resolve: resolve as Pending['resolve'], reject });
-			worker.postMessage({ id, request: message });
+			worker.postMessage({ id, request: message }, transfer);
 		});
 
 	const undecided = analysis.undecided_readings;
 	let opened: Pick<CbgmQueries, 'witnesses' | 'units'>;
 	try {
-		opened = await request({
-			type: 'open',
-			cache,
-			filter: {
-				excludedWitnesses: analysis.settings.excluded_witnesses,
-				minExtantProportion: analysis.settings.min_extant_proportion,
+		opened = await request(
+			{
+				type: 'open',
+				cache,
+				filter: {
+					excludedWitnesses: analysis.settings.excluded_witnesses,
+					minExtantProportion: analysis.settings.min_extant_proportion,
+				},
+				substemmata: analysis.global_stemma === 'ready',
 			},
-			substemmata: analysis.global_stemma === 'ready',
-		});
+			[cache.buffer as ArrayBuffer]
+		);
 	} catch (error) {
 		worker.terminate();
 		throw error;

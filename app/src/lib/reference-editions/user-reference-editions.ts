@@ -230,6 +230,9 @@ export async function restoreUserReferenceEditions(
 	}, options);
 }
 
+// An id is the hash of the XML, which is checked each time, so the same XML need not be parsed again.
+const readableEditions = new Set<string>();
+
 export async function validateStoredUserReferenceEdition(
 	raw: string,
 	expectedId?: string
@@ -239,9 +242,12 @@ export async function validateStoredUserReferenceEdition(
 	if (record.id !== canonicalId || (expectedId !== undefined && record.id !== expectedId)) {
 		throw new Error('Stored reference edition has an invalid identity.');
 	}
-	const parsed = parseReferenceEditionXml(record.xml);
-	if (parsed.source.units.length === 0) {
-		throw new Error('Reference edition must contain at least one milestone.');
+	if (!readableEditions.has(canonicalId)) {
+		const parsed = parseReferenceEditionXml(record.xml);
+		if (parsed.source.units.length === 0) {
+			throw new Error('Reference edition must contain at least one milestone.');
+		}
+		readableEditions.add(canonicalId);
 	}
 	return record;
 }

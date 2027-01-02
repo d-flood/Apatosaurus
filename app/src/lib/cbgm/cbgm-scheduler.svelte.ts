@@ -62,7 +62,7 @@ export type CbgmFailure = {
 export interface CbgmWorkerPort {
 	onmessage: ((event: MessageEvent<CbgmWorkerResponse>) => void) | null;
 	onerror: ((event: ErrorEvent) => void) | null;
-	postMessage(message: CbgmWorkerRequest): void;
+	postMessage(message: CbgmWorkerRequest, transfer?: Transferable[]): void;
 	terminate(): void;
 }
 
@@ -222,65 +222,52 @@ export class CbgmScheduler {
 		update: (patch: Partial<CbgmComputationProgress>) => void
 	): Promise<Uint8Array> {
 		const size = this.#poolSize ?? Math.max(1, (navigator.hardwareConcurrency || 1) - 1);
-		const workers = Array.from({ length: size }, () => run.add(this.#createWorker()));
-		const load: CbgmWorkerRequest =
+		const addWorker = () => run.add(this.#createWorker());
+		const addWorkers = () => Array.from({ length: size }, addWorker);
+		const pool =
 			request.phase === 'coherence'
-				? { type: 'prepare', inputTei: request.inputTei, settings: request.settings }
-				: { type: 'open', cache: request.cache, settings: request.settings };
-		const loaded = workers.map(worker => worker.request<string[]>(load));
-		const witnesses = await Promise.race(loaded);
+				? coherencePool(request, addWorkers())
+				: substemmaPool(request, addWorker(), addWorkers());
+		const witnesses = await Promise.race(pool.workers.map(worker => worker.ready));
 		const remaining = witnesses.filter(siglum => !results.has(siglum));
 		const current = new Set<string>();
 		update({ state: 'running', total: witnesses.length, done: results.size });
 
-		const work = async (worker: WorkerClient, ready: Promise<string[]>) => {
+		let failure: unknown = null;
+		const fail = (error: unknown) => {
+			failure ??= error;
+			run.stop();
+		};
+		// Saving a file can outlast many witnesses, so each save takes all that finished meanwhile.
+		let unsaved = new Map<string, WitnessResult>();
+		let saving: Promise<void> | null = null;
+		const save = async () => {
+			while (unsaved.size) {
+				const batch = unsaved;
+				unsaved = new Map();
+				await this.#checkpoints.saveResults(request, batch);
+				for (const [siglum, result] of batch) results.set(siglum, result);
+				update({ done: results.size, currentWitnesses: [...current] });
+			}
+			saving = null;
+		};
+		const work = async ({ ready, compute }: PoolWorker) => {
 			await ready;
 			for (let siglum = remaining.shift(); siglum !== undefined; siglum = remaining.shift()) {
 				current.add(siglum);
 				update({ currentWitnesses: [...current] });
-				const result: WitnessResult =
-					request.phase === 'coherence'
-						? await worker.request<Uint8Array>({ type: 'compute-witness', siglum })
-						: {
-								witness: siglum,
-								ancestors: await worker.request<string[]>({
-									type: 'optimize-substemma',
-									siglum,
-								}),
-								completedAt: new Date().toISOString(),
-							};
-				await this.#checkpoints.saveResult(request, siglum, result);
-				results.set(siglum, result);
+				const result = await compute(siglum);
 				current.delete(siglum);
-				update({ done: results.size, currentWitnesses: [...current] });
+				unsaved.set(siglum, result);
+				saving ??= save().catch(fail);
 			}
 		};
-		let failure: unknown = null;
-		await Promise.all(
-			workers.map((worker, index) =>
-				work(worker, loaded[index]).catch(error => {
-					failure ??= error;
-					run.stop();
-				})
-			)
-		);
+		await Promise.all(pool.workers.map(worker => work(worker).catch(fail)));
+		await saving;
 		if (failure) throw failure;
 
 		update({ state: 'writing' });
-		return workers[0].request<Uint8Array>(
-			request.phase === 'coherence'
-				? {
-						type: 'assemble',
-						rows: new Map(
-							witnesses.map(siglum => [siglum, results.get(siglum) as Uint8Array])
-						),
-					}
-				: {
-						type: 'write-substemmata',
-						cache: request.cache,
-						rows: witnesses.map(siglum => results.get(siglum) as SubstemmaRow),
-					}
-		);
+		return pool.write(witnesses, results);
 	}
 
 	async #reportFailure(request: CbgmComputationRequest, error: unknown): Promise<void> {
@@ -310,6 +297,67 @@ export class CbgmScheduler {
 	}
 }
 
+type PoolWorker = {
+	ready: Promise<string[]>;
+	compute: (siglum: string) => Promise<WitnessResult>;
+};
+
+type WitnessPool = {
+	workers: PoolWorker[];
+	write(witnesses: string[], results: Map<string, WitnessResult>): Promise<Uint8Array>;
+};
+
+function coherencePool(
+	{ inputTei, settings }: Extract<CbgmComputationRequest, { phase: 'coherence' }>,
+	clients: WorkerClient[]
+): WitnessPool {
+	return {
+		workers: clients.map(client => ({
+			ready: client.request<string[]>({ type: 'prepare', inputTei, settings }),
+			compute: siglum => client.request<Uint8Array>({ type: 'compute-witness', siglum }),
+		})),
+		write: (witnesses, results) => {
+			const rows = new Map(
+				witnesses.map(siglum => [siglum, results.get(siglum) as Uint8Array])
+			);
+			return clients[0].request(
+				{ type: 'assemble', rows },
+				[...rows.values()].map(bytes => bytes.buffer as ArrayBuffer)
+			);
+		},
+	};
+}
+
+// Only the reader holds the cache, which can be hundreds of megabytes for a whole book.
+function substemmaPool(
+	{ cache, settings }: Extract<CbgmComputationRequest, { phase: 'global-stemma' }>,
+	reader: WorkerClient,
+	clients: WorkerClient[]
+): WitnessPool {
+	const ready = reader.request<string[]>({ type: 'open', cache, settings });
+	return {
+		workers: clients.map(client => ({
+			ready,
+			compute: async siglum => {
+				const candidates = await reader.request<Uint8Array>({
+					type: 'read-substemma-candidates',
+					siglum,
+				});
+				const ancestors = await client.request<string[]>(
+					{ type: 'optimize-substemma', siglum, candidates },
+					[candidates.buffer as ArrayBuffer]
+				);
+				return { witness: siglum, ancestors, completedAt: new Date().toISOString() };
+			},
+		})),
+		write: (witnesses, results) =>
+			reader.request({
+				type: 'write-substemmata',
+				rows: witnesses.map(siglum => results.get(siglum) as SubstemmaRow),
+			}),
+	};
+}
+
 class Run {
 	cancelled = false;
 	#workers: WorkerClient[] = [];
@@ -331,27 +379,30 @@ class Run {
 	}
 }
 
+type PendingRequest = { resolve: (value: unknown) => void; reject: (error: Error) => void };
+
 class WorkerClient {
 	#port: CbgmWorkerPort;
-	#pending: { resolve: (value: unknown) => void; reject: (error: Error) => void } | null = null;
+	// Workers answer in the order they were asked.
+	#pending: PendingRequest[] = [];
 	#stopped = false;
 
 	constructor(port: CbgmWorkerPort) {
 		this.#port = port;
 		port.onmessage = ({ data }) => {
-			if (data.ok) this.#take()?.resolve(data.result);
-			else this.#take()?.reject(new Error(data.error));
+			if (data.ok) this.#pending.shift()?.resolve(data.result);
+			else this.#pending.shift()?.reject(new Error(data.error));
 		};
 		port.onerror = event => {
-			this.#take()?.reject(new Error(event.message || 'CBGM worker failed.'));
+			this.#rejectAll(new Error(event.message || 'CBGM worker failed.'));
 		};
 	}
 
-	request<T>(message: CbgmWorkerRequest): Promise<T> {
+	request<T>(message: CbgmWorkerRequest, transfer: Transferable[] = []): Promise<T> {
 		if (this.#stopped) return Promise.reject(new Error('CBGM worker stopped.'));
 		return new Promise<T>((resolve, reject) => {
-			this.#pending = { resolve: resolve as (value: unknown) => void, reject };
-			this.#port.postMessage(message);
+			this.#pending.push({ resolve: resolve as PendingRequest['resolve'], reject });
+			this.#port.postMessage(message, transfer);
 		});
 	}
 
@@ -359,13 +410,11 @@ class WorkerClient {
 		if (this.#stopped) return;
 		this.#stopped = true;
 		this.#port.terminate();
-		this.#take()?.reject(new Error('CBGM worker stopped.'));
+		this.#rejectAll(new Error('CBGM worker stopped.'));
 	}
 
-	#take() {
-		const pending = this.#pending;
-		this.#pending = null;
-		return pending;
+	#rejectAll(error: Error): void {
+		for (const { reject } of this.#pending.splice(0)) reject(error);
 	}
 }
 

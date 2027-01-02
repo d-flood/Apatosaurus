@@ -79,9 +79,9 @@ class TestWorker implements CbgmWorkerPort {
 		this.#worker.onerror = event => this.onerror?.(event);
 	}
 
-	postMessage(message: CbgmWorkerRequest): void {
+	postMessage(message: CbgmWorkerRequest, transfer: Transferable[] = []): void {
 		this.sent.push(message);
-		this.#worker.postMessage(message);
+		this.#worker.postMessage(message, transfer);
 	}
 
 	terminate(): void {
@@ -223,6 +223,34 @@ describe('CBGM computation scheduler', () => {
 		expect(stemmaRun.result).toMatchObject({ projectId: '3-john', notifyOs: true });
 		expect(stemmaRun.leftover).toEqual([]);
 	}, 180_000);
+
+	it('keeps computing while a checkpoint is being saved', async () => {
+		const store = new MemoryStoreBackend();
+		const pool = workerPool();
+		let release = () => {};
+		const held = new Promise<void>(resolve => (release = resolve));
+		const write = store.writeFileBytes.bind(store);
+		store.writeFileBytes = async (path, bytes) => {
+			await held;
+			return write(path, bytes);
+		};
+		const scheduler = new CbgmScheduler({
+			poolSize: 2,
+			store,
+			createWorker: pool.createWorker,
+		});
+		const completion = nextCompletion(scheduler);
+		await scheduler.start();
+		scheduler.enqueue(coherence('analysis'));
+
+		await expect
+			.poll(() => pool.witnesses().length, { timeout: 60_000 })
+			.toBe(witnesses.length);
+		expect(scheduler.progress?.done).toBe(0);
+		release();
+
+		expect(await sha256((await completion).cache)).toBe(serial.cache);
+	}, 120_000);
 
 	it('runs a second request only after the first is done, in order across a restart', async () => {
 		const store = new MemoryStoreBackend();

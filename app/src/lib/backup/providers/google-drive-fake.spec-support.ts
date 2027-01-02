@@ -236,7 +236,7 @@ export class FakeGoogleDriveApi {
 					(!name || file.name === name)
 			)
 			.sort((left, right) => left.name.localeCompare(right.name));
-		const pageSize = Number(params.get('pageSize') ?? this.pageSize);
+		const pageSize = this.pageLimit(params);
 		const offset = Number(params.get('pageToken') ?? 0);
 		const page = matches.slice(offset, offset + pageSize);
 		return Response.json({
@@ -252,7 +252,7 @@ export class FakeGoogleDriveApi {
 		if (driveId && params.get('includeItemsFromAllDrives') !== 'true') {
 			return driveError(400, 'invalidParameter');
 		}
-		const pageSize = Number(params.get('pageSize') ?? this.pageSize);
+		const pageSize = this.pageLimit(params);
 		let next = Number(params.get('pageToken'));
 		const page: typeof this.changes = [];
 		while (next < this.changes.length && page.length < pageSize) {
@@ -274,6 +274,10 @@ export class FakeGoogleDriveApi {
 		});
 	}
 
+	private pageLimit(params: URLSearchParams): number {
+		return Math.min(Number(params.get('pageSize') ?? this.pageSize), this.pageSize);
+	}
+
 	private create(
 		metadata: Pick<FakeFile, 'name' | 'mimeType' | 'parents'>,
 		content: Uint8Array<ArrayBuffer>
@@ -286,6 +290,7 @@ export class FakeGoogleDriveApi {
 			content: new Uint8Array(),
 			driveId: this.files.get(this.alias(metadata.parents[0]))?.driveId,
 			modifiedTime: this.now(),
+			trashed: this.files.get(this.alias(metadata.parents[0]))?.trashed,
 		};
 		this.files.set(file.id, file);
 		if (file.mimeType === FOLDER_MIME_TYPE) {

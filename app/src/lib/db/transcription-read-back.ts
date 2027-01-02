@@ -1,5 +1,6 @@
 import type { DbApiContext } from './api';
 import { verifyTranscriptionIndexRows } from './repositories/transcription-files';
+import { runInDocumentPool } from './document-pool';
 
 export const SAVE_QUIET_MS = 10_000;
 
@@ -33,8 +34,12 @@ function drain(): void {
 	if (!entry) return;
 	const [transcriptionId, context] = entry;
 	queued.delete(transcriptionId);
-	verifyTranscriptionIndexRows(context.db, transcriptionId, {}, run =>
-		context.defer('verifyTranscriptionRows', run)
+	verifyTranscriptionIndexRows(
+		context.db,
+		transcriptionId,
+		{},
+		run => context.defer('verifyTranscriptionRows', run),
+		(projectId, xml) => runInDocumentPool('readTranscriptionRows', projectId, xml)
 	)
 		.then(result => {
 			if (result.status !== 'corrected') return;

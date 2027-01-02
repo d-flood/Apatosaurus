@@ -4,6 +4,12 @@ import { FakeGoogleDriveApi } from '../src/lib/backup/providers/google-drive-fak
 const ACCOUNT_ID = 'google:e2e-user';
 const SCOPES = ['openid', 'email', 'profile', 'https://www.googleapis.com/auth/drive.file'];
 
+interface DriveEntry {
+	id: string;
+	name: string;
+	mimeType: string;
+}
+
 export class FakeGoogleSignIn {
 	readonly drive = new FakeGoogleDriveApi();
 	private readonly profile: { name: string; email: string };
@@ -50,6 +56,27 @@ export class FakeGoogleSignIn {
 		await target.route(/^https:\/\/www\.googleapis\.com\/(upload\/)?drive\/v3\//, route =>
 			this.forwardToDrive(route)
 		);
+	}
+
+	async listDriveFolder(folderId: string): Promise<DriveEntry[]> {
+		const token = await this.drive.tokens.getAccessToken();
+		const entries: DriveEntry[] = [];
+		let pageToken: string | undefined;
+		do {
+			const params = new URLSearchParams({
+				q: `'${folderId}' in parents and trashed = false`,
+				supportsAllDrives: 'true',
+				...(pageToken ? { pageToken } : {}),
+			});
+			const response = await this.drive.fetch(
+				`https://www.googleapis.com/drive/v3/files?${params}`,
+				{ headers: { Authorization: `Bearer ${token}` } }
+			);
+			const page = (await response.json()) as { files: DriveEntry[]; nextPageToken?: string };
+			entries.push(...page.files);
+			pageToken = page.nextPageToken;
+		} while (pageToken);
+		return entries;
 	}
 
 	cancelNextSignIn(): void {

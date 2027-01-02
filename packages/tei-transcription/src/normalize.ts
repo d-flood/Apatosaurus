@@ -1,3 +1,4 @@
+import { unmemoized, type Memo } from './page-memo';
 import type {
 	BoundaryItem,
 	InlineItem,
@@ -22,12 +23,8 @@ function normalizeInlineItems<T extends InlineItem>(items: T[]): T[] {
 		if (item.type === 'text') {
 			if (!item.text) continue;
 			const previous = normalized[normalized.length - 1];
-			if (
-				previous &&
-				previous.type === 'text' &&
-				sameMarks(previous.marks, item.marks)
-			) {
-				previous.text += item.text;
+			if (previous && previous.type === 'text' && sameMarks(previous.marks, item.marks)) {
+				normalized[normalized.length - 1] = { ...previous, text: previous.text + item.text };
 				continue;
 			}
 		}
@@ -82,7 +79,7 @@ function normalizeLineItems(items: LineItem[]): LineItem[] {
 			if (!item.text) continue;
 			const previous = normalized[normalized.length - 1];
 			if (previous && previous.type === 'text' && sameMarks(previous.marks, item.marks)) {
-				previous.text += item.text;
+				normalized[normalized.length - 1] = { ...previous, text: previous.text + item.text };
 				continue;
 			}
 			normalized.push(item);
@@ -177,10 +174,13 @@ function normalizePage(page: TranscriptionPage): TranscriptionPage {
 	};
 }
 
-export function normalizeDocument(document: TranscriptionDocument): TranscriptionDocument {
+export function normalizeDocument(
+	document: TranscriptionDocument,
+	memo: Memo = unmemoized
+): TranscriptionDocument {
 	return {
 		...document,
-		pages: document.pages.map(normalizePage),
+		pages: document.pages.map(page => memo(normalizePage, page)),
 	};
 }
 

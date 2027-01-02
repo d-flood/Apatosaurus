@@ -13,6 +13,8 @@ export class E2eSharedFolderStorageProvider implements CloudStorageProvider {
 	readonly rootFolderId = '.';
 	capabilities: CloudProviderCapabilities = {
 		supportsExpectedRevisionDelete: true,
+		parallelReads: 4,
+		parallelWrites: 4,
 	};
 
 	async createFolder(folderName: string, parentFolderId = this.rootFolderId): Promise<string> {

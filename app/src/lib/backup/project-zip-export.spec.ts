@@ -513,6 +513,14 @@ describe('project zip export', () => {
 		await expect(listUserReferenceEditions({ backend })).resolves.toEqual([]);
 	});
 
+	it('stores the standard CRC-32 of each entry', () => {
+		const archive = createStoreOnlyZip([
+			{ path: 'a', bytes: new TextEncoder().encode('123456789') },
+		]);
+
+		expect(new DataView(archive.buffer).getUint32(14, true)).toBe(0xcbf43926);
+	});
+
 	it('rejects an empty ZIP and trailing archive garbage', async () => {
 		await expect(
 			restoreReferenceEditionsZip(createStoreOnlyZip([]), { backend })

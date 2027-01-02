@@ -1,11 +1,11 @@
 @import 'tailwindcss';
 
-@plugin "daisyui" {
+@plugin "../daisyui-plugin.js" {
 	themes:
 		light --default,
 		dark --prefersdark;
 }
-@plugin "daisyui/theme" {
+@plugin "../daisyui-theme-plugin.js" {
 	name: 'majuscule';
 	default: true;
 	prefersdark: false;
@@ -40,7 +40,7 @@
 	--noise: 0;
 }
 
-@plugin "daisyui/theme" {
+@plugin "../daisyui-theme-plugin.js" {
 	name: 'minuscule';
 	default: false;
 	prefersdark: false;
@@ -73,6 +73,18 @@
 	--border: 1.5px;
 	--depth: 0;
 	--noise: 0;
+}
+
+@layer utilities {
+	:root[data-modal-open] {
+		--page-has-backdrop: 1;
+		--page-overflow: hidden;
+		--page-scroll-bg: var(--page-scroll-bg-on);
+		--page-scroll-gutter: stable;
+		--page-scroll-transition: var(--page-scroll-transition-on);
+		animation: set-page-has-scroll forwards;
+		animation-timeline: scroll();
+	}
 }
 
 @utility text-muted {

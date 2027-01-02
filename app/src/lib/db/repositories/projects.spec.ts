@@ -80,6 +80,7 @@ import {
 	saveWorkingTranscriptionContent,
 } from './transcription-files';
 import { rebuildIndexFromStore } from './index-rebuild';
+import { loadIndexedTranscriptionContent } from './transcription-content';
 import { COLLATION_FIXTURE } from '$lib/storage/formats/payload-fixtures';
 
 let harness: LocalDbTestHarness;
@@ -828,11 +829,6 @@ describe('projects repository', () => {
 			.select('verse_identifier')
 			.where('transcription_id', '=', snapshotBId)
 			.execute();
-		const sourceRow = await harness.db
-			.selectFrom('transcriptions')
-			.select(['content_json'])
-			.where('id', '=', snapshotAId)
-			.executeTakeFirstOrThrow();
 		const sourceVerseRows = await harness.db
 			.selectFrom('transcription_verse_index')
 			.select('verse_identifier')
@@ -862,10 +858,7 @@ describe('projects repository', () => {
 			current_content_hash: refreshed.currentCheckpoint?.contentHash,
 			updated_at: '2026-06-20T12:00:00.000Z',
 		});
-		expect(refreshedRow.content_json).not.toBe('');
-		expect(documentBody(refreshedRow.content_json)).toEqual(
-			documentBody(sourceRow.content_json)
-		);
+		expect(await indexedBody(snapshotBId)).toEqual(await indexedBody(snapshotAId));
 		expect(linkRows).toHaveLength(1);
 		expect(linkRows[0]).toMatchObject({
 			id: projectTranscriptionBId,
@@ -1032,11 +1025,13 @@ describe('projects repository', () => {
 			expect(await getTranscriptionCommittedHead(harness.db, targetId)).toEqual(oldHead);
 			const row = await harness.db
 				.selectFrom('transcriptions')
-				.select(['origin_revision_id', 'content_json'])
+				.select('origin_revision_id')
 				.where('id', '=', targetId)
 				.executeTakeFirstOrThrow();
 			expect(row.origin_revision_id).not.toBe('src-cp-refresh');
-			expect(row.content_json).toContain('"verse":"1"');
+			expect(
+				(await loadIndexedTranscriptionContent(harness.db, targetId)).contentJson
+			).toContain('"verse":"1"');
 		}
 	);
 
@@ -1392,7 +1387,7 @@ describe('projects repository', () => {
 			.execute();
 		const sourceRow = await harness.db
 			.selectFrom('transcriptions')
-			.select(['content_json', 'current_revision_id', 'current_content_hash'])
+			.select(['current_revision_id', 'current_content_hash'])
 			.where('id', '=', snapshotAId)
 			.executeTakeFirstOrThrow();
 		const sourceVerseRows = await harness.db
@@ -1418,7 +1413,9 @@ describe('projects repository', () => {
 			current_revision_id: expect.any(String),
 			current_content_hash: expect.stringMatching(/^sha256:/),
 		});
-		expect(documentBody(targetRow.content_json)).toEqual(documentBody(sourceRow.content_json));
+		expect(await indexedBody(result.projectOwnedTranscriptionId)).toEqual(
+			await indexedBody(snapshotAId)
+		);
 		expect(targetVerseRows.map(row => row.verse_identifier)).toEqual(['Romans 1:2']);
 		expect(linkRows).toHaveLength(1);
 		expect(linkRows[0]).toMatchObject({
@@ -1962,8 +1959,9 @@ function baseTranscription(id: string, siglum: string) {
 	};
 }
 
-// The parsed TEI header in content_json names each copy's own ids.
-function documentBody(contentJson: string): unknown {
+// The parsed TEI header names each copy's own ids.
+async function indexedBody(transcriptionId: string): Promise<unknown> {
+	const { contentJson } = await loadIndexedTranscriptionContent(harness.db, transcriptionId);
 	const {
 		teiHeader: _teiHeader,
 		metadata: _metadata,

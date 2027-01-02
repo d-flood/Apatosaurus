@@ -46,6 +46,28 @@ describe('cbgm checkpoints', () => {
 		expect(CBGM_ENGINE_BUILD).toBe(`sha256:${createHash('sha256').update(wasm).digest('hex')}`);
 	});
 
+	it('reads back every witness of every saved batch', async () => {
+		const checkpoints = cbgmCheckpoints(new MemoryStoreBackend());
+		const rows = new Map([
+			['P46', new Uint8Array([1, 2, 3])],
+			['ℓ 844*', new Uint8Array()],
+			['03', new Uint8Array([4])],
+		]);
+		await checkpoints.saveResults(request, new Map([...rows].slice(0, 2)));
+		await checkpoints.saveResults(request, new Map([...rows].slice(2)));
+		expect(await checkpoints.loadResults(request)).toEqual(rows);
+
+		const stemma = { analysisId: 'analysis', phase: 'global-stemma' as const };
+		const substemmata = new Map(
+			['P46', '03'].map(witness => [
+				witness,
+				{ witness, ancestors: ['A'], completedAt: '2026-01-01T00:00:00.000Z' },
+			])
+		);
+		await checkpoints.saveResults(stemma, substemmata);
+		expect(await checkpoints.loadResults(stemma)).toEqual(substemmata);
+	});
+
 	it.each([
 		['the current build', CBGM_ENGINE_BUILD, ['A']],
 		['another build', 'sha256:other', []],
@@ -54,7 +76,7 @@ describe('cbgm checkpoints', () => {
 		const backend = new MemoryStoreBackend();
 		const checkpoints = cbgmCheckpoints(backend);
 		await checkpoints.save({ order: 1, request });
-		await checkpoints.saveResult(request, 'A', new Uint8Array([1]));
+		await checkpoints.saveResults(request, new Map([['A', new Uint8Array([1])]]));
 		const stored = JSON.parse(await readTextFile(requestPath, { backend }));
 		await writeTextFileAtomic(requestPath, JSON.stringify({ ...stored, engine }), { backend });
 

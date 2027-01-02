@@ -10,6 +10,8 @@ import {
 } from '$lib/backup/backup-status';
 import type { StoreOperationOptions } from '$lib/storage/opfs-store';
 import {
+	committedHead,
+	deriveCheckpointStatus,
 	deriveSourceFreshness,
 	getProjectTranscriptionCheckpointStatus,
 	hashCanonicalPayload,
@@ -466,34 +468,7 @@ export async function listProjectTranscriptionStatuses(
 	projectId: string,
 	options: ProjectTranscriptionStatusOptions = {}
 ): Promise<ProjectTranscriptionStatus[]> {
-	const rows = await db
-		.selectFrom('project_transcriptions')
-		.innerJoin('transcriptions', 'transcriptions.id', 'project_transcriptions.transcription_id')
-		.leftJoin('projects', 'projects.id', 'project_transcriptions.project_id')
-		.leftJoin(
-			'projects as origin_projects',
-			'origin_projects.id',
-			'transcriptions.origin_project_id'
-		)
-		.select([
-			'project_transcriptions.id as project_transcription_id',
-			'project_transcriptions.project_id as project_id',
-			'projects.name as project_name',
-			'project_transcriptions.transcription_id as transcription_id',
-			'project_transcriptions.canonical_transcription_id as canonical_transcription_id',
-			'transcriptions.project_id as transcription_project_id',
-			'transcriptions.origin_type as origin_type',
-			'transcriptions.origin_project_id as origin_project_id',
-			'origin_projects.name as origin_project_name',
-			'transcriptions.origin_transcription_id as origin_transcription_id',
-			'transcriptions.origin_revision_id as origin_revision_id',
-			'transcriptions.origin_content_hash as origin_content_hash',
-			'transcriptions.origin_captured_at as origin_captured_at',
-			'transcriptions.siglum as siglum',
-			'transcriptions.title as title',
-			'transcriptions.description as description',
-			'transcriptions.updated_at as updated_at',
-		])
+	const rows = await selectProjectTranscriptionStatusRows(db)
 		.where('project_transcriptions.project_id', '=', projectId)
 		.orderBy('project_transcriptions.added_at')
 		.execute();
@@ -561,34 +536,7 @@ export async function getProjectTranscriptionStatus(
 	projectTranscriptionId: string,
 	options: ProjectTranscriptionStatusOptions = {}
 ): Promise<ProjectTranscriptionStatus> {
-	const row = await db
-		.selectFrom('project_transcriptions')
-		.innerJoin('transcriptions', 'transcriptions.id', 'project_transcriptions.transcription_id')
-		.leftJoin('projects', 'projects.id', 'project_transcriptions.project_id')
-		.leftJoin(
-			'projects as origin_projects',
-			'origin_projects.id',
-			'transcriptions.origin_project_id'
-		)
-		.select([
-			'project_transcriptions.id as project_transcription_id',
-			'project_transcriptions.project_id as project_id',
-			'projects.name as project_name',
-			'project_transcriptions.transcription_id as transcription_id',
-			'project_transcriptions.canonical_transcription_id as canonical_transcription_id',
-			'transcriptions.project_id as transcription_project_id',
-			'transcriptions.origin_type as origin_type',
-			'transcriptions.origin_project_id as origin_project_id',
-			'origin_projects.name as origin_project_name',
-			'transcriptions.origin_transcription_id as origin_transcription_id',
-			'transcriptions.origin_revision_id as origin_revision_id',
-			'transcriptions.origin_content_hash as origin_content_hash',
-			'transcriptions.origin_captured_at as origin_captured_at',
-			'transcriptions.siglum as siglum',
-			'transcriptions.title as title',
-			'transcriptions.description as description',
-			'transcriptions.updated_at as updated_at',
-		])
+	const row = await selectProjectTranscriptionStatusRows(db)
 		.where('project_transcriptions.id', '=', projectTranscriptionId)
 		.executeTakeFirst();
 	if (!row) throw new Error(`Project transcription ${projectTranscriptionId} was not found.`);
@@ -600,34 +548,7 @@ export async function getProjectTranscriptionStatusForOwnedTranscription(
 	projectOwnedTranscriptionId: string,
 	options: ProjectTranscriptionStatusOptions = {}
 ): Promise<ProjectTranscriptionStatus | null> {
-	const row = await db
-		.selectFrom('project_transcriptions')
-		.innerJoin('transcriptions', 'transcriptions.id', 'project_transcriptions.transcription_id')
-		.leftJoin('projects', 'projects.id', 'project_transcriptions.project_id')
-		.leftJoin(
-			'projects as origin_projects',
-			'origin_projects.id',
-			'transcriptions.origin_project_id'
-		)
-		.select([
-			'project_transcriptions.id as project_transcription_id',
-			'project_transcriptions.project_id as project_id',
-			'projects.name as project_name',
-			'project_transcriptions.transcription_id as transcription_id',
-			'project_transcriptions.canonical_transcription_id as canonical_transcription_id',
-			'transcriptions.project_id as transcription_project_id',
-			'transcriptions.origin_type as origin_type',
-			'transcriptions.origin_project_id as origin_project_id',
-			'origin_projects.name as origin_project_name',
-			'transcriptions.origin_transcription_id as origin_transcription_id',
-			'transcriptions.origin_revision_id as origin_revision_id',
-			'transcriptions.origin_content_hash as origin_content_hash',
-			'transcriptions.origin_captured_at as origin_captured_at',
-			'transcriptions.siglum as siglum',
-			'transcriptions.title as title',
-			'transcriptions.description as description',
-			'transcriptions.updated_at as updated_at',
-		])
+	const row = await selectProjectTranscriptionStatusRows(db)
 		.where('project_transcriptions.transcription_id', '=', projectOwnedTranscriptionId)
 		.executeTakeFirst();
 	if (!row) return null;
@@ -875,11 +796,9 @@ export async function refreshProjectTranscription(
 
 				const now = input.updatedAt ?? new Date().toISOString();
 				const payload = loaded.payload;
-				const contentJson = JSON.stringify(payload.content_json);
 				await trx
 					.updateTable('transcriptions')
 					.set({
-						content_json: contentJson,
 						format: payload.format,
 						title: payload.title,
 						siglum: payload.siglum,
@@ -905,7 +824,7 @@ export async function refreshProjectTranscription(
 				await replaceTranscriptionVerseIndexRows(
 					trx,
 					targetTranscriptionId,
-					contentJson,
+					JSON.stringify(payload.content_json),
 					now
 				);
 				await replaceIiifRows(trx, targetTranscriptionId, payload, now);
@@ -970,7 +889,6 @@ async function forkProjectTranscriptions(
 			'transcriptions.title as title',
 			'transcriptions.siglum as siglum',
 			'transcriptions.description as description',
-			'transcriptions.content_json as content_json',
 			'transcriptions.format as format',
 			'transcriptions.owner as owner',
 			'transcriptions.is_public as is_public',
@@ -1030,9 +948,6 @@ async function forkProjectTranscriptions(
 				title: sourcePayload.title,
 				siglum: sourcePayload.siglum,
 				description: sourcePayload.description,
-				content_json: JSON.stringify(
-					rewriteForkIdentifiers(sourcePayload.content_json, embeddedIdMap)
-				),
 				format: sourcePayload.content_format,
 				created_at: now,
 				updated_at: now,
@@ -1211,7 +1126,6 @@ export async function addProjectTranscriptionFromProject(
 				const payload = loaded.payload;
 				const now = input.createdAt ?? new Date().toISOString();
 				const targetTranscriptionId = createId();
-				const contentJson = JSON.stringify(payload.content_json);
 
 				const targetRow: Selectable<Transcriptions> = {
 					id: targetTranscriptionId,
@@ -1227,7 +1141,6 @@ export async function addProjectTranscriptionFromProject(
 					title: payload.title,
 					siglum: payload.siglum,
 					description: payload.description,
-					content_json: contentJson,
 					format: payload.format,
 					created_at: now,
 					updated_at: now,
@@ -1244,7 +1157,7 @@ export async function addProjectTranscriptionFromProject(
 				await replaceTranscriptionVerseIndexRows(
 					trx,
 					targetTranscriptionId,
-					contentJson,
+					JSON.stringify(payload.content_json),
 					now
 				);
 				await replaceIiifRows(trx, targetTranscriptionId, payload, now);
@@ -1349,25 +1262,49 @@ export async function listProjectTranscriptionSourceCandidates(
 	return candidates;
 }
 
-interface ProjectTranscriptionStatusQueryRow {
-	project_transcription_id: string | null;
-	project_id: string;
-	project_name: string | null;
-	transcription_id: string;
-	canonical_transcription_id: string | null;
-	transcription_project_id: string;
-	origin_type: string;
-	origin_project_id: string | null;
-	origin_project_name: string | null;
-	origin_transcription_id: string | null;
-	origin_revision_id: string;
-	origin_content_hash: string;
-	origin_captured_at: string;
-	siglum: string;
-	title: string;
-	description: string;
-	updated_at: string;
+function selectProjectTranscriptionStatusRows(db: DbExecutor) {
+	return db
+		.selectFrom('project_transcriptions')
+		.innerJoin('transcriptions', 'transcriptions.id', 'project_transcriptions.transcription_id')
+		.leftJoin('projects', 'projects.id', 'project_transcriptions.project_id')
+		.leftJoin(
+			'projects as origin_projects',
+			'origin_projects.id',
+			'transcriptions.origin_project_id'
+		)
+		.select(eb => [
+			'project_transcriptions.id as project_transcription_id',
+			'project_transcriptions.project_id as project_id',
+			'projects.name as project_name',
+			'project_transcriptions.transcription_id as transcription_id',
+			'project_transcriptions.canonical_transcription_id as canonical_transcription_id',
+			'transcriptions.project_id as transcription_project_id',
+			'transcriptions.origin_type as origin_type',
+			'transcriptions.origin_project_id as origin_project_id',
+			'origin_projects.name as origin_project_name',
+			'transcriptions.origin_transcription_id as origin_transcription_id',
+			'transcriptions.origin_revision_id as origin_revision_id',
+			'transcriptions.origin_content_hash as origin_content_hash',
+			'transcriptions.origin_captured_at as origin_captured_at',
+			'transcriptions.siglum as siglum',
+			'transcriptions.title as title',
+			'transcriptions.description as description',
+			'transcriptions.updated_at as updated_at',
+			'transcriptions.current_revision_id as current_revision_id',
+			'transcriptions.current_content_hash as current_content_hash',
+			eb
+				.selectFrom('document_file_fingerprints')
+				.select('content_hash')
+				.where('entity_type', '=', 'transcription')
+				.whereRef('entity_id', '=', 'project_transcriptions.id')
+				.limit(1)
+				.as('working_content_hash'),
+		]);
 }
+
+type ProjectTranscriptionStatusQueryRow = Awaited<
+	ReturnType<ReturnType<typeof selectProjectTranscriptionStatusRows>['execute']>
+>[number];
 
 async function mapProjectTranscriptionStatus(
 	db: DbExecutor,
@@ -1379,10 +1316,9 @@ async function mapProjectTranscriptionStatus(
 		row.transcription_id,
 		'project-owned transcription'
 	);
-	const checkpointStatus = await getProjectTranscriptionCheckpointStatus(
-		db,
-		projectTranscriptionId
-	);
+	if (!row.working_content_hash)
+		throw new Error(`Transcription ${projectTranscriptionId} has no indexed TEI file.`);
+	const checkpointStatus = deriveCheckpointStatus(committedHead(row), row.working_content_hash);
 	const canonicalSource = row.canonical_transcription_id
 		? await loadTranscriptionSourceSummary(db, row.canonical_transcription_id)
 		: null;

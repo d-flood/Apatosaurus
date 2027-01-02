@@ -103,9 +103,9 @@ export function extractRange(
 		throw new RangeError('Reference edition range must use ordered unit positions.');
 	}
 
-	return source.units
-		.slice(startPosition, endPosition + 1)
-		.flatMap(unit => unit.content.map(cloneLineItem));
+	return structuredClone(
+		source.units.slice(startPosition, endPosition + 1).flatMap(unit => unit.content)
+	);
 }
 
 function chooseAddressableMilestoneKind(content: LineItem[]): AddressableMilestoneKind {
@@ -159,6 +159,7 @@ function buildGenericMilestoneSource(content: LineItem[]): ParsedReferenceEditio
 
 function flattenDocumentContent(document: TranscriptionDocument): LineItem[] {
 	const flattened: LineItem[] = [];
+	const shared = new Map<string, LineItem>();
 	let previousLine: { lastItem: LineItem | undefined; wrapped: boolean } | null = null;
 
 	for (const page of document.pages) {
@@ -175,10 +176,10 @@ function flattenDocumentContent(document: TranscriptionDocument): LineItem[] {
 					!line.wrapped &&
 					shouldSeparateLines(previousLine.lastItem, lineItems[0])
 				) {
-					flattened.push({ type: 'boundary', kind: 'word' });
+					flattened.push(share({ type: 'boundary', kind: 'word' }, shared));
 				}
 
-				for (const item of lineItems) flattened.push(item);
+				for (const item of lineItems) flattened.push(share(item, shared));
 				previousLine = {
 					lastItem: lineItems.at(-1),
 					wrapped: line.wrapped === true,
@@ -190,6 +191,15 @@ function flattenDocumentContent(document: TranscriptionDocument): LineItem[] {
 	return flattened;
 }
 
+/** Reuses one object for each repeated word, so that an edition leaves its worker several times faster. */
+function share(item: LineItem, shared: Map<string, LineItem>): LineItem {
+	if (item.type !== 'text' && item.type !== 'boundary') return item;
+	const key = item.type === 'boundary' ? item.type : JSON.stringify(item);
+	const existing = shared.get(key);
+	if (!existing) shared.set(key, item);
+	return existing ?? item;
+}
+
 function shouldSeparateLines(previous: LineItem | undefined, next: LineItem): boolean {
 	return previous?.type === 'text' && next.type === 'text';
 }
@@ -197,13 +207,13 @@ function shouldSeparateLines(previous: LineItem | undefined, next: LineItem): bo
 function stripStructuralBreaks(item: LineItem): LineItem | null {
 	if (item.type === 'fw') {
 		return {
-			...cloneLineItem(item),
+			...item,
 			content: stripInlineStructuralBreaks(item.content),
 		} as LineItem;
 	}
 	if (item.type === 'correctionOnly') {
 		return {
-			...cloneLineItem(item),
+			...item,
 			corrections: item.corrections.map(correction => ({
 				...correction,
 				content: stripInlineStructuralBreaks(correction.content),
@@ -212,17 +222,17 @@ function stripStructuralBreaks(item: LineItem): LineItem | null {
 	}
 	if (item.type === 'teiWrapper') {
 		return {
-			...cloneLineItem(item),
+			...item,
 			children: stripTeiStructuralBreaks(item.children),
 		} as LineItem;
 	}
 	if (item.type === 'teiAtom') {
 		return {
-			...cloneLineItem(item),
+			...item,
 			node: stripTeiElementStructuralBreaks(item.node),
 		} as LineItem;
 	}
-	return cloneLineItem(item);
+	return item;
 }
 
 function stripInlineStructuralBreaks(items: InlineItem[]): InlineItem[] {
@@ -255,18 +265,18 @@ function stripInlineStructuralBreaks(items: InlineItem[]): InlineItem[] {
 				},
 			];
 		}
-		return [cloneValue(item) as InlineItem];
+		return [item];
 	});
 }
 
 function stripTeiStructuralBreaks(nodes: TeiNode[]): TeiNode[] {
 	return nodes.flatMap(node => {
-		if (node.type === 'text') return [cloneValue(node)];
+		if (node.type === 'text') return [node];
 		const tag = node.tag.toLowerCase();
 		if (tag === 'pb' || tag === 'cb' || tag === 'lb') return [];
 		return [
 			{
-				...cloneValue(node),
+				...node,
 				children: stripTeiStructuralBreaks(node.children || []),
 			} as TeiNode,
 		];
@@ -275,7 +285,7 @@ function stripTeiStructuralBreaks(nodes: TeiNode[]): TeiNode[] {
 
 function stripTeiElementStructuralBreaks(node: TeiElementNode): TeiElementNode {
 	return {
-		...cloneValue(node),
+		...node,
 		children: stripTeiStructuralBreaks(node.children || []),
 	};
 }
@@ -285,17 +295,4 @@ function withPosition(
 	position: number
 ): ReferenceEditionUnit {
 	return { position, ...unit };
-}
-
-function cloneLineItem(item: LineItem): LineItem {
-	return cloneValue(item);
-}
-
-function cloneValue<T>(value: T): T {
-	if (typeof globalThis.structuredClone === 'function') {
-		try {
-			return globalThis.structuredClone(value);
-		} catch {}
-	}
-	return JSON.parse(JSON.stringify(value)) as T;
 }

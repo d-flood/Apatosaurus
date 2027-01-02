@@ -1,4 +1,11 @@
-import { normalizeDocument, type TranscriptionDocument } from '@apatosaurus/tei-transcription';
+import {
+	normalizeDocument,
+	unmemoized,
+	type Memo,
+	type TranscriptionDocument,
+	type TranscriptionPage,
+} from '@apatosaurus/tei-transcription';
+import { concatBytes } from '$lib/storage/content-hash';
 
 export type StoredTranscriptionDocument = TranscriptionDocument;
 
@@ -19,9 +26,12 @@ function isTranscriptionDocument(value: unknown): value is StoredTranscriptionDo
 	);
 }
 
-export function coerceTranscriptionDocument(value: unknown): StoredTranscriptionDocument | null {
+export function coerceTranscriptionDocument(
+	value: unknown,
+	memo: Memo = unmemoized
+): StoredTranscriptionDocument | null {
 	if (isTranscriptionDocument(value)) {
-		return normalizeStoredTranscriptionDocument(value);
+		return normalizeDocumentFields(normalizeDocument(value, memo));
 	}
 
 	if (typeof value !== 'string') return null;
@@ -39,6 +49,35 @@ export function coerceTranscriptionDocument(value: unknown): StoredTranscription
 export function serializeTranscriptionDocument(document: StoredTranscriptionDocument): string {
 	return JSON.stringify(normalizeStoredTranscriptionDocument(document));
 }
+
+/** UTF-8 of `JSON.stringify(document)`, with each page encoded through `memo`. */
+export function encodeTranscriptionDocument(
+	document: StoredTranscriptionDocument,
+	memo: Memo = unmemoized
+): Uint8Array<ArrayBuffer> {
+	const encoder = new TextEncoder();
+	const parts: Uint8Array[] = [];
+	let text = '{';
+	for (const [key, value] of Object.entries(document)) {
+		if (value === undefined) continue;
+		if (text !== '{') text += ',';
+		text += `${JSON.stringify(key)}:`;
+		if (key !== 'pages') {
+			text += JSON.stringify(value);
+			continue;
+		}
+		text += '[';
+		document.pages.forEach((page, index) => {
+			parts.push(encoder.encode(index === 0 ? text : ','), memo(encodePage, page));
+			text = '';
+		});
+		text += ']';
+	}
+	parts.push(encoder.encode(`${text}}`));
+	return concatBytes(parts);
+}
+
+const encodePage = (page: TranscriptionPage) => new TextEncoder().encode(JSON.stringify(page));
 
 const PAGES_PREFIX = '{"type":"transcriptionDocument","pages":[';
 

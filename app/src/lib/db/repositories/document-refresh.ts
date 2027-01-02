@@ -33,11 +33,8 @@ import {
 	upsertDocumentFingerprint,
 	type DocumentFileProblem,
 } from './document-fingerprints';
-import {
-	numberUnlabelledVersions,
-	transcriptionIndexRowsFromPrimary,
-	type IndexRebuildProgress,
-} from './index-rebuild';
+import { numberUnlabelledVersions, transcriptionIndexRowsFromPrimary } from './index-documents';
+import type { IndexRebuildProgress } from './index-rebuild';
 import { inTransaction } from './revisions';
 import {
 	collationIndexRowsFromPayload,

@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { StoredTranscriptionDocument } from '$lib/transcription/content';
 import { MemoryStoreBackend } from '$lib/storage/memory-store-backend.spec-support';
 import { createProject as createProjectRepository } from './projects';
-import { createCommittedCollationCheckpoint, loadTranscriptionSourceState } from './revisions';
+import { createCommittedCollationCheckpoint, loadTranscriptionContentHash } from './revisions';
 import { createTranscription as createIndexedTranscription } from './transcriptions';
 import {
 	createCommittedTranscriptionCheckpointWithFiles,
@@ -22,14 +22,6 @@ import {
 	saveCollationProjection,
 	updateCollationMetadata,
 } from './collations';
-
-vi.mock('./revisions', async importOriginal => {
-	const actual = await importOriginal<typeof import('./revisions')>();
-	return {
-		...actual,
-		loadTranscriptionSourceState: vi.fn(actual.loadTranscriptionSourceState),
-	};
-});
 
 let harness: LocalDbTestHarness;
 let backend: MemoryStoreBackend;
@@ -520,8 +512,7 @@ describe('collations repository', () => {
 			checkpointId: 'tx-2-cp-1',
 			createdAt: '2026-01-01T00:00:00.000Z',
 		});
-		const capturedHash = (await loadTranscriptionSourceState(harness.db, 'pt-1'))
-			.currentContentHash;
+		const capturedHash = await loadTranscriptionContentHash(harness.db, 'pt-1');
 		await createCollation(harness.db, {
 			id: 'col-1',
 			projectId: 'project-1',
@@ -587,14 +578,14 @@ describe('collations repository', () => {
 		expect(await states()).toEqual(['source-changed', 'source-changed']);
 	});
 
-	it('loads each source transcription once for all of its hands', async () => {
+	it('reports every hand of one source transcription', async () => {
 		await createProject(harness.db, { id: 'project-1', name: 'Romans' });
 		await createTranscription(harness.db, {
 			...sourceTranscription('tx-1', '01'),
 			projectId: 'project-1',
 			projectTranscriptionId: 'pt-1',
 		});
-		const { currentContentHash } = await loadTranscriptionSourceState(harness.db, 'pt-1');
+		const currentContentHash = await loadTranscriptionContentHash(harness.db, 'pt-1');
 		await createCollation(harness.db, {
 			id: 'col-1',
 			projectId: 'project-1',
@@ -619,7 +610,6 @@ describe('collations repository', () => {
 			tokens: [],
 			variationUnits: [],
 		});
-		vi.mocked(loadTranscriptionSourceState).mockClear();
 
 		const statuses = await getCollationWitnessSourceStatuses(harness.db, 'col-1');
 
@@ -628,7 +618,6 @@ describe('collations repository', () => {
 			'up-to-date',
 			'up-to-date',
 		]);
-		expect(loadTranscriptionSourceState).toHaveBeenCalledTimes(1);
 	});
 
 	it('offers a Current witness refresh when its unchanged source gains a version', async () => {
@@ -638,8 +627,7 @@ describe('collations repository', () => {
 			projectId: 'project-1',
 			projectTranscriptionId: 'pt-1',
 		});
-		const capturedHash = (await loadTranscriptionSourceState(harness.db, 'pt-1'))
-			.currentContentHash;
+		const capturedHash = await loadTranscriptionContentHash(harness.db, 'pt-1');
 		await createCollation(harness.db, {
 			id: 'col-1',
 			projectId: 'project-1',

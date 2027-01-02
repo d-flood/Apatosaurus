@@ -365,13 +365,18 @@ function writeDosDateTime(view: DataView, offset: number): void {
 	view.setUint16(offset + 2, dosDate, true);
 }
 
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, byte) => {
+	let crc = byte;
+	for (let bit = 0; bit < 8; bit += 1) {
+		crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+	}
+	return crc;
+});
+
 function crc32(bytes: Uint8Array): number {
 	let crc = 0xffffffff;
-	for (const byte of bytes) {
-		crc ^= byte;
-		for (let bit = 0; bit < 8; bit += 1) {
-			crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-		}
+	for (let index = 0; index < bytes.length; index += 1) {
+		crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[index]!) & 0xff]!;
 	}
 	return (crc ^ 0xffffffff) >>> 0;
 }

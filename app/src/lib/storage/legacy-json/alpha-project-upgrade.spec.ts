@@ -32,6 +32,7 @@ import { buildApparatusTeiExportInput } from '$lib/collation/collation-tei';
 import { exportCollationDocumentTei } from '$lib/collation/collation-apparatus-tei';
 import { createLocalDbTestHarness } from '$lib/testing/local-db-harness';
 import { rebuildIndexFromStore } from '$lib/db/repositories/index-rebuild';
+import { loadIndexedTranscriptionContent } from '$lib/db/repositories/transcription-content';
 import {
 	loadCanonicalCollationPayloadWithFiles,
 	loadCollationWithWorkingFile,
@@ -423,9 +424,11 @@ describe('alpha project upgrade', () => {
 			).toMatchObject({ description: 'Transcription draft' });
 			const transcription = await harness.db
 				.selectFrom('transcriptions')
-				.select('content_json')
+				.select('id')
 				.executeTakeFirstOrThrow();
-			expect(transcription.content_json).toContain('εν αρχη');
+			expect(
+				(await loadIndexedTranscriptionContent(harness.db, transcription.id!)).contentJson
+			).toContain('εν αρχη');
 			const project = await harness.db
 				.selectFrom('projects')
 				.select('collation_settings')

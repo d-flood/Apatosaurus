@@ -185,4 +185,19 @@ describe('empty lines survive the save path (SPEC.md D6 / INVENTORY.md F36)', ()
 
 		expect(lineTexts(document_)).toEqual(['alpha', 'beta']);
 	});
+
+	it('joins equal neighbours without changing its input', () => {
+		const line = {
+			type: 'line' as const,
+			number: 1,
+			items: ['al', 'pha'].map(text => ({ type: 'text' as const, text, marks: [] })),
+		};
+		const document: TranscriptionDocument = {
+			type: 'transcriptionDocument',
+			pages: [{ type: 'page', id: '1r', columns: [{ type: 'column', number: 1, lines: [line] }] }],
+		};
+
+		expect(lineTexts(normalizeDocument(document))).toEqual(['alpha']);
+		expect(line.items.map(item => item.text)).toEqual(['al', 'pha']);
+	});
 });

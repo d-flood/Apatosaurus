@@ -20,6 +20,7 @@ vi.mock('$lib/backup/location-discovery', () => ({
 }));
 
 import { dbApi, type DbApiContext } from './api';
+import * as pool from './document-pool';
 
 function apiContext() {
 	const invalidated: string[] = [];
@@ -52,6 +53,34 @@ describe('database api invalidation', () => {
 			dbApi.createTranscriptions(context, [{ ...record, projectId: 'other' }, record])
 		).rejects.toThrow('Choose a project');
 		expect(invalidated).toEqual([]);
+	});
+
+	it('stores new transcriptions in request order, one request at a time', async () => {
+		const prepared: (() => void)[] = [];
+		vi.spyOn(pool, 'runInDocumentPool').mockImplementation(
+			() => new Promise(resolve => prepared.push(() => resolve(null as never)))
+		);
+		const stored: ((id: string) => void)[] = [];
+		const context = {
+			...apiContext().context,
+			exclusive: vi.fn(() => new Promise<string[]>(done => stored.push(id => done([id])))),
+		} as unknown as DbApiContext;
+		const record = { projectId: 'p' } as Parameters<typeof dbApi.createTranscription>[1];
+		const first = dbApi.createTranscription(context, record);
+		const second = dbApi.createTranscription(context, record);
+		const settle = () => new Promise(resolve => setTimeout(resolve));
+
+		prepared[1]();
+		await settle();
+		expect(stored).toHaveLength(0);
+		prepared[0]();
+		await settle();
+		expect(stored).toHaveLength(1);
+		stored[0]('first');
+		expect(await first).toBe('first');
+		await settle();
+		stored[1]('second');
+		expect(await second).toBe('second');
 	});
 
 	it('invalidates analyses when a sync downloads files', async () => {

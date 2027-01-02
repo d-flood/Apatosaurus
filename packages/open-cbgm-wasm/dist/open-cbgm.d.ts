@@ -16,7 +16,8 @@ interface EmbindModule {
   findRelatives(_0: EmbindString, _1: EmbindString, _2: any, _3: any): any;
   optimizeSubstemmata(_0: EmbindString, _1: number): any;
   textualFlow(_0: EmbindString, _1: EmbindString, _2: any, _3: boolean): any;
-  optimizeSubstemma(_0: EmbindString): any;
+  substemmaCandidates(_0: EmbindString): any;
+  optimizeSubstemma(_0: any): any;
   writeSubstemmata(_0: any, _1: any): any;
   readSubstemmata(_0: any): any;
   globalStemma(_0: any, _1: boolean, _2: boolean): any;

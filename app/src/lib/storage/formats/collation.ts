@@ -3,6 +3,7 @@ import type { CollationVocabulary } from '$lib/collation/collation-apparatus-tei
 import {
 	parseCollationTeiChanges,
 	parseCollationTeiParts,
+	rewriteCollationTeiChanges,
 	serializeCollationTei,
 	type CollationRevisionChange,
 	type SerializedCollationTei,
@@ -72,8 +73,6 @@ export async function serializeCollationPayloadTei(
 	vocab: CollationVocabulary,
 	version: CollationTeiVersion | null = null
 ): Promise<SerializedCollationTei> {
-	const savedAt = payload.draft.saved_at;
-	const basedOn = payload.based_on_checkpoint;
 	return serializeCollationTei(payload.document, vocab, {
 		notes: payload.notes,
 		record: {
@@ -89,28 +88,43 @@ export async function serializeCollationPayloadTei(
 				? { conflictOf: payload.conflict_of_collation_id }
 				: {}),
 		},
-		changes: [
-			...(payload.created_at ? [{ type: 'created', when: payload.created_at }] : []),
-			...(savedAt || payload.draft.author_name !== null
-				? [{ type: 'saved', when: savedAt, author: payload.draft.author_name }]
-				: []),
-			...(payload.updated_at !== savedAt
-				? [{ type: 'updated', when: payload.updated_at }]
-				: []),
-			...(basedOn
-				? [
-						{
-							type: BASED_ON_CHANGE,
-							idnos: [
-								[IDNO.basedOn, basedOn.id],
-								[IDNO.basedOnHash, basedOn.content_hash],
-							] as const,
-						},
-					]
-				: []),
-			...(version ? [versionChange(version)] : []),
-		],
+		changes: collationPayloadChanges(payload, version),
 	});
+}
+
+/** Current and the Version committed from it differ only in their `<revisionDesc>`. */
+export function collationCurrentTeiFromVersion(
+	versionXml: string,
+	payload: CollationPayload
+): Promise<SerializedCollationTei> {
+	return rewriteCollationTeiChanges(versionXml, () => collationPayloadChanges(payload, null));
+}
+
+function collationPayloadChanges(
+	payload: CollationPayload,
+	version: CollationTeiVersion | null
+): CollationRevisionChange[] {
+	const savedAt = payload.draft.saved_at;
+	const basedOn = payload.based_on_checkpoint;
+	return [
+		...(payload.created_at ? [{ type: 'created', when: payload.created_at }] : []),
+		...(savedAt || payload.draft.author_name !== null
+			? [{ type: 'saved', when: savedAt, author: payload.draft.author_name }]
+			: []),
+		...(payload.updated_at !== savedAt ? [{ type: 'updated', when: payload.updated_at }] : []),
+		...(basedOn
+			? [
+					{
+						type: BASED_ON_CHANGE,
+						idnos: [
+							[IDNO.basedOn, basedOn.id],
+							[IDNO.basedOnHash, basedOn.content_hash],
+						] as const,
+					},
+				]
+			: []),
+		...(version ? [versionChange(version)] : []),
+	];
 }
 
 export function parseCollationPayloadTei(xml: string): CollationPayload {

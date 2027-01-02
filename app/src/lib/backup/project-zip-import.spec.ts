@@ -171,6 +171,13 @@ describe('project zip import', () => {
 		expect(imported).toMatchObject({ ok: true, projectId: 'project-1', projectsRestored: 1 });
 		expect(projectFiles(imported.storageSlug)).toEqual(expected);
 		expect(await getProject(harness.db, 'project-1')).toMatchObject({ name: 'Romans' });
+		const installed = backend.writeOperations
+			.filter(write => write.type === 'move' && write.path.includes(imported.storageSlug))
+			.map(write => write.path);
+		expect(installed.length).toBeGreaterThanOrEqual(Object.keys(expected).length);
+		expect(installed.findIndex(path => path.endsWith('/project.json'))).toBe(
+			Object.keys(expected).length - 1
+		);
 	});
 
 	it.each([

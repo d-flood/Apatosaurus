@@ -40,7 +40,7 @@
 	import { beginSignIn } from '$lib/backup/storage-account-auth';
 	import { drivePickerConfigured, pickDriveImages } from '$lib/backup/google-picker';
 	import { driveViewer } from '$lib/iiif/drive-viewer.svelte';
-	import { labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
+	import { canvasImageUrls, labelPairedCanvases, listManifestCanvases } from '$lib/iiif/canvases';
 	import CsntmImagePrompt from '$lib/iiif/components/CsntmImagePrompt.svelte';
 	import IntfSignInForm from '$lib/iiif/components/IntfSignInForm.svelte';
 	import RestrictedImagePrompt from '$lib/iiif/components/RestrictedImagePrompt.svelte';
@@ -64,6 +64,7 @@
 		type PageImagePair,
 	} from '$lib/iiif/linking';
 	import { restoreCachedManifest } from '$lib/iiif/manifestCache';
+	import { loadAfter, savesData } from '$lib/iiif/prefetch';
 	import { replaceCanvasImages } from '$lib/iiif/syntheticManifest';
 	import { createTranscriptionAnnotationExtension } from '$lib/iiif/transcriptionAnnotationExtension';
 	import type {
@@ -278,10 +279,17 @@
 		if (source && !source.manifestJson) void loadMissingManifest(source);
 	});
 
+	const shownUrl = $derived(wholeImageUrl(canvas));
+	const nextUrl = $derived(wholeImageUrl(canvas && canvases[canvases.indexOf(canvas) + 1]));
+	$effect(() => {
+		if (shownUrl && nextUrl && !savesData()) return loadAfter(shownUrl, nextUrl);
+	});
+
 	onMount(() => {
 		void refresh();
 		return subscribeLocalDbInvalidations(event => {
 			if (event.domain === 'iiif' || event.domain === 'all') void refresh();
+			else if (event.domain === 'iiif-pairings') void refreshLinks();
 		});
 	});
 
@@ -291,6 +299,10 @@
 			listPageCanvasLinks(transcriptionId),
 		]);
 		loaded = true;
+	}
+
+	async function refreshLinks() {
+		links = await listPageCanvasLinks(transcriptionId);
 	}
 
 	async function attempt(run: () => Promise<void>) {
@@ -313,6 +325,13 @@
 			});
 			await refresh();
 		});
+	}
+
+	/** Finds the address of an image that the viewer loads whole and anyone may open. */
+	function wholeImageUrl(shown: CanvasRef | null | undefined): string | null {
+		if (!source?.manifestJson || !shown || shown.imageServiceUrl || drive.provider) return null;
+		const [url] = canvasImageUrls(source.manifestJson, shown.canvasId);
+		return url && !restrictedImageDocId(url) ? url : null;
 	}
 
 	function nameOf(page: PageRef): string {
@@ -391,14 +410,14 @@
 				canvasId: canvas.canvasId,
 			});
 		}
-		await refresh();
+		await refreshLinks();
 	}
 
 	function useForPage(page: PageRef) {
 		return attempt(async () => {
 			if (!source || !canvas) return;
 			await pairWith(source, [{ page, canvas }]);
-			await refresh();
+			await refreshLinks();
 			onPageJump(page.pageId);
 		});
 	}
@@ -409,7 +428,7 @@
 			const target = source;
 			const pairs = pairableAfter;
 			await pairWith(target, pairs);
-			await refresh();
+			await refreshLinks();
 			notice = {
 				tone: 'info',
 				text:

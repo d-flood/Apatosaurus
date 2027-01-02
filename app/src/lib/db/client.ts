@@ -140,7 +140,6 @@ export const deleteCbgmAnalysis = call('deleteCbgmAnalysis');
 export const listManifestSources = call('listManifestSources');
 export const ensureManifestSource = call('ensureManifestSource');
 export const cacheManifest = call('cacheManifest');
-export const getManifestSource = call('getManifestSource');
 export const listPageCanvasLinks = call('listPageCanvasLinks');
 export const upsertPageCanvasLink = call('upsertPageCanvasLink');
 export const savePageCanvasLinks = call('savePageCanvasLinks');

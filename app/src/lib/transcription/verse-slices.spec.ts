@@ -9,6 +9,7 @@ import {
 	listVerseIndexRowsForTranscription,
 } from '$lib/db/repositories/transcriptions';
 import { createProject } from '$lib/db/repositories/projects';
+import { loadIndexedTranscriptionContent } from '$lib/db/repositories/transcription-content';
 import { MemoryStoreBackend } from '$lib/storage/memory-store-backend.spec-support';
 import {
 	createLocalDbTestHarness,
@@ -17,7 +18,7 @@ import {
 } from '$lib/testing/local-db-harness';
 import { importTEIDocument } from '$lib/tei/tei-importer';
 import { coerceTranscriptionDocument, type StoredTranscriptionDocument } from './content';
-import { sliceDocumentByVerse } from './verse-slices';
+import { documentJsonFromChunks, indexVerseSlices, sliceDocumentByVerse } from './verse-slices';
 
 beforeAll(() => {
 	if (typeof globalThis.DOMParser === 'undefined') {
@@ -132,10 +133,8 @@ async function expectStoredSlicesMatchDocument(
 	const identifiers = (await listVerseIndexRowsForTranscription(harness.db, id)).map(
 		row => row.verse_identifier
 	);
-	const { content_json } = harness.sqlite
-		.prepare('SELECT content_json FROM transcriptions WHERE id = ?')
-		.get(id) as { content_json: string };
-	const stored = coerceTranscriptionDocument(content_json)!;
+	const { contentJson } = await loadIndexedTranscriptionContent(harness.db, id);
+	const stored = coerceTranscriptionDocument(contentJson)!;
 	const slices = sliceDocumentByVerse(stored, identifiers);
 	for (const identifier of identifiers) {
 		const [source] = await getCurrentVerseSources(harness.db, identifier, [id]);
@@ -171,6 +170,53 @@ describe('stored verse slices', () => {
 		},
 		120_000
 	);
+});
+
+describe('documentJsonFromChunks', () => {
+	const join = (document: object, targetLength: number) =>
+		documentJsonFromChunks(
+			JSON.stringify({ ...document, pages: [] }),
+			indexVerseSlices(document as StoredTranscriptionDocument, [], targetLength).chunks
+		);
+
+	it.each(corpusFiles)(
+		'joins the chunks of %s into the document they split',
+		file => {
+			const document = loadIgntp(file);
+			expect(join(document, 8_000) === JSON.stringify(document)).toBe(true);
+		},
+		30_000
+	);
+
+	it('keeps empty pages and columns, field order and text that looks like structure', () => {
+		const document = {
+			type: 'transcriptionDocument',
+			pages: [
+				{ type: 'page', id: 'empty', columns: [], pageId: 'after-columns' },
+				{
+					type: 'page',
+					id: '"columns":[]',
+					columns: [
+						{ type: 'column', number: 1, lines: [] },
+						{
+							lines: [
+								line(1, [text('"lines":[]\n\u2028')]),
+								line(2, [text('\ud800')]),
+							],
+							type: 'column',
+							number: 2,
+						},
+					],
+				},
+			],
+			metadata: { dropped: undefined, pages: [] },
+		};
+		for (const targetLength of [1, 8_000])
+			expect(join(document, targetLength)).toBe(JSON.stringify(document));
+		expect(join({ type: 'transcriptionDocument', pages: [] }, 1)).toBe(
+			'{"type":"transcriptionDocument","pages":[]}'
+		);
+	});
 });
 
 describe('sliceDocumentByVerse', () => {

@@ -22,7 +22,8 @@ export function workerPrecache() {
 			generateBundle(_options, bundle) {
 				const isDbWorker = Object.values(bundle).some(
 					entry =>
-						entry.type === 'chunk' && entry.facadeModuleId?.endsWith('/db.worker.ts')
+						entry.type === 'chunk' &&
+						/\/(db|document)\.worker\.ts$/.test(entry.facadeModuleId ?? '')
 				);
 				if (isDbWorker) {
 					for (const file of Object.keys(bundle)) shell.add(`/${file}`);

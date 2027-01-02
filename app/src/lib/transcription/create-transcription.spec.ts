@@ -75,6 +75,32 @@ describe('create-transcription storage calls', () => {
 		expect(settled).toHaveBeenLastCalledWith({ id: 'tx-8' });
 	});
 
+	it('keeps at most four requests under way and waits for all of them on flush', async () => {
+		const answers: (() => void)[] = [];
+		createTranscriptions.mockImplementation(
+			(records: object[]) =>
+				new Promise(resolve => answers.push(() => resolve(records.map(() => 'tx'))))
+		);
+		const batch = createTranscriptionBatch();
+		const settled = vi.fn();
+		for (let i = 0; i < 31; i++) await batch.add(baseInput, settled);
+		const fourth = batch.add(baseInput, settled);
+		const waited = vi.fn();
+		void fourth.then(waited);
+		await new Promise(resolve => setTimeout(resolve));
+		expect(createTranscriptions).toHaveBeenCalledTimes(4);
+		expect(waited).not.toHaveBeenCalled();
+
+		answers[2]();
+		await fourth;
+		expect(batch.unsettled()).toBe(24);
+		const flushed = batch.flush();
+		for (const answer of answers) answer();
+		await flushed;
+		expect(batch.unsettled()).toBe(0);
+		expect(settled).toHaveBeenCalledTimes(32);
+	});
+
 	it('reports each affected record once when a batch fails and accepts the next batch', async () => {
 		createTranscriptions.mockRejectedValueOnce(new Error('Storage full'));
 		const batch = createTranscriptionBatch();

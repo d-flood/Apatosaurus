@@ -9,6 +9,8 @@ import { INDEX_DATABASE_FILENAME, INDEX_DATABASE_PATH, INDEX_VFS_NAME } from './
 
 type SQLiteApi = ReturnType<typeof SQLite.Factory>;
 
+const MAX_STEP_ATTEMPTS = 5;
+
 export interface OpenIndexDatabaseResult {
 	created: boolean;
 }
@@ -35,9 +37,11 @@ export class LocalSqliteDatabase {
 		};
 		this.sqlite.vfs_register(this.vfs as never, true);
 		this.db = await timeSqliteStep('open_v2', () => this.sqlite!.open_v2(INDEX_DATABASE_PATH));
+		// A busy_timeout would block this thread and with it the OPFS handles that the lock is waiting for.
 		await timeSqliteStep('PRAGMAs', async () => {
+			await this.exec('PRAGMA page_size = 16384');
+			await this.exec('PRAGMA cache_size = -16384');
 			await this.exec('PRAGMA foreign_keys = ON');
-			await this.exec('PRAGMA busy_timeout = 250');
 			await this.exec('PRAGMA journal_mode = WAL');
 			await this.exec('PRAGMA synchronous = NORMAL');
 		});
@@ -73,7 +77,7 @@ export class LocalSqliteDatabase {
 			for await (const prepared of statement) {
 				this.bind(prepared, params);
 				const columns = this.sqlite!.column_names(prepared);
-				while ((await this.sqlite!.step(prepared)) === SQLite.SQLITE_ROW) {
+				while ((await this.step(prepared)) === SQLite.SQLITE_ROW) {
 					rows.push(rowArrayToObject(columns, this.sqlite!.row(prepared)));
 				}
 			}
@@ -89,7 +93,7 @@ export class LocalSqliteDatabase {
 		try {
 			for await (const prepared of statement) {
 				this.bind(prepared, params);
-				while ((await this.sqlite!.step(prepared)) === SQLite.SQLITE_ROW) {
+				while ((await this.step(prepared)) === SQLite.SQLITE_ROW) {
 					// Drain RETURNING rows before finalizing.
 				}
 			}
@@ -100,8 +104,7 @@ export class LocalSqliteDatabase {
 	}
 
 	async exec(sql: string): Promise<void> {
-		this.assertOpen();
-		await this.sqlite!.exec(this.db!, sql);
+		await this.execute(sql);
 	}
 
 	async transaction(statements: Array<{ sql: string; params?: DbValue[] }>): Promise<void> {
@@ -131,6 +134,18 @@ export class LocalSqliteDatabase {
 				create: (name: string, module: unknown) => Promise<unknown>;
 			}
 		).create(INDEX_VFS_NAME, module);
+	}
+
+	private async step(statement: number): Promise<number> {
+		for (let attempt = 1; ; attempt++) {
+			try {
+				return await this.sqlite!.step(statement);
+			} catch (error) {
+				// Another tab's schema change makes one step lock twice, outlasting wa-sqlite's single retry.
+				const busy = (error as { code?: number }).code === SQLite.SQLITE_BUSY;
+				if (!busy || attempt === MAX_STEP_ATTEMPTS) throw error;
+			}
+		}
 	}
 
 	private bind(statement: number, params: DbValue[]) {

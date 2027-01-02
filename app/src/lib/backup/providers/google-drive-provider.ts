@@ -9,6 +9,7 @@ import {
 	type CloudProviderErrorCode,
 	type CloudStorageProvider,
 	type CloudWriteResult,
+	type CreateFileOptions,
 } from './provider';
 
 const API = 'https://www.googleapis.com/drive/v3';
@@ -17,6 +18,7 @@ const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
 const FILE_FIELDS = 'id,name,mimeType,parents,headRevisionId,modifiedTime,size,trashed';
 const WALK_CURSOR = 'walk:';
 const CHANGES_CURSOR = 'changes:';
+const MAX_PAGE_SIZE = 1000;
 const RESUMABLE_UPLOAD_THRESHOLD = 5 * 1024 * 1024;
 
 export interface GoogleDriveStorageProviderOptions {
@@ -58,18 +60,29 @@ interface DriveRequest {
 interface WalkState {
 	startPageToken: string;
 	recursive: boolean;
-	queue: Array<{ driveId: string; path: string; pageToken?: string }>;
+	queue: WalkFolder[];
+}
+
+interface WalkFolder {
+	driveId: string;
+	path: string;
+	pageToken?: string;
 }
 
 export class GoogleDriveStorageProvider implements CloudStorageProvider {
 	id = 'google';
 	name = 'Google Drive';
-	capabilities: CloudProviderCapabilities = { supportsExpectedRevisionDelete: true };
+	capabilities: CloudProviderCapabilities = {
+		supportsExpectedRevisionDelete: true,
+		parallelReads: 8,
+		parallelWrites: 4,
+	};
 
 	readonly rootFolderId = LOCATION_ROOT_FOLDER_ID;
 	private readonly fetch: typeof fetch;
 	private readonly driveIds = new Map<string, string>();
 	private readonly paths = new Map<string, string>();
+	private readonly parentFolders = new Map<string, Promise<string>>();
 
 	constructor(private readonly options: GoogleDriveStorageProviderOptions) {
 		this.fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
@@ -81,25 +94,54 @@ export class GoogleDriveStorageProvider implements CloudStorageProvider {
 		let parentDriveId = await this.folderDriveId(parentFolderId);
 		for (const segment of normalizeSegments(folderName)) {
 			path = joinId(path, segment);
-			const existing = await this.findChild(parentDriveId, segment);
-			if (existing && existing.mimeType !== FOLDER_MIME_TYPE) {
-				throw new CloudProviderError('conflict', `${path} is a file, not a folder.`);
-			}
-			const folder =
-				existing ??
-				((await this.json('POST', `${API}/files`, {
-					body: JSON.stringify({
-						name: segment,
-						mimeType: FOLDER_MIME_TYPE,
-						parents: [parentDriveId],
-					}),
-					headers: { 'Content-Type': 'application/json' },
-					params: { fields: FILE_FIELDS },
-				})) as DriveFile);
-			this.remember(path, folder.id);
-			parentDriveId = folder.id;
+			parentDriveId = await this.ensureChildFolder(parentDriveId, path, segment);
 		}
 		return path;
+	}
+
+	private async ensureChildFolder(
+		parentDriveId: string,
+		path: string,
+		name: string,
+		knownAbsent = false
+	): Promise<string> {
+		const existing = knownAbsent ? null : await this.findChild(parentDriveId, name);
+		if (existing && existing.mimeType !== FOLDER_MIME_TYPE) {
+			throw new CloudProviderError('conflict', `${path} is a file, not a folder.`);
+		}
+		const folder =
+			existing ??
+			((await this.json('POST', `${API}/files`, {
+				body: JSON.stringify({
+					name,
+					mimeType: FOLDER_MIME_TYPE,
+					parents: [parentDriveId],
+				}),
+				headers: { 'Content-Type': 'application/json' },
+				params: { fields: FILE_FIELDS },
+			})) as DriveFile);
+		this.remember(path, folder.id);
+		return folder.id;
+	}
+
+	/** Drive allows two folders with one name, so parallel creates must share each lookup. */
+	private parentFolder(
+		folderId: string,
+		segments: string[],
+		knownAbsent: boolean
+	): Promise<string> {
+		const path = segments.length ? joinId(folderId, segments.join('/')) : folderId;
+		let folder = this.parentFolders.get(path);
+		if (!folder) {
+			folder = segments.length
+				? this.parentFolder(folderId, segments.slice(0, -1), knownAbsent).then(parent =>
+						this.ensureChildFolder(parent, path, segments.at(-1)!, knownAbsent)
+					)
+				: this.folderDriveId(folderId);
+			this.parentFolders.set(path, folder);
+			folder.catch(() => this.parentFolders.delete(path));
+		}
+		return folder;
 	}
 
 	async folderDriveId(folderId: string): Promise<string> {
@@ -130,41 +172,18 @@ export class GoogleDriveStorageProvider implements CloudStorageProvider {
 		if (options.cursor?.startsWith(CHANGES_CURSOR)) {
 			return this.listChanges(folderId, options.recursive === true, options.cursor);
 		}
-		const state: WalkState = options.cursor
+		const state = options.cursor
 			? decodeWalk(options.cursor)
-			: {
-					startPageToken: (
-						(await this.json('GET', `${API}/changes/startPageToken`, {
-							params: this.changesScope(),
-						})) as { startPageToken: string }
-					).startPageToken,
-					recursive: options.recursive === true,
-					queue: [
-						{
-							driveId: await this.folderDriveId(folderId),
-							path: folderId === LOCATION_ROOT_FOLDER_ID ? '' : folderId,
-						},
-					],
-				};
-		const [folder] = state.queue;
-		const page = (await this.json('GET', `${API}/files`, {
-			params: {
-				q: `'${escapeQuery(folder.driveId)}' in parents and trashed = false`,
-				fields: `nextPageToken,files(${FILE_FIELDS})`,
-				orderBy: 'name',
-				includeItemsFromAllDrives: 'true',
-				...(this.options.pageSize ? { pageSize: String(this.options.pageSize) } : {}),
-				...(folder.pageToken ? { pageToken: folder.pageToken } : {}),
-			},
-		})) as { files: DriveFile[]; nextPageToken?: string };
-		const entries = page.files.map(file => {
-			const path = folder.path ? `${folder.path}/${file.name}` : file.name;
-			this.remember(path, file.id);
-			return toMetadata(file, path);
-		});
+			: await this.startWalk(folderId, options.recursive === true);
+		const pages = await Promise.all(
+			state.queue
+				.slice(0, this.capabilities.parallelReads)
+				.map(folder => this.listFolderPage(folder))
+		);
+		const entries = pages.flatMap(page => page.entries);
 		const queue = [
-			...(page.nextPageToken ? [{ ...folder, pageToken: page.nextPageToken }] : []),
-			...state.queue.slice(1),
+			...pages.flatMap(page => page.rest ?? []),
+			...state.queue.slice(pages.length),
 			...(state.recursive
 				? entries
 						.filter(entry => entry.isFolder)
@@ -180,6 +199,40 @@ export class GoogleDriveStorageProvider implements CloudStorageProvider {
 			: { entries, cursor: `${CHANGES_CURSOR}${state.startPageToken}`, hasMore: false };
 	}
 
+	private async startWalk(folderId: string, recursive: boolean): Promise<WalkState> {
+		const [{ startPageToken }, driveId] = await Promise.all([
+			this.json('GET', `${API}/changes/startPageToken`, {
+				params: this.changesScope(),
+			}) as Promise<{ startPageToken: string }>,
+			this.folderDriveId(folderId),
+		]);
+		const path = folderId === LOCATION_ROOT_FOLDER_ID ? '' : folderId;
+		return { startPageToken, recursive, queue: [{ driveId, path }] };
+	}
+
+	private async listFolderPage(
+		folder: WalkFolder
+	): Promise<{ entries: CloudFileMetadata[]; rest?: WalkFolder }> {
+		const page = (await this.json('GET', `${API}/files`, {
+			params: {
+				q: `'${escapeQuery(folder.driveId)}' in parents and trashed = false`,
+				fields: `nextPageToken,files(${FILE_FIELDS})`,
+				orderBy: 'name',
+				includeItemsFromAllDrives: 'true',
+				pageSize: this.pageSize,
+				...(folder.pageToken ? { pageToken: folder.pageToken } : {}),
+			},
+		})) as { files: DriveFile[]; nextPageToken?: string };
+		return {
+			entries: page.files.map(file => {
+				const path = folder.path ? `${folder.path}/${file.name}` : file.name;
+				this.remember(path, file.id);
+				return toMetadata(file, path);
+			}),
+			...(page.nextPageToken ? { rest: { ...folder, pageToken: page.nextPageToken } } : {}),
+		};
+	}
+
 	async downloadFile(fileId: string): Promise<string> {
 		return (await this.download(fileId)).text();
 	}
@@ -191,22 +244,26 @@ export class GoogleDriveStorageProvider implements CloudStorageProvider {
 	async createFile(
 		folderId: string,
 		path: string,
-		content: string | Uint8Array
+		content: string | Uint8Array,
+		{ intoEmptyFolder = false }: CreateFileOptions = {}
 	): Promise<CloudWriteResult> {
 		const segments = normalizeSegments(path);
+		const id = joinId(folderId, segments.join('/'));
 		const name = segments.pop()!;
-		const parentId = segments.length
-			? await this.createFolder(segments.join('/'), folderId)
-			: folderId;
-		const parentDriveId = await this.folderDriveId(parentId);
-		const id = joinId(parentId, name);
-		if (await this.findChild(parentDriveId, name)) {
+		const parentDriveId = await this.parentFolder(folderId, segments, intoEmptyFolder);
+		if (!intoEmptyFolder && (await this.findChild(parentDriveId, name))) {
 			throw new CloudProviderError('conflict', `${id} already exists.`);
 		}
 		const metadata = { name, parents: [parentDriveId] };
 		const file = isLargeUpload(content)
 			? await this.resumableUpload('POST', `${UPLOAD_API}/files`, metadata, content)
 			: await this.multipartUpload(metadata, content);
+		if (file.trashed) {
+			throw new CloudProviderError(
+				'provider-unavailable',
+				`The folder of ${id} was deleted during the upload.`
+			);
+		}
 		this.remember(id, file.id);
 		return toWriteResult(file, id);
 	}
@@ -237,7 +294,10 @@ export class GoogleDriveStorageProvider implements CloudStorageProvider {
 			body: JSON.stringify({ trashed: true }),
 		});
 		for (const path of [...this.driveIds.keys()]) {
-			if (path === fileId || path.startsWith(`${fileId}/`)) this.driveIds.delete(path);
+			if (path === fileId || path.startsWith(`${fileId}/`)) {
+				this.driveIds.delete(path);
+				this.parentFolders.delete(path);
+			}
 		}
 	}
 
@@ -312,7 +372,7 @@ export class GoogleDriveStorageProvider implements CloudStorageProvider {
 				fields: `nextPageToken,newStartPageToken,changes(fileId,removed,file(${FILE_FIELDS}))`,
 				includeItemsFromAllDrives: 'true',
 				...this.changesScope(),
-				...(this.options.pageSize ? { pageSize: String(this.options.pageSize) } : {}),
+				pageSize: this.pageSize,
 			},
 		})) as { changes: DriveChange[]; nextPageToken?: string; newStartPageToken?: string };
 		const prefix = folderId === LOCATION_ROOT_FOLDER_ID ? '' : `${folderId}/`;
@@ -341,6 +401,10 @@ export class GoogleDriveStorageProvider implements CloudStorageProvider {
 			cursor: `${CHANGES_CURSOR}${page.nextPageToken ?? page.newStartPageToken}`,
 			hasMore: Boolean(page.nextPageToken),
 		};
+	}
+
+	private get pageSize(): string {
+		return String(this.options.pageSize ?? MAX_PAGE_SIZE);
 	}
 
 	private changesScope(): Record<string, string> {

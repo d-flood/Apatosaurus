@@ -1,7 +1,7 @@
 import { page } from '@vitest/browser/context';
 import { expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { CollationVersionStatus } from '$lib/db/repositories/collations';
+import type { CollationListStatus } from '$lib/db/repositories/collations';
 import type { ProjectRecord } from '$lib/db/repositories/projects';
 
 const { statuses } = vi.hoisted(() => ({
@@ -62,7 +62,7 @@ it('ignores a status load that resolves after navigating away from the project',
 	vi.mocked(listProjectCollationVersionStatuses).mockImplementationOnce(
 		() =>
 			new Promise(resolve => {
-				resolveStatuses = () => resolve(statuses as unknown as CollationVersionStatus[]);
+				resolveStatuses = () => resolve(statuses as unknown as CollationListStatus[]);
 			})
 	);
 	const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});

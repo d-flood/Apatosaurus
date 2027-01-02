@@ -5,6 +5,7 @@ import { nativeCacheMismatch } from './cbgm-native';
 import type { CbgmWorkerRequest, CbgmWorkerResponse } from './cbgm-worker-types';
 
 const engine = createCbgmEngine({ locateFile: () => wasmUrl });
+let opened: Uint8Array | null = null;
 
 self.onmessage = async (event: MessageEvent<CbgmWorkerRequest>) => {
 	try {
@@ -24,15 +25,19 @@ function handle(engine: CbgmEngine, request: CbgmWorkerRequest) {
 			return engine.prepare(request.inputTei, request.settings).witnesses;
 		case 'open':
 			engine.open(request.cache, request.settings);
+			opened = request.cache;
 			return engine.witnesses();
 		case 'compute-witness':
 			return engine.computeWitness(request.siglum);
+		case 'read-substemma-candidates':
+			return engine.substemmaCandidates(request.siglum);
 		case 'optimize-substemma':
-			return engine.optimizeSubstemma(request.siglum) ?? [];
+			return engine.optimizeSubstemma(request.candidates) ?? [];
 		case 'assemble':
 			return engine.assemble(request.rows);
 		case 'write-substemmata':
-			return engine.writeSubstemmata(request.cache, request.rows);
+			if (!opened) throw new Error('No cache is open.');
+			return engine.writeSubstemmata(opened, request.rows);
 		case 'check-native-cache':
 			return nativeCacheMismatch(engine, request.inputTei, request.settings, request.cache);
 	}

@@ -1,4 +1,5 @@
 import { createStructuredFormWorkContent, flattenStructuredFormWorkContent } from './formwork-pm';
+import { independentPageRuns, unmemoized, type Memo } from './page-memo';
 import { toProseMirror } from './pm-adapter';
 import { serializeEditorialActionStructure } from './tei-editorial';
 import { generateTeiHeaderXml } from './tei-header-serializer';
@@ -11,10 +12,14 @@ import type {
 	TeiMetadata,
 	TextMark,
 	TranscriptionDocument,
+	TranscriptionPage,
 } from './types';
 
-interface ExportContext {
+interface ExportContext extends OpenElements {
 	xml: string[];
+}
+
+interface OpenElements {
 	currentVerse?: string;
 	currentBook?: string;
 	currentChapter?: string;
@@ -54,15 +59,50 @@ interface WordGroup {
 	closed?: boolean;
 }
 
-export function serializeTei(document: TranscriptionDocument, metadata?: TeiMetadata): string {
-	const pmJSON = toProseMirror(document);
-	return serializeProseMirrorToTei(pmJSON, metadata, document);
+export function serializeTei(
+	document: TranscriptionDocument,
+	metadata?: TeiMetadata,
+	memo: Memo = unmemoized
+): string {
+	return serializeDocument(metadata, document, context => {
+		for (const [first, ...rest] of independentPageRuns(document.pages)) {
+			const { xml: _xml, ...open } = context;
+			const exported = memo(exportPageRun, first, JSON.stringify(open), ...rest);
+			context.xml.push(exported.xml);
+			Object.assign(context, exported.open);
+		}
+	});
+}
+
+function exportPageRun(
+	first: TranscriptionPage,
+	openJson: string,
+	...rest: TranscriptionPage[]
+): { xml: string; open: OpenElements } {
+	const context: ExportContext = { ...JSON.parse(openJson), xml: [] };
+	const pages = toProseMirror({
+		type: 'transcriptionDocument',
+		pages: [first, ...rest],
+	});
+	exportBody(pages.content, context);
+	const { xml, ...open } = context;
+	return { xml: xml.join('\n'), open };
 }
 
 export function serializeProseMirrorToTei(
 	pmJSON: ProseMirrorJSON,
 	metadata?: TeiMetadata,
 	document?: TranscriptionDocument
+): string {
+	return serializeDocument(metadata, document, context => {
+		if (pmJSON.type === 'manuscript' && pmJSON.content) exportBody(pmJSON.content, context);
+	});
+}
+
+function serializeDocument(
+	metadata: TeiMetadata | undefined,
+	document: TranscriptionDocument | undefined,
+	exportPages: (context: ExportContext) => void
 ): string {
 	const context: ExportContext = {
 		xml: [],
@@ -90,10 +130,7 @@ export function serializeProseMirrorToTei(
 	pushStructuredSections(context, serializeTeiNodes(document?.textBetweenFrontBody));
 	context.xml.push(`<body${serializeAttrs(document?.bodyAttrs || {})}>`);
 
-	if (pmJSON.type === 'manuscript' && pmJSON.content) {
-		exportBody(pmJSON.content, context);
-	}
-
+	exportPages(context);
 	closeAllDivs(context);
 	context.xml.push('</body>');
 	pushStructuredSections(context, serializeTeiNodes(document?.textBetweenBodyBack));

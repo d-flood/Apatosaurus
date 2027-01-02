@@ -1,5 +1,9 @@
 import type { SaveCollationArtifactInput } from '$lib/db/repositories/collations';
-import type { UpdateTranscriptionContentInput } from '$lib/db/repositories/transcriptions';
+import {
+	replaceTranscriptionVerseIndexRows,
+	type UpdateTranscriptionContentInput,
+} from '$lib/db/repositories/transcriptions';
+import { loadIndexedTranscriptionContent } from '$lib/db/repositories/transcription-content';
 import { withNewProjectDocuments } from '$lib/db/repositories/project-files';
 import type { Kysely, Selectable } from 'kysely';
 
@@ -140,6 +144,12 @@ export async function createProjectTranscriptionConflictCopy(
 					options
 				)
 			: null;
+		if (!input.edits)
+			await replaceTranscriptionVerseIndexRows(
+				trx,
+				conflictTranscriptionId,
+				(await loadIndexedTranscriptionContent(trx, entity.transcription.id)).contentJson
+			);
 		const checkpoint = await createCommittedTranscriptionCheckpointWithFiles(
 			trx,
 			{

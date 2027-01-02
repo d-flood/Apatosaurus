@@ -11,6 +11,7 @@ export {
 	proseMirrorToInlineItems,
 } from './pm-adapter';
 export { normalizeDocument } from './normalize';
+export { createMemo, independentPageRuns, unmemoized, type Memo } from './page-memo';
 export { isWholeWordWrapperTag } from './tei-inline';
 export {
 	createStructuredFormWorkContent,

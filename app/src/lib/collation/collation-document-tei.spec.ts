@@ -1,6 +1,7 @@
 import { DOMParser } from '@xmldom/xmldom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { collationCurrentTeiFromVersion, serializeCollationPayloadTei } from '$lib/storage/formats';
 import { COLLATION_FIXTURE } from '$lib/storage/formats/payload-fixtures';
 import {
 	classicFixtures,
@@ -94,6 +95,48 @@ describe('collation TEI', () => {
 			readingType: 'apparent',
 			readingTags: [expect.any(String)],
 		});
+	});
+
+	it('derives the same Current from a Version as it serializes from the payload', async () => {
+		const state = await stateFixture();
+		const nfd = JSON.parse(JSON.stringify(state.document).replaceAll('beta', 'a\u0301'));
+		const fixtures = [
+			...classicFixtures(),
+			...stateLoadFixtures(),
+			generatedFixture(),
+			state,
+			{ ...state, name: 'NFD', document: nfd },
+			{ name: 'empty payload', document: COLLATION_FIXTURE.document, vocab: {} },
+		];
+		const records = [
+			{},
+			{
+				notes: '<revisionDesc>$& a\u0301</revisionDesc>',
+				group_path: 'Romans/8',
+				updated_at: '2026-07-04T00:00:00.000Z',
+				conflict_of_collation_id: 'col-0',
+				draft: { saved_at: '2026-07-03T00:00:00.000Z', author_name: 'A & B $1' },
+			},
+		];
+		for (const { name, document, vocab } of fixtures)
+			for (const record of records) {
+				const current = { ...COLLATION_FIXTURE, ...record, document };
+				const version = await serializeCollationPayloadTei(
+					{ ...current, based_on_checkpoint: null },
+					vocab,
+					{
+						id: 'version-1',
+						label: 'v1',
+						note: 'Note </teiHeader>',
+						author_name: 'Editor',
+						created_at: '2026-07-05T00:00:00.000Z',
+						parent_id: null,
+					}
+				);
+				expect(await collationCurrentTeiFromVersion(version.xml, current), name).toEqual(
+					await serializeCollationPayloadTei(current, vocab)
+				);
+			}
 	});
 
 	it('validates as TEI P5 with both layers', async () => {

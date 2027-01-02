@@ -32,6 +32,8 @@ const config = {
 		},
 		paths: {
 			assets: '',
+			// Offline, the service worker serves the page for / at every URL.
+			relative: false,
 		},
 	},
 };

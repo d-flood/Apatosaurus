@@ -16,6 +16,7 @@ import {
 } from './moved-marker';
 import { placementSyncContext } from './backup-status';
 import { mapConcurrently } from './map-concurrently';
+import { retryRateLimited } from '$lib/iiif/rate-limit';
 import { backupProject, recordSyncedFile, type SyncManagerOptions } from './sync-manager';
 import { rememberProjectMetadata } from './project-metadata-sync';
 import {
@@ -71,9 +72,7 @@ export async function moveProject(
 	const folder = await createEmptyFolder(destination);
 	let copied: CloudFileMetadata[];
 	try {
-		for (const file of files) {
-			await destination.provider.createFile(folder.id, file.path, file.content);
-		}
+		await copyFiles(destination.provider, folder, files);
 		copied = await verifyCopy(destination.provider, folder, files);
 	} catch (error) {
 		await removeFolderContents(destination.provider, folder, null).catch(() => undefined);
@@ -145,30 +144,56 @@ async function createEmptyFolder(
 	return created;
 }
 
+/** Other devices import a folder once it has a manifest, so the manifest goes last. */
+async function copyFiles(
+	provider: CloudStorageProvider,
+	folder: CloudFileMetadata,
+	files: readonly ProjectArchiveFile[]
+): Promise<void> {
+	const copy = (file: ProjectArchiveFile) =>
+		retryRateLimited(provider.name, () =>
+			provider.createFile(folder.id, file.path, file.content, { intoEmptyFolder: true })
+		);
+	const isManifest = (file: ProjectArchiveFile) => file.path === 'project.json';
+	await mapConcurrently(
+		files.filter(file => !isManifest(file)),
+		copy,
+		provider.capabilities.parallelWrites
+	);
+	for (const manifest of files.filter(isManifest)) await copy(manifest);
+}
+
 async function verifyCopy(
 	provider: CloudStorageProvider,
 	folder: CloudFileMetadata,
 	files: readonly ProjectArchiveFile[]
 ): Promise<CloudFileMetadata[]> {
-	const copied = new Map(
-		(await listAll(provider, folder.id, true))
-			.filter(entry => !entry.isFolder)
-			.map(entry => [relativePath(entry, folder), entry])
+	const copied = new Map<string, CloudFileMetadata | null>();
+	for (const entry of await listAll(provider, folder.id, true)) {
+		if (entry.isFolder) continue;
+		const path = relativePath(entry, folder);
+		copied.set(path, copied.has(path) ? null : entry);
+	}
+	return mapConcurrently(
+		files,
+		async file => {
+			const entry = copied.get(file.path);
+			if (
+				!entry ||
+				(await hashContent(
+					await retryRateLimited(provider.name, async () =>
+						isBinaryProjectFile(file.path)
+							? provider.downloadFileBytes(entry.id)
+							: provider.downloadFile(entry.id)
+					)
+				)) !== (await hashContent(file.content))
+			) {
+				throw new Error(`Move could not verify ${file.path} at the destination.`);
+			}
+			return entry;
+		},
+		provider.capabilities.parallelReads
 	);
-	return mapConcurrently(files, async file => {
-		const entry = copied.get(file.path);
-		if (
-			!entry ||
-			(await hashContent(
-				isBinaryProjectFile(file.path)
-					? await provider.downloadFileBytes(entry.id)
-					: await provider.downloadFile(entry.id)
-			)) !== (await hashContent(file.content))
-		) {
-			throw new Error(`Move could not verify ${file.path} at the destination.`);
-		}
-		return entry;
-	});
 }
 
 /** The marker goes first so other devices stop syncing before the files disappear. */
@@ -193,15 +218,24 @@ async function removeFolderContents(
 	keep: string | null
 ): Promise<void> {
 	const entries = await listAll(provider, folder.id, true);
-	for (const entry of entries.filter(entry => !entry.isFolder)) {
-		if (keep !== null && relativePath(entry, folder) === keep) continue;
-		await provider.deleteFile(entry.id);
-	}
-	const folders = entries
-		.filter(entry => entry.isFolder)
-		.sort((left, right) => right.path.length - left.path.length);
+	const { parallelWrites } = provider.capabilities;
+	await mapConcurrently(
+		entries.filter(
+			entry => !entry.isFolder && (keep === null || relativePath(entry, folder) !== keep)
+		),
+		entry => provider.deleteFile(entry.id),
+		parallelWrites
+	);
+	const folders = entries.filter(entry => entry.isFolder);
 	if (keep === null) folders.push(folder);
-	for (const entry of folders) await deleteIgnoringMissing(provider, entry.id);
+	const byDepth = Map.groupBy(folders, entry => entry.path.split('/').length);
+	for (const depth of [...byDepth.keys()].sort((left, right) => right - left)) {
+		await mapConcurrently(
+			byDepth.get(depth)!,
+			entry => deleteIgnoringMissing(provider, entry.id),
+			parallelWrites
+		);
+	}
 }
 
 async function deleteIgnoringMissing(provider: CloudStorageProvider, id: string): Promise<void> {

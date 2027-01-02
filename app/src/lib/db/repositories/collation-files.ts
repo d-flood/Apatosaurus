@@ -1,6 +1,7 @@
 import type { Kysely } from 'kysely';
 
 import {
+	collationCurrentTeiFromVersion,
 	collationPayloadToContent,
 	parseCollationTeiVersion,
 	type CollationContent,
@@ -51,6 +52,7 @@ import {
 	saveCollationProjection,
 	type CreateCollationInput,
 	type CollationArtifactRecord,
+	type CollationListStatus,
 	type CollationVersionStatus,
 	type CollationVersionStatusOptions,
 	type LoadedCollation,
@@ -58,7 +60,8 @@ import {
 	type UpdateCollationMetadataInput,
 } from './collations';
 import {
-	getCollationCommittedHead,
+	committedHead,
+	deriveCheckpointStatus,
 	inTransaction,
 	recordCommittedCollationCheckpoint,
 	nextCollationVersionLabel,
@@ -218,7 +221,7 @@ async function writeTeiCurrent(
 	context: CollationFileContext,
 	source: CollationPayload,
 	storeOptions: StoreOperationOptions,
-	{ projection = true }: { projection?: boolean } = {}
+	{ projection = true, versionXml }: { projection?: boolean; versionXml?: string } = {}
 ): Promise<void> {
 	const { flow: _viewState, ...document } = source.document;
 	const payload = { ...source, document };
@@ -230,7 +233,9 @@ async function writeTeiCurrent(
 			path,
 			entityType: 'collation',
 			entityId: context.collationId,
-			...(await serializeCollationPayloadTei(payload, context.projectSettings)),
+			...(versionXml
+				? await collationCurrentTeiFromVersion(versionXml, payload)
+				: await serializeCollationPayloadTei(payload, context.projectSettings)),
 		},
 		storeOptions
 	);
@@ -438,6 +443,7 @@ async function commitTeiCollation(
 	const head = { id: commit.checkpointId, content_hash: version.contentHash };
 	await writeTeiCurrent(db, context, { ...source, based_on_checkpoint: head }, storeOptions, {
 		projection,
+		versionXml: version.xml,
 	});
 	await upsertDocumentFingerprint(db, versionFingerprint);
 	if (!storeOptions.stagedTei)
@@ -666,33 +672,27 @@ export async function loadCollationContentHashWithFiles(
 	return teiContentHash;
 }
 
-export function getCollationVersionStatusWithWorkingFile(
+export async function getCollationVersionStatusWithWorkingFile(
 	db: Kysely<Database>,
 	collationId: string,
 	options: CollationVersionStatusOptions = {},
 	_storeOptions: StoreOperationOptions = {}
 ): Promise<CollationVersionStatus> {
-	return collationVersionStatus(db, collationId, options, false);
+	const row = await collationStatusRows(db)
+		.where('collations.id', '=', collationId)
+		.executeTakeFirst();
+	if (!row) throw new Error(`Collation ${collationId} was not found.`);
+	return {
+		...(await collationListStatusFromRow(db, row, options)),
+		witnesses: await getCollationWitnessSourceStatuses(db, collationId),
+	};
 }
 
-/** The Version status a save returns, reusing witness statuses whose inputs are unchanged. */
-export function getSavedCollationVersionStatus(
-	db: Kysely<Database>,
-	collationId: string
-): Promise<CollationVersionStatus> {
-	return collationVersionStatus(db, collationId, {}, true);
-}
-
-async function collationVersionStatus(
-	db: Kysely<Database>,
-	collationId: string,
-	options: CollationVersionStatusOptions,
-	reuseWitnessStatuses: boolean
-): Promise<CollationVersionStatus> {
-	const row = await db
+function collationStatusRows(db: Kysely<Database>) {
+	return db
 		.selectFrom('collations')
 		.innerJoin('projects', 'projects.id', 'collations.project_id')
-		.select([
+		.select(eb => [
 			'collations.id as id',
 			'collations.project_id as project_id',
 			'projects.name as project_name',
@@ -703,15 +703,33 @@ async function collationVersionStatus(
 			'collations.witness_count as witness_count',
 			'collations.variant_unit_count as variant_unit_count',
 			'collations.unconfirmed_unit_count as unconfirmed_unit_count',
-		])
-		.where('collations.id', '=', collationId)
-		.executeTakeFirst();
-	if (!row) throw new Error(`Collation ${collationId} was not found.`);
-	const context = await loadCollationFileContext(db, collationId);
-	const workingContentHash = context.teiContentHash;
+			'collations.current_revision_id as current_revision_id',
+			'collations.current_content_hash as current_content_hash',
+			eb
+				.selectFrom('document_file_fingerprints')
+				.select('content_hash')
+				.where('entity_type', '=', 'collation')
+				.whereRef('entity_id', '=', 'collations.id')
+				.limit(1)
+				.as('working_content_hash'),
+		]);
+}
+
+type CollationStatusRow = Awaited<
+	ReturnType<ReturnType<typeof collationStatusRows>['executeTakeFirstOrThrow']>
+>;
+
+async function collationListStatusFromRow(
+	db: Kysely<Database>,
+	row: CollationStatusRow,
+	options: CollationVersionStatusOptions
+): Promise<CollationListStatus> {
+	const collationId = requireString(row.id, 'collation id');
+	const workingContentHash = row.working_content_hash;
 	if (workingContentHash === null)
 		throw new Error(`Canonical collation file for ${collationId} was not found.`);
-	const base = {
+	const checkpointStatus = deriveCheckpointStatus(committedHead(row), workingContentHash);
+	return {
 		projectId: row.project_id,
 		projectName: row.project_name,
 		collationId,
@@ -722,73 +740,30 @@ async function collationVersionStatus(
 		witnessCount: row.witness_count,
 		variantUnitCount: row.variant_unit_count,
 		unconfirmedUnitCount: row.unconfirmed_unit_count,
-		currentCheckpoint: await getCollationCommittedHead(db, collationId),
-		witnesses: await getCollationWitnessSourceStatuses(db, collationId, {
-			reuse: reuseWitnessStatuses,
-		}),
-	};
-	return collationVersionStatusFromHash(db, base, workingContentHash, options);
-}
-
-async function collationVersionStatusFromHash(
-	db: Kysely<Database>,
-	base: Omit<
-		CollationVersionStatus,
-		'workingContentHash' | 'dirtyToCheckpoint' | 'commitState' | 'cloudBackupState'
-	>,
-	workingContentHash: string,
-	options: CollationVersionStatusOptions
-): Promise<CollationVersionStatus> {
-	const dirtyToCheckpoint = base.currentCheckpoint
-		? workingContentHash !== base.currentCheckpoint.contentHash
-		: true;
-	const commitState = base.currentCheckpoint
-		? dirtyToCheckpoint
-			? 'dirty'
-			: 'clean'
-		: 'never-committed';
-	const cloudBackupState = await deriveEntityCloudBackupState(
-		db,
-		options.syncContext,
-		{ entityType: 'collation', entityId: base.collationId },
-		base.currentCheckpoint,
-		dirtyToCheckpoint
-	);
-
-	return {
-		...base,
-		workingContentHash,
-		dirtyToCheckpoint,
-		commitState,
-		cloudBackupState,
+		...checkpointStatus,
+		cloudBackupState: await deriveEntityCloudBackupState(
+			db,
+			options.syncContext,
+			{ entityType: 'collation', entityId: collationId },
+			checkpointStatus.currentCheckpoint,
+			checkpointStatus.dirtyToCheckpoint
+		),
 	};
 }
 
 export async function listProjectCollationVersionStatusesWithWorkingFiles(
 	db: Kysely<Database>,
 	projectId: string,
-	options: CollationVersionStatusOptions = {},
-	storeOptions: StoreOperationOptions = {}
-): Promise<CollationVersionStatus[]> {
-	const rows = await db
-		.selectFrom('collations')
-		.select('id')
-		.where('project_id', '=', projectId)
-		.orderBy('sort_key', 'asc')
-		.orderBy('created_at', 'asc')
-		.orderBy('title', 'asc')
-		.orderBy('id', 'asc')
+	options: CollationVersionStatusOptions = {}
+): Promise<CollationListStatus[]> {
+	const rows = await collationStatusRows(db)
+		.where('collations.project_id', '=', projectId)
+		.orderBy('collations.sort_key', 'asc')
+		.orderBy('collations.created_at', 'asc')
+		.orderBy('collations.title', 'asc')
+		.orderBy('collations.id', 'asc')
 		.execute();
-	return Promise.all(
-		rows.map(row =>
-			getCollationVersionStatusWithWorkingFile(
-				db,
-				requireString(row.id, 'collation id'),
-				options,
-				storeOptions
-			)
-		)
-	);
+	return Promise.all(rows.map(row => collationListStatusFromRow(db, row, options)));
 }
 
 async function loadCollationFileContext(

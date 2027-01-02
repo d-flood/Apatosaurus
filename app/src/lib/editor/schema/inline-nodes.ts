@@ -4,8 +4,10 @@ import {
 	type NodeRenderer,
 	inlineBadgeClass,
 	iconLabelSpec,
+	createCloningNodeView,
 	createIncrementalNodeView,
 	formatCorrectionTooltipText,
+	nodeViewPlugin,
 } from './node-views';
 
 function formatHandShiftTooltipText(teiAttrs: Record<string, any>): string {
@@ -493,8 +495,8 @@ export const TeiAtomNode = Node.create({
 	renderHTML({ node, HTMLAttributes }) {
 		return renderTeiAtomNode(node, HTMLAttributes);
 	},
-	addNodeView() {
-		return createIncrementalNodeView(renderTeiAtomNode);
+	addProseMirrorPlugins() {
+		return [nodeViewPlugin(this.name, createCloningNodeView(renderTeiAtomNode))];
 	},
 	addAttributes() {
 		return {

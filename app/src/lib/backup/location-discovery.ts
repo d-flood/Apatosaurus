@@ -1,12 +1,20 @@
 import type { Kysely } from 'kysely';
 import type { Database } from '$lib/db/types.generated';
 import { PROJECT_MANIFEST_FORMAT, readCanonicalDocument } from '$lib/storage/formats';
+import { hasLegacyHeads } from '$lib/storage/document-files';
 import { projectManifestRelativeFile } from '$lib/storage/layout';
 import type { StoreOperationOptions } from '$lib/storage/opfs-store';
 import { listProjectPlacements, listRemovedProjects } from '$lib/storage/project-locations';
 import { readLocationMarker } from './location-marker';
-import { isBinaryProjectFile, normalizeSlashes, shouldMirrorProjectFile } from './project-archive';
+import {
+	isBinaryProjectFile,
+	normalizeSlashes,
+	shouldMirrorProjectFile,
+	type ProjectFileContent,
+} from './project-archive';
 import { importProjectFileTree } from './project-zip-import';
+import { placementSyncContext } from './backup-status';
+import { recordSyncedFile } from './sync-manager';
 import { rememberProjectMetadata } from './project-metadata-sync';
 import { mapConcurrently } from './map-concurrently';
 import type { CloudFileMetadata, CloudStorageProvider } from './providers/provider';
@@ -45,29 +53,33 @@ export async function discoverLocationProjects(
 			.filter(entry => entry.locationId === marker.id)
 			.map(entry => entry.folderName)
 	);
-	const found: Array<{ projectId: string; folder: CloudFileMetadata; manifestRevision: string }> =
-		[];
-	for (const folder of await listAll(provider, rootFolderId, false)) {
-		if (!folder.isFolder || folder.isDeleted || skippedFolders.has(folder.name)) continue;
+	const { parallelReads } = provider.capabilities;
+	const folders = (await listAll(provider, rootFolderId, false)).filter(
+		folder => folder.isFolder && !folder.isDeleted && !skippedFolders.has(folder.name)
+	);
+	const inspectFolder = async (folder: CloudFileMetadata) => {
 		const manifestEntry = (await listAll(provider, folder.id, false)).find(
 			entry =>
 				!entry.isFolder && !entry.isDeleted && entry.name === projectManifestRelativeFile()
 		);
-		if (!manifestEntry) continue;
+		if (!manifestEntry) return null;
 		const failureKey = `${marker.id}/${folder.name}`;
-		if (failedImports.get(failureKey) === manifestEntry.revision) continue;
+		if (failedImports.get(failureKey) === manifestEntry.revision) return null;
 		const manifest = await readCanonicalDocument(
 			PROJECT_MANIFEST_FORMAT,
 			await provider.downloadFile(manifestEntry.id),
 			{ projectPath: projectManifestRelativeFile() }
 		);
-		if (!manifest.ok) continue;
-		found.push({
+		if (!manifest.ok) return null;
+		return {
 			projectId: String(manifest.payload.id),
 			folder,
 			manifestRevision: manifestEntry.revision,
-		});
-	}
+		};
+	};
+	const found = (await mapConcurrently(folders, inspectFolder, parallelReads)).filter(
+		project => project !== null
+	);
 
 	const isLocal = (projectId: string) =>
 		db.selectFrom('projects').select('id').where('id', '=', projectId).executeTakeFirst();
@@ -87,13 +99,17 @@ export async function discoverLocationProjects(
 		const entries = (await listAll(provider, folder.id, true)).filter(
 			entry => !entry.isFolder && !entry.isDeleted && shouldMirrorProjectFile(relative(entry))
 		);
-		const files = await mapConcurrently(entries, async entry => {
-			const path = relative(entry);
-			const content = isBinaryProjectFile(path)
-				? await provider.downloadFileBytes(entry.id)
-				: await provider.downloadFile(entry.id);
-			return { path, read: async () => content };
-		});
+		const files = await mapConcurrently(
+			entries,
+			async entry => {
+				const path = relative(entry);
+				const content = isBinaryProjectFile(path)
+					? await provider.downloadFileBytes(entry.id)
+					: await provider.downloadFile(entry.id);
+				return { path, content, entry, read: async () => content };
+			},
+			parallelReads
+		);
 		const failureKey = `${marker.id}/${folder.name}`;
 		const imported = await exclusive(async () => {
 			if (await isLocal(projectId)) return false;
@@ -102,15 +118,12 @@ export async function discoverLocationProjects(
 			});
 			if (!result.ok) failedImports.set(failureKey, manifestRevision);
 			else {
-				const text = await files
-					.find(file => file.path === projectManifestRelativeFile())
-					?.read();
-				if (typeof text === 'string')
-					await rememberProjectMetadata(
-						{ projectId, connectionId: marker.id },
-						text,
-						options.storeOptions ?? {}
-					);
+				await recordImportedFiles(
+					db,
+					{ projectId, locationId: marker.id, folderName: folder.name },
+					files,
+					options.storeOptions
+				);
 			}
 			return result.ok;
 		});
@@ -120,6 +133,23 @@ export async function discoverLocationProjects(
 		}
 	}
 	return { locationId: marker.id, projects };
+}
+
+/** Spares the first sync a second download of every file. */
+async function recordImportedFiles(
+	db: Kysely<Database>,
+	placement: { projectId: string; locationId: string; folderName: string },
+	files: Array<{ path: string; content: ProjectFileContent; entry: CloudFileMetadata }>,
+	storeOptions: StoreOperationOptions = {}
+): Promise<void> {
+	const context = placementSyncContext({ ...placement, needsLocationChoice: false });
+	const manifest = files.find(file => file.path === projectManifestRelativeFile())?.content;
+	if (typeof manifest !== 'string') return;
+	await rememberProjectMetadata(context, manifest, storeOptions);
+	// Importing converted these projects' files, so they no longer match the location's.
+	if (hasLegacyHeads(JSON.parse(manifest))) return;
+	const syncedAt = new Date().toISOString();
+	for (const file of files) await recordSyncedFile(db, context, file, file.entry, syncedAt);
 }
 
 async function listAll(

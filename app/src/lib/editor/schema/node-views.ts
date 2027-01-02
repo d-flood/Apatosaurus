@@ -1,5 +1,7 @@
 import { badgeIconSpec, type BadgeIconName } from '$lib/editor/badge-icons';
 import { DOMSerializer, type DOMOutputSpec, type Node as ProseMirrorNode } from '@tiptap/pm/model';
+import { Plugin } from '@tiptap/pm/state';
+import type { NodeView, NodeViewConstructor } from '@tiptap/pm/view';
 
 export function parseJsonAttr<T>(value: string | null, fallback: T = {} as T): T {
 	if (!value) return fallback;
@@ -93,6 +95,43 @@ function patchRenderedDom(
 	if (current.nodeValue !== next.nodeValue) current.nodeValue = next.nodeValue;
 }
 
+function incrementalNodeView(
+	node: ProseMirrorNode,
+	rendered: { dom: globalThis.Node; contentDOM?: HTMLElement },
+	renderNode: NodeRenderer,
+	renderInitial: () => globalThis.Node
+): NodeView {
+	let currentNode = node;
+	let renderedTemplate: globalThis.Node | null = null;
+	return {
+		dom: rendered.dom as HTMLElement,
+		contentDOM: rendered.contentDOM,
+		update(nextNode: ProseMirrorNode) {
+			if (nextNode.type !== currentNode.type) return false;
+			const nextRendered = DOMSerializer.renderSpec(document, renderNode(nextNode, {}));
+			if (
+				!domShapesAgree(
+					rendered.dom,
+					nextRendered.dom,
+					rendered.contentDOM,
+					nextRendered.contentDOM
+				)
+			) {
+				return false;
+			}
+			patchRenderedDom(
+				rendered.dom,
+				renderedTemplate ?? renderInitial(),
+				nextRendered.dom,
+				rendered.contentDOM
+			);
+			renderedTemplate = nextRendered.dom.cloneNode(true);
+			currentNode = nextNode;
+			return true;
+		},
+	};
+}
+
 export function createIncrementalNodeView(renderNode: NodeRenderer) {
 	return ({
 		node,
@@ -101,38 +140,29 @@ export function createIncrementalNodeView(renderNode: NodeRenderer) {
 		node: ProseMirrorNode;
 		HTMLAttributes: Record<string, any>;
 	}) => {
-		let currentNode = node;
 		const initialSpec = renderNode(node, HTMLAttributes);
-		const rendered = DOMSerializer.renderSpec(document, initialSpec);
-		let renderedTemplate: globalThis.Node | null = null;
-		return {
-			dom: rendered.dom,
-			contentDOM: rendered.contentDOM,
-			update(nextNode: ProseMirrorNode) {
-				if (nextNode.type !== currentNode.type) return false;
-				const nextRendered = DOMSerializer.renderSpec(document, renderNode(nextNode, {}));
-				if (
-					!domShapesAgree(
-						rendered.dom,
-						nextRendered.dom,
-						rendered.contentDOM,
-						nextRendered.contentDOM
-					)
-				) {
-					return false;
-				}
-				patchRenderedDom(
-					rendered.dom,
-					renderedTemplate ?? DOMSerializer.renderSpec(document, initialSpec).dom,
-					nextRendered.dom,
-					rendered.contentDOM
-				);
-				renderedTemplate = nextRendered.dom.cloneNode(true);
-				currentNode = nextNode;
-				return true;
-			},
-		};
+		const render = () => DOMSerializer.renderSpec(document, initialSpec);
+		return incrementalNodeView(node, render(), renderNode, () => render().dom);
 	};
+}
+
+export function renderNodeDom(node: ProseMirrorNode): HTMLElement {
+	return DOMSerializer.renderSpec(document, node.type.spec.toDOM!(node)).dom as HTMLElement;
+}
+
+/** Clones the DOM of the previous equal node; commentary pages repeat the same note on every line. */
+export function createCloningNodeView(renderNode: NodeRenderer): NodeViewConstructor {
+	let template: { node: ProseMirrorNode; dom: HTMLElement } | null = null;
+	return node => {
+		if (!template?.node.sameMarkup(node)) template = { node, dom: renderNodeDom(node) };
+		const { dom } = template;
+		return incrementalNodeView(node, { dom: dom.cloneNode(true) }, renderNode, () => dom);
+	};
+}
+
+/** Registers a node view without TipTap's wrapper, which renders every attribute up front. */
+export function nodeViewPlugin(name: string, nodeView: NodeViewConstructor): Plugin {
+	return new Plugin({ props: { nodeViews: { [name]: nodeView } } });
 }
 
 interface PreviewNodeLike {

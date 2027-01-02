@@ -14,11 +14,11 @@
 	} from '$lib/db/client';
 	import { onMount } from 'svelte';
 	import type { ProjectRecord } from '$lib/db/repositories/projects';
-	import type { CollationVersionStatus } from '$lib/db/repositories/collations';
+	import type { CollationListStatus } from '$lib/db/repositories/collations';
 
 	let { data } = $props<{ data: { project: ProjectRecord } }>();
 
-	let projectCollationStatuses = $state.raw<CollationVersionStatus[]>([]);
+	let projectCollationStatuses = $state.raw<CollationListStatus[]>([]);
 	let conflictCopyIds = $state.raw(new Set<string>());
 	let isLoadingCollations = $state(false);
 	let deletingId = $state<string | null>(null);
@@ -67,7 +67,7 @@
 		}
 	}
 
-	async function handleDelete(status: CollationVersionStatus) {
+	async function handleDelete(status: CollationListStatus) {
 		deletingId = status.collationId;
 		error = null;
 		try {
@@ -81,7 +81,7 @@
 	}
 </script>
 
-{#snippet collationRow(status: CollationVersionStatus)}
+{#snippet collationRow(status: CollationListStatus)}
 	<li class="list-row flex! items-center gap-2! px-0! sm:px-3! wrap-anywhere">
 		<div class="flex-1 min-w-0">
 			<DocumentTitle

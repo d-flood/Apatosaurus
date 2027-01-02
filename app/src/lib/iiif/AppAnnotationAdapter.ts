@@ -7,7 +7,6 @@ import {
 	deleteCanvasAnnotation,
 	findLinkedPageForCanvas,
 	getCanvasAnnotation,
-	getManifestSource,
 	listCanvasAnnotations,
 	upsertCanvasAnnotation,
 } from '$lib/db/client';
@@ -114,14 +113,9 @@ export class AppAnnotationAdapter implements AnnotationStorageAdapter {
 			return resolved;
 		}
 
-		const manifestSource = await getManifestSource(transcriptionId, manifestId);
-		if (!manifestSource) {
-			return null;
-		}
-
 		const link = await findLinkedPageForCanvas({
 			transcriptionId,
-			manifestSourceId: manifestSource.id,
+			manifestSourceId: manifestId,
 			canvasId,
 		});
 		if (!link) {
@@ -129,7 +123,7 @@ export class AppAnnotationAdapter implements AnnotationStorageAdapter {
 		}
 
 		return {
-			manifestSourceId: manifestSource.id,
+			manifestSourceId: manifestId,
 			sourceCanvasId: canvasId,
 			pageId: link.pageId,
 			anchor: {
@@ -137,7 +131,7 @@ export class AppAnnotationAdapter implements AnnotationStorageAdapter {
 				pageName: link.pageNameSnapshot,
 				pageOrder: link.pageOrder,
 				canvasId,
-				manifestSourceId: manifestSource.id,
+				manifestSourceId: manifestId,
 			},
 		};
 	}

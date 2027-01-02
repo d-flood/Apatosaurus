@@ -133,7 +133,9 @@ describe.each(runs)(
 				substemmaByWitness = new Map(
 					shuffled(engine.witnesses()).map((witness, index) => [
 						witness,
-						(index % 2 ? first : second).optimizeSubstemma(witness) ?? [],
+						(index % 2 ? first : second).optimizeSubstemma(
+							engine.substemmaCandidates(witness)
+						) ?? [],
 					])
 				);
 			}, 120_000);

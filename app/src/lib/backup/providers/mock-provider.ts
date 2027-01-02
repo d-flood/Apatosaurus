@@ -54,6 +54,8 @@ export class MockCloudStorageProvider implements CloudStorageProvider {
 	name = 'Mock Cloud Storage';
 	capabilities: CloudProviderCapabilities = {
 		supportsExpectedRevisionDelete: true,
+		parallelReads: 4,
+		parallelWrites: 4,
 	};
 
 	readonly rootFolderId: string;

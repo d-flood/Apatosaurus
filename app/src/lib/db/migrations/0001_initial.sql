@@ -10,9 +10,8 @@
 --   * This is the current schema for INDEX_SCHEMA_VERSION = 8. Bumping the
 --     index version creates a fresh disposable index and rebuilds it from
 --     files instead of migrating SQL in place.
---   * `transcriptions.content_json` and `collation_artifacts.payload` are
---     disposable caches: file writes snapshot and hash from them, but content
---     loads read only canonical OPFS files.
+--   * `transcription_slice_chunks` and `collation_artifacts.payload` are
+--     disposable caches of the content in the canonical OPFS files.
 --   * Checkpoint tables are metadata-only listings. Payloads live exclusively
 --     in canonical history files under OPFS.
 --   * `transcriptions.scope_type` (global/project_snapshot) is removed:
@@ -48,9 +47,6 @@ CREATE TABLE IF NOT EXISTS transcriptions (
 	title TEXT NOT NULL,
 	siglum TEXT NOT NULL,
 	description TEXT NOT NULL DEFAULT '',
-	-- Disposable cache: canonical transcription content lives in
-	-- `<storage_slug>/transcriptions/<id>.tei.xml`.
-	content_json TEXT NOT NULL,
 	format TEXT NOT NULL,
 	created_at TEXT NOT NULL,
 	updated_at TEXT NOT NULL,
@@ -89,13 +85,15 @@ CREATE TABLE IF NOT EXISTS transcription_verse_index_state (
 	indexed_content_hash TEXT NOT NULL,
 	verse_count INTEGER NOT NULL,
 	last_indexed_at TEXT NOT NULL,
-	-- The document without pages; verse slices supply the pages.
-	document_shell_json TEXT NOT NULL DEFAULT '{}',
+	-- The document with empty pages; `transcription_slice_chunks` holds the pages.
+	document_shell_json TEXT NOT NULL,
 	hands_json TEXT NOT NULL DEFAULT '[]'
 );
 
--- Deflated runs of `transcriptions.content_json` lines, so gathering a verse
--- inflates the few chunks its slice range covers instead of whole documents.
+-- Deflated runs of a transcription's JSON lines, so gathering a verse inflates
+-- the few chunks its slice range covers instead of whole documents. All chunks
+-- together are the only indexed copy of the content of
+-- `<storage_slug>/transcriptions/<id>.tei.xml`.
 CREATE TABLE IF NOT EXISTS transcription_slice_chunks (
 	transcription_id TEXT NOT NULL REFERENCES transcriptions(id) ON DELETE CASCADE,
 	chunk_index INTEGER NOT NULL,

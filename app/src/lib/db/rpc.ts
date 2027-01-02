@@ -10,6 +10,7 @@ export type DbInvalidationDomain =
 	| 'projects'
 	| 'collations'
 	| 'iiif'
+	| 'iiif-pairings'
 	| 'cbgm-analyses'
 	| 'sync-targets'
 	| 'reference-editions'

@@ -15,6 +15,7 @@ import { documentVersionPath } from '$lib/storage/document-files';
 import type { CollationCheckpoints, Database, TranscriptionCheckpoints } from '../types.generated';
 import { createId, requireId } from './id';
 import { getTranscriptionContentHash } from './document-fingerprints';
+import { loadIndexedTranscriptionContent } from './transcription-content';
 import type { DbExecutor } from '../worker-kysely';
 
 export interface ProjectTranscriptionSnapshot {
@@ -342,15 +343,8 @@ export async function loadProjectTranscriptionSnapshot(
 	projectTranscriptionId: string
 ): Promise<ProjectTranscriptionSnapshot> {
 	const metadata = await loadProjectTranscriptionMetadata(db, projectTranscriptionId);
-	const row = await db
-		.selectFrom('transcriptions')
-		.select('content_json')
-		.where('id', '=', metadata.id)
-		.executeTakeFirstOrThrow();
-	return {
-		...metadata,
-		content_json: parseJson(row.content_json, `transcriptions.content_json for ${metadata.id}`),
-	};
+	const { contentJson } = await loadIndexedTranscriptionContent(db, metadata.id);
+	return { ...metadata, content_json: JSON.parse(contentJson) };
 }
 
 export async function loadProjectTranscriptionMetadata(
@@ -593,6 +587,14 @@ export async function loadTranscriptionContentHash(
 	return contentHash;
 }
 
+export function committedHead(row: {
+	current_revision_id: string;
+	current_content_hash: string;
+}): EntityCheckpointHead | null {
+	if (!row.current_revision_id || !row.current_content_hash) return null;
+	return { revisionId: row.current_revision_id, contentHash: row.current_content_hash };
+}
+
 export async function getTranscriptionCommittedHead(
 	db: DbExecutor,
 	transcriptionId: string
@@ -602,21 +604,7 @@ export async function getTranscriptionCommittedHead(
 		.select(['current_revision_id', 'current_content_hash'])
 		.where('id', '=', transcriptionId)
 		.executeTakeFirst();
-	if (!row?.current_revision_id || !row.current_content_hash) return null;
-	return { revisionId: row.current_revision_id, contentHash: row.current_content_hash };
-}
-
-export async function getCollationCommittedHead(
-	db: DbExecutor,
-	collationId: string
-): Promise<EntityCheckpointHead | null> {
-	const row = await db
-		.selectFrom('collations')
-		.select(['current_revision_id', 'current_content_hash'])
-		.where('id', '=', collationId)
-		.executeTakeFirst();
-	if (!row?.current_revision_id || !row.current_content_hash) return null;
-	return { revisionId: row.current_revision_id, contentHash: row.current_content_hash };
+	return row ? committedHead(row) : null;
 }
 
 export interface TranscriptionCheckpointSummary {
@@ -760,7 +748,7 @@ export type SourceFreshness = 'up-to-date' | 'source-changed';
 
 export interface TranscriptionSourceState {
 	currentContentHash: string;
-	versions: VersionSummary[];
+	versions: Array<Pick<VersionSummary, 'id' | 'label' | 'createdAt'>>;
 }
 
 export function deriveSourceFreshness(
@@ -778,17 +766,6 @@ export function deriveSourceFreshness(
 	return state.versions.some(version => version.createdAt > capturedAt)
 		? 'source-changed'
 		: 'up-to-date';
-}
-
-export async function loadTranscriptionSourceState(
-	db: DbExecutor,
-	projectTranscriptionId: string
-): Promise<TranscriptionSourceState> {
-	const status = await getProjectTranscriptionCheckpointStatus(db, projectTranscriptionId);
-	return {
-		currentContentHash: status.workingContentHash,
-		versions: await listTranscriptionVersions(db, status.projectOwnedTranscriptionId),
-	};
 }
 
 export interface TranscriptionSourceOptions {

@@ -109,6 +109,63 @@ describe('prepareCollations', () => {
 		expect(document.alignment.columns.length).toBeGreaterThan(0);
 	});
 
+	it('aligns the next verse while one saves, keeping order, progress and failures per verse', async () => {
+		const verses = ['Rom 1:1', 'Rom 1:2', 'Rom 1:3', 'Rom 1:4'];
+		const log: string[] = [];
+		gatherWitnessesForSegment.mockImplementation(async ({ members: [member] }) => {
+			log.push(`gather ${member}`);
+			if (member === 'Rom 1:2') throw new Error('Unreadable file.');
+			return {
+				witnesses: [makePreparedWitness('A', 'παυλος'), makePreparedWitness('B', member)],
+				orphanedMembers: [],
+				error: null,
+			};
+		});
+		createCollation.mockImplementation(async input => {
+			await new Promise(resolve => setTimeout(resolve, 5));
+			log.push(`saved ${input.verseIdentifier}`);
+			return input.id;
+		});
+		const progress: unknown[] = [];
+
+		const result = await prepareCollations({
+			projectId: 'proj-1',
+			verses: verses.map(verse),
+			align,
+			onProgress: next => progress.push(next),
+		});
+
+		expect(log.indexOf('gather Rom 1:4')).toBeLessThan(log.indexOf('saved Rom 1:3'));
+		const saved = createCollation.mock.calls.map(([input]) => input);
+		expect(saved.map(input => [input.verseIdentifier, input.sortKey])).toEqual([
+			['Rom 1:1', 5],
+			['Rom 1:3', 6],
+			['Rom 1:4', 7],
+		]);
+		expect(result).toEqual({
+			createdIds: saved.map(input => input.id),
+			failures: [{ verseIdentifier: 'Rom 1:2', message: 'Unreadable file.' }],
+		});
+		expect(progress).toEqual(
+			verses.map((currentVerse, completed) => ({ completed, total: 4, currentVerse }))
+		);
+	});
+
+	it('does not save a verse whose alignment finishes after stopping', async () => {
+		const controller = new AbortController();
+		const result = await prepareCollations({
+			projectId: 'proj-1',
+			verses: [verse('Rom 1:1'), verse('Rom 1:2')],
+			signal: controller.signal,
+			align: async payload => {
+				controller.abort();
+				return align(payload);
+			},
+		});
+		expect(result).toEqual({ createdIds: [], failures: [] });
+		expect(createCollation).not.toHaveBeenCalled();
+	});
+
 	it('leaves attestations to confirm only when collating several verses', async () => {
 		const unconfirmed = async (verses: string[]) => {
 			createCollation.mockClear();

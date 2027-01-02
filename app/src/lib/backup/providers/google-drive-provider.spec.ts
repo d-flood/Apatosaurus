@@ -177,6 +177,69 @@ describe('Google Drive storage provider', () => {
 		});
 	});
 
+	it('creates each missing folder once when files upload in parallel', async () => {
+		const { api, provider } = await createProvider();
+		const folderId = await provider.createFolder('Project');
+		api.calls = [];
+
+		await Promise.all(
+			['history/a/1.json', 'history/a/2.json', 'history/b/1.json', 'project.json'].map(path =>
+				provider.createFile(folderId, path, path)
+			)
+		);
+
+		expect(api.calls.filter(call => call === 'POST /files')).toHaveLength(3);
+		await expect(
+			provider.createFile(folderId, 'history/a/1.json', 'again')
+		).rejects.toMatchObject({ code: 'conflict' });
+	});
+
+	it('looks up a parent folder again after creating it failed', async () => {
+		const { api, provider } = await createProvider();
+		const folderId = await provider.createFolder('Project');
+		api.failNext('POST /files', 403, 'userRateLimitExceeded');
+
+		await expect(provider.createFile(folderId, 'history/a.json', 'a')).rejects.toMatchObject({
+			code: 'rate-limited',
+		});
+		const created = await provider.createFile(folderId, 'history/a.json', 'a');
+
+		expect(await provider.downloadFile(created.id)).toBe('a');
+	});
+
+	it('reports an upload that landed in a folder deleted meanwhile', async () => {
+		const { api, provider } = await createProvider();
+		const folderId = await provider.createFolder('Project');
+		await provider.createFile(folderId, 'history/a.json', 'a');
+		await connect(api).deleteFile('Project/history');
+
+		await expect(provider.createFile(folderId, 'history/b.json', 'b')).rejects.toMatchObject({
+			code: 'provider-unavailable',
+		});
+	});
+
+	it('lists sibling folders together without losing pages', async () => {
+		const { api, provider } = await createProvider();
+		const folderId = await provider.createFolder('Project');
+		const files = Array.from({ length: 12 }, (_, folder) =>
+			Array.from({ length: 3 }, (_, file) => `${folder}/${file}.json`)
+		).flat();
+		for (const file of files) await provider.createFile(folderId, file, file);
+
+		const paths: string[] = [];
+		let pages = 0;
+		let cursor: string | undefined;
+		do {
+			const page = await connect(api).listFiles(folderId, { recursive: true, cursor });
+			paths.push(...page.entries.filter(entry => !entry.isFolder).map(entry => entry.path));
+			cursor = page.hasMore ? page.cursor : undefined;
+			pages++;
+		} while (cursor);
+
+		expect(paths.toSorted()).toEqual(files.map(file => `Project/${file}`).toSorted());
+		expect(pages).toBeLessThan(12);
+	});
+
 	it('refreshes an expired access token once and retries', async () => {
 		const { api, provider } = await createProvider();
 		await provider.createFile(provider.rootFolderId, 'project.json', 'v1');
@@ -220,6 +283,14 @@ async function createProvider() {
 		fetch: api.fetch,
 	});
 	return { api, provider };
+}
+
+function connect(api: FakeGoogleDriveApi) {
+	return new GoogleDriveStorageProvider({
+		driveRootId: api.findByName('Apatosaurus')!.id,
+		tokens: api.tokens,
+		fetch: api.fetch,
+	});
 }
 
 async function createSharedDriveProvider() {

@@ -61,6 +61,7 @@ test('opens the local database offline after clearing the HTTP cache', async ({
 	await expect(page.getByRole('button', { name: 'Create', exact: true })).toBeEnabled();
 	await page.getByPlaceholder('New project name').press('Enter');
 	await expect(page).toHaveURL(/\/projects\/[^/]+\/transcriptions$/);
+	const projectUrl = page.url();
 	await page.goto('/projects');
 	await expect(page.getByRole('heading', { name: 'Offline Database Project' })).toBeVisible();
 	await page.goto('/');
@@ -76,6 +77,11 @@ test('opens the local database offline after clearing the HTTP cache', async ({
 	await page.getByRole('link', { name: 'Manage projects…' }).click();
 	await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Offline Database Project' })).toBeVisible();
+
+	await page.goto(projectUrl);
+	await expect(page).toHaveURL(projectUrl);
+	await expect(page.getByRole('heading', { name: 'Offline Database Project' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'New transcription' })).toBeVisible();
 });
 
 test('edits a transcription offline with a notice that clears online', async ({

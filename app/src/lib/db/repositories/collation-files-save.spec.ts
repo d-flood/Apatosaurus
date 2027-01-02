@@ -22,7 +22,6 @@ import {
 import { MemoryStoreBackend } from '$lib/storage/memory-store-backend.spec-support';
 import {
 	getCollationVersionStatusWithWorkingFile,
-	getSavedCollationVersionStatus,
 	loadCollationWithWorkingFile,
 	saveWorkingCollationArtifact,
 } from './collation-files';
@@ -74,13 +73,13 @@ beforeEach(() => {
 	);
 	client.saveCollationArtifact.mockImplementation(async (input: SaveCollationArtifactInput) => {
 		const artifactId = await saveWorkingCollationArtifact(db(), input, { backend });
-		const versionStatus = await getSavedCollationVersionStatus(db(), input.collationId);
+		const versionStatus = await getCollationVersionStatusWithWorkingFile(
+			db(),
+			input.collationId
+		);
 		saves.push({
 			input,
 			checked: (async () => {
-				expect(versionStatus).toEqual(
-					await getCollationVersionStatusWithWorkingFile(db(), input.collationId)
-				);
 				expect(await storedProjection()).toEqual(fullProjection(input.payload));
 			})(),
 		});

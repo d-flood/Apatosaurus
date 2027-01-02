@@ -18,6 +18,8 @@ export class LocalFolderStorageProvider implements CloudStorageProvider {
 	name = 'Local folder';
 	capabilities: CloudProviderCapabilities = {
 		supportsExpectedRevisionDelete: true,
+		parallelReads: 4,
+		parallelWrites: 4,
 	};
 
 	readonly rootFolderId = LOCAL_FOLDER_ROOT_FOLDER_ID;

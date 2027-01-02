@@ -21,12 +21,16 @@ import { prepareManuscriptDocumentEntry } from '$lib/editor/structure';
 import {
 	coerceTranscriptionDocument,
 	mergeWithCanonicalDocument,
+	TRANSCRIPTION_FORMAT,
 	type StoredTranscriptionDocument,
 } from '$lib/transcription/content';
 import { toProseMirror, type LineItem, type TextMark } from '@apatosaurus/tei-transcription';
 
+import { saveEditorTranscription } from '../editor-writes';
 import { createProject } from './projects';
-import { rebuildIndexFromStore, transcriptionIndexRowsFromPrimary } from './index-rebuild';
+import { transcriptionIndexRowsFromPrimary } from './index-documents';
+import { rebuildIndexFromStore } from './index-rebuild';
+import { loadIndexedTranscriptionContent } from './transcription-content';
 import {
 	ensureManifestSourceWithFiles,
 	upsertCanvasAnnotationWithFiles,
@@ -212,6 +216,84 @@ describe('payload-built transcription index rows', () => {
 			await verifyTranscriptionIndexRows(harness.db, TRANSCRIPTION_ID, { backend })
 		).toMatchObject({ status: 'verified', warnings: [] });
 	});
+
+	it(
+		'repeated edits save what a first save of the same content does',
+		{ timeout: 120_000 },
+		async () => {
+			const imported = coerceTranscriptionDocument(
+				importTEIDocument(readFileSync(`${transcriptions}NT_GRC_P46_Rom.xml`, 'utf8'))
+			);
+			if (!imported) throw new Error('Could not load P46');
+			await createRichTranscription(imported);
+			await createTranscriptionWithFiles(
+				harness.db,
+				{
+					id: 'tx-other',
+					projectId: PROJECT_ID,
+					projectTranscriptionId: 'pt-other',
+					title: 'Another witness',
+					siglum: 'W2',
+					transcriber: 'A. Transcriber',
+					repository: 'A Library',
+					settlement: 'A City',
+					language: 'grc',
+					document: versesDocument({ 'Romans 1:1': 'alpha' }),
+					createdAt: '2026-07-04T00:00:00.000Z',
+					updatedAt: '2026-07-04T00:00:00.000Z',
+				},
+				{ backend }
+			);
+			const document = await storedDocument();
+			const save = async (id: string, content: StoredTranscriptionDocument) => {
+				await saveEditorTranscription(
+					harness.db,
+					{
+						id,
+						contentJson: JSON.stringify(content),
+						format: TRANSCRIPTION_FORMAT,
+						updatedAt: '2026-07-05T00:00:00.000Z',
+					},
+					{ backend }
+				);
+			};
+			const lines = (index: number) =>
+				document.pages[index].columns.flatMap(column => column.lines);
+			const edits: (() => void)[] = [
+				() => lines(3)[2].items.push(text('ϛ')),
+				() => (lines(5)[0].wrapped = !lines(5)[0].wrapped),
+				() => {
+					lines(6).at(-1)!.items.push(space, text('τελος', correction));
+					lines(7)[0].items.unshift(text('αρχη', correction), space);
+				},
+				() =>
+					lines(8)[0].items.unshift({
+						type: 'milestone',
+						kind: 'verse',
+						attrs: { book: 'Rom', chapter: '10', verse: '11' },
+					}),
+				() => document.pages.splice(2, 1),
+				() => document.pages.push(...document.pages.splice(4, 1)),
+				() => (document.referenceEditionsUsed = ['NA28']),
+			];
+			const snapshot = async () =>
+				JSON.stringify(await indexSnapshot()).replace(/(last_modified\W+)\d+/g, '$1');
+			const other = versesDocument({ 'Romans 1:1': 'alpha' });
+			await save('tx-other', other);
+			await save(TRANSCRIPTION_ID, document);
+			for (const edit of edits) {
+				edit();
+				await save(TRANSCRIPTION_ID, document);
+				const repeated = await snapshot();
+				expect((await storedDocument()).pages).toHaveLength(document.pages.length);
+
+				// Saving another transcription drops what the previous saves left in memory.
+				await save('tx-other', other);
+				await save(TRANSCRIPTION_ID, document);
+				expect(firstDifference(await snapshot(), repeated)).toBeNull();
+			}
+		}
+	);
 
 	it('ignores obsolete read-back results when another save replaces Current', async () => {
 		await createRichTranscription(versesDocument({ 'Romans 1:1': 'alpha' }));
@@ -532,12 +614,7 @@ function editLikeTheEditor(stored: StoredTranscriptionDocument): StoredTranscrip
 }
 
 async function storedContent(): Promise<string> {
-	const row = await harness.db
-		.selectFrom('transcriptions')
-		.select('content_json')
-		.where('id', '=', TRANSCRIPTION_ID)
-		.executeTakeFirstOrThrow();
-	return row.content_json;
+	return (await loadIndexedTranscriptionContent(harness.db, TRANSCRIPTION_ID)).contentJson;
 }
 
 async function storedDocument(): Promise<StoredTranscriptionDocument> {
@@ -573,14 +650,13 @@ async function expectRowsMatchFile(): Promise<void> {
 		{ backend }
 	);
 	const expected = transcriptionIndexRowsFromPrimary(PROJECT_ID, parseTranscriptionTei(xml));
-	const { content_json: expectedContent, ...expectedFields } = expected.transcription;
-	const { content_json: storedJson, ...storedFields } = await harness.db
+	const storedFields = await harness.db
 		.selectFrom('transcriptions')
 		.selectAll()
 		.where('id', '=', TRANSCRIPTION_ID)
 		.executeTakeFirstOrThrow();
-	expect(firstDifference(storedJson, expectedContent)).toBeNull();
-	expect(storedFields).toEqual(expectedFields);
+	expect(firstDifference(await storedContent(), expected.contentJson)).toBeNull();
+	expect(storedFields).toEqual(expected.transcription);
 	for (const [table, rows] of [
 		['iiif_manifest_sources', expected.iiifManifestSources],
 		['transcription_page_canvas_links', expected.pageCanvasLinks],

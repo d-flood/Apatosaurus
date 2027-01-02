@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import favicon from '$lib/assets/favicon.ico';
-	import { persistCbgmComputations, refreshCbgmPresence } from '$lib/cbgm/cbgm-analysis-runs';
 	import { cbgmScheduler } from '$lib/cbgm/cbgm-scheduler.svelte';
 	import { checkStoragePersistence } from '$lib/shell/capabilities';
 	import { ensureLocalDbRuntime } from '$lib/db/runtime';
@@ -40,15 +39,21 @@
 		});
 	});
 
+	async function resumeCbgmComputations() {
+		const { persistCbgmComputations, refreshCbgmPresence } =
+			await import('$lib/cbgm/cbgm-analysis-runs');
+		persistCbgmComputations(cbgmScheduler);
+		refreshCbgmPresence(cbgmScheduler);
+		await cbgmScheduler.start();
+	}
+
 	async function initializeApp() {
 		try {
 			void checkStoragePersistence();
 			await ensureLocalDbRuntime();
-			persistCbgmComputations(cbgmScheduler);
-			refreshCbgmPresence(cbgmScheduler);
-			cbgmScheduler
-				.start()
-				.catch(error => console.error('Failed to resume CBGM computations:', error));
+			resumeCbgmComputations().catch(error =>
+				console.error('Failed to resume CBGM computations:', error)
+			);
 			await syncService.initLocalDB('local');
 		} catch (err) {
 			console.error('Failed to initialize local runtime:', err);

@@ -111,6 +111,8 @@ export interface SyncManagerOptions {
 	hashedProjects?: Set<string>;
 }
 
+const PARALLEL_LOCAL_READS = 8;
+
 type Exclusive = <T>(work: () => Promise<T>) => Promise<T>;
 
 interface SyncQuarantine {
@@ -269,9 +271,9 @@ async function backupProjectFiles(
 	options: SyncManagerOptions,
 	exclusive: Exclusive
 ): Promise<ProjectBackupResult> {
-	const backupContext = options.metadataResolution
-		? context
-		: await ensureProjectBackupFolder(provider, context);
+	const { context: backupContext, firstPage } = options.metadataResolution
+		? { context }
+		: await openProjectBackupFolder(provider, context);
 	const result: ProjectBackupResult = {
 		...baseResult('sync pending'),
 		projectId: backupContext.projectId,
@@ -279,7 +281,14 @@ async function backupProjectFiles(
 		entityResults: [],
 	};
 
-	const mirrorResult = await mirrorProjectFiles(db, provider, backupContext, options, exclusive);
+	const mirrorResult = await mirrorProjectFiles(
+		db,
+		provider,
+		backupContext,
+		options,
+		exclusive,
+		firstPage
+	);
 	mergeOperationResult(result, mirrorResult);
 	result.entityResults.push(mirrorResult);
 	if (result.moved || result.deleted) {
@@ -363,13 +372,13 @@ async function listSyncedRemoteRevisions(
 	return new Map(rows.map(row => [row.file_path, row.remote_revision]));
 }
 
-async function ensureProjectBackupFolder(
+async function openProjectBackupFolder(
 	provider: CloudStorageProvider,
 	context: SyncProjectContext
-): Promise<SyncProjectContext> {
+): Promise<{ context: SyncProjectContext; firstPage?: CloudListResult }> {
 	try {
-		await provider.listFiles(context.cloudFolderId, { recursive: false });
-		return context;
+		const firstPage = await provider.listFiles(context.cloudFolderId, { recursive: true });
+		return { context, firstPage };
 	} catch (error) {
 		if (!isCloudProviderError(error, 'not-found')) throw error;
 	}
@@ -385,7 +394,7 @@ async function ensureProjectBackupFolder(
 	for (const segment of segments) {
 		parentFolderId = await provider.createFolder(segment, parentFolderId);
 	}
-	return { ...context, cloudFolderId: parentFolderId, cloudFolderPath: folderPath };
+	return { context: { ...context, cloudFolderId: parentFolderId, cloudFolderPath: folderPath } };
 }
 
 /**
@@ -397,7 +406,8 @@ async function mirrorProjectFiles(
 	provider: CloudStorageProvider,
 	context: SyncProjectContext,
 	options: SyncManagerOptions,
-	exclusive: Exclusive
+	exclusive: Exclusive,
+	firstPage?: CloudListResult
 ): Promise<SyncOperationResult & { remoteCursor?: string }> {
 	const result: SyncOperationResult & { remoteCursor?: string } = baseResult('sync pending');
 	const now = options.now?.() ?? new Date().toISOString();
@@ -405,7 +415,8 @@ async function mirrorProjectFiles(
 	try {
 		const { entries: remoteMetadata, cursor: remoteCursor } = await listRemoteMetadata(
 			provider,
-			context
+			context,
+			firstPage
 		);
 		result.remoteCursor = remoteCursor;
 		const movedEntry = remoteMetadata.find(
@@ -502,14 +513,18 @@ async function downloadRemoteContents(
 	files: Array<{ metadata: CloudFileMetadata; path: string }>,
 	downloaded: Map<string, ProjectFileContent>
 ): Promise<void> {
-	await mapConcurrently(files, async ({ metadata, path }) => {
-		downloaded.set(
-			path,
-			isBinaryProjectFile(path)
-				? await provider.downloadFileBytes(metadata.id)
-				: await provider.downloadFile(metadata.id)
-		);
-	});
+	await mapConcurrently(
+		files,
+		async ({ metadata, path }) => {
+			downloaded.set(
+				path,
+				isBinaryProjectFile(path)
+					? await provider.downloadFileBytes(metadata.id)
+					: await provider.downloadFile(metadata.id)
+			);
+		},
+		provider.capabilities.parallelReads
+	);
 }
 
 async function loadLocalMirrorState(
@@ -987,7 +1002,7 @@ async function applyRemoteOperations(
 	operations: RemoteOperation[],
 	result: SyncOperationResult
 ): Promise<void> {
-	for (const operation of operations) {
+	const apply = async (operation: RemoteOperation) => {
 		if (operation.kind === 'delete') {
 			await provider.deleteFile(
 				operation.file.id,
@@ -995,7 +1010,6 @@ async function applyRemoteOperations(
 					? operation.file.revision
 					: undefined
 			);
-			result.deletedPaths.push(operation.path);
 		} else {
 			operation.write = operation.file
 				? await provider.updateFile(
@@ -1008,10 +1022,36 @@ async function applyRemoteOperations(
 						operation.path,
 						operation.content
 					);
-			result.uploadedPaths.push(operation.path);
 		}
 		operation.applied = true;
+	};
+	try {
+		for (const phase of operationPhases(operations)) {
+			await mapConcurrently(phase, apply, provider.capabilities.parallelWrites);
+		}
+	} finally {
+		for (const operation of operations) {
+			if (!operation.applied) continue;
+			const paths = operation.kind === 'delete' ? result.deletedPaths : result.uploadedPaths;
+			paths.push(operation.path);
+		}
 	}
+}
+
+/**
+ * Neighbours of one kind and write order may run together. A later phase relies on earlier ones:
+ * tombstones before deletions, Versions before Currents, and the manifest after everything.
+ */
+function operationPhases(operations: RemoteOperation[]): RemoteOperation[][] {
+	const phases: RemoteOperation[][] = [];
+	let previous = '';
+	for (const operation of operations) {
+		const key = `${operation.kind}:${mirrorWriteOrder(operation.path)}`;
+		if (key === previous) phases.at(-1)!.push(operation);
+		else phases.push([operation]);
+		previous = key;
+	}
+	return phases;
 }
 
 async function recordRemoteOperations(
@@ -1087,10 +1127,14 @@ async function listLocalProjectMirrorFiles(
 		statFilesUnder(root, storeOptions),
 		loadSyncedLocalFingerprints(db, context),
 	]);
-	const files: LocalMirrorFile[] = [];
-	for (const [storePath, stat] of stats) {
-		const path = storePath.slice(root.length + 1);
-		if (!shouldMirrorProjectFile(path)) continue;
+	const mirrored = [...stats]
+		.map(([storePath, stat]) => ({ storePath, stat, path: storePath.slice(root.length + 1) }))
+		.filter(({ path }) => shouldMirrorProjectFile(path));
+	const inspect = async ({
+		storePath,
+		stat,
+		path,
+	}: (typeof mirrored)[number]): Promise<LocalMirrorFile> => {
 		const modifiedAt = statModifiedAt(stat);
 		const row = synced.get(path);
 		const content = readOnce(path, storePath, storeOptions);
@@ -1101,21 +1145,14 @@ async function listLocalProjectMirrorFiles(
 			row.local_size === stat.size &&
 			row.local_modified_at === modifiedAt
 		) {
-			files.push({
+			return {
 				path,
 				storePath,
 				content,
 				fingerprint: { contentHash: row.local_content_hash, size: stat.size, modifiedAt },
-			});
-			continue;
+			};
 		}
 		const { contentHash } = await fingerprintContent(await content(), modifiedAt);
-		files.push({
-			path,
-			storePath,
-			content,
-			fingerprint: { contentHash, size: stat.size, modifiedAt },
-		});
 		if (
 			row?.local_content_hash === contentHash &&
 			(row.local_size !== stat.size || row.local_modified_at !== modifiedAt)
@@ -1128,7 +1165,14 @@ async function listLocalProjectMirrorFiles(
 				.where('file_path', '=', path)
 				.execute();
 		}
-	}
+		return {
+			path,
+			storePath,
+			content,
+			fingerprint: { contentHash, size: stat.size, modifiedAt },
+		};
+	};
+	const files = await mapConcurrently(mirrored, inspect, PARALLEL_LOCAL_READS);
 	files.sort(
 		(left, right) =>
 			mirrorWriteOrder(left.path) - mirrorWriteOrder(right.path) ||
@@ -1285,7 +1329,7 @@ function storeQuarantineForSync(record: StoreQuarantineRecord): SyncQuarantine {
 export async function recordSyncedFile(
 	db: DbExecutor,
 	context: SyncProjectContext,
-	file: { path: string; storePath: string; content: ProjectFileContent },
+	file: { path: string; content: ProjectFileContent },
 	remote: CloudFileMetadata,
 	syncedAt: string
 ): Promise<void> {
@@ -1293,7 +1337,7 @@ export async function recordSyncedFile(
 	await upsertFileFingerprint(
 		db,
 		context,
-		{ ...file, content: loaded(file.content), fingerprint },
+		{ path: file.path, fingerprint },
 		remote,
 		fingerprint,
 		syncedAt
@@ -1303,7 +1347,7 @@ export async function recordSyncedFile(
 async function upsertFileFingerprint(
 	db: DbExecutor,
 	context: SyncProjectContext,
-	localFile: LocalMirrorFile,
+	localFile: Pick<LocalMirrorFile, 'path' | 'fingerprint'>,
 	remote: CloudFileMetadata | CloudWriteResult,
 	remoteFingerprint: FileFingerprint,
 	syncedAt: string,
@@ -1494,22 +1538,16 @@ function hasOperationFailure(result: SyncOperationResult): boolean {
 async function listRemoteMetadata(
 	provider: CloudStorageProvider,
 	context: SyncProjectContext,
-	prefix = ''
+	firstPage?: CloudListResult
 ): Promise<{ entries: CloudFileMetadata[]; cursor?: string }> {
-	let cursor: string | undefined;
-	let page: CloudListResult;
 	const entries: CloudFileMetadata[] = [];
-	do {
-		page = await provider.listFiles(context.cloudFolderId, { recursive: true, cursor });
+	let page = firstPage ?? (await provider.listFiles(context.cloudFolderId, { recursive: true }));
+	for (;;) {
 		entries.push(...page.entries.filter(entry => !entry.isFolder && !entry.isDeleted));
-		cursor = page.cursor;
-	} while (page.hasMore && cursor);
-	return {
-		entries: prefix
-			? entries.filter(entry => relativeEntryPath(entry.path, context).startsWith(prefix))
-			: entries,
-		cursor,
-	};
+		const { cursor, hasMore } = page;
+		if (!hasMore || !cursor) return { entries, cursor };
+		page = await provider.listFiles(context.cloudFolderId, { recursive: true, cursor });
+	}
 }
 
 function relativeEntryPath(path: string, context: SyncProjectContext): string {

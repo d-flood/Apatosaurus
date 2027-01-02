@@ -43,11 +43,11 @@ import { saveEditorTranscription, saveEditorCollation, loadEditorCollation } fro
 import type { DbInvalidationEvent, DbInvalidationDomain } from './rpc';
 import type { Database } from './types.generated';
 import { checkTranscriptionRows, checkTranscriptionRowsLater } from './transcription-read-back';
+import { runInDocumentPool } from './document-pool';
 import {
 	createCollationWithFilesResult,
 	createCommittedCollationCheckpointWithFiles,
 	getCollationVersionStatusWithWorkingFile,
-	getSavedCollationVersionStatus,
 	listProjectCollationVersionStatusesWithWorkingFiles,
 	loadCollationVersionDocument,
 	replaceCollationCurrent,
@@ -121,9 +121,8 @@ import {
 } from './repositories/revisions';
 import {
 	createCommittedTranscriptionCheckpointWithFiles,
-	createTranscriptionsWithFilesResult,
-	createTranscriptionWithFilesResult,
 	exportTranscriptionTeiWithFiles,
+	insertNewTranscriptions,
 	listUnverifiedTranscriptionIds,
 	loadTranscriptionContentWithFiles,
 	loadTranscriptionWithWorkingFile,
@@ -191,6 +190,39 @@ async function validateTargets({ db }: DbApiContext, inputs: ProjectTranscriptio
 		throw new Error('The selected project is no longer available.');
 }
 
+let lastCreation: Promise<unknown> = Promise.resolve();
+
+/** Prepares side by side, then stores in request order, one at a time so other requests can cut in. */
+function createProjectTranscriptions(
+	context: DbApiContext,
+	inputs: ProjectTranscriptionInput[]
+): Promise<string[]> {
+	const preparing = Promise.all(
+		inputs.map(input => runInDocumentPool('prepareNewTranscription', input))
+	);
+	const creation = Promise.all([preparing, lastCreation]).then(([prepared]) =>
+		context.exclusive(async () => {
+			await validateTargets(context, inputs);
+			const { value: ids, warnings } = await insertNewTranscriptions(
+				context.db,
+				inputs,
+				prepared
+			);
+			if (inputs.every(input => input.projectId === inputs[0].projectId))
+				context.scope?.({
+					projectId: inputs[0]?.projectId,
+					entityId: ids.length === 1 ? ids[0] : undefined,
+				});
+			context.invalidate('transcriptions', 'projects');
+			context.warn(warnings);
+			checkTranscriptionRows(context, ids);
+			return ids;
+		})
+	);
+	lastCreation = creation.catch(() => {});
+	return creation;
+}
+
 export const dbApi = defineApi({
 	listTranscriptionSummaries: ({ db }) => listTranscriptionSummaries(db),
 	getTranscriptionSummary: ({ db }, id: string) => getTranscriptionSummary(db, id),
@@ -200,24 +232,11 @@ export const dbApi = defineApi({
 	getCurrentVerseSources: ({ db }, verseIdentifier: string, transcriptionIds: string[]) =>
 		getCurrentVerseSources(db, verseIdentifier, transcriptionIds),
 	async createTranscription(context, input: ProjectTranscriptionInput) {
-		await validateTargets(context, [input]);
-		const result = await createTranscriptionWithFilesResult(context.db, input);
-		context.scope?.({ projectId: input.projectId, entityId: result.value });
-		context.invalidate('transcriptions', 'projects');
-		context.warn(result.warnings);
-		checkTranscriptionRows(context, [result.value]);
-		return result.value;
+		const [id] = await createProjectTranscriptions(context, [input]);
+		return id;
 	},
-	async createTranscriptions(context, inputs: ProjectTranscriptionInput[]) {
-		await validateTargets(context, inputs);
-		const result = await createTranscriptionsWithFilesResult(context.db, inputs);
-		if (inputs.every(i => i.projectId === inputs[0]?.projectId))
-			context.scope?.({ projectId: inputs[0]?.projectId });
-		context.invalidate('transcriptions', 'projects');
-		context.warn(result.warnings);
-		checkTranscriptionRows(context, result.value);
-		return result.value;
-	},
+	createTranscriptions: (context, inputs: ProjectTranscriptionInput[]) =>
+		createProjectTranscriptions(context, inputs),
 	async updateTranscriptionContent(context, input: UpdateTranscriptionContentInput) {
 		const result = await saveEditorTranscription(context.db, input);
 		context.scope?.({
@@ -378,9 +397,10 @@ export const dbApi = defineApi({
 			workingHash: result.workingHash,
 		});
 		invalidate('collations');
-		const versionStatus = await getSavedCollationVersionStatus(db, result.savedId).catch(
-			() => null
-		);
+		const versionStatus = await getCollationVersionStatusWithWorkingFile(
+			db,
+			result.savedId
+		).catch(() => null);
 		return { ...result, versionStatus };
 	},
 	async updateCollationMetadata(context, input: UpdateCollationMetadataInput) {
@@ -494,23 +514,21 @@ export const dbApi = defineApi({
 		await iiifManifestCache.cacheManifest(db, input);
 		invalidate('iiif');
 	},
-	getManifestSource: ({ db }, transcriptionId: string, manifestSourceId: string) =>
-		iiif.getManifestSource(db, { transcriptionId, manifestSourceId }),
 	listPageCanvasLinks: ({ db }, transcriptionId: string) =>
 		iiif.listPageCanvasLinks(db, transcriptionId),
 	async upsertPageCanvasLink({ db, invalidate }, input: SavePageCanvasLinkInput) {
 		const row = await iiifFiles.upsertPageCanvasLinkWithFiles(db, input);
-		invalidate('iiif');
+		invalidate('iiif-pairings');
 		return row;
 	},
 	async savePageCanvasLinks({ db, invalidate }, inputs: SavePageCanvasLinkInput[]) {
 		const rows = await iiifFiles.savePageCanvasLinksWithFiles(db, inputs);
-		invalidate('iiif');
+		invalidate('iiif-pairings');
 		return rows;
 	},
 	async deletePageCanvasLink({ db, invalidate }, input: iiif.DeletePageCanvasLinkInput) {
 		const count = await iiifFiles.deletePageCanvasLinkWithFiles(db, input);
-		invalidate('iiif');
+		invalidate('iiif-pairings');
 		return count;
 	},
 	async deletePageCanvasLinksForPage(
@@ -518,12 +536,12 @@ export const dbApi = defineApi({
 		input: { transcriptionId: string; pageId: string }
 	) {
 		const count = await iiifFiles.deletePageCanvasLinksForPageWithFiles(db, input);
-		invalidate('iiif');
+		invalidate('iiif-pairings');
 		return count;
 	},
 	async deleteAllPageCanvasLinks({ db, invalidate }, transcriptionId: string) {
 		const count = await iiifFiles.deleteAllPageCanvasLinksWithFiles(db, transcriptionId);
-		invalidate('iiif');
+		invalidate('iiif-pairings');
 		return count;
 	},
 	async deleteManifestSource({ db, invalidate }, input: iiif.ManifestSourceIdInput) {
@@ -537,14 +555,10 @@ export const dbApi = defineApi({
 		iiif.listCanvasAnnotations(db, input),
 	getCanvasAnnotation: ({ db }, input: iiif.CanvasAnnotationIdInput) =>
 		iiif.getCanvasAnnotation(db, input),
-	async upsertCanvasAnnotation({ db, invalidate }, input: iiif.UpsertCanvasAnnotationInput) {
-		await iiifFiles.upsertCanvasAnnotationWithFiles(db, input);
-		invalidate('iiif');
-	},
-	async deleteCanvasAnnotation({ db, invalidate }, input: iiif.CanvasAnnotationIdInput) {
-		await iiifFiles.deleteCanvasAnnotationWithFiles(db, input);
-		invalidate('iiif');
-	},
+	upsertCanvasAnnotation: ({ db }, input: iiif.UpsertCanvasAnnotationInput) =>
+		iiifFiles.upsertCanvasAnnotationWithFiles(db, input),
+	deleteCanvasAnnotation: ({ db }, input: iiif.CanvasAnnotationIdInput) =>
+		iiifFiles.deleteCanvasAnnotationWithFiles(db, input),
 
 	async createCommittedTranscriptionCheckpoint(context, input: CommitTranscriptionInput) {
 		const { project_id, transcription_id } = await context.db
@@ -858,6 +872,8 @@ export const unqueuedMethods = new Set<keyof DbApi>([
 	'writeEditingPresence',
 	'clearEditingPresence',
 	'readEditingNotice',
+	'createTranscription',
+	'createTranscriptions',
 ]);
 
 /** Unqueued methods whose `exclusive` sections yield to waiting user requests. */

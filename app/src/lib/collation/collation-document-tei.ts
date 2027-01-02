@@ -349,13 +349,19 @@ function nfc<T>(value: T): T {
 	return value;
 }
 
+/** One pass over the JSON is far cheaper than rebuilding a document that is already NFC. */
+function nfcDocument(source: CollationDocument): CollationDocument {
+	const json = JSON.stringify(source);
+	return json.normalize('NFC') === json ? source : nfc(source);
+}
+
 /** Writes both layers; unfinished collations are always written, never refused. */
 export async function serializeCollationTei(
 	source: CollationDocument,
 	sourceVocab: CollationVocabulary,
 	options: CollationTeiOptions = {}
 ): Promise<SerializedCollationTei> {
-	const document = nfc(source);
+	const document = nfcDocument(source);
 	const vocab = nfc(sourceVocab);
 	const xml = serializeCollationApparatus(document, vocab, options.notes, {
 		editorialDecl: rulesXml(document.settings.regularizationRules),
